@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이민주 포트폴리오</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="전자결재 파트 PL 6건, 오픈 뒤 운영, 배포와 성능 개선">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE  work. 꾸밈 대신 실제 작업 화면과 기록
+   IDEA   일한 흔적을 그대로 전시한다: 실제 양식 화면, 그 화면을 검사한 E2E 결과서, 월별 실행 기록
+   PICTURE 첫 화면 오른쪽의 실제 E2E 결과서 발췌
+   COLOUR 흰 바탕, 먹 #16181b, 초록 #0b7a4b 하나(내가 판단·확인한 것), 회색 면 #f3f4f5
+   TYPE   Pretendard 하나. 14 / 17 / 22 / 32~48
+   LAYOUT 노트북: 왼쪽 글 5 : 오른쪽 캡처 7. 휴대폰: 이름 → 제목 → 수치 → 캡처 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#16181b,#e9ebee);--sub:light-dark(#555b62,#a9b0b8);--line:light-dark(#e1e4e8,#2c3035);--plane:light-dark(#f3f4f5,#1a1d20);--acc:light-dark(#0b7a4b,#3fbf87);--cols:minmax(0,3fr) minmax(0,9fr);--gap:32px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.3;font-weight:700}
+p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+figure{margin:0}
+a{color:inherit}
+img{max-width:100%;display:block}
+.w{max-width:1240px;margin:0 auto;padding-left:max(5vw,20px);padding-right:max(5vw,20px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .w{display:flex;align-items:center;gap:24px;height:56px}
+.nav b{margin-right:auto}
+.nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-size:14px;font-weight:600;color:var(--sub);white-space:nowrap}
+.nav a:hover,.nav a[aria-current]{color:var(--ink)}
+.nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:8px}
+/* 첫 화면 */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;padding-top:clamp(28px,4vw,56px);padding-bottom:clamp(40px,5vw,72px);align-items:start}
+.who{font-weight:600}
+.who span{color:var(--sub);font-weight:400}
+.hero h1{font-size:clamp(30px,3.4vw,44px);margin-top:14px}
+.lede{margin-top:18px}
+.lede span{display:block}
+.lede span+span{margin-top:6px}
+.nums{margin-top:28px;border-top:2px solid var(--ink)}
+.nums a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.nums b{font-size:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nums span{font-size:14px;color:var(--sub);text-align:right;line-height:1.45}
+.nums a:hover span{color:var(--ink)}
+.contact{margin-top:14px;font-size:14px;color:var(--sub);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.contact .mail{color:var(--ink);font-size:17px}
+.mail button{margin-left:8px;font:inherit;font-size:14px;font-weight:600;padding:0 14px;min-height:40px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.mail button:hover{background:var(--ink);color:var(--bg)}
+.cap{margin-top:10px;font-size:14px;color:var(--sub)}
+.cap b{color:var(--ink);font-weight:600}
+.rep{margin-top:0;border-top:2px solid var(--ink)}
+.rep-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;font-size:14px;color:var(--sub);border-bottom:1px solid var(--line)}
+.rep-h b{color:var(--ink);font-size:17px}
+.rep li{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline}
+.rep li .k{color:var(--sub)}
+.rep li .v{font-weight:700}
+.rep li .v.ok{color:var(--acc)}
+.rep li .v.ng{color:#b3261e}
+@media (prefers-color-scheme:dark){.rep li .v.ng{color:#ff8a80}}
+/* 섹션 */
+.s{padding-top:clamp(64px,8vw,112px)}
+.s-h{display:grid;grid-template-columns:var(--cols);gap:var(--gap);border-top:2px solid var(--ink);padding-top:18px}
+.s-h .k{font-size:14px;font-weight:600;padding-top:8px}
+.s-h h2{font-size:clamp(26px,2.8vw,36px);max-width:24em}
+.s-h .d{margin-top:12px;color:var(--sub);max-width:46em}
+.in{margin-left:calc((100% - var(--gap))*3/12 + var(--gap))}
+/* 작업 기록 */
+.log{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--gap);margin-top:36px;align-items:end}
+.big li{display:flex;align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.big b{font-size:clamp(32px,3.6vw,48px);line-height:1.1;font-variant-numeric:tabular-nums;min-width:4.2em}
+.big span{color:var(--sub)}
+.bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:end;height:260px;border-bottom:2px solid var(--ink)}
+.bars li{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;text-align:center}
+.bars i{display:block;background:var(--ink);height:var(--h)}
+.bars li.top i{background:var(--acc)}
+.bars em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.bars-x{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;text-align:center;font-size:14px;color:var(--sub);margin-top:6px}
+/* 6단계 */
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:36px;border-top:1px solid var(--ink)}
+.flow li{padding:14px 14px 18px 0;border-bottom:1px solid var(--line);position:relative}
+.flow li+li{padding-left:14px;border-left:1px solid var(--line)}
+.flow .no{font-size:14px;font-weight:700;color:var(--sub)}
+.flow h3{font-size:17px;margin-top:2px}
+.flow .by{display:inline-block;margin-top:8px;font-size:14px;font-weight:700;padding:1px 8px;border:1px solid var(--sub);color:var(--sub)}
+.flow li.me .by{border-color:var(--acc);color:var(--acc)}
+.flow li{border-top:3px solid transparent}
+.flow li.me{border-top-color:var(--acc)}
+.flow p{margin-top:8px;font-size:14px;line-height:1.6}
+.flow .out{color:var(--sub);margin-top:6px}
+.note{margin-top:20px}
+.note p+p{margin-top:8px}
+.rec{margin-top:36px}
+.rec[hidden]{display:none}
+.rec video{width:100%;height:auto;border:1px solid var(--line);background:var(--plane)}
+/* 성과 */
+.case{margin-top:48px}
+.case-top{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap}
+.case-top h3{font-size:22px}
+.case-top .v{font-size:clamp(32px,4vw,48px);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.case-top .v s{font-size:22px;color:var(--sub);margin-right:.4em;text-decoration-thickness:2px}
+.ln{margin-top:18px;display:grid;grid-template-columns:3em minmax(0,1fr) 5.5em;gap:8px 12px;align-items:center;font-size:14px;color:var(--sub)}
+.ln .t{height:8px;background:var(--line)}
+.ln .t i{display:block;height:100%;background:var(--ink)}
+.ln .t.now i{background:var(--acc)}
+.ln .val{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.m{margin-top:10px;font-size:14px;color:var(--sub)}
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px var(--gap);margin-top:24px}
+.why li{border-top:1px solid var(--line);padding-top:10px}
+.why b{display:block;font-size:14px;color:var(--sub);margin-bottom:2px}
+.why li.wide{grid-column:1/-1}
+.mig{margin-top:48px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--gap);align-items:baseline;border-top:1px solid var(--line);padding-top:20px}
+.mig .v{font-size:clamp(32px,4vw,48px);font-weight:700;white-space:nowrap}
+/* 표 모양 목록 */
+.rows{margin-top:28px}
+.rows>div{display:grid;grid-template-columns:var(--cols);gap:var(--gap);padding:14px 0;border-bottom:1px solid var(--line)}
+.rows>div:first-child{border-top:1px solid var(--line)}
+.rows dt{font-weight:600}
+.rows dd{margin:0;max-width:48em}
+.rows dd ul{margin-top:6px;color:var(--sub)}
+.rows dd li{padding-left:1em;text-indent:-1em}
+.rows dd li::before{content:"– "}
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin-top:28px}
+.more div{border-top:2px solid var(--ink);padding-top:12px}
+.more h3{font-size:17px;margin-bottom:6px}
+.more li{font-size:16px;padding:4px 0;border-bottom:1px solid var(--line)}
+/* 경력 */
+.era{position:relative;height:62px;margin-top:36px;border-bottom:2px solid var(--ink)}
+.era a,.era>span{position:absolute;bottom:0;height:24px;background:var(--ink);text-decoration:none}
+.era a.me{background:var(--acc)}
+.era>span.dim{background:var(--line)}
+.era b{position:absolute;bottom:30px;left:0;font-size:14px;font-weight:600;white-space:nowrap;color:var(--ink)}
+.era a.me b{left:auto;right:0}
+.yrs{position:relative;height:26px;font-size:14px;color:var(--sub)}
+.yrs span{position:absolute;top:4px;transform:translateX(-50%)}
+.yrs span.l{transform:none}
+.co{display:grid;grid-template-columns:var(--cols);gap:var(--gap);padding:20px 0;border-bottom:1px solid var(--line);scroll-margin-top:72px}
+.co h3{font-size:17px}
+.co time{display:block;font-size:14px;color:var(--sub);margin-top:2px}
+.co-r{margin-bottom:10px}
+.pj li{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:16px;padding:9px 0;border-top:1px solid var(--line)}
+.pj time{font-size:14px;color:var(--sub);padding-top:3px}
+.pj b{font-weight:600}
+.pj p{color:var(--sub)}
+.co.dim{color:var(--sub)}
+.gap{margin-top:14px;color:var(--sub);font-size:14px}
+/* 인프라 */
+.inf{margin-top:32px;border:1px solid var(--line);padding:20px}
+.inf-row{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,2.2fr) 28px minmax(0,1fr)}
+.zone{background:var(--plane);padding:12px;display:flex;flex-direction:column;gap:10px}
+.zk{font-size:14px;font-weight:600;color:var(--sub)}
+.zone-in{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);flex:1}
+.nd{background:var(--bg);border:1px solid var(--sub);padding:12px;display:flex;flex-direction:column;gap:4px}
+.nd b{font-weight:600}
+.nd small{font-size:14px;line-height:1.5;color:var(--sub)}
+.nd.core{border:2px solid var(--acc)}
+.nd.core b{color:var(--acc)}
+.nd.dim{border-style:dashed}
+.ar{display:grid;place-items:center}
+.ar::before{content:"→";font-size:20px;color:var(--sub)}
+.inf-sub{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.inf-sub .zk{align-self:center}
+.inf figcaption{margin-top:12px;font-size:14px;color:var(--sub)}
+/* 정보 */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--gap);margin-top:28px;border-top:1px solid var(--line)}
+.facts div{padding:14px 0;border-bottom:1px solid var(--line)}
+.facts dt{font-size:14px;font-weight:600;color:var(--sub);margin-bottom:2px}
+.facts dd{margin:0}
+footer{margin-top:clamp(56px,7vw,96px);padding-top:18px;padding-bottom:48px;border-top:2px solid var(--ink);font-size:14px;color:var(--sub)}
+footer b{display:block;color:var(--ink)}
+@media (max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:28px}
+  .s-h,.rows>div,.co,.log,.mig{grid-template-columns:minmax(0,1fr);gap:8px}
+  .in{margin-left:0}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow li,.flow li+li{padding:14px 12px 16px 0;border-left:0}
+  .flow li:nth-child(even){padding-left:12px;border-left:1px solid var(--line)}
+  .more,.facts{grid-template-columns:minmax(0,1fr)}
+  .why{grid-template-columns:minmax(0,1fr)}
+  .inf-row,.zone-in,.inf-sub{grid-template-columns:minmax(0,1fr)}
+  .ar{height:26px}.ar::before{content:"↓"}
+  .bars{height:200px}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .nav .w{gap:14px;justify-content:space-between}
+  .nav b{display:none}
+  .hero h1{font-size:28px}
+  .pj li{grid-template-columns:minmax(0,1fr);gap:2px}
+  .rep li{grid-template-columns:minmax(0,1fr) auto}
+  .rep li .k{display:none}
+  .ln{grid-template-columns:2.6em minmax(0,1fr) 4.6em}
+  .era{height:84px}
+  .era a.me b{bottom:54px}
+}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.nav{position:static}.mail button{display:none}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="바로가기"><div class="w"><b>이민주</b><a href="#log">작업 기록</a><a href="#ops">일하는 방식</a><a href="#res">성과</a><a href="#fit">지원 요건</a><a href="#car">경력</a><a href="#info">연락처</a></div></nav>
+
+<header class="w hero">
+  <div>
+    <p class="who">이민주 <span>경력 12년 개발자 · 그룹웨어 전자결재 파트 PL(파트 리더)</span></p>
+    <h1>전자결재 모듈을 구축하고, 오픈 뒤 운영까지 맡아 왔습니다</h1>
+    <p class="lede"><span>2023년부터 그룹웨어 구축 6건에서 전자결재 모듈을 맡았습니다.</span><span>오픈 뒤 고객이 올린 오류·수정 요청은 AI 에이전트로 분석하고, 수정 방향은 제가 정합니다. 로컬 E2E, 커밋, 개발 배포와 E2E, 운영 배포와 화면 확인까지 처리합니다.</span></p>
+    <ul class="nums">
+      <li><a href="#r-arch"><b>71초 → 1.5초</b><span>이관 문서함 첫 조회 (운영 측정, 전후 측정 사용자 다름)</span></a></li>
+      <li><a href="#r-search"><b>332.6초 → 7.6초</b><span>통합검색 수집 뷰 건수 조회</span></a></li>
+      <li><a href="#log"><b>E2E 508회</b><span>2026년 8~12월 결과서 기준</span></a></li>
+    </ul>
+    <p class="contact">연락처 <span class="mail">bsg0014 [at] naver.com<button type="button" data-u="bsg0014" data-d="naver.com" aria-label="bsg0014 메일 주소 복사">복사</button></span></p>
+  </div>
+
+  <figure aria-label="E2E 결과서 발췌">
+    <div class="rep">
+      <p class="rep-h"><b>E2E 결과서 한 건 (개발 서버, 2026-12-10)</b><span>SAP 연동 결재 양식 · 소요 41초 · 5항목 중 4 통과</span></p>
+      <ol>
+        <li><span class="k">TC-1</span><span>작성 창 구성 (항목·조회 버튼)</span><span class="v ok">통과</span></li>
+        <li><span class="k">TC-2</span><span>SAP 원본 응답 받기</span><span class="v ok">통과</span></li>
+        <li><span class="k">TC-3</span><span>[조회] 뒤 칸 값 = SAP 원본 합계</span><span class="v ok">통과</span></li>
+        <li><span class="k">TC-4</span><span>화면 스크립트 오류 없음</span><span class="v ng">실패</span></li>
+      </ol>
+      <p class="cap">실패한 항목은 화면 스크립트 오류를 E2E가 잡아낸 것입니다. 이런 결과서를 보고 다음 수정을 정합니다.</p>
+    </div>
+  </figure>
+</header>
+
+<main>
+  <section class="w s" id="log" aria-labelledby="log-t">
+    <div class="s-h"><p class="k">작업 기록</p><div><h2 id="log-t">수정마다 E2E를 돌리고 결과서를 남깁니다</h2><p class="d">E2E는 실제 사용자처럼 화면을 조작해 기안부터 완료까지 확인하는 자동 테스트입니다. 에이전트가 실행하고, 결과서는 제가 봅니다. 숫자는 제 PC에 남은 결과서 파일을 센 값입니다.</p></div></div>
+    <div class="log">
+      <ul class="big">
+        <li><b>508</b><span>E2E 실행 결과서</span></li>
+        <li><b>8,295</b><span>확인한 항목</span></li>
+        <li><b>100</b><span>테스트한 화면·기능 묶음</span></li>
+      </ul>
+      <figure>
+        <ol class="bars" aria-label="월별 E2E 실행 수: 8월 6회, 9월 11회, 10월 167회, 11월 292회, 12월 10일까지 24회">
+          <li><em>6</em><i style="--h:2%"></i></li>
+          <li><em>11</em><i style="--h:3.8%"></i></li>
+          <li><em>167</em><i style="--h:57%"></i></li>
+          <li class="top"><em>292</em><i style="--h:100%"></i></li>
+          <li><em>24</em><i style="--h:8.2%"></i></li>
+        </ol>
+        <div class="bars-x" aria-hidden="true"><span>8월</span><span>9월</span><span>10월</span><span>11월</span><span>12월 1~10일</span></div>
+        <figcaption class="cap">다인그룹 EP 구축 기간(2026). 11월 30일 오픈 직전에 실행이 가장 많았습니다.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="w s" id="ops" aria-labelledby="ops-t">
+    <div class="s-h"><p class="k">일하는 방식</p><div><h2 id="ops-t">오류·수정 요청은 AI 에이전트로 분석하고, 수정 방향은 제가 정합니다</h2><p class="d">오픈 뒤 안정화 기간에 쓰는 방식입니다. 오류·수정 요청 하나를 6단계로 처리합니다. 초록 표시가 제가 판단하고 확인하는 단계입니다.</p></div></div>
+    <ol class="flow">
+      <li><p class="no">1</p><h3>요청 접수</h3><span class="by">AI</span><p>오류대장을 읽고 건별로 정리합니다</p><p class="out">남는 것: 유형별 요청 목록</p></li>
+      <li><p class="no">2</p><h3>원인 분석</h3><span class="by">AI</span><p>로그, 쿼리, 소스를 따라 원인을 찾습니다. 운영 DB는 조회 전용</p><p class="out">남는 것: 원인과 수정 방안</p></li>
+      <li class="me"><p class="no">3</p><h3>수정 방향 결정</h3><span class="by">나</span><p>분석 결과를 보고 수정 방향과 범위를 정해 지시합니다</p><p class="out">남는 것: 수정 지시</p></li>
+      <li class="me"><p class="no">4</p><h3>수정과 로컬 E2E</h3><span class="by">AI · 나</span><p>AI가 개발 표준에 맞춰 수정하고 로컬 E2E를 실행합니다. 바뀐 코드는 제가 확인합니다</p><p class="out">남는 것: diff, 로컬 결과서</p></li>
+      <li class="me"><p class="no">5</p><h3>커밋과 개발 배포</h3><span class="by">나 · AI</span><p>커밋 파일과 메시지를 확인하고 Jenkins(빌드·배포 도구)로 개발 배포합니다. AI가 개발 서버 E2E를 실행합니다</p><p class="out">남는 것: 커밋, 개발 서버 결과서</p></li>
+      <li class="me"><p class="no">6</p><h3>운영 배포와 확인</h3><span class="by">나</span><p>운영 WAS(웹 애플리케이션 서버)에서 배포 스크립트를 실행하고 실제 화면을 확인합니다</p><p class="out">남는 것: 반영된 운영 화면</p></li>
+    </ol>
+    <figure class="rec in" id="rec" hidden aria-labelledby="rec-t">
+      <h3 id="rec-t" class="sr">운영 요청 한 건을 처리한 녹화</h3>
+      <video controls preload="none" playsinline poster="media/ops-poster.jpg" width="1280" height="720"><source src="media/ops.mp4" type="video/mp4"></video>
+    </figure>
+    <div class="note in">
+      <p>검증은 하네스(에이전트 작업 규칙과 자동 검사), 캡처, E2E 결과서로 합니다. 운영 DB에 쓰는 SQL은 개발 DB에서 시험한 뒤 제가 직접 실행합니다.</p>
+      <p>반복되는 일은 에이전트로 도구를 만들어 맡깁니다. 로컬세팅 마법사는 개발 환경 구성을 28단계로 자동 진행해 2시간이면 끝내고, 보안 점검 도구는 KISA 보안공지를 기준으로 PC의 취약한 버전을 찾아 일괄 패치합니다.</p>
+    </div>
+  </section>
+
+  <section class="w s" id="res" aria-labelledby="res-t">
+    <div class="s-h"><p class="k">성과</p><div><h2 id="res-t">운영 DB를 잠그지 않고 이관 문서 조회를 줄였습니다</h2><p class="d">다인그룹 EP(기업 포털) 구축(2026)에서 제가 직접 한 작업입니다. 선의 길이는 실제 시간 비율입니다.</p></div></div>
+    <div class="in">
+      <div class="case" id="r-arch">
+        <div class="case-top"><h3>이관 문서함 첫 조회</h3><p class="v"><s>71초</s>1.5초</p></div>
+        <div class="ln" role="img" aria-label="이전 71초, 지금 1.5초"><span>이전</span><span class="t"><i style="width:100%"></i></span><span class="val">71초</span><span>지금</span><span class="t now"><i style="width:2.1%"></i></span><span class="val">1.5초</span></div>
+        <p class="m">운영 측정. 개선 전 71초는 6.7만 건 사용자의 건수 쿼리, 개선 후 1.5초는 2.7만 건 사용자의 완료함 첫 조회.</p>
+        <ul class="why">
+          <li><b>증상</b>처음 조회만 71초, 다시 조회하면 빠름. WAS 재시작과는 무관</li>
+          <li><b>원인</b>이관 테이블(운영 108GB)이 DB 메모리(버퍼풀 36GB)보다 커서 캐시에서 밀려남. 처음 조회 때 사용자 문서 전체를 디스크에서 읽음. 건수 캐시(Redis)는 같은 페이지를 읽어서 효과 없다고 판단해 쓰지 않음</li>
+          <li><b>조치</b>좁은 인덱스로 현재 페이지 문서 ID만 먼저 고르고, 그 ID로만 목록을 읽게 바꿈. 검색은 사용자별 검색용 테이블(2,365만 행)과 매일 동기화 프로시저로 처리</li>
+          <li><b>안전</b>운영 중이고 이관도 진행 중이라, 동기화 프로시저는 READ COMMITTED로 실행해 원본 테이블을 잠그지 않고 동시 실행은 1회로 제한. 새 방식이 실패하면 기존 조회로 자동 복귀</li>
+          <li class="wide"><b>결과</b>제목 검색 69초 → 0.1초(6.7만 건 사용자). 개선 전후 목록 결과가 같은지 E2E로 확인하고, 다른 프로젝트도 쓰도록 위키로 공유</li>
+        </ul>
+      </div>
+      <div class="case" id="r-search">
+        <div class="case-top"><h3>통합검색 수집 뷰 건수 조회</h3><p class="v"><s>332.6초</s>7.6초</p></div>
+        <div class="ln" role="img" aria-label="이전 332.6초, 지금 7.6초"><span>이전</span><span class="t"><i style="width:100%"></i></span><span class="val">332.6초</span><span>지금</span><span class="t now"><i style="width:2.3%"></i></span><span class="val">7.6초</span></div>
+        <ul class="why">
+          <li><b>증상</b>검색엔진이 이관 문서 257만 건을 수집하는 뷰의 건수 조회가 332.6초</li>
+          <li><b>원인</b>완료·삭제 여부 조건 때문에 문서마다 본문이 든 테이블(운영 67GB) 행을 읽음</li>
+          <li><b>조치</b>조건 칸만 담은 인덱스를 만듦. DB가 기본 키를 먼저 써서 이 인덱스를 고르지 않아, 뷰에 FORCE INDEX(이 인덱스를 쓰라는 지정)를 지정</li>
+          <li><b>결과</b>332.6초 → 7.6초, 건수는 개선 전과 같음을 확인</li>
+        </ul>
+      </div>
+      <div class="mig" id="r-mig"><p class="v">약 270만 건</p><div><h3>결재 문서 이관</h3><p>옛 그룹웨어(MSSQL)의 결재 문서 약 270만 건을 새 그룹웨어로 옮겼습니다. 원본과 결과는 검증 도구로 양식, 결재선, 건수를 비교했습니다.</p></div></div>
+    </div>
+  </section>
+
+  <section class="w s" id="fit" aria-labelledby="fit-t">
+    <div class="s-h"><p class="k">지원 요건</p><h2 id="fit-t">공고 요건 대부분을 직접 해 봤습니다</h2></div>
+    <dl class="rows">
+      <div><dt>사내 업무시스템(그룹웨어) 운영과 기능 개선</dt><dd>그룹웨어 구축 6건 전자결재 PL, 오픈 뒤 오류·개선 요청 처리</dd></div>
+      <div><dt>유지보수와 안정화 관리</dt><dd>다인그룹 통합테스트·안정화 오류대장의 전자결재 건 담당 (2026년 11월 30일 오픈)<ul><li>통합테스트 오류대장 전자결재 33건, 사용자 단위테스트 7건</li><li>계열사 담당자용 전자결재 관리자 매뉴얼과 연동 매뉴얼 작성, 관리자 교육 자료로 사용</li></ul></dd></div>
+      <div><dt>업무 분석과 설계</dt><dd>포스코인터내셔널, 이화다이아몬드, 다인그룹 결재 프로세스와 양식 체계 설계<ul><li>다인그룹 옛 시스템의 자동 참조·합의 설정을 54개 양식, 364명분 옮겨 운영 반영</li><li>결재 양식 설정 52개의 취소·결재 중 편집 옵션을 한 번에 변경</li></ul></dd></div>
+      <div><dt>장애 대응과 시스템 개선</dt><dd>다인그룹 이관 문서 조회 쿼리 튜닝과 인덱스 개선, 운영 문서 뷰어의 펜의견 저장 오류를 서버 로그로 찾아 설정 수정</dd></div>
+      <div><dt>WAS 등 미들웨어 운영</dt><dd>Tomcat, Apache 환경 배포, Jenkins 배포 작업, 운영 배포 스크립트<ul><li>운영 배포 스크립트 2종, 결재 엔진(kie-server) 외부 노출 차단</li></ul></dd></div>
+      <div><dt>Java 백엔드 개발과 시스템 운영</dt><dd>Java, Spring 전자결재 모듈 개발과 운영 배포, 장애 분석<ul><li>결재 양식 화면(HTML, JavaScript, CSS)과 Java, Spring 서버 개발</li></ul></dd></div>
+      <div><dt>IT시스템 구축(SI), 운영</dt><dd>경력 12년. 그룹웨어, MES, 제조 업무 시스템</dd></div>
+    </dl>
+    <div class="more">
+      <div><h3>전환·이관</h3><ul><li>다인그룹 개인 서명 1,362건, 개인문서함 문서 22,564건 운영 이관</li><li>원본과 이관 결과를 양식, 결재선, 건수로 비교하는 검증 도구, 오픈 뒤 증분 이관 기능</li><li>엔켐(하이웍스), 이화다이아몬드(타이거컴퍼니) 그룹웨어 문서 이관</li></ul></div>
+      <div><h3>연동</h3><ul><li>그룹웨어 구축 프로젝트에서 SAP RFC(JCo), REST API, DB 직접 연동 양식 개발</li><li>제조 업무 시스템 시절 ERP 인터페이스 개발</li><li>전자증빙 솔루션이 호출하는 문서연결 API를 만들어 운영 등록</li><li>SAP RFC 세팅 가이드와 오류 유형별 조치표 작성</li></ul></div>
+      <div><h3>에이전트로 만든 도구</h3><ul><li>로컬세팅 마법사: 개발 환경 구성 28단계 자동, 2시간</li><li>보안 점검 도구: KISA 보안공지 기준 PC 취약 버전 점검·일괄 패치</li></ul></div>
+    </div>
+  </section>
+
+  <section class="w s" id="car" aria-labelledby="car-t">
+    <div class="s-h"><p class="k">경력</p><div><h2 id="car-t">제조 업무 시스템 8년, 그룹웨어 전자결재 4년을 일했습니다</h2><p class="d">띠의 길이는 실제 기간입니다.</p></div></div>
+    <div class="era">
+      <a href="#co-find" style="left:1.1%;width:35.6%"><b>파인드정보기술 · MES</b><span class="sr">2012년 3월부터 2017년 6월</span></a>
+      <a href="#co-hn" style="left:47.8%;width:16.1%"><b>에이치엔이노밸리 · 제조</b><span class="sr">2019년 3월부터 2021년 9월</span></a>
+      <span class="dim" style="left:63.9%;width:2.8%"><span class="sr">프리랜서, 2021년 9월부터 2022년 1월</span></span>
+      <a class="me" href="#co-covision" style="left:73.3%;width:26.3%"><b>코비젼 · 전자결재</b><span class="sr">2023년 1월부터 지금까지</span></a>
+    </div>
+    <div class="yrs" aria-hidden="true"><span class="l" style="left:0">2012</span><span style="left:26.7%">2016</span><span style="left:53.3%">2020</span><span style="left:80%">2024</span><span style="left:93.3%">2026</span></div>
+    <div class="co" id="co-covision" style="margin-top:24px;border-top:1px solid var(--line)">
+      <div><h3>㈜코비젼 프로세스팀 과장</h3><time>2023.01 – 재직 중</time></div>
+      <div><p class="co-r">자사 그룹웨어 납품 프로젝트에서 전자결재 모듈 구축과 커스터마이징을 맡았습니다. 아래 6건 모두 전자결재 파트 PL이고, 6건 모두 오픈했습니다.</p>
+      <ul class="pj">
+        <li><time>2026.06 – 안정화 중</time><div><b>다인그룹(한국야금) 전사 EP(기업 포털) 구축</b><p>결재 문서 약 270만 건을 이관하고, 이관 문서함 첫 조회를 71초에서 1.5초로 줄였습니다. 2026년 11월 30일 오픈 뒤 안정화 요청을 처리하고 있습니다.</p></div></li>
+        <li><time>2025.12 – 2026.05</time><div><b>이화다이아몬드공업 그룹웨어 구축</b><p>결재 프로세스와 양식 체계를 설계하고, 기존 타이거컴퍼니 그룹웨어 문서를 이관했습니다.</p></div></li>
+        <li><time>2025.08 – 2025.10</time><div><b>SK하이닉스 전임직 시차출퇴근제 도입</b></div></li>
+        <li><time>2024.07 – 2025.07</time><div><b>SK하이닉스 NDTM 통합결재 구축</b></div></li>
+        <li><time>2024.04 – 2024.07</time><div><b>엔켐 차세대 그룹웨어 구축</b><p>기존 하이웍스 그룹웨어의 양식과 결재 문서를 이관했습니다.</p></div></li>
+        <li><time>2023.03 – 2024.03</time><div><b>포스코인터내셔널 그룹웨어 개편 구축</b><p>결재 프로세스와 양식 체계를 설계했습니다.</p></div></li>
+      </ul></div>
+    </div>
+    <div class="co dim" id="co-free"><div><h3>프리랜서</h3><time>2021.09 – 2022.01</time></div><p>현대중공업 특수선 작업표준체계 시스템 구축 (C#, .NET)</p></div>
+    <div class="co" id="co-hn"><div><h3>에이치엔이노밸리㈜</h3><time>2019.03 – 2021.09</time></div><p>현대중공업그룹 계열사 등 제조 업무 시스템 구축과 ERP 인터페이스 개발 (C#, .NET), 7건</p></div>
+    <div class="co" id="co-find"><div><h3>㈜파인드정보기술</h3><time>2012.03 – 2017.06</time></div><p>자동차 부품사 MES(생산관리시스템) 구축과 계측 프로그램 개발 (C#), 23건</p></div>
+    <p class="gap">비어 있는 기간(2017–2019, 2022)은 개인 사정으로 쉬었고, 2022년에 한국방송통신대학교 학위 과정을 마쳤습니다.</p>
+  </section>
+
+  <section class="w s" id="infra" aria-labelledby="infra-t">
+    <div class="s-h"><p class="k">인프라</p><div><h2 id="infra-t">전자결재 모듈을 맡고, DB 튜닝과 운영 배포까지 직접 했습니다</h2><p class="d">다인그룹 EP 구축(2026)의 운영 환경입니다. 번호는 사용자 요청이 지나가는 순서이고, 초록 테두리가 제가 맡은 전자결재 모듈입니다.</p></div></div>
+    <figure class="inf" aria-labelledby="inf-cap">
+      <div class="inf-row">
+        <div class="zone"><p class="zk">사용자</p><div class="nd dim"><b>① 브라우저</b><small>임직원 PC, 모바일 앱 (외부 접속은 Proxy 경유)</small></div></div>
+        <i class="ar" aria-hidden="true"></i>
+        <div class="zone"><p class="zk">운영 웹·WAS 서버, Linux</p>
+          <div class="zone-in">
+            <div class="nd"><b>② 웹서버 Apache</b><small>제가: 결재 엔진 외부 노출 차단, 첨부 주소 IP 제한 설정</small><small>설치: 인프라 담당</small></div>
+            <i class="ar" aria-hidden="true"></i>
+            <div class="nd core"><b>③ WAS Tomcat, 전자결재 모듈</b><small>WAR 10종이 함께 도는 Tomcat에서 전자결재 커스터마이징, 연동 양식, 결재 엔진 배포</small></div>
+          </div>
+        </div>
+        <i class="ar" aria-hidden="true"></i>
+        <div class="zone"><p class="zk">운영 DB 서버</p><div class="nd"><b>④ DB MariaDB</b><small>제가: 이관 적재, 쿼리 튜닝</small><small>설치: 인프라 담당</small></div></div>
+      </div>
+      <div class="inf-sub">
+        <p class="zk">WAS와 DB에 붙는 것</p>
+        <div class="nd"><b>통합검색</b><small>제가: 수집 뷰 10종, 증분 프로시저, 열람 권한</small><small>검색엔진 제품: 업체</small></div>
+        <div class="nd"><b>ERP, 기간계 연동</b><small>SAP RFC(JCo, SAP 원격 호출), SAP 클라우드 OData API, DB 직접 연결</small></div>
+        <div class="nd"><b>배포</b><small>Jenkins 빌드 → 운영 배포 스크립트 → WAS. 백업, 기동, 화면 확인, 되돌리기</small></div>
+      </div>
+      <figcaption id="inf-cap">"제가" 뒤에 제가 한 일을, "설치"나 "제품" 뒤에 다른 담당이 맡은 일을 적었습니다. 점선 상자는 사용자 기기, 회색 영역은 같은 서버나 같은 묶음입니다.</figcaption>
+    </figure>
+  </section>
+
+  <section class="w s" id="info" aria-labelledby="info-t">
+    <div class="s-h"><p class="k">기본 정보</p><h2 id="info-t">기본 정보</h2></div>
+    <dl class="facts">
+      <div><dt>주력 기술</dt><dd>Java, Spring, MyBatis, C#, .NET, Oracle, MariaDB</dd></div>
+      <div><dt>연동</dt><dd>SAP RFC(JCo), REST API, DB 직접 연동</dd></div>
+      <div><dt>WAS·미들웨어와 배포</dt><dd>Linux, Tomcat, Apache, Jenkins</dd></div>
+      <div><dt>자격</dt><dd>정보처리기사 (2021)<br>정보처리산업기사 (2011)</dd></div>
+      <div><dt>학력</dt><dd>한국방송통신대학교 컴퓨터과학과 졸업 (2022, 4년제)<br>한국폴리텍대학 항공캠퍼스 정보통신과 졸업 (2012, 2·3년제)</dd></div>
+      <div><dt>연락처</dt><dd><span class="mail">bsg0014 [at] naver.com<button type="button" data-u="bsg0014" data-d="naver.com" aria-label="bsg0014 메일 주소 복사">복사</button></span></dd></div>
+    </dl>
+  </section>
+</main>
+<footer class="w"><b>열람 시 유의 사항</b>채용 검토 목적으로 만든 페이지입니다. 무단으로 복제하거나 배포하지 말아 주세요.<br>© 2026 이민주. 무단 복제와 재사용을 금합니다.</footer>
+<p class="sr" id="copy-live" aria-live="polite"></p>
+<script>
+{
+  document.querySelectorAll('.mail button').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.u+'@'+b.dataset.d;const live=document.getElementById('copy-live');const no=()=>{b.textContent=t};try{navigator.clipboard.writeText(t).then(()=>{b.textContent='복사됨';live.textContent=t+' 메일 주소를 복사했습니다'},no)}catch(e){no()}setTimeout(()=>{b.textContent='복사'},1600)}));
+  const links=[...document.querySelectorAll('.nav a')];const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+  const mark=()=>{const y=innerHeight*.3;let on=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<=y)on=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)on=secs.length-1;links.forEach((a,i)=>i===on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
+  addEventListener('scroll',mark,{passive:true});addEventListener('resize',mark);mark();
+  const rec=document.getElementById('rec');const src=rec.querySelector('source').getAttribute('src');
+  if(location.protocol!=='file:')fetch(src,{method:'HEAD'}).then(r=>{if(r.ok&&(r.headers.get('content-type')||'').startsWith('video'))rec.hidden=false}).catch(()=>{});
+}
+</script>
+</body>
+</html>
