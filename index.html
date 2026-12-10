@@ -10,7 +10,7 @@
 <style>
 /* VOICE  work. 꾸밈 대신 실제 작업 화면과 기록
    IDEA   일한 흔적을 그대로 전시한다: 실제 양식 화면, 그 화면을 검사한 E2E 결과서, 월별 실행 기록
-   PICTURE 첫 화면 오른쪽의 실제 E2E 결과서 발췌
+   PICTURE 첫 화면 오른쪽의 실제 캡처(가림 처리)와 그 아래 결과서 발췌
    COLOUR 흰 바탕, 먹 #16181b, 초록 #0b7a4b 하나(내가 판단·확인한 것), 회색 면 #f3f4f5
    TYPE   Pretendard 하나. 14 / 17 / 22 / 32~48
    LAYOUT 노트북: 왼쪽 글 5 : 오른쪽 캡처 7. 휴대폰: 이름 → 제목 → 수치 → 캡처 */
@@ -51,6 +51,11 @@ img{max-width:100%;display:block}
 .contact .mail{color:var(--ink);font-size:17px}
 .mail button{margin-left:8px;font:inherit;font-size:14px;font-weight:600;padding:0 14px;min-height:40px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
 .mail button:hover{background:var(--ink);color:var(--bg)}
+.shot{border:1px solid var(--line);background:var(--plane);margin-bottom:16px}
+.shot img{width:100%;height:auto}
+.shot-bar{display:flex;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--sub)}
+.shot-bar i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.shot-bar span{margin-left:8px}
 .cap{margin-top:10px;font-size:14px;color:var(--sub)}
 .cap b{color:var(--ink);font-weight:600}
 .rep{margin-top:0;border-top:2px solid var(--ink)}
@@ -216,9 +221,14 @@ footer b{display:block;color:var(--ink)}
     <p class="contact">연락처 <span class="mail">bsg0014 [at] naver.com<button type="button" data-u="bsg0014" data-d="naver.com" aria-label="bsg0014 메일 주소 복사">복사</button></span></p>
   </div>
 
-  <figure aria-label="E2E 결과서 발췌">
+  <figure aria-labelledby="shot-cap">
+    <div class="shot">
+      <p class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><span>개발 서버 · 결재 양식 작성 창</span></p>
+      <img src="media/sap-form.webp" width="1550" height="1490" alt="SAP 주간 업무 보고서(생산팀) 결재 양식. 기준일을 넣고 조회하면 SAP에서 받은 주차별 입고수량이 칸에 채워지고 합계가 계산된다. 고객사 로고, 사람 이름, 부서, 날짜, 제품 구분은 회색 상자로 가렸다.">
+    </div>
+    <p class="cap" id="shot-cap"><b>실제 화면.</b> SAP 데이터를 불러오는 결재 양식을 E2E가 자동으로 연 장면입니다. 고객사 화면이라 식별 정보는 가렸습니다.</p>
     <div class="rep">
-      <p class="rep-h"><b>E2E 결과서 한 건 (개발 서버, 2026-12-10)</b><span>SAP 연동 결재 양식 · 소요 41초 · 5항목 중 4 통과</span></p>
+      <p class="rep-h"><b>같은 실행의 E2E 결과서</b><span>소요 41초 · 5항목 중 4 통과</span></p>
       <ol>
         <li><span class="k">TC-1</span><span>작성 창 구성 (항목·조회 버튼)</span><span class="v ok">통과</span></li>
         <li><span class="k">TC-2</span><span>SAP 원본 응답 받기</span><span class="v ok">통과</span></li>
@@ -385,7 +395,7 @@ footer b{display:block;color:var(--ink)}
     </dl>
   </section>
 </main>
-<footer class="w"><b>열람 시 유의 사항</b>채용 검토 목적으로 만든 페이지입니다. 무단으로 복제하거나 배포하지 말아 주세요.<br>© 2026 이민주. 무단 복제와 재사용을 금합니다.</footer>
+<footer class="w"><b>열람 시 유의 사항</b>채용 검토 목적으로 만든 페이지입니다. 고객사 화면은 식별 정보를 가렸습니다. 무단으로 복제하거나 배포하지 말아 주세요.<br>© 2026 이민주. 무단 복제와 재사용을 금합니다.</footer>
 <p class="sr" id="copy-live" aria-live="polite"></p>
 <script>
 {
