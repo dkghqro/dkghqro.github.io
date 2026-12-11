@@ -195,7 +195,7 @@ function resize() {
   back.width = cv.width; back.height = cv.height;
   stage.style.transformOrigin = pivX + 'px ' + pivY + 'px';
   tIdx = 1e9; applyTilt();
-  labelFont = '500 ' + (13 / S) + 'px ' + FONT_FAMILY;
+  labelFont = '500 ' + (14 / S) + 'px ' + FONT_FAMILY;
   bakeSprites();
   bakeBack();
   toBitmaps();
@@ -359,7 +359,7 @@ function bakeBack() {
   g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(baseX0, L.baseY, baseX1 - baseX0, baseH, 2); g.fill();
   g.fillStyle = edge; g.fillRect(baseX0 + 2, L.baseY + baseH - 1.1, baseX1 - baseX0 - 4, 1.1);
 
-  // labels (13px)
+  // labels (14px)
   g.font = labelFont; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillStyle = INK2;
   for (let k = 0; k < gates.length; k++) g.fillText(LABELS[k], gates[k].lx, gates[k].ly);
 
@@ -638,7 +638,7 @@ rmq.addEventListener('change', () => { RM = rmq.matches; if (RM) { tiltT = tilt 
 
 resize();
 if (document.fonts && document.fonts.load) {
-  document.fonts.load('500 13px "Pretendard Variable"', LABELS.join('')).then(() => { bakeGates(); bakeBack(); toBitmaps(); render(1); }, () => {});
+  document.fonts.load('500 14px "Pretendard Variable"', LABELS.join('')).then(() => { bakeGates(); bakeBack(); toBitmaps(); render(1); }, () => {});
 }
 // one quiet demonstration drop
 if (!RM) setTimeout(() => { if (!paused) drop(); }, 700);

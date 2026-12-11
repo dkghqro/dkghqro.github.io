@@ -62,7 +62,7 @@ async function mountObject(box, ctx, id, extra = '') {
 
 window.views = Object.assign(window.views || {}, {
 
-  // 홈: 제목 → 오브제 → 조용한 위젯 세 개
+  // 홈: 제목 → 오브제 → 조용한 위젯 세 개 (경력 표현은 재설계 중, 공개본과 같은 상태)
   async home(el, _, ctx) {
     const s = ctx.site, L = await ctx.load('logs'), T = await ctx.load('timeline'), lab = await ctx.load('lab');
     const o = lab.items.find(x => x.id === s.featured) || {};
@@ -163,7 +163,9 @@ window.views = Object.assign(window.views || {}, {
   // 게시판 > 업무일지: 목록 → 일지 한 장(주인공은 결과 숫자)
   async log(el, _, ctx) {
     const L = await ctx.load('logs'), P = await ctx.load('projects');
-    const items = numberize(ctx.visible(L.items), '업무일지', x => x.date + '.' + x.id);
+    const vis = ctx.visible(L.items);
+    // 목록 순서(위가 최근)대로 번호: 맨 위가 가장 큰 번호
+    const items = numberize(vis, '업무일지', x => x.date + '.' + String(999 - vis.indexOf(x)).padStart(3, '0'));
     const i = items.findIndex(x => x.id === ctx.sub), it = items[i];
     if (it) {
       const pj = P.items.find(p => p.id === it.project);

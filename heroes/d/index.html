@@ -38,6 +38,8 @@ h1{margin:12px 0 0;font-size:var(--f5);line-height:var(--lh-t);letter-spacing:-.
 .lb{position:absolute;left:0;top:0;font-size:14px;line-height:1.35;white-space:nowrap;color:var(--ink)}
 .lb i{display:block;font-style:normal;color:var(--ink2);font-variant-numeric:tabular-nums}
 .v .lb{text-align:right}
+/* 줄 간격이 두 줄 이름표보다 좁으면 연도·이름을 한 줄로 */
+.one .lb i{display:inline;margin-right:6px}
 .cap{position:absolute;left:0;top:0;margin:0;font-size:14px;line-height:1.4;color:var(--ink2);white-space:nowrap;transition:opacity .3s var(--ease)}
 .cap b{font-weight:500;color:var(--acc);font-variant-numeric:tabular-nums}
 .tip{position:absolute;left:0;top:0;z-index:3;margin:0;padding:6px 10px;font-size:14px;line-height:1.4;background:var(--ink);color:var(--bg);border-radius:4px;white-space:nowrap;opacity:0;transition:opacity .2s var(--ease);pointer-events:none}
@@ -206,6 +208,8 @@ h1{margin:12px 0 0;font-size:var(--f5);line-height:var(--lh-t);letter-spacing:-.
   const work = new Float32Array(1200); let wi = 0, wn = 0, probe = 0, probeSum = 0, ema = 0;
   const LINES = [[.2, .42], [.38, .72], [.52, .64], [.66, .7], [.8, .38]];
   const LIFT = 8;
+  // embed(직접 조작): 완전히 흩어진 상태(p<0.4)는 흰 조각이 바탕과 섞여 빈 화면처럼 보여서, 반쯤 모인 상태까지만 되돌린다
+  const P0 = EMBED && !DRIVE ? .45 : 0;
 
   function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   // 입자 번호마다 고정된 난수: 입자 수나 창 폭이 바뀌어도 같은 번호는 같은 비율 자리에 있음
@@ -221,8 +225,16 @@ h1{margin:12px 0 0;font-size:var(--f5);line-height:var(--lh-t);letter-spacing:-.
   }
 
   /* 연대표 배치: 넓은 화면은 가로(왼쪽 2012 → 오른쪽 2026), 좁은 화면은 세로(위 2012 → 아래 2026) */
+  let mctx = null;
+  function labTextW() {
+    mctx = mctx || document.createElement('canvas').getContext('2d');
+    mctx.font = '14px ' + getComputedStyle(tl).fontFamily;
+    return Math.max(...ITEMS.filter(Boolean).map(it => mctx.measureText(it.y + ' ' + it.name).width + 6));
+  }
   function layoutFor(w, h) {
-    const V = w < 900, n = ITEMS.filter(Boolean).length, S = ITEMS.length;
+    let one = false;
+    // embed: 가로 칸 하나가 이름표(약 86px)보다 좁으면 세로 연대표(가로로 두면 이름이 서로 겹침)
+    const V = EMBED ? w * .88 / ITEMS.length < 86 : w < 900, n = ITEMS.filter(Boolean).length, S = ITEMS.length;
     const m = w >= 1200 ? Math.max(40, w * .034) : w >= 768 ? 32 : 20;
     const textTop = EMBED ? h : textEl.getBoundingClientRect().top - stage.getBoundingClientRect().top;
     const count = baseCount(w, h);
@@ -233,9 +245,11 @@ h1{margin:12px 0 0;font-size:var(--f5);line-height:var(--lh-t);letter-spacing:-.
       ITEMS.forEach((it, i) => { if (it) anchors.push([x0 + slot * (i + .5), base]); });
       land = 0; maxLen = base - h * .1;
     } else {
-      const labelW = Math.min(150, w * .34), bx = m + labelW + 14;
       const y0 = EMBED ? h * .05 : Math.max(24, h * .04), y1 = (EMBED ? h * .95 : textTop - 24);
       slot = (y1 - y0) / S; sw = Math.min(slot * .6, 40);
+      // 14px 두 줄(약 38px)이 칸보다 크면 한 줄 이름표: 실제 글자 폭을 재서 막대 시작점을 정한다
+      one = slot < 40;
+      const labelW = one ? Math.min(w * .6, labTextW() + 4) : Math.min(150, w * .34), bx = m + labelW + 14;
       ITEMS.forEach((it, i) => { if (it) anchors.push([bx, y0 + slot * (i + .5)]); });
       land = Math.PI / 2; maxLen = w - bx - m - 8; lbl = labelW;
     }
@@ -246,7 +260,7 @@ h1{margin:12px 0 0;font-size:var(--f5);line-height:var(--lh-t);letter-spacing:-.
     const maxC = Math.max(...counts);
     const t = Math.max(.25, (maxLen - depth - 2) / maxC);
     const up = [Math.sin(land), -Math.cos(land)];
-    return { V, n, sw, depth, t, eh: Math.max(t, eh0), count: counts.reduce((a, b) => a + b, 0), chip: w < 600 ? .17 : EMBED ? .1 : .13, land, up, slot, m, lbl,
+    return { V, one, n, sw, depth, t, eh: Math.max(t, eh0), count: counts.reduce((a, b) => a + b, 0), chip: w < 600 ? .17 : EMBED ? .1 : .13, land, up, slot, m, lbl,
       piles: items.map((it, k) => ({ ax: anchors[k][0], ay: anchors[k][1], c: counts[k], green: !!it.green, migrate: !!it.migrate, it })) };
   }
 
@@ -313,7 +327,7 @@ h1{margin:12px 0 0;font-size:var(--f5);line-height:var(--lh-t);letter-spacing:-.
   const pileEnd = (pl, extra) => { const d = pl.c * L.t + L.depth + L.eh + (extra || 0); return [pl.ax + L.up[0] * d, pl.ay + L.up[1] * d]; };
   // 연도·이름 글자와 이관 캡션: 배치가 바뀔 때만 다시 놓음
   function buildLabels() {
-    tl.classList.toggle('v', L.V); tip.parentNode.classList.toggle('v', L.V);
+    tl.classList.toggle('v', L.V); tl.classList.toggle('one', !!L.one); tip.parentNode.classList.toggle('v', L.V);
     tl.querySelectorAll('.lb').forEach(e => e.remove());
     for (const pl of L.piles) {
       const e = document.createElement('span');
@@ -328,7 +342,8 @@ h1{margin:12px 0 0;font-size:var(--f5);line-height:var(--lh-t);letter-spacing:-.
     const d = L.piles.find(p => p.migrate), [ex, ey] = pileEnd(d);
     const cw = cap.offsetWidth;
     if (!L.V) cap.style.transform = `translate(${clamp(ex - cw / 2, L.m, W - L.m - cw)}px,${ey - 14}px) translateY(-100%)`; // 다인그룹 더미 위, 화면 안쪽으로
-    else cap.style.transform = `translate(${ex + 10}px,${ey}px) translateY(-50%)`;
+    else if (ex + 10 + cw <= W - 4) cap.style.transform = `translate(${ex + 10}px,${ey}px) translateY(-50%)`;
+    else cap.style.transform = `translate(${clamp(d.ax, 4, W - 4 - cw)}px,${d.ay + L.sw / 2 + 4}px)`; // 오른쪽에 자리가 없으면 마지막 더미 아래로
   }
   // 입자 줄이기: 앞에서 n개만 남기고 나머지는 0.6초 동안 사라지게(화면이 한 번에 바뀌지 않음)
   function reduceTo(n) {
@@ -476,13 +491,13 @@ h1{margin:12px 0 0;font-size:var(--f5);line-height:var(--lh-t);letter-spacing:-.
         const dx = e.clientX - drag.x, dy = drag.y - e.clientY;
         const d = drag.touch || Math.abs(dx) >= Math.abs(dy) ? dx : dy;
         if (!drag.moved && Math.abs(d) > 6) { drag.moved = true; cv.classList.add('drag'); }
-        if (drag.moved) { tween = null; pTarget = clamp(drag.p0 + d / (W * .6), 0, 1); }
+        if (drag.moved) { tween = null; pTarget = clamp(drag.p0 + d / (W * .6), P0, 1); }
       }, { passive: true });
       const end = e => {
         if (drag && !drag.moved) {
           const k = pDisp > .95 ? pileAt(e.clientX - cvL, e.clientY - cvT) : -1;
           if (k >= 0 && drag.touch) tapAligned(e.clientX, e.clientY);
-          else if (k < 0) goTo(pTarget < .5 ? 1 : 0);
+          else if (k < 0) goTo(pTarget < (1 + P0) / 2 ? 1 : P0);
         }
         drag = null; cv.classList.remove('drag');
       };
@@ -491,7 +506,7 @@ h1{margin:12px 0 0;font-size:var(--f5);line-height:var(--lh-t);letter-spacing:-.
       cv.addEventListener('wheel', e => {
         if (RM) return;
         const d = (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode === 1 ? 16 : 1);
-        const np = clamp(pTarget + d / 1400, 0, 1);
+        const np = clamp(pTarget + d / 1400, P0, 1);
         if (np === pTarget) return;                    // 끝에 닿으면 부모 페이지가 스크롤되게 둠
         e.preventDefault(); tween = null; pTarget = np; start();
       }, { passive: false });
@@ -526,7 +541,7 @@ h1{margin:12px 0 0;font-size:var(--f5);line-height:var(--lh-t);letter-spacing:-.
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); stop(); ready = false; });
     nextTask(boot2);
   }
-  let ext = null;
+  let ext = null, introDone = false;
   function boot2() {
     ext = gl.getExtension('KHR_parallel_shader_compile');
     const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -567,6 +582,8 @@ h1{margin:12px 0 0;font-size:var(--f5);line-height:var(--lh-t);letter-spacing:-.
   function boot4() {
     rebuild(); lastW = W; ready = true;
     if (RM) pDisp = pTarget = 1;
+    // embed: 흩어진 상태(p=0)는 바탕과 거의 같은 색이라 빈 화면으로 보인다. 처음 한 번은 스스로 정돈까지 보여 주고, 그다음은 끌기·휠로 되돌려 볼 수 있게
+    else if (EMBED && !DRIVE && !introDone) { introDone = true; pDisp = pTarget = P0; tween = { a: P0, b: 1, t0: time, dur: 2600 }; }
     still();
     cv.classList.add('ready');
     start();

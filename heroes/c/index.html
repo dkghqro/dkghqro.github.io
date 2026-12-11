@@ -52,7 +52,7 @@ h1,p{margin:0}
 .hero.intro .years span:not(.on){opacity:0}
 .needle,.tick,.dot{transition:opacity .3s}
 .readout b{font-weight:500}
-.readout .role{color:var(--ink2);margin-left:10px}
+.readout .role{color:var(--ink2);margin-left:10px;white-space:nowrap}
 .readout.ea .role{color:var(--acc)}
 .readout.off{opacity:0}
 
@@ -361,6 +361,8 @@ onmessage=e=>{const m=e.data;
       nR = Math.min((W - m * 2) / 2, avail / 2, 300); ncx = W / 2; ncy = topH + avail / 2 + 8;
     }
     const nd = Math.min(2, window.devicePixelRatio || 1);
+    // 크기 0(보관함·숨김)이나 원판이 그려지지 않을 만큼 작으면 건너뛴다: 음수·0 크기 OffscreenCanvas 범위 오류 방지
+    if (!(W >= 40 && H >= 40 && nR >= 24)) return 'skip';
     const same = haveGeo && Math.abs(nR - R) < 0.5 && Math.abs(ncx - cx) < 0.5 && Math.abs(ncy - cy) < 0.5 && nd === dpr;
     R = nR; cx = Math.round(ncx); cy = Math.round(ncy); dpr = nd; haveGeo = true; // 회전 층을 픽셀 격자에 맞춰 흐려지지 않게
     return same;
@@ -369,7 +371,8 @@ onmessage=e=>{const m=e.data;
   // 크기가 바뀔 때만: 새 그림을 주문하고, 받으면 한 번에 바꿔 끼운다(옛 그림은 그때까지 그대로)
   let pend = null;
   function layout(force) {
-    if (geometry() && !force) return;
+    const g = geometry();
+    if (g === 'skip' || (g && !force)) return;
     const nr0 = R * 0.16, nstep = (R * 0.93 - nr0) / TURNS;
     pend = { R, cx, cy, dpr, r0: nr0, step: nstep, wide, W, outH };
     const o = { R, r0: nr0, step: nstep, lw: nstep * 0.62, dpr, S: 2 * Math.round(R + PAD), UE: R * 0.3,
@@ -418,9 +421,10 @@ onmessage=e=>{const m=e.data;
     dot.style.cssText = `left:${nx + 0.5 - dotR}px;top:${cy - dotR}px;width:${dotR * 2}px;height:${dotR * 2}px`;
     // 연도 눈금: 링마다(좁으면 건너뛰며), 12시 반지름 왼쪽
     yearsEl.style.cssText = `left:${cx - 9}px;top:${cy}px`;
-    const every = Math.max(1, Math.ceil(17 / step));
+    // 간격이 고르게: 처음(2012)과 마지막(2026) 사이 14년을 나누어 떨어지는 간격(1·2·7·14년)만 쓴다
+    const every = [1, 2, 7, 14].find(n => n * step >= 17) || TURNS - 1;
     YL.forEach((sp, k) => {
-      const show = k === 0 || k === TURNS - 1 || (k % every === 0 && TURNS - 1 - k >= every);
+      const show = k % every === 0;
       sp.style.cssText = show ? `top:${-ringR(k) - 8}px` : 'display:none';
     });
     legend.style.cssText = `left:${cx - R}px;top:${cy + R + 14}px`;
@@ -690,7 +694,7 @@ onmessage=e=>{const m=e.data;
   window.addEventListener('message', e => {
     if (e.source !== window.parent || !e.data) return;
     if (e.data.type === 'pause') { held = true; setPaused(); }
-    else if (e.data.type === 'resume') { held = false; setPaused(); }
+    else if (e.data.type === 'resume') { held = false; onScreen = true; visible = !document.hidden; setPaused(); recheck(); }
   });
 
   // 크기 변화: 디바운스
@@ -698,6 +702,12 @@ onmessage=e=>{const m=e.data;
   // 첫 호출은 바로, 그다음은 디바운스. 글꼴이 바뀌어 글 높이가 달라져도 여기로 온다(document.fonts.ready 는 스타일 계산을 앞당겨서 쓰지 않음)
   const ro = new ResizeObserver(() => { if (!haveGeo) { layout(true); return; } clearTimeout(rzTimer); rzTimer = setTimeout(() => layout(false), 150); });
   ro.observe(hero); ro.observe(heroText);
+  // 보관함에서 꺼내 다시 붙였을 때: 크기가 바뀌었으면 다시 그리고, 첫 그림이 아직이면 다시 주문, 멈춘 움직임은 이어서
+  function recheck() {
+    if (!haveGeo || !built) layout(true); else layout(false);
+    needPaint = true; kick();
+  }
+  addEventListener('pageshow', recheck);
   rm.addEventListener && rm.addEventListener('change', () => { shown = T; needPaint = true; kick(); });
 
   // 첫 배치는 ResizeObserver 첫 호출에서 한다(레이아웃이 끝난 직후라 강제 레이아웃 없음)

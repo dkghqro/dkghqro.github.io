@@ -264,3 +264,44 @@ figcaption{font-size:var(--f-cap);color:var(--sub);margin-top:8px}
 .main>.lead{font-size:var(--f-cap);color:var(--sub);margin-top:6px;max-width:44em}
 /* 화면 전환 뒤 제목으로 옮긴 초점은 테두리 없이(읽기 프로그램용) */
 .main h1[tabindex="-1"]:focus{outline:none}
+
+/* ── 홈 경력 연대표: 위는 12년 전체(실제 비율), 아래는 전자결재 구간을 펼친 것 ── */
+.cr{max-width:1120px!important;margin:72px auto 0}
+.cr-yr{position:relative;height:20px;font-size:var(--f-cap);color:var(--mute)}
+.cr-yr span{position:absolute;top:0;transform:translateX(-50%)}
+.cr-yr span:first-child{transform:none}
+.cr-lane{position:relative;height:64px;margin-top:8px}
+.cr-b{position:absolute;top:0;bottom:0;padding:10px 10px 0;overflow:hidden;white-space:nowrap;background:var(--line);border-left:2px solid var(--bg)}
+.cr-b b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.cr-b span{display:block;font-size:var(--f-cap);color:var(--sub);overflow:hidden;text-overflow:ellipsis}
+.cr-b.apv{background:var(--ink);color:#fff}.cr-b.apv span{color:#cfcfca}
+.cr-b.rest{background:transparent;border:1px dashed var(--line2)}
+.cr-sum{display:flex;gap:24px;flex-wrap:wrap;font-size:var(--f-cap);color:var(--sub);margin-top:12px}
+.cr-sum i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--line)}
+.cr-sum i.apv{background:var(--ink)}.cr-sum i.rest{background:transparent;border:1px dashed var(--line2)}
+.cr-zoom{display:block;width:100%;height:40px;margin-top:8px}
+.cr-zoom path{fill:none;stroke:var(--line2);stroke-width:1;vector-effect:non-scaling-stroke}
+.cr-z{border-top:1px solid var(--ink);padding-top:8px}
+.cr-pj{position:relative;height:96px;margin-top:8px}
+.cr-pj li{position:absolute;top:0;bottom:0;padding-right:4px}
+.cr-pj li:nth-child(even){top:48px}
+.cr-pj a{display:block;height:44px;padding:6px 10px;background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--ink);overflow:hidden;white-space:nowrap;transition:border-color .15s}
+.cr-pj a:hover{border-color:var(--ink)}
+.cr-pj li:last-child a{border-top-color:var(--acc)}
+.cr-pj b{display:block;font-size:14px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+.cr-pj span{display:block;font-size:13px;color:var(--sub);line-height:1.3}
+.wg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:900px){
+  .cr{margin-top:48px}
+  .cr-b{padding:8px 6px 0}.cr-b b{font-size:14px}.cr-b span{display:none}
+  .cr-lane{height:44px}
+  .cr-yr span:nth-child(odd):not(:first-child){display:none}
+  .cr-zoom{height:24px}
+  .cr-z .cr-yr{display:none}
+  .cr-pj{height:auto;border-top:0}
+  .cr-pj li{position:static;padding:0;width:auto!important}
+  .cr-pj li:nth-child(even){top:auto}
+  .cr-pj a{height:auto;display:flex;justify-content:space-between;gap:12px;border:0;border-bottom:1px solid var(--line);border-left:3px solid var(--ink);background:transparent;padding:12px 10px}
+  .cr-pj li:last-child a{border-left-color:var(--acc);border-top:0}
+  .cr-pj b{font-size:15px}.cr-pj span{font-size:var(--f-cap);flex:none}
+}

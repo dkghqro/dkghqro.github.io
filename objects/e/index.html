@@ -12,7 +12,7 @@
   --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --ink-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.2 0 0 0 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
-  --lab:13;
+  --lab:14;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -174,12 +174,14 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--ink);font-fami
     };
     const cl = [0, 0, 0, 0], op = [0, 0, 0, 0];
     box(D / 2 + 6, cl); box(D / 2 + MAX + 24, op);
-    const ccx = (cl[0] + cl[1]) / 2, ccy = (cl[2] + cl[3]) / 2;
-    const hw = Math.max(ccx - op[0], op[1] - ccx), hh = Math.max(ccy - op[2], op[3] - ccy);
-    s = Math.min(vw * 0.47 / hw, vh * 0.46 / hh, 1.7);
+    // 가로 가운데는 닫힌 모습과 열린 서랍을 합친 폭의 가운데로(닫힌 모습 기준이면 좁은 무대에서 열린 서랍이 왼쪽 밖으로 나갔다)
+    const ux0 = Math.min(cl[0], op[0]), ux1 = Math.max(cl[1], op[1]);
+    const ccx = (ux0 + ux1) / 2, ccy = (cl[2] + cl[3]) / 2;
+    const hw = (ux1 - ux0) / 2, hh = Math.max(ccy - op[2], op[3] - ccy);
+    s = Math.min(vw * 0.39 / hw, vh * 0.46 / hh, 1.7);
     const ox = -ccx * s, oy = -ccy * s;
     sc.style.transform = 'translate(' + (vw / 2 + ox).toFixed(1) + 'px,' + (vh / 2 + oy).toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
-    document.documentElement.style.setProperty('--lab', (13 / s).toFixed(3));
+    document.documentElement.style.setProperty('--lab', (14 / s).toFixed(3));
     document.querySelector('.vp').style.perspective = Math.round(2400 * s) + 'px';
   }
 

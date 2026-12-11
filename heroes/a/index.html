@@ -14,7 +14,7 @@
   --bg:#f1f1ef; --ink:#151515; --ink2:#585854; --line:#d5d5d0; --line2:#bcbcb6;
   --acc:#0a6b45; --seal:#b8291f;
   --m:20px;
-  --f0:13px; --f1:14px; --f2:16px; --f5:clamp(34px,4.2vw,64px);
+  --f0:14px; --f1:14px; --f2:16px; --f5:clamp(34px,4.2vw,64px);
   --lh:1.6; --lh-t:1.22;
   --ease:cubic-bezier(.2,0,0,1); --spring:cubic-bezier(.3,1.35,.5,1);
   --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -154,6 +154,11 @@ h1{text-wrap:balance}
 .ui>.lab{position:absolute;left:0;top:0;font-size:var(--f0);line-height:1.35;color:var(--ink2);text-align:center;white-space:nowrap}
 .lab b{display:block;font-weight:500;color:var(--ink)}
 .lab em{display:block;font-style:normal;color:var(--acc);font-weight:500}
+.lab .s{display:block}
+/* 좁아서 이름표가 겹치면: 제품명 줄을 빼고 이름만, 그래도 겹치면 송신·수신 표지를 뺀다(선 색으로 구분) */
+.ui.short .lab .s{display:none}
+.ui.notx .lab.tx,.ui.notx .lab.rx{display:none}
+.ui.tight .lab em{display:none}
 .lab.mine b{color:var(--acc)}
 button.lab{pointer-events:auto;padding:4px 8px}
 .lab.tx{color:var(--ink2)}
@@ -228,7 +233,7 @@ const ROT=[-9,6,-3];
 /* 이름표 */
 const FACT={was:'전자결재 모듈 구축·운영',erp:'SAP RFC · REST API · DB 연동 양식 개발',db:'이관 문서 조회 개선'};
 const L={};
-for(const [k,h] of [['pc','<b>사용자 PC</b>브라우저'],['web','<b>웹서버</b>Apache'],['was','<b>WAS</b>Tomcat<em>결재 엔진</em>'],['db','<b>DB</b>MariaDB'],['erp','<b>기간계</b>ERP · SAP']]){
+for(const [k,h] of [['pc','<b>사용자 PC</b><span class="s">브라우저</span>'],['web','<b>웹서버</b><span class="s">Apache</span>'],['was','<b>WAS</b><span class="s">Tomcat</span><em>결재 엔진</em>'],['db','<b>DB</b><span class="s">MariaDB</span>'],['erp','<b>기간계</b><span class="s">ERP · SAP</span>']]){
   const e=document.createElement(FACT[k]?'button':'span');e.className='lab'+(k==='was'?' mine':'');e.innerHTML=h;if(FACT[k]){e.type='button';e.dataset.k=k}ui.appendChild(e);L[k]=e}
 const lab=(cls,txt)=>{const e=document.createElement('span');e.className='lab '+cls;e.textContent=txt;ui.appendChild(e);return e};
 L.tx=lab('tx','송신');L.rx=lab('rx','수신');
@@ -236,7 +241,9 @@ L.tx=lab('tx','송신');L.rx=lab('rx','수신');
 /* ── 배치(바닥 단위 u): [x, y, 가로, 세로, 높이] ── */
 const LAYOUT={
   h:{pc:[0,0,1.2,1.2,.16],web:[2.25,0,.92,.92,.95],was:[4.0,0,1.3,1.3,1.05],db:[4.0,2.2,.98,.98,.7],erp:[6.3,0,1.02,1.02,.9]},
-  v:{pc:[0,0,1.15,1.15,.16],web:[0,2.5,.92,.92,.85],was:[0,4.75,1.2,1.2,.95],db:[0,7.0,.95,.95,.62],erp:[2.15,4.75,.95,.95,.8]}
+  v:{pc:[0,0,1.15,1.15,.16],web:[0,2.5,.92,.92,.85],was:[0,4.75,1.2,1.2,.95],db:[0,7.0,.95,.95,.62],erp:[2.15,4.75,.95,.95,.8]},
+  /* 좁은 무대(공방 4:5·홈 1:1): 두 열로 접는다. 문서 판이 선 PC를 왼쪽 가운데에 두어 판이 세로 자리를 따로 먹지 않게. 이름표는 블록 아래 */
+  c:{pc:[0,2.9,1.15,1.15,.16],web:[2.5,0,.92,.92,.7],was:[2.5,2.9,1.1,1.1,.8],erp:[0,5.8,.95,.95,.65],db:[2.5,6.5,.95,.95,.55]}
 };
 const LINKS=[['pc','web'],['web','was'],['was','db'],['was','erp']];
 const G={vw:0,vh:0,mode:'h',u:100,cx:0,cy:0,RX:56,RZ:-22,pw:200,ph:216,m:20,dpr:1};
@@ -269,12 +276,12 @@ function geom(){
 }
 function bbox(){
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
-  const add=(x,y,z,pad)=>{proj(x,y,z,true);const X=PR[0]-G.cx,Y=PR[1]-G.cy;x0=Math.min(x0,X-(pad?(G.mode==='v'?96:40):0));x1=Math.max(x1,X+(pad?40:0));y0=Math.min(y0,Y);y1=Math.max(y1,Y+(pad||0))};
+  const add=(x,y,z,pad)=>{proj(x,y,z,true);const X=PR[0]-G.cx,Y=PR[1]-G.cy;x0=Math.min(x0,X-(pad?(G.mode==='v'?96:G.mode==='c'?24:40):0));x1=Math.max(x1,X+(pad?(G.mode==='c'?24:40):0));y0=Math.min(y0,Y);y1=Math.max(y1,Y+(pad||0))};
   for(const k of KEYS){const b=B[k];for(const sx of[-1,1])for(const sy of[-1,1]){add(b.hx+sx*b.w/2,b.hy+sy*b.d/2,0,50);add(b.hx+sx*b.w/2,b.hy+sy*b.d/2,b.h+30,0)}}
   const pc=B.pc;for(const a of[-1,1])for(const c of[-1,1]){panelVec(a*G.pw/2,c*G.ph/2);add(pc.hx-pc.w/2+G.pcl[0]+PP[0],pc.hy-pc.d/2+G.pcl[1]+PP[1],G.pcl[2]+PP[2]+10,0)}
   return[x0,x1,y0,y1];
 }
-function sizePanel(){if(G.mode==='v'){G.pw=Math.round(clamp(G.u*1.85,150,200));G.ph=Math.round(G.pw*1.18)}else{G.pw=Math.round(clamp(G.u*1.6,190,250));G.ph=Math.round(G.pw*1.12)}}
+function sizePanel(){if(G.mode==='c'){G.pw=Math.round(clamp(G.u*1.7,140,190));G.ph=Math.round(G.pw*1.1)}else if(G.mode==='v'){G.pw=Math.round(clamp(G.u*1.85,150,200));G.ph=Math.round(G.pw*1.18)}else{G.pw=Math.round(clamp(G.u*1.6,190,250));G.ph=Math.round(G.pw*1.12)}}
 /* 면 배치(블록 안 좌표, 정적) */
 function buildFaces(){
   for(const k of KEYS){
@@ -289,7 +296,7 @@ function buildFaces(){
     const sw=w*1.9,sd=d*1.9;b.shd.style.width=sw+'px';b.shd.style.height=sd+'px';b.sw=sw;b.sd=sd;
     if(b.zone){const zw=w+G.u*.7,zd=d+G.u*.7;b.zone.style.width=zw+'px';b.zone.style.height=zd+'px';T(b.zone,`translate3d(${r2(b.hx-zw/2)}px,${r2(b.hy-zd/2)}px,.5px)`)}
   }
-  panel.classList.toggle('narrow',G.mode==='v');ui.classList.toggle('v',G.mode==='v');
+  panel.classList.toggle('narrow',G.mode!=='h');ui.classList.toggle('v',G.mode==='v');
   panel.style.setProperty('--pw',G.pw+'px');panel.style.setProperty('--ph',G.ph+'px');
   panel.style.transform=`translate3d(${r2(G.pcl[0])}px,${r2(G.pcl[1])}px,${r2(G.pcl[2])}px) rotateZ(${-G.RZ}deg) rotateX(${-G.RX}deg)`;
   /* 기안 버튼·결재란 위치(판 기준) */
@@ -304,16 +311,19 @@ function resizeCanvas(){
 }
 function layout(){
   const vw=innerWidth,vh=hero.clientHeight;
-  G.vw=vw;G.vh=vh;G.mode=vw<768?'v':'h';G.m=copy.offsetLeft||20;
+  if(vw<40||vh<40)return false; /* 보관함·숨김 등 크기 0: 건너뜀 */
+  G.vw=vw;G.vh=vh;G.m=copy.offsetLeft||20;
+  /* embed는 무대 비율로 고른다: 가로로 넓으면 한 줄, 좁거나 세로면 두 줄로 접음 */
+  G.mode=EMBED?(vw>=560&&vw/vh>=1.3?'h':'c'):(vw<768?'v':'h');
   const copyTop=EMBED?vh:copy.offsetTop;
-  G.RX=G.mode==='v'?42:56;G.RZ=G.mode==='v'?-12:-22;
+  G.RX=G.mode==='h'?56:G.mode==='c'?48:42;G.RZ=G.mode==='h'?-22:G.mode==='c'?-10:-12;
   let ax0,ax1,ay0,ay1;
   if(EMBED){ax0=24;ax1=vw-24;ay0=24;ay1=vh-24}
   else if(vw>=1024){ax0=vw*.36;ax1=vw-G.m*.6;ay0=G.m*.6;ay1=vh-G.m*.6}
   else{ax0=G.m*.5;ax1=vw-G.m*.5;ay0=vw<768?12:36;ay1=copyTop-(vw<768?12:28)}
   const AW=ax1-ax0,AH=ay1-ay0;
   rx=G.RX;ry=0;rz=G.RZ;setRot();
-  G.u=G.mode==='v'?60:110;let bb;
+  G.u=G.mode==='h'?110:60;let bb;
   for(let i=0;i<6;i++){sizePanel();G.cx=0;G.cy=0;geom();bb=bbox();G.u=Math.min(G.u*Math.min(AW/(bb[1]-bb[0]),AH/(bb[3]-bb[2])),150)}
   sizePanel();G.cx=0;G.cy=0;geom();bb=bbox();
   G.cx=ax0+AW/2-(bb[0]+bb[1])/2;G.cy=ay0+AH/2-(bb[2]+bb[3])/2;
@@ -323,6 +333,29 @@ function layout(){
   for(const k of KEYS){const b=B[k];b.x=b.hx;b.y=b.hy;b.vx=b.vy=b.z=b.vz=0}
   resizeCanvas();initCables();G.dirty=true;cabAwake=true;
   obj._t=null;for(const k of KEYS){B[k].el._t=null;B[k].shd._t=null}
+  return true;
+}
+/* 이름표 겹침 검사: 쉬는 자세에서 이름표 상자끼리 겹치면 줄이고, 그래도 겹치면 송신·수신 표지를 뺀다 */
+function labOverlap(){
+  const es=Object.values(L).filter(e=>e.offsetParent!==null),r=es.map(e=>[e._x,e._y,e._x+e._w,e._y+e._h]);
+  for(const a of r)if(a[0]<2||a[2]>G.vw-2||a[1]<2||a[3]>G.vh-2)return true;
+  for(let i=0;i<r.length;i++)for(let j=i+1;j<r.length;j++){const a=r[i],b=r[j];if(a[0]<b[2]+2&&b[0]<a[2]+2&&a[1]<b[3]+2&&b[1]<a[3]+2)return true}
+  if(G.mode==='h')return false; /* 넓은 무대는 블록 간격이 넉넉해 이름표끼리만 본다 */
+  /* 좁은 무대: 다른 블록 그림 위에 얹히는지도 본다(블록 8개 꼭짓점의 화면 상자) */
+  for(const k of KEYS){const b=B[k];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    for(const sx of[-1,1])for(const sy of[-1,1])for(const z of[0,b.h]){proj(b.x+sx*b.w/2,b.y+sy*b.d/2,z);x0=Math.min(x0,PR[0]);x1=Math.max(x1,PR[0]);y0=Math.min(y0,PR[1]);y1=Math.max(y1,PR[1])}
+    for(let i=0;i<es.length;i++){if(es[i]===L[k])continue;const a=r[i];if(a[0]<x1&&x0<a[2]&&a[1]<y1&&y0<a[3])return true}}
+  /* 문서 판(화면을 향해 선 판)의 네 모서리 */
+  {const pc=B.pc;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const a of[-1,1])for(const c of[-1,1]){panelVec(a*G.pw/2,c*G.ph/2);proj(pc.x-pc.w/2+G.pcl[0]+PP[0],pc.y-pc.d/2+G.pcl[1]+PP[1],pc.z+G.pcl[2]+PP[2]);x0=Math.min(x0,PR[0]);x1=Math.max(x1,PR[0]);y0=Math.min(y0,PR[1]);y1=Math.max(y1,PR[1])}
+   for(let i=0;i<es.length;i++){if(es[i]===L.pc)continue;const a=r[i];if(a[0]<x1&&x0<a[2]&&a[1]<y1&&y0<a[3])return true}}
+  return false;
+}
+function measureLabs(){for(const e of Object.values(L)){e._w=e.offsetWidth;e._h=e.offsetHeight}}
+function fitLabels(){
+  ui.classList.remove('short','notx','tight');measureLabs();render();
+  if(labOverlap()){ui.classList.add('short');measureLabs();render()}
+  if(labOverlap()){ui.classList.add('notx');measureLabs();render()}
+  if(labOverlap()){ui.classList.add('tight');measureLabs();render()}
 }
 
 /* ── 케이블: verlet. 블록 가운데(높이 절반)를 잇고, 처지며 따라온다 ── */
@@ -529,7 +562,9 @@ let raf=0,last=0,onScreen=true,paused=false;
 function kick(){if(!raf&&!RM&&onScreen&&!paused&&!document.hidden){last=0;stage.classList.add('live');raf=requestAnimationFrame(frame)}}
 function stop(){if(raf){cancelAnimationFrame(raf);raf=0}}
 function setPaused(p){paused=p;stage.classList.toggle('paused',p||!onScreen||document.hidden);p||!onScreen||document.hidden?stop():kick()}
-addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object')return;if(d.type==='pause')setPaused(true);else if(d.type==='resume')setPaused(false)});
+/* 부모가 다시 보여 줄 때(보관함에서 꺼냄 포함): 화면 안으로 보고, 크기가 바뀌었으면 다시 배치 */
+function relayout(){if(layout()){fitLabels()}else return;kick()}
+addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object')return;if(d.type==='pause')setPaused(true);else if(d.type==='resume'){onScreen=true;if(innerWidth!==G.vw||hero.clientHeight!==G.vh||!started)relayout();setPaused(false)}});
 document.addEventListener('visibilitychange',()=>setPaused(paused));
 new IntersectionObserver(es=>{onScreen=es[0].isIntersecting;setPaused(paused)}).observe(hero);
 function frame(ms){
@@ -591,14 +626,15 @@ function pose(){
   for(const k of KEYS){
     const e=L[k],b=B[k],side=G.mode==='v'&&k!=='erp';
     if(side)proj(b.x-b.w/2,b.y+b.d/2,0);else proj(b.x+(k==='was'&&G.mode==='h'?-b.w/2:0),b.y+b.d/2,0);
-    const x=Math.round(side?PR[0]-e._w-8:PR[0]-e._w*(k==='was'&&G.mode==='h'?.85:.5)),y=Math.round(side?PR[1]-e._h*.9:PR[1]+8);
+    const x=Math.round(side?PR[0]-e._w-8:PR[0]-e._w*(k==='was'&&G.mode==='h'?.7:.5)),y=Math.round(side?PR[1]-e._h*.9:PR[1]+8);
     e._x=x;e._y=y;T(e,`translate3d(${x}px,${y}px,0)`);
   }
   const c=CAB[3];
-  if(c.len[NP-1]){const m=(NP/2|0)*2;T(L.tx,`translate3d(${Math.round(c.s[m]-L.tx._w/2)}px,${Math.round(c.s[m+1]-L.tx._h-8)}px,0)`);T(L.rx,`translate3d(${Math.round(c.s[m]-L.rx._w/2)}px,${Math.round(c.s[m+1]+8)}px,0)`)}
+  if(c.len[NP-1]){const m=(NP/2|0)*2;L.tx._x=Math.round(c.s[m]-L.tx._w/2);L.tx._y=Math.round(c.s[m+1]-L.tx._h-8);L.rx._x=Math.round(c.s[m]-L.rx._w/2);L.rx._y=Math.round(c.s[m+1]+8);
+    T(L.tx,`translate3d(${L.tx._x}px,${L.tx._y}px,0)`);T(L.rx,`translate3d(${L.rx._x}px,${L.rx._y}px,0)`)}
   placeFact();
 }
-function render(){pose();for(const c of CAB)projCable(c);drawCables();drawTrips();for(const k of KEYS){const b=B[k];T(b.el,`translate3d(${r2(b.x-b.w/2)}px,${r2(b.y-b.d/2)}px,0)`);T(b.shd,`translate3d(${r2(b.x-b.sw/2+b.w*.12)}px,${r2(b.y-b.sd/2+b.d*.18)}px,0)`)}}
+function render(){rx=G.RX+tilt.x;ry=tilt.y;rz=G.RZ;setRot();for(const c of CAB)projCable(c);pose();drawCables();drawTrips();for(const k of KEYS){const b=B[k];T(b.el,`translate3d(${r2(b.x-b.w/2)}px,${r2(b.y-b.d/2)}px,0)`);T(b.shd,`translate3d(${r2(b.x-b.sw/2+b.w*.12)}px,${r2(b.y-b.sd/2+b.d*.18)}px,0)`)}}
 
 /* ── 도장: 캔버스에 한 번만 그림(필터 없음) ── */
 let baked=false;
@@ -624,13 +660,16 @@ function bakeSeals(){
 const idle=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:3000}):setTimeout(f,60));
 
 /* ── 시작 ── */
-let rzq=0;addEventListener('resize',()=>{if(!rzq)rzq=requestAnimationFrame(()=>{rzq=0;layout();render();kick()})},{passive:true});
-requestAnimationFrame(()=>setTimeout(()=>{
-  layout();render();stage.classList.add('in');
+let rzq=0,started=false;addEventListener('resize',()=>{if(!rzq)rzq=requestAnimationFrame(()=>{rzq=0;if(!started)return boot();relayout()})},{passive:true});
+addEventListener('load',()=>{if(started){layout();fitLabels()}});
+function boot(){
+  if(started||!layout())return;started=true;
+  fitLabels();stage.classList.add('in');
   if(RM){bakeSeals();panel.classList.add('typed','done');seals.forEach(s=>s.classList.add('on'));nodes.forEach(n=>n.classList.add('on'));B.db.el.classList.add('saved');phase='done';setBtn()}
   else{setTimeout(write,350);idle(bakeSeals)}
-  if(document.fonts)document.fonts.ready.then(()=>{layout();render()});
-},0));
+  if(document.fonts)document.fonts.ready.then(()=>{if(layout())fitLabels()});
+}
+requestAnimationFrame(()=>setTimeout(boot,0));
 })();
 </script>
 </body>

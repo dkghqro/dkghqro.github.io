@@ -10,7 +10,7 @@
 <style>
 :root{
   --bg:#f1f1ef; --ink:#151515; --ink2:#585854; --acc:#0a6b45;
-  --m:20px; --f1:13px; --f2:16px; --f5:clamp(32px,4.2vw,64px);
+  --m:20px; --f1:14px; --f2:16px; --f5:clamp(32px,4.2vw,64px);
   --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
 }
 @media (min-width:768px){:root{--m:32px}}
@@ -122,13 +122,7 @@ h1{font-size:var(--f5);line-height:1.22;letter-spacing:-.03em;font-weight:400;ma
   const Q = 11;
   function mk(w, h){ const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   function buildSprites(){
-    const sr = R * 1.05;
-    let c = mk(Math.ceil(sr * 2 * DPR) + 2, Math.ceil(sr * 2 * 0.22 * DPR) + 2), g = c.getContext('2d');
-    g.scale(DPR, DPR); g.translate(c.width / DPR / 2, c.height / DPR / 2); g.scale(1, 0.22);
-    const gr = g.createRadialGradient(0,0,0,0,0,sr);
-    gr.addColorStop(0, 'rgba(21,21,21,0.16)'); gr.addColorStop(1, 'rgba(21,21,21,0)');
-    g.fillStyle = gr; g.beginPath(); g.arc(0,0,sr,0,Math.PI*2); g.fill();
-    shadowSpr = c; shadowW = c.width / DPR; shadowH = c.height / DPR;
+    let c, g;
     // 문서 카드: 종이 + 글줄 두 개 + 위쪽 띠(초록, 반려면 먹색)
     for (let k = 0; k < 2; k++){
       c = mk(Math.ceil((CW + 2) * DPR), Math.ceil((CH + 2) * DPR)); g = c.getContext('2d');
@@ -146,12 +140,9 @@ h1{font-size:var(--f5);line-height:1.22;letter-spacing:-.03em;font-weight:400;ma
     let c = discCache.get(key); if (c) return c;
     const size = Math.ceil((R * 2 + 4) * DPR); c = mk(size, size); const g = c.getContext('2d'), h = size / DPR / 2;
     g.scale(DPR, DPR); g.translate(h, h);
-    const sx = -1 + 2 * qx / (Q - 1), sy = -1 + 2 * qy / (Q - 1);
-    const gr = g.createRadialGradient(-R*0.38 - sx*R*0.18, -R*0.42 - sy*R*0.18, R*0.05, 0, 0, R);
-    if (dark){ gr.addColorStop(0, '#4a4a47'); gr.addColorStop(0.55, '#1f1f1e'); gr.addColorStop(1, '#0e0e0e'); }
-    else { gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, '#f0f0ed'); gr.addColorStop(1, '#d6d6d1'); }
-    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, Math.PI*2); g.fill();
-    g.lineWidth = 1; g.strokeStyle = dark ? 'rgba(0,0,0,.6)' : 'rgba(21,21,21,.10)'; g.stroke();
+    // 평면: 그라데이션·광택 없이 종이(흰 면 + 먹 테두리)와 먹(완료)만
+    g.fillStyle = dark ? '#151515' : '#fbfbfa'; g.beginPath(); g.arc(0, 0, R - 0.5, 0, Math.PI*2); g.fill();
+    g.lineWidth = 1; g.strokeStyle = dark ? '#151515' : 'rgba(21,21,21,.42)'; g.stroke();
     discCss = size / DPR; discCache.set(key, c); return c;
   }
   const qz = v => Math.round(((v < -1 ? -1 : v > 1 ? 1 : v) + 1) / 2 * (Q - 1));
@@ -391,12 +382,7 @@ h1{font-size:var(--f5);line-height:1.22;letter-spacing:-.03em;font-weight:400;ma
   function drawStatic(){
     sortOrder();
     cS.setTransform(DPR,0,0,DPR,0,0); cS.clearRect(0,0,W,HH);
-    for (let o = 0; o < nOrder; o++){
-      const i = ORDER[o], b = B[i], r = PR[i], lift = b.lift;
-      const sy = PY[i] + r*0.95 + 10 + lift*10, f = (r*(1.05 + lift*0.25)) / (R*1.05), w = shadowW * f, h = shadowH * f;
-      cS.globalAlpha = Math.max(0, (0.16 - lift*0.06) / 0.16);
-      cS.drawImage(shadowSpr, PX[i] + smx*-4 - w/2, sy - h/2, w, h);
-    }
+    // 그림자 없음(평면 원칙)
     cS.globalAlpha = 1;
     cL.setTransform(DPR,0,0,DPR,0,0); cL.clearRect(0,0,W,HH);
     cL.lineCap = 'round'; cL.lineJoin = 'round'; cL.lineWidth = 1.25; cL.strokeStyle = LINE;
@@ -407,7 +393,7 @@ h1{font-size:var(--f5);line-height:1.22;letter-spacing:-.03em;font-weight:400;ma
     }
     cL.globalAlpha = 1;
     cD.setTransform(DPR,0,0,DPR,0,0); cD.clearRect(0,0,W,HH);
-    const light = discSprite(false, qz(smx), qz(smy)), dark = discSprite(true, qz(smx), qz(smy));
+    const light = discSprite(false, 0, 0), dark = discSprite(true, 0, 0);
     for (let o = 0; o < nOrder; o++){
       const i = ORDER[o], b = B[i], sc = PR[i] / R, lift = b.lift, p = b.press;
       const rr = R * sc * (1 + lift*0.06), yy = PY[i] - lift*6 + p*3, sz = discCss * rr / R;
