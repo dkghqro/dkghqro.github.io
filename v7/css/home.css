@@ -138,3 +138,104 @@
 .hm .prj button[aria-pressed=true] .bar{background:var(--dk-acc)}
 .hm .det .spec{display:grid;grid-template-columns:max-content 1fr;gap:2px 16px;margin-top:6px;line-height:1.7}
 .hm .det .spec dt{color:var(--dk-sub)}
+/* 경력 규모 세 칸 (레퍼런스: liquidlx 「By the numbers」, 성과가 아니라 규모만) */
+.hm .facts{padding-top:0;padding-bottom:48px}
+.hm .facts dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.hm .facts dl>div{padding:20px 24px 0 0}
+.hm .facts dl>div+div{padding-left:24px;border-left:1px solid var(--line)}
+.hm .facts dt{color:var(--sub)}
+.hm .facts dd{font-weight:700;margin:2px 0 0}
+.hm .facts p{color:var(--sub);margin-top:2px}
+@media (max-width:700px){.hm .facts dl{grid-template-columns:1fr}.hm .facts dl>div,.hm .facts dl>div+div{padding:16px 0;border-left:0;border-bottom:1px solid var(--line)}}
+
+/* ── 홈 경력 간트(2026-12-11 시안 G 반영). 원본 drafts/layouts/home3/G.html. 이름 충돌을 막으려고 .hm .gt 안에 가둔다 ── */
+@keyframes gtfd{from{opacity:0;transform:translateY(6px)}}
+.hm .gt{--pad:var(--m);--bg:#f1f1ef;
+&{border-top:1px solid var(--line2);padding:20px var(--pad) 0}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.head b{font-weight:600}.head span{color:var(--sub)}
+.tools{display:flex;gap:6px 18px;flex-wrap:wrap}
+.tools button{font:inherit;background:none;border:0;color:var(--sub);cursor:pointer;min-height:36px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line2)}
+.chart{display:grid;grid-template-columns:clamp(140px,26vw,360px) minmax(0,1fr);border-top:1px solid var(--ink)}
+.names{position:relative;z-index:2;background:var(--bg)}
+.scroll{overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
+.track{position:relative;min-width:100%;overflow:hidden}
+.row{height:40px;display:flex;align-items:center;border-bottom:1px solid var(--line);position:relative}
+.names .row{padding-right:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:40px}
+.names .co{font-weight:600;cursor:pointer}
+.names .co .tw{display:inline-block;width:18px;color:var(--sub);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.names .co[aria-expanded=true] .tw{transform:rotate(90deg)}
+.names .co small{font-size:15px;font-weight:400;color:var(--sub);margin-left:8px}
+.names .pj{padding-left:18px;color:var(--sub);cursor:pointer}
+.names .pj.on{color:var(--ink);font-weight:600}
+.grp{overflow:hidden;transition:height .5s cubic-bezier(.2,.7,.2,1)}
+/* 시간 축 */
+.years{height:34px;position:relative;border-bottom:1px solid var(--line2)}
+.names .yh{height:34px;border-bottom:1px solid var(--line2)}
+.years span{position:absolute;top:6px;padding-left:6px;color:var(--sub);font-variant-numeric:tabular-nums}
+.grid{position:absolute;top:0;bottom:0;width:1px;background:var(--line);pointer-events:none;z-index:0}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);pointer-events:none}
+.now i{position:absolute;bottom:8px;right:8px;font-style:normal;color:var(--acc);font-weight:600;white-space:nowrap}
+.gap{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(0deg,transparent 0 0);background:#e9e8e4;pointer-events:none}
+.gap i{position:absolute;bottom:8px;left:8px;font-style:normal;color:var(--sub);white-space:nowrap}
+/* 막대 */
+.bar{z-index:1;position:absolute;height:18px;top:11px;border-radius:2px;cursor:pointer;transform-origin:left center;transition:transform .7s cubic-bezier(.2,.7,.2,1),background-color .25s,outline-color .25s;outline:2px solid transparent;outline-offset:2px;border:0;padding:0}
+.bar.co{height:26px;top:7px;background:#b9b9b3}
+.bar.co.apv{background:var(--acc)}
+.bar.pj{background:#8c8c86}.bar.pj.apv{background:#3d8f6b}.bar.pj.cur{background:var(--acc)}
+.bar:hover,.bar:focus-visible{outline-color:var(--ink)}
+.bar.on{outline-color:var(--ink);background:var(--ink)}
+.bar.open-end{border-radius:2px 0 0 2px}
+.bar.open-end::after{content:"";position:absolute;right:-10px;top:0;bottom:0;width:10px;background:inherit;opacity:.35}
+.pre .bar{transform:scaleX(0)}
+/* 프리랜서는 짧은 기간이라 흐리게(사용자 지시 12-11) */
+.names .dim{opacity:.4}.track .dim .bar{opacity:.35}.names .dim:hover,.names .dim.on,.track .dim .bar:hover,.track .dim .bar.on{opacity:1}
+.track .row.hov,.names .row.hov{background:#e7e6e2}
+/* 설명표 */
+.card{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,5vw,72px);padding:26px 0 32px;border-bottom:1px solid var(--line2);min-height:220px}
+.card .t{font-weight:600}.card .p{color:var(--sub);margin-top:2px}
+.card dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 20px}
+.card dt{color:var(--sub)}
+.card .ai{margin-top:18px;padding-top:14px;border-top:1px solid var(--ink)}
+.card .ai>b{display:block}
+.card .ai ol{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
+.card .ai li{border-top:2px solid var(--line2);padding-top:6px}
+.card .ai li.me{border-color:var(--acc)}
+.card .ai li em{display:block;font-style:normal;color:var(--sub)}.card .ai li.me em{color:var(--acc);font-weight:600}
+.fade{animation:gtfd .45s cubic-bezier(.2,.7,.2,1)}
+@media (max-width:900px){.card{grid-template-columns:1fr}.card .ai ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.bar,.grp,.names .co .tw{transition:none}.pre .bar{transform:none}.fade{animation:none}}
+/* ── 다듬기(2026-12-11): 구조는 그대로, 여백·색·움직임만. 조작하지 않아도 회사·기간·프로젝트가 보인다 ── */
+&{padding-top:36px}
+.head{margin-bottom:22px}
+.chart{border-top:1px solid var(--line2)}
+.row{height:36px;border-bottom:0}
+.names .row{line-height:36px}
+.names .co,.track .row[data-c]{border-top:1px solid var(--line)}
+.names .yh,.years{height:34px;border-bottom:0}
+.years span{top:6px}
+.bar{outline:0;border-radius:3px;transition:transform .8s cubic-bezier(.2,.7,.2,1),background-color .3s,opacity .35s}
+.bar.co{height:22px;top:7px;background:#c9c8c2;color:#151515;text-align:left;font:inherit;line-height:22px;padding:0 10px;white-space:nowrap;overflow:hidden}
+.bar.co.apv{background:var(--acc);color:#fff}
+.bar.co.on{background:#c9c8c2}.bar.co.apv.on{background:var(--acc)}
+.bar.pj{height:8px;top:14px;border-radius:4px;background:#a3a29c}
+.bar.pj.apv{background:#5fa583}.bar.pj.cur{background:var(--acc)}
+.bar.pj:hover,.bar.pj:focus-visible{background:var(--ink)}
+.bar.pj.on{background:var(--ink)}
+.bar.open-end,.bar.pj.open-end{border-radius:5px 0 0 5px}.bar.co.open-end{border-radius:3px 0 0 3px}
+.names .pj{transition:color .25s}
+.names .pj.on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin:0 8px 2px -14px}
+.track .row.hov,.names .row.hov{background:#eae9e5}
+.now{width:1px}
+.focusing .bar.pj{opacity:.22}.focusing .bar.pj.lit{opacity:1}
+.card{padding:24px 0 32px;border-top:1px solid var(--line2);border-bottom:0;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.bar{transition:none}}
+/* 좁은 화면: 이름을 막대 위 한 줄로 올려 잘리지 않게 하고, 전체 기간을 가로 넘김 없이 한 화면에 */
+@media (max-width:700px){
+.chart{grid-template-columns:1fr;position:relative}
+.names{position:absolute;left:0;top:0;width:100%;background:transparent}
+.row{height:48px}.names .row{line-height:30px;padding-right:0}
+.bar.co{top:30px;height:12px;line-height:12px;padding:0;color:transparent}.bar.pj{top:32px}
+.track .row.hov,.names .row.hov{background:transparent}
+}
+}

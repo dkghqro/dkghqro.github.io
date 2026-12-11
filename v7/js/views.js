@@ -83,7 +83,7 @@ window.views = Object.assign(window.views || {}, {
           <div class="cnt">${[['todo', '미결'], ['doing', '진행'], ['done', '완료']].map(([k, t]) => `<a href="#/apv/${k}"><b>${ctx.counts[k] || 0}</b><span>${t}</span></a>`).join('')}</div></div>
         <div class="mini"><h2>최근 업무일지 <a href="#/bbs/log">전체</a></h2>
           ${logs.map(x => `<a href="#/bbs/log/${e(x.id)}"><span class="t">${e(x.title)}</span><small>${e(x.result)}</small></a>`).join('')}</div>
-        <div><h2>일정 <a href="#/cal/career">${e(T.from)} – ${e(T.to)}</a></h2>
+        <div><h2>일정 <a href="#/me/time">${e(T.from)} – ${e(T.to)}</a></h2>
           <div class="span">${T.eras.filter(x => x.k !== 'rest').map(x => `<i class="${x.k === 'apv' ? 'g' : ''}" style="left:${pos(x.s)}%;width:${Math.max(.8, pos(x.e) - pos(x.s))}%" title="${e(x.t)}"></i>`).join('')}</div>
           <div class="yrs">${yrs.map(y => `<span>${y}</span>`).join('')}</div>
           <p class="cap" style="margin-top:12px">${e(T.title)}</p></div>
@@ -218,7 +218,7 @@ window.views = Object.assign(window.views || {}, {
         <div class="tl-marks" style="height:${d.marks.length * 28}px">${marks}</div>
       </div></div>
       <div class="legend"><span><i></i>${e(d.kinds.mfg)}</span><span><i style="background:var(--ink)"></i>${e(d.kinds.apv)}</span><span><i style="background:transparent;border:1px dashed var(--line2)"></i>${e(d.kinds.rest)}</span></div>
-      <p class="cap" style="margin-top:8px">휴대폰에서는 연대표를 옆으로 밀어 볼 수 있습니다. 프로젝트 이름을 누르면 결재함 문서로 갑니다.</p>`;
+      <p class="cap" style="margin-top:8px">휴대폰에서는 연대표를 옆으로 밀어 볼 수 있습니다. 프로젝트 이름을 누르면 그 프로젝트 설명으로 갑니다.</p>`;
   },
 
   // 일정 > E2E 실행: 월별 횟수
