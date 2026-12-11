@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>배포 마블 런</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+html,body{margin:0;height:100%;background:#f1f1ef;overflow:hidden}
+#s{position:fixed;inset:0;will-change:transform;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+#s canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+</style>
+</head>
+<body>
+<div id="s" tabindex="0" role="img" aria-label="레일 조각. 누르면 구슬이 빌드, 시험, 운영 반영 관문을 지나 받침에 초록 점으로 쌓입니다."><canvas id="b"></canvas><canvas id="c"></canvas></div>
+<script>
+(() => {
+'use strict';
+const stage = document.getElementById('s');
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const BG = '#f1f1ef', INK = '#151515', INK2 = '#585854', GREEN = '#0a6b45';
+const FONT_FAMILY = '"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+const LABELS = ['빌드', '시험', '운영 반영'];
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+let RM = rmq.matches;
+
+/* ---------- constants (world units) ---------- */
+const DT = 1 / 240;
+const MAXB = 8, MAXD = 12, POOL_D = MAXD + 4;
+const BR = 10.5;       // ball radius
+const RT = 3.4;        // rail half thickness
+const CT = 2.2;        // column half thickness
+const DR = 3.6;        // dot radius
+const G = 4300;        // gravity (rolling factor folded in)
+const TILT_MAX = 3 * Math.PI / 180;
+const FLASH_T = 0.9;
+
+/* ---------- state ---------- */
+let vw = 0, vh = 0, dpr = 1, S = 1, ox = 0, oy = 0, pivX = 0, pivY = 0;
+let portrait = false, layoutKey = '';
+let tilt = 0, tiltT = 0;
+let acc = 0, last = 0, raf = 0, paused = false;
+let pending = 0;
+const back = document.getElementById('b');
+const bctx = back.getContext('2d');
+const ballSpr = document.createElement('canvas');
+const shSpr = document.createElement('canvas');
+const dotSpr = document.createElement('canvas');
+const pipeSpr = document.createElement('canvas');
+const frontLayer = document.createElement('canvas');   // pipe + ring fronts, baked once
+const dotLayer = document.createElement('canvas');     // resting dots, redrawn only when they change
+const DL = { x0: 0, y0: 0, w: 1, h: 1 };
+let dotsDirty = true, drawn = false, liveLast = true;
+// GPU-resident copies of the baked sprites (canvas until the bitmap is ready)
+const IMG = { ball: ballSpr, sh: shSpr, dot: dotSpr, pipe: pipeSpr };
+let bmGen = 0;
+function toBitmaps() {
+  const gen = ++bmGen;
+  IMG.ball = ballSpr; IMG.sh = shSpr; IMG.dot = dotSpr; IMG.pipe = pipeSpr;
+  for (let i = 0; i < gates.length; i++) { const q = gates[i]; q.iInk = q.sInk; q.iGB = q.sGB; q.iGF = q.sGF; q.iPulse = q.sPulse; }
+  if (typeof createImageBitmap !== 'function') return;
+  const put = (src, set) => createImageBitmap(src).then((bm) => { if (gen === bmGen) set(bm); else bm.close(); }, () => {});
+  put(ballSpr, (b) => { IMG.ball = b; }); put(shSpr, (b) => { IMG.sh = b; });
+  put(dotSpr, (b) => { IMG.dot = b; }); put(pipeSpr, (b) => { IMG.pipe = b; });
+  for (let i = 0; i < gates.length; i++) {
+    const q = gates[i];
+    put(q.sInk, (b) => { q.iInk = b; }); put(q.sGB, (b) => { q.iGB = b; });
+    put(q.sGF, (b) => { q.iGF = b; }); put(q.sPulse, (b) => { q.iPulse = b; });
+  }
+}
+
+// segments: stride 8 → ax, ay, dx, dy, invLen2, rad, fric, basin
+let SEG = new Float64Array(8 * 16), NSEG = 0;
+const rails = [];      // {ax,ay,bx,by}
+const gates = [];      // {rx,ry,cx,cy,ux,uy,dir,flash,back,front,halo,lx,ly}
+const L = { xL: 0, xR: 0, top: 0, spawnX: 0, spawnY: 0, pipeX: 0, pipeY: 0, pipeW: 0, pipeH: 0,
+  bx0: 0, by0: 0, bx1: 0, by1: 0, lipX: 0, lipY: 0, baseY: 0, colTop: 0, slot0: 0, slotGap: 0,
+  minX: 0, minY: 0, maxX: 0, maxY: 0, floorK: 0 };
+// rotation strings precomputed in 0.01° steps (no per-frame allocation)
+const TSTR = [];
+for (let i = -320; i <= 320; i++) TSTR.push('rotate(' + (i / 100) + 'deg)');
+let tIdx = 1e9;
+let pipePath = null, pipeMouth = null, labelFont = '';
+
+const balls = [];
+for (let i = 0; i < MAXB; i++) balls.push({ on: false, x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, gi: 0, basin: false, still: 0, tb: 0, age: 0 });
+const dots = [];
+for (let i = 0; i < POOL_D; i++) dots.push({ s: 0, a: 0, fade: false, m: 1, mx: 0, my: 0 });
+let nd = 0;
+
+/* ---------- perf probe (?perf) ---------- */
+const PERF = /[?&]perf/.test(location.search);
+const perfBuf = PERF ? new Float64Array(20000) : null, perfIv = PERF ? new Float64Array(20000) : null;
+let perfN = 0;
+if (PERF) window.__perf = {
+  get: () => Array.prototype.slice.call(perfBuf, 0, perfN), iv: () => Array.prototype.slice.call(perfIv, 0, perfN), reset: () => { perfN = 0; },
+  state: () => ({ active: balls.filter(b => b.on).length, dots: nd, running: !!raf, pos: balls.filter(b => b.on).map(b => [Math.round(b.x), Math.round(b.y), b.gi]) })
+};
+
+/* ---------- layout ---------- */
+function addSeg(ax, ay, bx, by, rad, fric, basin) {
+  if ((NSEG + 1) * 8 > SEG.length) { const n = new Float64Array(SEG.length * 2); n.set(SEG); SEG = n; }
+  const o = NSEG * 8, dx = bx - ax, dy = by - ay;
+  SEG[o] = ax; SEG[o + 1] = ay; SEG[o + 2] = dx; SEG[o + 3] = dy; SEG[o + 4] = 1 / (dx * dx + dy * dy);
+  SEG[o + 5] = rad; SEG[o + 6] = fric; SEG[o + 7] = basin ? 1 : 0;
+  NSEG++;
+}
+
+function build() {
+  const P = portrait
+    ? { xL: 24, xR: 300, n: 5, slope: 9.5, pitch: 40, top: 96, gap: 31, gates: [0, 2, 4], spawnOff: 34, basinIn: 22, slotGap: 13 }
+    : { xL: 230, xR: 770, n: 3, slope: 8.5, pitch: 48, top: 120, gap: 34, gates: [0, 1, 2], spawnOff: 46, basinIn: 64, slotGap: 15 };
+  NSEG = 0; rails.length = 0; gates.length = 0;
+  L.xL = P.xL; L.xR = P.xR; L.top = P.top;
+  const tn = Math.tan(P.slope * Math.PI / 180);
+  let y = P.top;
+  for (let i = 0; i < P.n; i++) {
+    const dir = i % 2 === 0 ? 1 : -1;
+    const ax = dir > 0 ? P.xL + CT : P.xR - CT;
+    const bx = dir > 0 ? P.xR - CT - P.gap : P.xL + CT + P.gap;
+    const by = y + Math.abs(bx - ax) * tn;
+    rails.push({ ax, ay: y, bx, by });
+    addSeg(ax, y, bx, by, RT, 0.32, false);
+    y = by + P.pitch;
+  }
+  // basin: attached to right column, gently descending to the left, ends in a lip
+  const btn = Math.tan(4.6 * Math.PI / 180);
+  L.bx0 = P.xR - CT; L.by0 = y;
+  L.bx1 = P.xL + P.basinIn; L.by1 = y + (L.bx0 - L.bx1) * btn;
+  L.lipX = L.bx1 - 5; L.lipY = L.by1 - 15;
+  L.floorK = btn;
+  rails.push({ ax: L.bx0, ay: L.by0, bx: L.bx1, by: L.by1 });
+  addSeg(L.bx0, L.by0, L.bx1, L.by1, RT, 1.1, true);
+  addSeg(L.bx1, L.by1, L.lipX, L.lipY, RT, 1.5, true);
+  L.slot0 = L.bx1 + BR + 6; L.slotGap = P.slotGap;
+  // columns
+  L.spawnX = P.xL + P.spawnOff;
+  const railYAtSpawn = P.top + (L.spawnX - P.xL - CT) * tn;
+  L.pipeW = 2 * (BR + 3.2);
+  L.pipeH = 44;
+  L.pipeX = L.spawnX - L.pipeW / 2;
+  L.pipeY = railYAtSpawn - RT - 2 * BR - 14 - L.pipeH;
+  L.spawnY = L.pipeY + L.pipeH - BR - 3;
+  L.colTop = L.pipeY + 8;
+  L.baseY = L.by1 + 24;
+  addSeg(P.xL, L.colTop, P.xL, L.baseY, CT, 0, false);
+  addSeg(P.xR, L.colTop, P.xR, L.baseY, CT, 0, false);
+  // gates
+  for (let k = 0; k < 3; k++) {
+    const r = rails[P.gates[k]];
+    const f = 0.56;
+    const rx = r.ax + (r.bx - r.ax) * f, ry = r.ay + (r.by - r.ay) * f;
+    const len = Math.hypot(r.bx - r.ax, r.by - r.ay);
+    const ux = (r.bx - r.ax) / len, uy = (r.by - r.ay) / len;
+    let nx = uy, ny = -ux; if (ny > 0) { nx = -nx; ny = -ny; }
+    const cx = rx + nx * (RT + BR), cy = ry + ny * (RT + BR);
+    const R = BR + 6, rot = Math.atan2(uy, ux);
+    const back = new Path2D(); back.ellipse(0, 0, R * 0.36, R, rot, Math.PI / 2, Math.PI * 1.5);
+    const front = new Path2D(); front.ellipse(0, 0, R * 0.36, R, rot, -Math.PI / 2, Math.PI / 2);
+    const halo = new Path2D(); halo.ellipse(0, 0, R * 0.36, R, rot, 0, Math.PI * 2);
+    gates.push({ rx, ry, cx, cy, ux, uy, R, dir: ux > 0 ? 1 : -1, flash: 0, back, front, halo, lx: rx, ly: ry + RT + 13,
+      sInk: document.createElement('canvas'), sGB: document.createElement('canvas'), sGF: document.createElement('canvas'),
+      sPulse: document.createElement('canvas'), iInk: null, iGB: null, iGF: null, iPulse: null, M: R + 6, fx0: 0, fy0: 0, fw: 0, fh: 0 });
+  }
+  // pipe
+  pipePath = new Path2D();
+  pipePath.roundRect(L.pipeX, L.pipeY, L.pipeW, L.pipeH, [3, 3, 2, 2]);
+  pipeMouth = new Path2D();
+  pipeMouth.ellipse(L.spawnX, L.pipeY + L.pipeH, L.pipeW / 2 - 1.6, 2, 0, 0, Math.PI * 2);
+  // bounds (labels included)
+  L.minX = P.xL - 34; L.maxX = P.xR + 34;
+  L.minY = L.pipeY - 6; L.maxY = L.baseY + 10;
+}
+
+function resize() {
+  vw = Math.max(1, window.innerWidth); vh = Math.max(1, window.innerHeight);
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  const p = vw / vh < 0.85;
+  if (p !== portrait || !layoutKey) {
+    portrait = p; layoutKey = p ? 'p' : 'l';
+    // orientation changed: settle any balls in flight immediately
+    for (let i = 0; i < MAXB; i++) if (balls[i].on) { balls[i].on = false; pushDot(0, 0, true); }
+    build();
+  }
+  const bw = L.maxX - L.minX, bh = L.maxY - L.minY;
+  S = Math.min(vw * (portrait ? 0.9 : 0.8) / bw, vh * 0.8 / bh, portrait ? 1.7 : 1.45);
+  ox = (vw - bw * S) / 2 - L.minX * S;
+  oy = (vh - bh * S) / 2 - L.minY * S;
+  pivX = ox + (L.minX + bw / 2) * S; pivY = oy + (L.minY + bh / 2) * S;
+  cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+  back.width = cv.width; back.height = cv.height;
+  stage.style.transformOrigin = pivX + 'px ' + pivY + 'px';
+  tIdx = 1e9; applyTilt();
+  labelFont = '500 ' + (13 / S) + 'px ' + FONT_FAMILY;
+  bakeSprites();
+  bakeBack();
+  toBitmaps();
+  render(1);
+}
+
+/* ---------- baking (once per resize / font load) ---------- */
+function bakeSprites() {
+  // metal ball, highlight baked
+  const r = BR * S * dpr, size = Math.ceil(r * 2 + 2), c = size / 2;
+  ballSpr.width = ballSpr.height = size;
+  let g = ballSpr.getContext('2d');
+  g.clearRect(0, 0, size, size);
+  g.save();
+  g.beginPath(); g.arc(c, c, r, 0, Math.PI * 2); g.clip();
+  let gr = g.createLinearGradient(0, c - r, 0, c + r);
+  gr.addColorStop(0, '#fdfdfc'); gr.addColorStop(0.35, '#e4e5e4'); gr.addColorStop(0.55, '#b9bbbc'); gr.addColorStop(1, '#8e9193');
+  g.fillStyle = gr; g.fillRect(0, 0, size, size);
+  // curved horizon: ground reflection
+  gr = g.createLinearGradient(0, c + r * 0.02, 0, c + r);
+  gr.addColorStop(0, '#2b2e31'); gr.addColorStop(0.28, '#5b5f62'); gr.addColorStop(0.75, '#a9abab'); gr.addColorStop(1, '#d8d9d6');
+  g.fillStyle = gr;
+  g.beginPath(); g.ellipse(c, c + r * 0.62, r * 1.25, r * 0.6, 0, 0, Math.PI * 2); g.fill();
+  // volume falloff
+  gr = g.createRadialGradient(c - r * 0.3, c - r * 0.35, r * 0.2, c, c, r * 1.02);
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.7, 'rgba(20,22,24,0.06)'); gr.addColorStop(1, 'rgba(20,22,24,0.42)');
+  g.fillStyle = gr; g.fillRect(0, 0, size, size);
+  // window reflection + specular
+  g.fillStyle = 'rgba(255,255,255,0.55)';
+  g.beginPath(); g.ellipse(c - r * 0.3, c - r * 0.46, r * 0.36, r * 0.17, -0.5, 0, Math.PI * 2); g.fill();
+  gr = g.createRadialGradient(c - r * 0.36, c - r * 0.5, 0, c - r * 0.36, c - r * 0.5, r * 0.3);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, size, size);
+  // faint green bounce from the run's accent, bottom right
+  g.fillStyle = 'rgba(255,255,255,0.35)';
+  g.beginPath(); g.ellipse(c + r * 0.42, c + r * 0.6, r * 0.22, r * 0.08, -0.6, 0, Math.PI * 2); g.fill();
+  g.restore();
+  g.lineWidth = Math.max(0.75, 0.6 * dpr); g.strokeStyle = 'rgba(21,21,21,0.28)';
+  g.beginPath(); g.arc(c, c, r - g.lineWidth / 2, 0, Math.PI * 2); g.stroke();
+
+  // soft cast shadow
+  const sr = BR * 1.5 * S * dpr, ss = Math.ceil(sr * 2 + 2), sc = ss / 2;
+  shSpr.width = shSpr.height = ss;
+  g = shSpr.getContext('2d');
+  gr = g.createRadialGradient(sc, sc, 0, sc, sc, sr);
+  gr.addColorStop(0, 'rgba(30,30,24,0.26)'); gr.addColorStop(0.55, 'rgba(30,30,24,0.12)'); gr.addColorStop(1, 'rgba(30,30,24,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, ss, ss);
+
+  // pipe: white tube with baked cylinder shading
+  {
+    const k = S * dpr, pw = Math.ceil((L.pipeW + 2) * k), ph = Math.ceil((L.pipeH + 4) * k);
+    pipeSpr.width = pw; pipeSpr.height = ph;
+    const p = pipeSpr.getContext('2d');
+    p.setTransform(pw / (L.pipeW + 2), 0, 0, ph / (L.pipeH + 4), -(L.pipeX - 1) * pw / (L.pipeW + 2), -(L.pipeY - 1) * ph / (L.pipeH + 4));
+    const lg = p.createLinearGradient(L.pipeX, 0, L.pipeX + L.pipeW, 0);
+    lg.addColorStop(0, '#e9e9e5'); lg.addColorStop(0.28, '#ffffff'); lg.addColorStop(0.62, '#fbfbfa'); lg.addColorStop(1, '#dededa');
+    p.fillStyle = lg; p.fill(pipePath);
+    p.fillStyle = 'rgba(21,21,21,0.16)'; p.fill(pipeMouth);
+    p.lineWidth = 0.7 / S; p.strokeStyle = 'rgba(21,21,21,0.08)'; p.stroke(pipePath);
+  }
+  bakeGates();
+  // green dot
+  const dr = DR * S * dpr, ds = Math.ceil(dr * 2 + 2), dc = ds / 2;
+  dotSpr.width = dotSpr.height = ds;
+  g = dotSpr.getContext('2d');
+  g.fillStyle = GREEN; g.beginPath(); g.arc(dc, dc, dr, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.22)'; g.beginPath(); g.arc(dc - dr * 0.3, dc - dr * 0.35, dr * 0.35, 0, Math.PI * 2); g.fill();
+}
+
+function spriteCtx(c, x0, y0, w, h) {
+  const k = S * dpr;
+  c.width = Math.max(1, Math.ceil(w * k)); c.height = Math.max(1, Math.ceil(h * k));
+  const g = c.getContext('2d');
+  g.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
+  g.lineCap = 'round';
+  return g;
+}
+function bakeGates() {
+  for (let i = 0; i < gates.length; i++) {
+    const q = gates[i], M = q.M;
+    let g = spriteCtx(q.sInk, q.cx - M, q.cy - M, 2 * M, 2 * M);
+    g.translate(q.cx, q.cy); g.lineWidth = 1.25 / S; g.strokeStyle = 'rgba(21,21,21,0.62)'; g.stroke(q.front);
+    g = spriteCtx(q.sGB, q.cx - M, q.cy - M, 2 * M, 2 * M);
+    g.translate(q.cx, q.cy); g.lineWidth = 1.7 / S; g.strokeStyle = GREEN; g.stroke(q.back);
+    g = spriteCtx(q.sPulse, q.cx - M, q.cy - M, 2 * M, 2 * M);
+    g.translate(q.cx, q.cy); g.lineWidth = 1 / S; g.strokeStyle = GREEN; g.stroke(q.halo);
+    // front glow + label in one sprite
+    g = bctx; g.font = labelFont;
+    const tw = g.measureText(LABELS[i]).width;
+    const hw = Math.max(M, tw / 2 + 4 / S);
+    q.fx0 = q.cx - hw; q.fy0 = q.cy - M; q.fw = hw * 2; q.fh = (q.ly + 20 / S) - q.fy0;
+    q.fx0 = Math.min(q.fx0, q.lx - hw); q.fw = Math.max(q.cx, q.lx) + hw - q.fx0;
+    g = spriteCtx(q.sGF, q.fx0, q.fy0, q.fw, q.fh);
+    g.save(); g.translate(q.cx, q.cy);
+    g.strokeStyle = GREEN; g.globalAlpha = 0.13; g.lineWidth = 6 / S; g.stroke(q.halo);
+    g.globalAlpha = 1; g.lineWidth = 1.7 / S; g.stroke(q.front);
+    g.restore();
+    g.font = labelFont; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillStyle = GREEN;
+    g.fillText(LABELS[i], q.lx, q.ly);
+  }
+}
+
+function strokeStructure(g, w) {
+  for (let i = 0; i < rails.length; i++) {
+    const r = rails[i]; g.moveTo(r.ax, r.ay); g.lineTo(r.bx, r.by);
+  }
+  g.moveTo(L.bx1, L.by1); g.lineTo(L.lipX, L.lipY);
+}
+
+function bakeBack() {
+  const g = bctx;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, back.width, back.height);
+  g.setTransform(dpr * S, 0, 0, dpr * S, dpr * ox, dpr * oy);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const baseX0 = L.xL - 26, baseX1 = L.xR + 26, baseH = 9;
+
+  // 1. shadows (only here, once)
+  g.save();
+  g.shadowColor = 'rgba(40,40,30,0.17)';
+  g.shadowBlur = 16 * dpr * S / 1.3;
+  g.shadowOffsetX = 5 * dpr * S; g.shadowOffsetY = 11 * dpr * S;
+  g.strokeStyle = '#ffffff'; g.fillStyle = '#ffffff';
+  g.lineWidth = RT * 2; g.beginPath(); strokeStructure(g); g.stroke();
+  g.lineWidth = CT * 2; g.beginPath();
+  g.moveTo(L.xL, L.colTop); g.lineTo(L.xL, L.baseY); g.moveTo(L.xR, L.colTop); g.lineTo(L.xR, L.baseY); g.stroke();
+  g.fill(pipePath);
+  g.beginPath(); g.roundRect(baseX0, L.baseY, baseX1 - baseX0, baseH, 2); g.fill();
+  g.restore();
+  // contact shadow under the plinth
+  g.save();
+  g.shadowColor = 'rgba(40,40,30,0.22)'; g.shadowBlur = 5 * dpr * S; g.shadowOffsetY = 2 * dpr * S;
+  g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(baseX0, L.baseY, baseX1 - baseX0, baseH, 2); g.fill();
+  g.restore();
+
+  // ring back arcs (behind rails)
+  g.lineWidth = 1.25 / S; g.strokeStyle = 'rgba(21,21,21,0.55)';
+  for (let k = 0; k < gates.length; k++) {
+    const q = gates[k]; g.save(); g.translate(q.cx, q.cy); g.stroke(q.back); g.restore();
+  }
+
+  // 2. bodies: lower edge tone, then white face
+  const edge = '#dcdcd7';
+  g.strokeStyle = edge;
+  g.lineWidth = CT * 2; g.beginPath();
+  g.moveTo(L.xL + 0.6, L.colTop); g.lineTo(L.xL + 0.6, L.baseY); g.moveTo(L.xR + 0.6, L.colTop); g.lineTo(L.xR + 0.6, L.baseY); g.stroke();
+  g.strokeStyle = '#ffffff'; g.lineWidth = CT * 2 - 0.6; g.beginPath();
+  g.moveTo(L.xL - 0.2, L.colTop); g.lineTo(L.xL - 0.2, L.baseY); g.moveTo(L.xR - 0.2, L.colTop); g.lineTo(L.xR - 0.2, L.baseY); g.stroke();
+  // pipe bracket
+  g.lineWidth = 1.6; g.strokeStyle = '#ffffff';
+  g.beginPath(); g.moveTo(L.xL, L.pipeY + 12); g.lineTo(L.pipeX + 1, L.pipeY + 12); g.stroke();
+
+  g.save(); g.translate(0, 0.9);
+  g.strokeStyle = edge; g.lineWidth = RT * 2; g.beginPath(); strokeStructure(g); g.stroke();
+  g.restore();
+  g.save(); g.translate(0, -0.35);
+  g.strokeStyle = '#ffffff'; g.lineWidth = RT * 2 - 0.5; g.beginPath(); strokeStructure(g); g.stroke();
+  g.restore();
+
+  // plinth
+  g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(baseX0, L.baseY, baseX1 - baseX0, baseH, 2); g.fill();
+  g.fillStyle = edge; g.fillRect(baseX0 + 2, L.baseY + baseH - 1.1, baseX1 - baseX0 - 4, 1.1);
+
+  // labels (13px)
+  g.font = labelFont; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillStyle = INK2;
+  for (let k = 0; k < gates.length; k++) g.fillText(LABELS[k], gates[k].lx, gates[k].ly);
+
+  // front layer
+  const f = spriteCtx(frontLayer, L.minX, L.minY, L.maxX - L.minX, L.maxY - L.minY);
+  f.drawImage(pipeSpr, L.pipeX - 1, L.pipeY - 1, L.pipeW + 2, L.pipeH + 4);
+  for (let k = 0; k < gates.length; k++) {
+    const q = gates[k]; f.drawImage(q.sInk, q.cx - q.M, q.cy - q.M, 2 * q.M, 2 * q.M);
+  }
+  // dot layer bounds
+  DL.x0 = L.lipX - 8; const x1 = slotX(MAXD + 1) + 8;
+  DL.y0 = floorY(x1) - 2 * DR - 4; DL.w = x1 - DL.x0; DL.h = floorY(DL.x0) + 4 - DL.y0;
+  spriteCtx(dotLayer, DL.x0, DL.y0, DL.w, DL.h);
+  dotsDirty = true; drawn = false;
+}
+
+/* ---------- physics ---------- */
+function spawn() {
+  for (let i = 0; i < MAXB; i++) {
+    const b = balls[i];
+    if (!b.on) {
+      b.on = true; b.x = b.px = L.spawnX; b.y = b.py = L.spawnY; b.vx = 0; b.vy = 0;
+      b.gi = 0; b.basin = false; b.still = 0; b.tb = 0; b.age = 0;
+      return true;
+    }
+  }
+  return false;
+}
+
+function pipeClear() {
+  for (let i = 0; i < MAXB; i++) {
+    const b = balls[i];
+    if (b.on && b.y < L.pipeY + L.pipeH + BR * 2.2 && Math.abs(b.x - L.spawnX) < BR * 3) return false;
+  }
+  return true;
+}
+
+function slotX(s) { return L.slot0 + s * L.slotGap; }
+function floorY(x) { return L.by1 - (x - L.bx1) * L.floorK - RT; }
+
+function pushDot(x, y, instant) {
+  dotsDirty = true;
+  if (nd >= POOL_D) nd = POOL_D - 1;          // hard cap: drop the oldest silently
+  const d = dots[nd];
+  for (let i = nd; i > 0; i--) dots[i] = dots[i - 1];
+  dots[0] = d;
+  nd++;
+  d.s = 0; d.fade = false;
+  if (instant) { d.a = 1; d.m = 1; } else { d.a = 1; d.m = 0; d.mx = x; d.my = y; }
+  // oldest beyond the limit fade out
+  for (let i = MAXD; i < nd; i++) dots[i].fade = true;
+  if (instant) {
+    for (let i = 0; i < nd; i++) dots[i].s = i;
+    nd = Math.min(nd, MAXD);
+  }
+}
+
+function step() {
+  // tilt eases toward target (inside the fixed step → deterministic)
+  tilt += (tiltT - tilt) * 0.028;
+  const gx = G * Math.sin(tilt), gy = G * Math.cos(tilt);
+
+  if (pending > 0 && pipeClear() && spawn()) pending--;
+
+  for (let k = 0; k < gates.length; k++) if (gates[k].flash > 0) { const f = gates[k].flash - DT / FLASH_T; gates[k].flash = f > 0 ? f : 0; }
+
+  for (let i = 0; i < nd; i++) {
+    const d = dots[i];
+    if (d.s !== i || d.fade || d.m < 1) dotsDirty = true;
+    d.s += (i - d.s) * 0.045;
+    if (Math.abs(i - d.s) < 0.002) d.s = i;
+    if (d.m < 1) { d.m += DT / 0.55; if (d.m > 1) d.m = 1; }
+    if (d.fade) {
+      d.a -= DT / 0.6;
+      if (d.a <= 0) { d.a = 0; nd = i; break; }   // fading dots are always the tail
+    }
+  }
+
+  for (let i = 0; i < MAXB; i++) {
+    const b = balls[i];
+    if (!b.on) continue;
+    b.px = b.x; b.py = b.y; b.age += DT;
+    b.vx += gx * DT; b.vy += gy * DT;
+    b.vx *= 0.9994; b.vy *= 0.9994;
+    b.x += b.vx * DT; b.y += b.vy * DT;
+    let inBasin = false;
+    for (let s = 0; s < NSEG; s++) {
+      const o = s * 8;
+      const ax = SEG[o], ay = SEG[o + 1], dx = SEG[o + 2], dy = SEG[o + 3];
+      let t = ((b.x - ax) * dx + (b.y - ay) * dy) * SEG[o + 4];
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const qx = b.x - (ax + dx * t), qy = b.y - (ay + dy * t);
+      const rr = BR + SEG[o + 5], d2 = qx * qx + qy * qy;
+      if (d2 >= rr * rr || d2 < 1e-9) continue;
+      const d = Math.sqrt(d2), nx = qx / d, ny = qy / d;
+      b.x += nx * (rr - d); b.y += ny * (rr - d);
+      const vn = b.vx * nx + b.vy * ny;
+      if (vn < 0) {
+        const e = vn < -60 ? 0.28 : 0;
+        b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny;
+      }
+      const fr = SEG[o + 6];
+      if (fr > 0) {
+        const vt = b.vx * -ny + b.vy * nx, k = fr * DT;
+        b.vx -= vt * -ny * k; b.vy -= vt * nx * k;
+      }
+      if (SEG[o + 7] === 1) inBasin = true;
+    }
+    // gates
+    if (b.gi < gates.length) {
+      const q = gates[b.gi];
+      if ((b.x - q.cx) * q.dir >= 0 && Math.abs(b.y - q.cy) < 26) { q.flash = 1; b.gi++; }
+    }
+    // settle in basin
+    if (inBasin || b.basin) {
+      b.basin = true; b.tb += DT;
+      if (b.vx * b.vx + b.vy * b.vy < 14 * 14) b.still += DT; else b.still = 0;
+      if (b.still > 0.18 || b.tb > 4.5) { b.on = false; pushDot(b.x, b.y, false); }
+    }
+    if (b.y > L.baseY + 400 || b.age > 30) b.on = false;
+  }
+
+  // ball–ball
+  for (let i = 0; i < MAXB; i++) {
+    const a = balls[i]; if (!a.on) continue;
+    for (let j = i + 1; j < MAXB; j++) {
+      const c = balls[j]; if (!c.on) continue;
+      const dx = c.x - a.x, dy = c.y - a.y, d2 = dx * dx + dy * dy, rr = 2 * BR;
+      if (d2 >= rr * rr || d2 < 1e-9) continue;
+      const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, p = (rr - d) * 0.5;
+      a.x -= nx * p; a.y -= ny * p; c.x += nx * p; c.y += ny * p;
+      const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+      if (rv < 0) { const j2 = -(1.3) * rv * 0.5; a.vx -= j2 * nx; a.vy -= j2 * ny; c.vx += j2 * nx; c.vy += j2 * ny; }
+    }
+  }
+}
+
+function busy() {
+  if (pending > 0) return true;
+  if (Math.abs(tiltT - tilt) > 1e-5) return true;
+  for (let i = 0; i < MAXB; i++) if (balls[i].on) return true;
+  for (let k = 0; k < gates.length; k++) if (gates[k].flash > 0) return true;
+  for (let i = 0; i < nd; i++) { const d = dots[i]; if (d.m < 1 || d.fade || d.s !== i) return true; }
+  return false;
+}
+
+/* ---------- render ---------- */
+function applyTilt() {
+  let i = Math.round(tilt * 18000 / Math.PI);
+  if (i < -320) i = -320; else if (i > 320) i = 320;
+  if (i !== tIdx) { tIdx = i; stage.style.transform = TSTR[i + 320]; }
+}
+
+function drawDotLayer() {
+  const k = S * dpr, g = dotLayer.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, dotLayer.width, dotLayer.height);
+  g.setTransform(k, 0, 0, k, -DL.x0 * k, -DL.y0 * k);
+  const dw = DR * 2;
+  for (let i = 0; i < nd; i++) {
+    const d = dots[i]; if (d.m < 1) continue;
+    const x = slotX(d.s), y = floorY(x) - DR;
+    g.globalAlpha = d.a; g.drawImage(IMG.dot, x - DR, y - DR, dw, dw);
+  }
+  g.globalAlpha = 1;
+  dotsDirty = false;
+}
+
+function render(alpha) {
+  applyTilt();
+  // nothing moving on the canvas itself (only tilt): the compositor rotates the layers
+  let live = dotsDirty || !drawn;
+  for (let i = 0; i < MAXB && !live; i++) if (balls[i].on) live = true;
+  for (let k = 0; k < gates.length && !live; k++) if (gates[k].flash > 0) live = true;
+  if (!live && !liveLast) return;
+  liveLast = live; drawn = true;
+  if (dotsDirty) drawDotLayer();
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(dpr * S, 0, 0, dpr * S, dpr * ox, dpr * oy);   // world units
+
+  // flash: back arcs (under the ball)
+  for (let k = 0; k < gates.length; k++) {
+    const q = gates[k]; if (q.flash <= 0) continue;
+    ctx.globalAlpha = q.flash;
+    ctx.drawImage(q.iGB, q.cx - q.M, q.cy - q.M, 2 * q.M, 2 * q.M);
+  }
+  ctx.globalAlpha = 1;
+
+  // resting dots (one blit) + dots still morphing from a ball
+  ctx.drawImage(dotLayer, DL.x0, DL.y0, DL.w, DL.h);
+  for (let i = 0; i < nd; i++) {
+    const d = dots[i]; if (d.m >= 1) continue;
+    const x = slotX(d.s), y = floorY(x) - DR;
+    const t = d.m, k = t * t * (3 - 2 * t);
+    const mx = d.mx + (x - d.mx) * k, my = d.my + (y - d.my) * k;
+    const r = BR + (DR - BR) * k;
+    ctx.globalAlpha = 1 - k; ctx.drawImage(IMG.ball, mx - r, my - r, r * 2, r * 2);
+    ctx.globalAlpha = k; ctx.drawImage(IMG.dot, mx - r, my - r, r * 2, r * 2);
+  }
+
+  // balls
+  const bw = BR * 2, sw = BR * 3;
+  for (let i = 0; i < MAXB; i++) {
+    const b = balls[i]; if (!b.on) continue;
+    const x = b.px + (b.x - b.px) * alpha, y = b.py + (b.y - b.py) * alpha;
+    const em = (y - L.spawnY) / 16;
+    ctx.globalAlpha = em < 0 ? 0 : em > 1 ? 1 : em;
+    ctx.drawImage(IMG.sh, x + 3.5 - sw / 2, y + 7 - sw / 2, sw, sw);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(IMG.ball, x - BR, y - BR, bw, bw);
+  }
+
+  // pipe and ring fronts (over the ball), then flashes
+  ctx.globalAlpha = 1;
+  ctx.drawImage(frontLayer, L.minX, L.minY, L.maxX - L.minX, L.maxY - L.minY);
+  for (let k = 0; k < gates.length; k++) {
+    const q = gates[k]; if (q.flash <= 0) continue;
+    const fl = q.flash, sc = 1 + (1 - fl) * 0.55, m = q.M * sc;
+    ctx.globalAlpha = fl;
+    ctx.drawImage(q.iGF, q.fx0, q.fy0, q.fw, q.fh);
+    ctx.globalAlpha = 0.45 * fl * fl;
+    ctx.drawImage(q.iPulse, q.cx - m, q.cy - m, 2 * m, 2 * m);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- loop ---------- */
+function frame(t) {
+  raf = 0;
+  const t0 = PERF ? performance.now() : 0;
+  let dt = (t - last) / 1000; last = t;
+  if (PERF && perfN < perfIv.length) perfIv[perfN] = dt * 1000;
+  if (dt > 0.1) dt = 0.1; else if (dt < 0) dt = 0;
+  acc += dt;
+  while (acc >= DT) { step(); acc -= DT; }
+  render(acc / DT);
+  if (PERF && perfN < perfBuf.length) perfBuf[perfN++] = performance.now() - t0;
+  if (busy()) raf = requestAnimationFrame(frame);
+}
+
+function wake() {
+  if (raf || paused || document.hidden) return;
+  last = performance.now();
+  raf = requestAnimationFrame(frame);
+}
+function sleep() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+
+function drop() {
+  if (RM) { pushDot(0, 0, true); render(1); return; }
+  if (pending < 6) pending++;
+  wake();
+}
+
+/* ---------- input ---------- */
+stage.addEventListener('pointerdown', (e) => { if (e.button === 0 || e.pointerType !== 'mouse') { setTilt(e.clientX); drop(); } });
+stage.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drop(); } });
+function setTilt(x) {
+  if (RM) return;
+  let u = (x / vw) * 2 - 1; u = u < -1 ? -1 : u > 1 ? 1 : u;
+  tiltT = u * TILT_MAX; wake();
+}
+window.addEventListener('pointermove', (e) => setTilt(e.clientX), { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { tiltT = 0; wake(); });
+
+document.addEventListener('visibilitychange', () => { if (document.hidden) sleep(); else wake(); });
+window.addEventListener('message', (e) => {
+  const d = e.data; if (!d || typeof d !== 'object') return;
+  if (d.type === 'pause') { paused = true; sleep(); }
+  else if (d.type === 'resume') { paused = false; wake(); }
+});
+let rzT = 0;
+window.addEventListener('resize', () => { if (rzT) cancelAnimationFrame(rzT); rzT = requestAnimationFrame(() => { rzT = 0; resize(); }); });
+rmq.addEventListener('change', () => { RM = rmq.matches; if (RM) { tiltT = tilt = 0; for (let i = 0; i < MAXB; i++) if (balls[i].on) { balls[i].on = false; pushDot(0, 0, true); } pending = 0; render(1); } });
+
+resize();
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 13px "Pretendard Variable"', LABELS.join('')).then(() => { bakeGates(); bakeBack(); toBitmaps(); render(1); }, () => {});
+}
+// one quiet demonstration drop
+if (!RM) setTimeout(() => { if (!paused) drop(); }, 700);
+})();
+</script>
+</body>
+</html>

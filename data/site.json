@@ -1,0 +1,128 @@
+{
+  "name": "이민주",
+  "role": "경력 12년 개발자 · 그룹웨어 전자결재 파트 PL",
+  "title": "전자결재 모듈을 구축하고, 오픈 뒤 운영까지 맡아 왔습니다",
+  "lead": "2023년부터 그룹웨어 구축 6건에서 전자결재 모듈을 맡았습니다. 오픈 뒤 고객이 올린 오류·수정 요청은 AI 에이전트로 분석하고, 수정 방향은 제가 정합니다.",
+  "contact": {
+    "user": "bsg0014",
+    "domain": "naver.com"
+  },
+  "featured": "c",
+  "footer": "채용 검토 목적으로 만든 페이지입니다. 고객사 화면은 식별 정보를 가렸습니다. © 2026 이민주",
+  "menu": [
+    {
+      "id": "home",
+      "name": "홈"
+    },
+    {
+      "id": "apv",
+      "name": "전자결재",
+      "children": [
+        {
+          "id": "todo",
+          "name": "미결함",
+          "view": "box",
+          "box": "todo",
+          "group": "결재함"
+        },
+        {
+          "id": "doing",
+          "name": "진행함",
+          "view": "box",
+          "box": "doing",
+          "group": "결재함"
+        },
+        {
+          "id": "done",
+          "name": "완료함",
+          "view": "box",
+          "box": "done",
+          "group": "결재함"
+        },
+        {
+          "id": "flow",
+          "name": "요청 처리 순서",
+          "view": "flow",
+          "group": "참고"
+        },
+        {
+          "id": "sys",
+          "name": "시스템 구성",
+          "view": "sys",
+          "group": "참고"
+        }
+      ]
+    },
+    {
+      "id": "bbs",
+      "name": "게시판",
+      "children": [
+        {
+          "id": "log",
+          "name": "업무일지",
+          "view": "log"
+        },
+        {
+          "id": "tools",
+          "name": "업무 도구",
+          "view": "toolsmap"
+        },
+        {
+          "id": "lib",
+          "name": "자료실",
+          "view": "lib"
+        }
+      ]
+    },
+    {
+      "id": "cal",
+      "name": "일정",
+      "children": [
+        {
+          "id": "career",
+          "name": "경력 일정",
+          "view": "timeline"
+        },
+        {
+          "id": "runs",
+          "name": "E2E 실행",
+          "view": "runs"
+        }
+      ]
+    },
+    {
+      "id": "me",
+      "name": "내 정보",
+      "children": [
+        {
+          "id": "career",
+          "name": "경력",
+          "view": "career"
+        },
+        {
+          "id": "profile",
+          "name": "기본 정보",
+          "view": "profile"
+        }
+      ]
+    },
+    {
+      "id": "lab",
+      "name": "개인 프로젝트",
+      "side": true,
+      "children": [
+        {
+          "id": "objects",
+          "name": "공방",
+          "view": "lab"
+        },
+        {
+          "id": "making",
+          "name": "만드는 과정",
+          "view": "making"
+        }
+      ]
+    }
+  ],
+  "personal": "이 메뉴는 이 사이트를 만들며 한 개인 프로젝트입니다. 실제 업무 기록은 전자결재와 게시판에 있습니다."
+}

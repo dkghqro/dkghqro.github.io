@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>이민주 · 그룹웨어 전자결재 개발자</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#f1f1ef; --ink:#151515; --ink2:#585854; --line:#d5d5d0; --acc:#0a6b45;
+  --m:20px;
+  --f1:14px; --f2:16px; --f5:clamp(34px,4.2vw,64px);
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (min-width:768px){:root{--m:32px}}
+@media (min-width:1200px){:root{--m:clamp(40px,3.4vw,72px)}}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font-family:var(--sans);font-size:var(--f2);line-height:1.6;font-weight:400;word-break:keep-all;-webkit-font-smoothing:antialiased}
+h1,p{margin:0}
+
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden}
+/* 층: 바닥 그림자(고정) → 원판·호 그림자·호(회전) → 빛(고정) → 바늘 → 조작면 */
+.lyr{position:absolute;left:0;top:0;pointer-events:none;contain:strict}
+.spin{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;contain:strict}
+.spin canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+/* 첫 진입 때만: 둥근 틀을 키우고 안쪽은 반대로 줄여서, transform 만으로 원이 자라는 것처럼 */
+.clip,.inner{position:absolute;left:0;top:0;pointer-events:none}
+.hero.intro .clip{border-radius:50%;overflow:hidden;will-change:transform}
+.hero.intro .inner{will-change:transform}
+.needle{position:absolute;left:0;top:0;width:1px;height:100px;background:#151515;transform-origin:0 0;will-change:transform;pointer-events:none}
+.tick{position:absolute;left:0;top:0;width:32px;height:1px;background:#151515;pointer-events:none}
+.dot{position:absolute;left:0;top:0;border-radius:50%;background:#151515;will-change:transform;pointer-events:none}
+.dot::after{content:"";position:absolute;left:50%;top:50%;width:40%;height:40%;margin:-20% 0 0 -20%;border-radius:50%;background:#fbfbfa}
+#dial{position:absolute;inset:0;touch-action:pan-y;-webkit-tap-highlight-color:transparent;outline:none}
+#dial:focus-visible{outline:none}
+.focus-ring{position:absolute;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px var(--ink);opacity:0;transition:opacity .2s}
+#dial:focus-visible ~ .focus-ring{opacity:1}
+
+.readout{position:absolute;z-index:2;pointer-events:none;font-size:var(--f2);line-height:1.45;display:flex;flex-direction:column;justify-content:flex-end;height:4.35em;contain:layout paint;transition:opacity .28s cubic-bezier(.2,0,0,1)}
+.readout .per{color:var(--ink2);font-variant-numeric:tabular-nums}
+/* 연도 눈금: 12시 반지름을 따라 고정(회전하지 않음) */
+.years{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.years span{position:absolute;right:0;top:0;font-size:var(--f1);line-height:16px;height:16px;padding:0 3px;border-radius:2px;background:rgba(234,233,228,.92);color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap;transition:opacity .25s}
+.legend{position:absolute;left:0;top:0;font-size:var(--f1);line-height:18px;color:var(--ink2);white-space:nowrap;pointer-events:none}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9c9b95;margin:0 6px 1px 0;vertical-align:middle}
+.legend i.ea{background:var(--acc)}
+.legend i+span{margin-right:16px}
+/* 첫 진입: 바늘·한 줄은 다 자란 뒤에 */
+.hero.intro .needle,.hero.intro .tick,.hero.intro .dot,.hero.intro .readout{opacity:0}
+.hero.intro .years span:not(.on){opacity:0}
+.needle,.tick,.dot{transition:opacity .3s}
+.readout b{font-weight:500}
+.readout .role{color:var(--ink2);margin-left:10px}
+.readout.ea .role{color:var(--acc)}
+.readout.off{opacity:0}
+
+.hero-text{position:absolute;z-index:2;left:var(--m);right:var(--m);bottom:clamp(28px,6svh,72px);pointer-events:none}
+.who{font-size:var(--f2);font-weight:500}
+.display{font-size:var(--f5);line-height:1.22;letter-spacing:-.03em;font-weight:400;margin-top:12px;max-width:9.5em}
+
+/* 좁은 화면: 위에 한 줄, 가운데 원판, 아래 글 */
+.readout{left:var(--m);right:var(--m)}
+.readout .per{display:block}
+@media (max-width:767px){.display{font-size:32px}}
+/* 넓은 화면: 원판 오른쪽, 한 줄은 12시 왼쪽 */
+@media (min-width:1024px){
+  .readout{right:auto;left:auto;display:block;height:1.45em;text-align:right;white-space:nowrap}
+  .readout .per,.readout .line{display:inline}
+  .readout .per{margin-right:18px}
+  .readout .role{margin-left:18px}
+}
+/* 원판이 다 그려지기 전에는 층을 숨김(등장 효과 없음) */
+.hero:not(.ready) .lyr,.hero:not(.ready) .clip,.hero:not(.ready) .needle,.hero:not(.ready) .tick,.hero:not(.ready) .dot,.hero:not(.ready) .readout,.hero:not(.ready) .years,.hero:not(.ready) .legend{visibility:hidden}
+/* ?embed=1: 오브제와 12시 한 줄만 */
+.embed .hero-text{display:none}
+.embed .hero{min-height:0;height:100vh}
+/* &bare=1: 다른 화면의 주인공 옆에 놓일 때. 원판만(설명 줄·범례 숨김, 연도는 남김) */
+.bare .readout,.bare .legend{display:none}
+</style>
+</head>
+<body>
+<main>
+<section class="hero" aria-labelledby="hero-title">
+  <canvas class="lyr" id="under" aria-hidden="true"></canvas>
+  <div class="clip" id="clip" aria-hidden="true"><div class="inner" id="inner">
+    <div class="spin" id="spin"><canvas id="c-base"></canvas><canvas id="c-shade"></canvas><canvas id="c-arcs"></canvas><canvas id="c-hi"></canvas></div>
+    <canvas class="lyr" id="c-light"></canvas>
+  </div></div>
+  <div class="needle" id="needle" aria-hidden="true"></div>
+  <div class="tick" id="tick" aria-hidden="true"></div>
+  <div class="dot" id="dot" aria-hidden="true"></div>
+  <div id="dial" tabindex="0" role="slider" aria-label="경력 나이테. 안쪽 2012년부터 바깥 2026년까지, 링 하나가 1년입니다" aria-valuemin="2012" aria-valuemax="2026"></div>
+  <div class="years" id="years" aria-hidden="true"></div>
+  <p class="legend" id="legend"><i class="ea"></i><span>전자결재</span><i></i><span>제조 업무 시스템</span></p>
+  <div class="focus-ring" id="ring"></div>
+  <p class="readout" id="readout" aria-hidden="true"><span class="per" id="r-per"></span><span class="line"><b id="r-name"></b><span class="role" id="r-role"></span></span></p>
+  <div class="hero-text">
+    <p class="who">이민주 · 경력 12년 개발자 · 그룹웨어 전자결재 파트 리더(PL)</p>
+    <h1 class="display" id="hero-title">전자결재 모듈을 구축하고, 오픈 뒤 운영까지 맡습니다.</h1>
+  </div>
+</section>
+</main>
+<script>
+if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add('embed');
+if (/[?&]bare=1(&|$)/.test(location.search)) document.documentElement.classList.add('bare');
+(() => {
+  // content.txt 경력 항목만. s/e = 시작·끝 (연도 + (월-1)/12, 끝 달은 그 달 말)
+  const ym = (y, m) => y + (m - 1) / 12;
+  const NOW = ym(2026, 12) + 1 / 12;
+  const P = [
+    { s: ym(2012, 3), e: ym(2017, 6) + 1/12, per: '2012.03 – 2017.06', name: '자동차 부품사 MES 구축과 계측 프로그램 개발', role: '㈜파인드정보기술', ea: false },
+    { s: ym(2019, 3), e: ym(2021, 9) + 1/12, per: '2019.03 – 2021.09', name: '제조 업무 시스템 구축과 ERP 인터페이스 개발', role: '에이치엔이노밸리㈜', ea: false },
+    { s: ym(2021, 9), e: ym(2022, 1) + 1/12, per: '2021.09 – 2022.01', name: '현대중공업 특수선 작업표준체계 시스템 구축', role: '프리랜서', ea: false },
+    { s: ym(2023, 3), e: ym(2024, 3) + 1/12, per: '2023.03 – 2024.03', name: '포스코인터내셔널 그룹웨어 개편 구축', role: '전자결재 파트 PL', ea: true },
+    { s: ym(2024, 4), e: ym(2024, 7) + 1/12, per: '2024.04 – 2024.07', name: '엔켐 차세대 그룹웨어 구축', role: '전자결재 파트 PL', ea: true },
+    { s: ym(2024, 7), e: ym(2025, 7) + 1/12, per: '2024.07 – 2025.07', name: 'SK하이닉스 NDTM 통합결재 구축', role: '전자결재 파트 PL', ea: true },
+    { s: ym(2025, 8), e: ym(2025, 10) + 1/12, per: '2025.08 – 2025.10', name: 'SK하이닉스 전임직 시차출퇴근제 도입', role: '전자결재 파트 PL', ea: true },
+    { s: ym(2025, 12), e: ym(2026, 5) + 1/12, per: '2025.12 – 2026.05', name: '이화다이아몬드공업 그룹웨어 구축', role: '전자결재 파트 PL', ea: true },
+    { s: ym(2026, 6), e: NOW, per: '2026.06 – 안정화 중', name: '다인그룹(한국야금) 전사 EP 구축', role: '전자결재 파트 PL', ea: true }
+  ];
+  // 그리기용 범위: 끝을 조금 줄여 이웃 호와 붙지 않게
+  const GAP = 0.035;
+  P.forEach((p, i) => {
+    p.ds = p.s + GAP / 2;
+    p.de = p.e - GAP / 2;
+    const n = P[i + 1];
+    if (n && p.de > n.s - GAP / 2) p.de = n.s - GAP;
+    p.mid = (p.ds + p.de) / 2;
+  });
+
+  const T0 = 2012, T1 = 2027, TURNS = T1 - T0;
+  const TAU = Math.PI * 2;
+  const EMBED = document.documentElement.classList.contains('embed');
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  const $ = id => document.getElementById(id);
+  const hero = document.querySelector('.hero'), heroText = document.querySelector('.hero-text');
+  const dial = $('dial'), ringEl = $('ring'), out = $('readout');
+  const rPer = $('r-per'), rName = $('r-name'), rRole = $('r-role');
+  const clipEl = $('clip'), inner = $('inner');
+  const spin = $('spin'), cBase = $('c-base'), cShade = $('c-shade'), cArcs = $('c-arcs'), cHi = $('c-hi'), cLight = $('c-light');
+  const under = $('under'), needle = $('needle'), tick = $('tick'), dot = $('dot'), yearsEl = $('years'), legend = $('legend');
+  // 쉰 기간(프로젝트 사이 3개월 넘게 빈 곳)
+  const GAPS = [];
+  for (let i = 0; i + 1 < P.length; i++) if (P[i + 1].s - P[i].e > 0.25) GAPS.push([P[i].e + 0.04, P[i + 1].s - 0.04]);
+  // 연도 눈금
+  const YL = [];
+  for (let k = 0; k < TURNS; k++) { const sp = document.createElement('span'); sp.textContent = T0 + k; yearsEl.appendChild(sp); YL.push(sp); }
+  const LAYERS = { base: cBase, shade: cShade, arcs: cArcs, light: cLight, under: under, hi: cHi };
+
+  // 레이아웃 값(캐시)
+  let W = 0, H = 0, heroTop = 0, dpr = 1, cx = 0, cy = 0, R = 0, r0 = 0, step = 0, wide = false, PAD = 4, UE = 0;
+  let haveGeo = false, outH = 0, sx = 0, sy = 0, topY = 0, needleBase = 1, dotR = 2.5, built = false;
+
+  // 상태: 시간 T (회전각 = TAU * (T - T0))
+  let T = P[P.length - 1].mid, V = 0, shown = T, target = T, mode = 'rest';
+  let active = -1, drawnActive = -1, raf = 0, last = 0, paused = false, needPaint = true;
+
+  const ringOf = t => Math.max(0, Math.min(TURNS - 1, Math.floor(t - T0)));
+  const ringR = k => r0 + (k + 0.5) * step;
+  let dotRad = -1, hoverIdx = -1, hoverDirty = false, hx = 0, hy = 0;
+  let introP = -1, introShown0 = 0, yearsOn = 0;
+
+  // ---- 그림 그리기: 워커(OffscreenCanvas)에서 돌리고 비트맵만 받는다. 메인 스레드는 래스터 작업 없음 ----
+  function renderer() {
+    const TAU = Math.PI * 2, T0 = 2012, T1 = 2027, TURNS = 15;
+    const mk = (w, h) => {
+      if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
+    };
+    let o = null, paths = null, grainTile = null;
+    // 링 하나가 1년: k번째 링(2012+k)의 가운데 반지름, 각도는 그해 안의 달
+    const ringR = k => o.r0 + (k + 0.5) * o.step;
+    function yearPath(path, a, b) { // 시간 a~b 를 해마다 끊어 해당 링 위의 호로
+      let y = Math.floor(a - T0);
+      while (T0 + y < b && y < TURNS) {
+        const s = Math.max(a, T0 + y), e = Math.min(b, T0 + y + 1) - 0.003;
+        if (e > s) {
+          const rr = ringR(y), n = Math.max(4, Math.ceil((e - s) * 180));
+          for (let j = 0; j <= n; j++) {
+            const u = (s + (e - s) * j / n) - (T0 + y), th = -u * TAU;
+            const x = rr * Math.sin(th), yy = -rr * Math.cos(th);
+            j ? path.lineTo(x, yy) : path.moveTo(x, yy);
+          }
+        }
+        y++;
+      }
+      return path;
+    }
+    const arcColor = (p, on) => p.ea ? (on ? '#0a6b45' : '#2b7656') : (on ? '#6b6a65' : '#9c9b95');
+    function setup(opts) {
+      o = opts;
+      paths = o.P.map(p => yearPath(new Path2D(), p.ds, p.de));
+    }
+    function disc() {
+      const px = Math.round(o.S * o.dpr), c = mk(px, px), g = c.getContext('2d');
+      g.setTransform(o.dpr, 0, 0, o.dpr, px / 2, px / 2);
+      return [c, g, px];
+    }
+    function grain() {
+      if (grainTile) return grainTile;
+      const N = 256, c = mk(N, N), g = c.getContext('2d'), img = g.createImageData(N, N), d = img.data;
+      let seed = 7;
+      for (let i = 0; i < d.length; i += 4) {
+        seed = (seed * 16807) % 2147483647;
+        const n = (seed / 2147483647 - 0.5) * 14;
+        d[i] = 231 + n; d[i + 1] = 230 + n; d[i + 2] = 225 + n - 1; d[i + 3] = 255;
+      }
+      g.putImageData(img, 0, 0);
+      return (grainTile = c);
+    }
+    // 원판 결: 입자, 나뭇결, 해 경계 나선, 심
+    function base() {
+      const [c, g, px] = disc(), R = o.R;
+      g.save();
+      g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip();
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+      g.fillStyle = g.createPattern(grain(), 'repeat'); g.fillRect(0, 0, px, px);
+      g.restore();
+      let seed = 11;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      g.lineWidth = Math.max(0.6 / o.dpr, 0.5);
+      const lines = TURNS * 4;
+      for (let j = 1; j <= lines; j++) {
+        const b = o.r0 + (j / lines) * (R * 0.98 - o.r0);
+        const ph = rnd() * TAU, ph2 = rnd() * TAU, amp = 0.6 + rnd() * 1.4;
+        g.strokeStyle = `rgba(80,76,66,${0.05 + rnd() * 0.07})`;
+        g.beginPath();
+        for (let a = 0; a <= 180; a++) {
+          const th = a / 180 * TAU, rr = b + amp * Math.sin(3 * th + ph) + amp * 0.6 * Math.sin(7 * th + ph2);
+          const x = rr * Math.sin(th), y = -rr * Math.cos(th);
+          a ? g.lineTo(x, y) : g.moveTo(x, y);
+        }
+        g.stroke();
+      }
+      // 해 경계: 동심원
+      g.strokeStyle = 'rgba(60,58,52,.20)'; g.lineWidth = Math.max(0.8 / o.dpr, 0.75);
+      g.beginPath();
+      for (let k = 0; k <= TURNS; k++) { const rr = o.r0 + k * o.step; g.moveTo(rr, 0); g.arc(0, 0, rr, 0, TAU); }
+      g.stroke();
+      // 쉰 기간: 옅은 점선
+      g.save();
+      g.strokeStyle = 'rgba(60,58,52,.30)'; g.lineWidth = Math.max(1, o.step * 0.12); g.lineCap = 'round';
+      g.setLineDash([0.01, Math.max(4, o.step * 0.55)]);
+      for (const [a, b] of o.gaps) g.stroke(yearPath(new Path2D(), a, b));
+      g.restore();
+      g.fillStyle = 'rgba(60,58,52,.10)';
+      g.beginPath(); g.arc(0, 0, o.r0 * 0.45, 0, TAU); g.fill();
+      g.restore();
+      return c;
+    }
+    // 호 그림자: 원판과 같이 돌되 화면 기준으로 밀어 둔다(메인에서 transform만)
+    function shade() {
+      const [c, g] = disc();
+      g.lineCap = 'butt'; g.lineJoin = 'round';
+      g.strokeStyle = 'rgba(30,28,22,.16)'; g.lineWidth = o.lw + Math.max(1, o.step * 0.12);
+      for (const p of paths) g.stroke(p);
+      return c;
+    }
+    function arcs() {
+      const [c, g] = disc();
+      g.lineCap = 'butt'; g.lineJoin = 'round'; g.lineWidth = o.lw;
+      paths.forEach((p, i) => { g.strokeStyle = arcColor(o.P[i], false); g.stroke(p); });
+      return c;
+    }
+    // 걸린 프로젝트 강조(조금 굵고 진하게)
+    function hi(i) {
+      const [c, g] = disc();
+      if (i >= 0) {
+        g.lineCap = 'butt'; g.lineJoin = 'round';
+        g.lineWidth = o.lw * 1.08; g.strokeStyle = arcColor(o.P[i], true);
+        g.stroke(paths[i]);
+      }
+      return c;
+    }
+    // 빛: 왼쪽 위에서 (고정)
+    function light() {
+      const [c, g] = disc(), R = o.R;
+      g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip();
+      let gr = g.createRadialGradient(-R * 0.45, -R * 0.55, 0, -R * 0.2, -R * 0.25, R * 1.5);
+      gr.addColorStop(0, 'rgba(255,255,252,.32)'); gr.addColorStop(0.45, 'rgba(255,255,252,0)'); gr.addColorStop(1, 'rgba(30,28,24,.16)');
+      g.fillStyle = gr; g.fillRect(-R, -R, 2 * R, 2 * R);
+      g.lineWidth = Math.max(1.5, R * 0.012);
+      gr = g.createLinearGradient(-R, -R, R, R);
+      gr.addColorStop(0, 'rgba(255,255,255,.75)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.14)');
+      g.strokeStyle = gr;
+      g.beginPath(); g.arc(0, 0, R - g.lineWidth / 2, 0, TAU); g.stroke();
+      return c;
+    }
+    // 바닥 그림자: 1/2 해상도(흐린 그림이라 차이 없음)
+    function under() {
+      const R = o.R, E = o.UE, q = 0.5, px = Math.round((2 * R + 2 * E) * q), c = mk(px, px), u = c.getContext('2d');
+      u.setTransform(q, 0, 0, q, q * (R + E), q * (R + E));
+      u.fillStyle = 'rgba(40,38,32,.16)';
+      u.filter = `blur(${Math.round(R * 0.07 * q)}px)`;
+      u.beginPath(); u.ellipse(R * 0.05, R * 0.09, R * 0.99, R * 0.97, 0, 0, TAU); u.fill();
+      u.filter = `blur(${Math.max(1, Math.round(R * 0.012 * q))}px)`;
+      u.fillStyle = 'rgba(40,38,32,.14)';
+      u.beginPath(); u.arc(R * 0.012, R * 0.02, R, 0, TAU); u.fill();
+      u.filter = 'none';
+      return c;
+    }
+    return { setup, base, shade, arcs, light, under, hi };
+  }
+
+  const NAMES = ['base', 'shade', 'arcs', 'light', 'under'];
+  let worker = null, mainR = null, buildId = 0, hiId = 0;
+  try {
+    if (typeof OffscreenCanvas !== 'undefined' && 'transferToImageBitmap' in OffscreenCanvas.prototype) {
+      const src = `const RR=(${renderer.toString()})();
+onmessage=e=>{const m=e.data;
+ if(m.type==='build'){RR.setup(m.o);const r={type:'built',id:m.id,active:m.active},tr=[];
+  for(const n of ${JSON.stringify(NAMES)}){r[n]=RR[n]().transferToImageBitmap();tr.push(r[n]);}
+  r.hi=RR.hi(m.active).transferToImageBitmap();tr.push(r.hi);postMessage(r,tr);}
+ else if(m.type==='hi'){const b=RR.hi(m.active).transferToImageBitmap();postMessage({type:'hi',id:m.id,active:m.active,hi:b},[b]);}};`;
+      worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      worker.onmessage = e => onBitmaps(e.data);
+      worker.onerror = () => { worker = null; buildId++; layout(true); };
+    }
+  } catch (err) { worker = null; }
+
+  function show(cv, bmp) { cv.getContext('bitmaprenderer').transferFromImageBitmap(bmp); }
+
+  // 워커가 없을 때: 메인에서 층마다 다른 작업으로 그린다
+  const mc = new MessageChannel(), queue = [];
+  mc.port1.onmessage = () => { const f = queue.shift(); if (f) f(); };
+  const post = f => { queue.push(f); mc.port2.postMessage(0); };
+  function buildOnMain(m) {
+    mainR = mainR || renderer();
+    const r = { type: 'built', id: m.id, active: m.active }, jobs = [() => mainR.setup(m.o)];
+    NAMES.forEach(n => jobs.push(() => createImageBitmap(mainR[n]()).then(b => { r[n] = b; })));
+    jobs.push(() => createImageBitmap(mainR.hi(m.active)).then(b => { r.hi = b; }));
+    let k = 0;
+    const run = () => {
+      if (m.id !== buildId) return;
+      const p = jobs[k++]();
+      const next = () => k < jobs.length ? post(run) : onBitmaps(r);
+      p && p.then ? p.then(next) : next();
+    };
+    post(run);
+  }
+
+  function geometry() {
+    const box = hero.getBoundingClientRect();
+    W = box.width; H = box.height; heroTop = box.top + scrollY;
+    const m = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m')) || 20;
+    wide = W >= 1024;
+    outH = out.offsetHeight;
+    let nR, ncx, ncy;
+    if (EMBED) {
+      const topH = wide ? 56 : outH + 44;
+      nR = Math.min(W / 2 - m, (H - topH - 84) / 2);
+      ncx = W / 2; ncy = topH + (H - topH - 28) / 2;
+    } else if (wide) {
+      nR = Math.min(H * 0.40, W * 0.235); ncx = W * 0.645; ncy = H * 0.5;
+    } else {
+      const textTop = heroText.getBoundingClientRect().top - box.top;
+      const topH = W < 768 ? 96 : 110;
+      const avail = textTop - topH - 32 - 30; // 아래 범례 자리
+      nR = Math.min((W - m * 2) / 2, avail / 2, 300); ncx = W / 2; ncy = topH + avail / 2 + 8;
+    }
+    const nd = Math.min(2, window.devicePixelRatio || 1);
+    const same = haveGeo && Math.abs(nR - R) < 0.5 && Math.abs(ncx - cx) < 0.5 && Math.abs(ncy - cy) < 0.5 && nd === dpr;
+    R = nR; cx = Math.round(ncx); cy = Math.round(ncy); dpr = nd; haveGeo = true; // 회전 층을 픽셀 격자에 맞춰 흐려지지 않게
+    return same;
+  }
+
+  // 크기가 바뀔 때만: 새 그림을 주문하고, 받으면 한 번에 바꿔 끼운다(옛 그림은 그때까지 그대로)
+  let pend = null;
+  function layout(force) {
+    if (geometry() && !force) return;
+    const nr0 = R * 0.16, nstep = (R * 0.93 - nr0) / TURNS;
+    pend = { R, cx, cy, dpr, r0: nr0, step: nstep, wide, W, outH };
+    const o = { R, r0: nr0, step: nstep, lw: nstep * 0.62, dpr, S: 2 * Math.round(R + PAD), UE: R * 0.3,
+      P: P.map(p => ({ ds: p.ds, de: p.de, ea: p.ea })), gaps: GAPS };
+    const id = ++buildId;
+    const m = { type: 'build', id, o, active: findActive(shown) };
+    if (worker) worker.postMessage(m); else buildOnMain(m);
+  }
+
+  function onBitmaps(m) {
+    if (m.type === 'hi') {
+      if (m.id === hiId && m.active === active && mode === 'rest') { show(cHi, m.hi); cHi.style.visibility = m.active >= 0 ? 'visible' : 'hidden'; drawnActive = m.active; }
+      else m.hi.close && m.hi.close();
+      return;
+    }
+    if (m.id !== buildId) { NAMES.concat('hi').forEach(n => m[n] && m[n].close && m[n].close()); return; }
+    // 주문할 때의 치수로 확정
+    ({ R, cx, cy, dpr, r0, step, wide, W, outH } = pend);
+    UE = R * 0.3;
+    sx = Math.max(0.6, step * 0.06); sy = Math.max(1, step * 0.11);
+    place();
+    NAMES.forEach(n => show(LAYERS[n], m[n]));
+    show(cHi, m.hi);
+    built = true;
+    active = -3; paint(); needPaint = false; // 한 줄 표시 갱신(강조는 잠시 숨김)
+    if (active === m.active) { drawnActive = active; cHi.style.visibility = active >= 0 ? 'visible' : 'hidden'; }
+    const firstTime = !hero.classList.contains('ready');
+    hero.classList.add('ready');
+    if (firstTime && !rm.matches) startIntro(); else YL.forEach(sp => sp.classList.add('on'));
+  }
+
+  function place() {
+    const S = 2 * Math.round(R + PAD), L = cx - S / 2, Tp = cy - S / 2;
+    clipEl.style.cssText = `left:${L}px;top:${Tp}px;width:${S}px;height:${S}px`;
+    inner.style.cssText = `width:${S}px;height:${S}px`;
+    spin.style.cssText = `width:${S}px;height:${S}px`;
+    cLight.style.cssText = `width:${S}px;height:${S}px`;
+    under.style.cssText = `left:${cx - R - UE}px;top:${cy - R - UE}px;width:${2 * R + 2 * UE}px;height:${2 * R + 2 * UE}px`;
+    ringEl.style.cssText = `left:${cx - R - 6}px;top:${cy - R - 6}px;width:${2 * R + 12}px;height:${2 * R + 12}px`;
+    topY = wide ? -R - 22 : -R - 14;
+    const nx = Math.round(cx);
+    needleBase = R;
+    needle.style.cssText = `left:${nx}px;top:${cy + topY}px;height:${needleBase}px`;
+    tick.style.cssText = wide ? `left:${nx - 32}px;top:${Math.round(cy + topY)}px` : 'display:none';
+    dotR = Math.max(2.5, step * 0.2);
+    dot.style.cssText = `left:${nx + 0.5 - dotR}px;top:${cy - dotR}px;width:${dotR * 2}px;height:${dotR * 2}px`;
+    // 연도 눈금: 링마다(좁으면 건너뛰며), 12시 반지름 왼쪽
+    yearsEl.style.cssText = `left:${cx - 9}px;top:${cy}px`;
+    const every = Math.max(1, Math.ceil(17 / step));
+    YL.forEach((sp, k) => {
+      const show = k === 0 || k === TURNS - 1 || (k % every === 0 && TURNS - 1 - k >= every);
+      sp.style.cssText = show ? `top:${-ringR(k) - 8}px` : 'display:none';
+    });
+    legend.style.cssText = `left:${cx - R}px;top:${cy + R + 14}px`;
+    if (wide) {
+      out.style.top = (cy - R - 34) + 'px';
+      out.style.right = (W - cx + 44) + 'px';
+    } else {
+      out.style.right = '';
+      out.style.top = Math.max(20, cy - R - 44 - outH) + 'px';
+    }
+  }
+
+  // 걸린 프로젝트 강조: 돌 때는 숨기고, 멈추면 워커에 주문
+  let hiTimer = 0;
+  function hideActive() {
+    hiId++;
+    if (drawnActive !== -2) { cHi.style.visibility = 'hidden'; drawnActive = -2; }
+  }
+  function showActive() {
+    if (drawnActive === active || !built) return;
+    const id = ++hiId, a = active;
+    if (worker) { worker.postMessage({ type: 'hi', id, active: a }); return; }
+    clearTimeout(hiTimer);
+    hiTimer = setTimeout(() => { if (id === hiId) createImageBitmap(mainR.hi(a)).then(b => onBitmaps({ type: 'hi', id, active: a, hi: b })); }, 60);
+  }
+
+  function findActive(t) {
+    for (let i = 0; i < P.length; i++) if (t >= P[i].ds - 0.01 && t <= P[i].de + 0.01) return i;
+    return -1;
+  }
+
+  function setReadout(i) {
+    if (i === active) return;
+    active = i;
+    hideActive();
+    if (i < 0) { out.classList.add('off'); dial.setAttribute('aria-valuetext', '프로젝트 없음'); return; }
+    const p = P[i];
+    rPer.textContent = p.per; rName.textContent = p.name; rRole.textContent = p.role;
+    out.className = p.ea ? 'readout ea' : 'readout';
+    dial.setAttribute('aria-valuetext', `${p.per} ${p.name} ${p.role}`);
+    dial.setAttribute('aria-valuenow', Math.floor(p.s));
+  }
+
+  // 프레임마다: transform 세 개만 쓴다
+  function paint() {
+    const th = ((shown - T0) % 1) * TAU;
+    const c = Math.cos(th), s = Math.sin(th);
+    spin.style.transform = `rotate(${th}rad)`;
+    cShade.style.transform = `translate(${c * sx + s * sy}px,${-s * sx + c * sy}px)`;
+    const rr = dotRad;
+    const len = (-rr - step * 0.45) - topY;
+    needle.style.transform = `scaleY(${Math.max(0, len) / needleBase})`;
+    dot.style.transform = `translate3d(0,${-rr}px,0)`;
+    setReadout(hoverIdx >= 0 ? hoverIdx : findActive(shown));
+  }
+
+  // 화면 좌표 → 그 자리 링의 시간 → 프로젝트 (호를 직접 가리킬 때)
+  function hitArc(x, y) {
+    const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy);
+    const k = Math.floor((r - r0) / step);
+    if (k < 0 || k >= TURNS || Math.abs(r - ringR(k)) > step * 0.45) return -1;
+    const phi = Math.atan2(dx, -dy), th = ((shown - T0) % 1) * TAU;
+    let u = ((th - phi) / TAU) % 1; if (u < 0) u += 1;
+    const t = T0 + k + u;
+    for (let i = 0; i < P.length; i++) if (t >= P[i].ds - 0.015 && t <= P[i].de + 0.015) return i;
+    return -1;
+  }
+
+  // 첫 진입 1.5초: 안쪽 링부터 한 해씩 자라고, 마지막에 지금 프로젝트에 바늘이 걸림
+  const INTRO = 1.5;
+  function startIntro() {
+    introP = 0; introShown0 = T - 0.35; shown = introShown0; yearsOn = 0;
+    hero.classList.add('intro'); mode = 'intro';
+    kick();
+  }
+  function introStep(dt) {
+    introP = Math.min(1, introP + dt / INTRO);
+    const x = introP * TURNS, k = Math.floor(x), f = x - k;
+    const g = Math.min(TURNS, k + (f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f)));
+    const cr = r0 + g * step + (g / TURNS) * (R - r0 - TURNS * step);
+    const sc = cr / (R + PAD);
+    clipEl.style.transform = `scale(${sc})`; inner.style.transform = `scale(${1 / sc})`;
+    under.style.transform = `scale(${cr / R})`;
+    while (yearsOn < TURNS && g >= yearsOn + 0.6) YL[yearsOn++].classList.add('on');
+    const e = 1 - Math.pow(1 - introP, 3);
+    shown = introShown0 + (T - introShown0) * e;
+    if (introP >= 1) endIntro();
+  }
+  function endIntro() {
+    if (introP < 0) return;
+    introP = -1; shown = T;
+    clipEl.style.transform = ''; inner.style.transform = ''; under.style.transform = '';
+    YL.forEach(sp => sp.classList.add('on'));
+    hero.classList.remove('intro');
+    if (mode === 'intro') mode = 'rest';
+    needPaint = true; kick();
+  }
+
+  function nearest(t) {
+    let best = P[0].mid, bd = Infinity;
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i];
+      const d = t < p.ds ? p.ds - t : t > p.de ? t - p.de : -1;
+      if (d < bd || (d === bd && Math.abs(p.mid - t) < Math.abs(best - t))) { bd = d; best = p.mid; }
+    }
+    return best;
+  }
+  const clampT = t => t < T0 ? T0 : t > T1 ? T1 : t;
+
+  // 입력: 이벤트에서는 값만 저장
+  const K_COAST = 3.2, K_SNAP = 7, K_SHOW_DRAG = 22, K_SHOW = 30, MAX_SPEED = 6;
+  let dragId = -1, px = 0, py = 0, moved = false, lastAng = 0, grabbing = false, hoverIn = false;
+  const histT = new Float64Array(16), histV = new Float64Array(16); let hN = 0, hI = 0;
+  const angAt = (x, y) => Math.atan2(x - cx, -(y - cy));
+  const localX = e => e.clientX, localY = e => e.clientY - (heroTop - scrollY);
+
+  function frame(now) {
+    raf = 0;
+    if (paused) return;
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+    const reduce = rm.matches;
+    if (mode === 'intro') introStep(dt);
+    else if (mode === 'drag') {
+      if (moved) {
+        moved = false;
+        const a = angAt(px, py);
+        let d = a - lastAng;
+        if (d > Math.PI) d -= TAU; else if (d < -Math.PI) d += TAU;
+        lastAng = a;
+        let nt = T + d / TAU;
+        if (nt < T0) nt = T0 - (T0 - nt) * 0.3;
+        if (nt > T1) nt = T1 + (nt - T1) * 0.3;
+        T = nt;
+      }
+      histT[hI] = now; histV[hI] = T; hI = (hI + 1) & 15; if (hN < 16) hN++;
+    } else if (mode === 'coast') {
+      const e = Math.exp(-K_COAST * dt);
+      T += V * (1 - e) / K_COAST; // 지수 감쇠를 정확히 적분
+      V *= e;
+      if (T < T0 || T > T1) { T = clampT(T); V = 0; }
+      if (Math.abs(V) < 0.45) mode = 'snap';
+    } else if (mode === 'snap') {
+      const d = target - T;
+      let st = d * (1 - Math.exp(-K_SNAP * dt));
+      const cap = MAX_SPEED * dt;
+      if (st > cap) st = cap; else if (st < -cap) st = -cap;
+      T += st;
+      if (Math.abs(target - T) < 2e-4) { T = target; mode = 'rest'; }
+    }
+    const prev = shown;
+    if (mode !== 'intro') {
+      if (reduce) shown = T;
+      else shown += (T - shown) * (1 - Math.exp(-dt * (mode === 'drag' ? K_SHOW_DRAG : K_SHOW)));
+      if (Math.abs(shown - T) < 1e-5) shown = T;
+    }
+    // 바늘 끝 점: 걸린 해의 링으로 부드럽게 옮김
+    const dr = ringR(ringOf(shown));
+    const pd = dotRad;
+    if (dotRad < 0 || reduce) dotRad = dr; else dotRad += (dr - dotRad) * (1 - Math.exp(-dt * 16));
+    if (Math.abs(dotRad - dr) < 0.05) dotRad = dr;
+    if (hoverDirty) {
+      hoverDirty = false;
+      const h = dragId === -1 && mode !== 'intro' ? hitArc(hx, hy) : -1;
+      if (h !== hoverIdx) { hoverIdx = h; needPaint = true; dial.style.cursor = h >= 0 ? 'pointer' : hoverIn ? 'grab' : 'default'; }
+    }
+    if (built && (shown !== prev || dotRad !== pd || needPaint)) { paint(); needPaint = false; }
+    if (mode !== 'rest' || shown !== T || dotRad !== dr) raf = requestAnimationFrame(frame);
+    else if (built) showActive();
+  }
+  function kick() {
+    if (raf || paused) return;
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+
+  // 누른 뒤 6px 넘게 움직이면 돌리기, 아니면 가리키기(탭·클릭)
+  let downX = 0, downY = 0, pending = false;
+  dial.addEventListener('pointerdown', e => {
+    const x = localX(e), y = localY(e), r = Math.hypot(x - cx, y - cy);
+    if (r > R * 1.06 || r < r0 * 0.4) return;
+    endIntro();
+    dragId = e.pointerId; px = downX = x; py = downY = y; lastAng = angAt(x, y); moved = false; pending = true;
+    dial.setPointerCapture(e.pointerId);
+  });
+  dial.addEventListener('pointermove', e => {
+    const x = localX(e), y = localY(e);
+    if (dragId === -1) {
+      const inside = Math.hypot(x - cx, y - cy) <= R * 1.06;
+      if (inside !== hoverIn) { hoverIn = inside; dial.style.cursor = inside ? 'grab' : 'default'; }
+      if (e.pointerType === 'mouse') { hx = x; hy = y; hoverDirty = true; kick(); }
+      return;
+    }
+    if (e.pointerId !== dragId) return;
+    px = x; py = y;
+    if (pending) {
+      if (Math.hypot(x - downX, y - downY) < 6) return;
+      pending = false; hN = 0; hI = 0; mode = 'drag'; V = 0; hoverIdx = -1;
+      dial.style.cursor = 'grabbing'; grabbing = true;
+    }
+    moved = true;
+    kick();
+  }, { passive: true });
+  dial.addEventListener('pointerleave', () => { if (dragId === -1 && hoverIdx >= 0) { hoverIdx = -1; needPaint = true; kick(); } }, { passive: true });
+  function release(e) {
+    if (dragId === -1 || e.pointerId !== dragId) return;
+    dragId = -1; dial.style.cursor = 'grab'; hoverIn = true;
+    if (pending) { // 가리키기: 그 호를 12시로 가져온다
+      pending = false;
+      const h = e.type === 'pointerup' ? hitArc(downX, downY) : -1;
+      if (h >= 0) { hoverIdx = -1; goTo(P[h].mid); }
+      return;
+    }
+    // 최근 90ms 기록으로 속도
+    const now = performance.now();
+    let i0 = -1, newest = (hI + 15) & 15;
+    for (let k = 0; k < hN; k++) { const j = (hI + 15 - k) & 15; if (now - histT[j] <= 90) i0 = j; else break; }
+    const span = i0 >= 0 ? (histT[newest] - histT[i0]) / 1000 : 0;
+    V = span > 0.008 ? (histV[newest] - histV[i0]) / span : 0;
+    V = Math.max(-8, Math.min(8, V));
+    T = clampT(T);
+    target = nearest(clampT(T + V / K_COAST)); // 멈출 자리 기준으로 맞춤
+    if (rm.matches) { T = target; V = 0; mode = 'rest'; needPaint = true; kick(); return; }
+    mode = 'coast';
+    kick();
+  }
+  dial.addEventListener('pointerup', release, { passive: true });
+  dial.addEventListener('pointercancel', release, { passive: true });
+
+  function goTo(t) {
+    target = t;
+    if (rm.matches) { T = t; V = 0; mode = 'rest'; needPaint = true; }
+    else { mode = 'snap'; V = 0; }
+    kick();
+  }
+  function jump(dir) {
+    const cur = mode === 'snap' ? target : T;
+    let i = -1;
+    for (let k = 0; k < P.length; k++) if (Math.abs(P[k].mid - cur) < 0.002) { i = k; break; }
+    if (i < 0) {
+      let k = 0; while (k < P.length && P[k].mid <= cur) k++;
+      i = dir > 0 ? k - 1 : k;
+    }
+    goTo(P[Math.max(0, Math.min(P.length - 1, i + dir))].mid);
+  }
+  window.addEventListener('keydown', e => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+    const onDial = e.target === dial;
+    if (/^Arrow|^Home$|^End$/.test(e.key)) endIntro();
+    if (e.key === 'ArrowRight' || (e.key === 'ArrowUp' && onDial)) { jump(1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || (e.key === 'ArrowDown' && onDial)) { jump(-1); e.preventDefault(); }
+    else if (e.key === 'Home' && onDial) { goTo(P[0].mid); e.preventDefault(); }
+    else if (e.key === 'End' && onDial) { goTo(P[P.length - 1].mid); e.preventDefault(); }
+  });
+
+  // 쉬기: 화면 밖, 탭 숨김
+  let visible = true, onScreen = true, held = false;
+  const setPaused = () => {
+    paused = !(visible && onScreen && !held);
+    if (paused && raf) { cancelAnimationFrame(raf); raf = 0; }
+    else if (!paused) kick();
+  };
+  new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting; setPaused(); }).observe(hero);
+  document.addEventListener('visibilitychange', () => { visible = document.visibilityState === 'visible'; setPaused(); });
+
+  // 부모 페이지(iframe)에서 멈춤·재개
+  window.addEventListener('message', e => {
+    if (e.source !== window.parent || !e.data) return;
+    if (e.data.type === 'pause') { held = true; setPaused(); }
+    else if (e.data.type === 'resume') { held = false; setPaused(); }
+  });
+
+  // 크기 변화: 디바운스
+  let rzTimer = 0;
+  // 첫 호출은 바로, 그다음은 디바운스. 글꼴이 바뀌어 글 높이가 달라져도 여기로 온다(document.fonts.ready 는 스타일 계산을 앞당겨서 쓰지 않음)
+  const ro = new ResizeObserver(() => { if (!haveGeo) { layout(true); return; } clearTimeout(rzTimer); rzTimer = setTimeout(() => layout(false), 150); });
+  ro.observe(hero); ro.observe(heroText);
+  rm.addEventListener && rm.addEventListener('change', () => { shown = T; needPaint = true; kick(); });
+
+  // 첫 배치는 ResizeObserver 첫 호출에서 한다(레이아웃이 끝난 직후라 강제 레이아웃 없음)
+  window.__dial = { get T() { return T; }, get shown() { return shown; }, get running() { return !!raf; }, P, jump };
+})();
+</script>
+</body>
+</html>

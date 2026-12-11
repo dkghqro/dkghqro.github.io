@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>메모리와 디스크</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#f1f1ef;--ink:#151515;--acc:#0a6b45;--sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;color:var(--ink);font-family:var(--sans);font-weight:400;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,32px)}
+.stage{position:relative;flex:none;touch-action:none}
+.stage>svg{position:absolute;left:0;top:0;overflow:visible;transform-origin:0 0}
+.fx{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+#gFly{position:absolute;inset:0;z-index:99;display:none}
+#gFly i{position:absolute;left:0;top:0;height:4.6px;border-radius:1px;opacity:0}
+.swp{position:absolute;left:0;top:0;width:1px;background:rgba(21,21,21,.35);opacity:0;z-index:99;display:none}
+#blocks{position:absolute;inset:0}
+.blk{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:4px;background:#f8f8f6 no-repeat 0 0/60px 60px;
+  box-shadow:0 0 0 1px rgba(21,21,21,.17),0 7px 14px -9px rgba(21,21,21,.35);will-change:transform}
+.ol{position:absolute;inset:-3px;border:2px solid #0a6b45;border-radius:6px;opacity:0}
+.lt{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;opacity:0;z-index:100;will-change:transform,opacity}
+.lt::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(10,107,69,.35),rgba(10,107,69,0))}
+.lt::after{content:"";position:absolute;left:18px;top:18px;width:8px;height:8px;border-radius:50%;background:#0a6b45}
+.lb{position:absolute;font:500 13px/1 var(--sans);color:rgba(21,21,21,.55);white-space:pre;pointer-events:none}
+.cnt{font-variant-numeric:tabular-nums;color:rgba(21,21,21,.75)}
+.ctl{display:flex;gap:clamp(18px,4vw,44px);align-items:center;font:500 13px/1 var(--sans)}
+.grp{display:flex;align-items:center;gap:10px}
+.gl{color:rgba(21,21,21,.5)}
+.seg{display:flex;align-items:center;gap:2px}
+.sl{color:rgba(21,21,21,.25);padding:0 2px}
+button{appearance:none;border:0;background:none;margin:0;font:inherit;color:inherit;cursor:pointer;border-radius:999px;-webkit-user-select:none;user-select:none}
+.op{padding:12px 6px;color:rgba(21,21,21,.4);transition:color .35s cubic-bezier(.2,0,0,1)}
+.op[aria-checked="true"]{color:#151515}
+.op span{position:relative;display:inline-block;padding-bottom:4px}
+.op span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#151515;transform:scaleX(0);transform-origin:0 50%;transition:transform .45s cubic-bezier(.2,0,0,1)}
+.op[aria-checked="true"] span::after{transform:scaleX(1)}
+.run{display:inline-flex;align-items:center;gap:8px;padding:12px 10px 12px 4px;color:#151515}
+.run i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(21,21,21,.4);position:relative;transition:background-color .3s,border-color .3s}
+.run i::after{content:"";position:absolute;left:7.5px;top:5.5px;border-left:6px solid #151515;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:border-left-color .3s}
+.run:hover i{background:#151515;border-color:#151515}.run:hover i::after{border-left-color:#f1f1ef}
+button:focus-visible{outline:1px solid #151515;outline-offset:2px}
+@media (max-width:599px){.ctl{flex-direction:column;gap:0}}
+@media (prefers-reduced-motion:reduce){.op,.op span::after,.run i,.run i::after{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="stage" id="stage">
+    <svg id="bg" aria-hidden="true">
+      <g id="gFrames"></g>
+      <polygon id="water" fill="#151515" fill-opacity=".06" transform="scale(.25)"/>
+      <polyline id="surf" fill="none" stroke="#151515" stroke-opacity=".28" stroke-width="1" vector-effect="non-scaling-stroke" transform="scale(.25)"/>
+      <g id="gIdx" opacity="0"><g id="gTicks"></g><g id="gPick"></g></g>
+      <g id="gLines"></g>
+    </svg>
+    <div class="fx" id="fx">
+      <div id="blocks"></div>
+      <div id="gFly"></div><i class="swp" id="sweep"></i>
+      <i class="lt" id="lt"></i>
+    </div>
+    <span class="lb" id="lbM">메모리</span><span class="lb" id="lbD">디스크 · 원본 테이블</span><span class="lb cnt" id="cnt" aria-hidden="true"></span>
+  </div>
+  <div class="ctl">
+    <div class="grp"><span class="gl">적재</span>
+      <div class="seg" role="radiogroup" aria-label="적재"><button class="op" role="radio" aria-checked="true" data-g="load" data-v="0"><span>원본</span></button><span class="sl">/</span><button class="op" role="radio" aria-checked="false" data-g="load" data-v="1"><span>사용자별</span></button></div>
+    </div>
+    <div class="grp"><button class="run" id="run" type="button"><i aria-hidden="true"></i>찾기</button>
+      <div class="seg" role="radiogroup" aria-label="찾는 방식"><button class="op" role="radio" aria-checked="true" data-g="find" data-v="0"><span>사용자 문서 전체</span></button><span class="sl">/</span><button class="op" role="radio" aria-checked="false" data-g="find" data-v="1"><span>인덱스로 ID 먼저</span></button></div>
+    </div>
+  </div>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const svgEl=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e};
+
+/* ================= 데이터 =================
+   디스크(테이블) 블록 36개 × 문서 6건, 메모리(버퍼풀) 자리 12개: 넓이 1:3
+   찾는 사람의 문서 12건이 원본에서는 여러 블록에 흩어져 있음 */
+const NB=36, PER=6, NR=NB*PER, CAP=12, TU=2, PAGE=3;
+const COUNTS=[46,40,12,42,38,38];
+const COLORS=['#adada6','#c9c3b6','#151515','#b3bcc1','#c6b8b3','#bec5b4'];
+const user=new Uint8Array(NR), wid=new Float32Array(NR), rawSlot=new Int16Array(NR), userSlot=new Int16Array(NR);
+let RAWB=[];
+for(let sd=0x51a7e;;sd++){
+  let s=sd;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  let i=0;for(let u=0;u<COUNTS.length;u++)for(let c=0;c<COUNTS[u];c++){user[i]=u;wid[i]=22+Math.floor(rnd()*26);i++}
+  const p=[];for(let k=0;k<NR;k++)p.push(k);
+  for(let k=NR-1;k>0;k--){const j=(rnd()*(k+1))|0;const t=p[k];p[k]=p[j];p[j]=t}
+  for(let k=0;k<NR;k++)rawSlot[k]=p[k];
+  const set=new Set();for(let k=0;k<NR;k++)if(user[k]===TU)set.add((rawSlot[k]/PER)|0);
+  if(set.size>=9&&set.size<=10){RAWB=[...set].sort((a,b)=>a-b);break}
+}
+/* 사용자별 검색 테이블: 사용자 순, 같은 사람 안에서는 원본 순 */
+const order=[];for(let i=0;i<NR;i++)order.push(i);
+order.sort((a,b)=>user[a]-user[b]||rawSlot[a]-rawSlot[b]);
+order.forEach((r,k)=>{userSlot[r]=k});
+const tgtDocs=order.filter(r=>user[r]===TU);               /* 인덱스 순서의 찾는 사람 문서 */
+const USRB=[...new Set(tgtDocs.map(r=>(userSlot[r]/PER)|0))].sort((a,b)=>a-b);
+const pickB=[tgtDocs.slice(0,PAGE).map(r=>(rawSlot[r]/PER)|0), tgtDocs.slice(0,PAGE).map(r=>(userSlot[r]/PER)|0)];
+const isTgt=[new Uint8Array(NB),new Uint8Array(NB)];
+for(const b of RAWB)isTgt[0][b]=1;for(const b of USRB)isTgt[1][b]=1;
+for(let m=0;m<2;m++)for(const b of pickB[m])isTgt[m][b]=1;
+/* 처음 메모리는 다른 블록 12개로 가득 참 (운영 중인 버퍼풀에는 빈 자리가 거의 없음).
+   그래서 디스크에서 하나를 올릴 때마다 가장 오래 안 쓴 블록이 하나씩 내려감 */
+const RES0=[[],[]];
+for(let m=0;m<2;m++){const c=[];for(let b=0;b<NB;b++)if(!isTgt[m][b])c.push(b);const step=Math.max(1,Math.floor(c.length/CAP));for(let k=0;k<CAP;k++)RES0[m].push(c[(k*step+1)%c.length])}
+let t0Tick=0;for(let u=0;u<TU;u++)t0Tick+=COUNTS[u];
+
+/* ================= 블록 DOM ================= */
+const blocksEl=$('blocks'), blk=[], ol=[], bgRaw=[], bgUsr=[];
+const mass=new Float64Array(NB);
+/* 블록 안 문서 막대는 블록마다 그림 한 장(원본용·사용자별용)으로 만들어 층 수를 줄임 */
+const barsImg=(slots,b)=>{let r='';for(let k=0;k<NR;k++){const sl=slots[k];if(((sl/PER)|0)!==b)continue;r+="<rect x='6' y='"+(7.5+(sl%PER)*8.1).toFixed(1)+"' width='"+wid[k]+"' height='4.6' rx='1' fill='"+COLORS[user[k]]+"'/>"}
+  return 'url("data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'>"+r+"</svg>")+'")'};
+for(let b=0;b<NB;b++){
+  const d=document.createElement('div');d.className='blk';
+  bgRaw.push(barsImg(rawSlot,b));bgUsr.push(barsImg(userSlot,b));
+  d.style.backgroundImage=bgRaw[b];
+  const o=document.createElement('div');o.className='ol';
+  d.appendChild(o);blocksEl.appendChild(d);
+  blk.push(d);ol.push(o);
+  mass[b]=.85+((b*37)%11)/22;                               /* 블록마다 다른 질량 */
+}
+let zc=1;
+/* 사용자별 그림은 미리 디코드해 두어 바꿔 끼울 때 멈춤이 없게 함 */
+
+/* ================= 미리 만든 애니메이션: 프레임에서는 currentTime만 정수로 ================= */
+const mk=(el,kf,dur,ease)=>{const a=el.animate(kf,{duration:dur,fill:'both',easing:ease||'linear'});a.pause();a.currentTime=0;return a};
+const PX=100, OFF=300, SPAN=2200;                          /* 1단위 = 100ms → 0.01단위 해상도 */
+const aX=[], aY=[], aR=[], aO=[];
+for(let b=0;b<NB;b++){
+  aX.push(mk(blk[b],[{translate:(-OFF)+'px 0px'},{translate:(SPAN-OFF)+'px 0px'}],SPAN*PX));
+  aY.push(mk(blk[b],[{transform:'translateY('+(-OFF)+'px)'},{transform:'translateY('+(SPAN-OFF)+'px)'}],SPAN*PX));
+  aR.push(mk(blk[b],[{rotate:'-30deg'},{rotate:'30deg'}],60000));
+  aO.push(mk(ol[b],[{opacity:0},{opacity:1,offset:.3},{opacity:.85}],520));
+}
+const lt=$('lt');
+const aLX=mk(lt,[{translate:(-OFF)+'px 0px'},{translate:(SPAN-OFF)+'px 0px'}],SPAN*PX);
+const aLY=mk(lt,[{transform:'translateY('+(-OFF)+'px)'},{transform:'translateY('+(SPAN-OFF)+'px)'}],SPAN*PX);
+const aLO=mk(lt,[{opacity:0},{opacity:1}],1000);
+const aIdx=mk($('gIdx'),[{opacity:0},{opacity:1}],1000);
+
+/* ================= 배치 ================= */
+const P=72, B=60, WN=49;
+let portrait=false, COLS=12, W=0, H=0, memY=30, Hm=0, Hd=0, memBot=0, diskY=0, tankTop=0, surfY=0, sc=1;
+const homeX=new Float64Array(NB), homeY=new Float64Array(NB), slotX=new Float64Array(CAP), slotY=new Float64Array(CAP);
+let wPts=null, sPts=null, tickX=null;                       /* 물 표면 점 (SVGPoint, 직접 수정) */
+let flyA=[], lineEl=[], aPick=[], aLine=[];
+const FLY=760, STAG=2.6, DMAX=(NR-1)*STAG, SYNC_T=DMAX+FLY+120;
+function layout(){
+  portrait=innerWidth<600||innerWidth/innerHeight<.8;
+  COLS=portrait?6:12;
+  const rowsD=NB/COLS, rowsT=CAP/COLS;
+  W=COLS*P;Hd=rowsD*P+36;Hm=Hd/3;memY=30;memBot=memY+Hm;diskY=memBot+46;H=diskY+Hd+4;
+  tankTop=memBot-rowsT*P;surfY=tankTop+3;
+  for(let b=0;b<NB;b++){homeX[b]=(b%COLS)*P+P/2;homeY[b]=diskY+18+((b/COLS)|0)*P+P/2}
+  for(let k=0;k<CAP;k++){slotX[k]=(k%COLS)*P+P/2;slotY[k]=tankTop+((k/COLS)|0)*P+P/2}
+  /* 틀: 메모리(작은 수조)와 디스크(큰 창고), 빈 자리 */
+  const gF=$('gFrames');gF.textContent='';
+  svgEl('rect',{x:-8,y:memY,width:W+16,height:Hm,rx:8,fill:'none',stroke:'#151515','stroke-opacity':.3,'vector-effect':'non-scaling-stroke'},gF);
+  svgEl('rect',{x:-8,y:diskY,width:W+16,height:Hd,rx:8,fill:'none',stroke:'#151515','stroke-opacity':.3,'vector-effect':'non-scaling-stroke'},gF);
+  let d='';
+  for(let b=0;b<NB;b++)d+='M'+(homeX[b]-B/2)+' '+(homeY[b]-B/2)+'h'+B+'v'+B+'h'+(-B)+'z';
+  for(let k=0;k<CAP;k++)d+='M'+(slotX[k]-B/2)+' '+(slotY[k]-B/2)+'h'+B+'v'+B+'h'+(-B)+'z';
+  svgEl('path',{d,fill:'none',stroke:'#151515','stroke-opacity':.1,'stroke-dasharray':'2 3','vector-effect':'non-scaling-stroke'},gF);
+  /* 물: 표면 점을 미리 만들고 y만 정수(1/4단위)로 바꿈 */
+  let wp='',sp='';
+  for(let i=0;i<WN;i++){const x=Math.round((-8+(W+16)*i/(WN-1))*4);wp+=x+','+Math.round(surfY*4)+' ';sp+=x+','+Math.round(surfY*4)+' '}
+  wp+=Math.round((W+8)*4)+','+Math.round((memBot-1)*4)+' '+(-32)+','+Math.round((memBot-1)*4);
+  $('water').setAttribute('points',wp);$('surf').setAttribute('points',sp);
+  wPts=[];sPts=[];for(let i=0;i<WN;i++){wPts.push($('water').points.getItem(i));sPts.push($('surf').points.getItem(i))}
+  /* 좁은 인덱스: 조건 칸만 담은 막대, 사용자 순으로 정렬된 눈금 (메모리 안) */
+  const gT=$('gTicks');gT.textContent='';
+  const iy0=memY+5, iy1=memY+12;tickX=new Float64Array(NR);
+  for(let u=0;u<COUNTS.length;u++){let dd='';for(let k=0;k<NR;k++){const r=order[k];if(user[r]!==u)continue;const x=4+(W-8)*(k+.5)/NR;tickX[k]=x;dd+='M'+x.toFixed(1)+' '+iy0+'V'+iy1}
+    svgEl('path',{d:dd,stroke:COLORS[u],'stroke-width':u===TU?1.3:1,'vector-effect':'non-scaling-stroke'},gT)}
+  const gP=$('gPick');gP.textContent='';aPick.forEach(a=>a.cancel());aPick=[];
+  for(let j=0;j<PAGE;j++){const e=svgEl('rect',{x:tickX[t0Tick+j]-2.4,y:iy0-3,width:4.8,height:iy1-iy0+6,rx:1.5,fill:'none',stroke:'#0a6b45','stroke-width':1.6,'vector-effect':'non-scaling-stroke'},gP);aPick.push(mk(e,[{opacity:0},{opacity:1}],200))}
+  const gL=$('gLines');gL.textContent='';lineEl=[];aLine.forEach(a=>a.cancel());aLine=[];
+  for(let j=0;j<PAGE;j++){const e=svgEl('line',{stroke:'#0a6b45','stroke-opacity':.75,'stroke-width':1,'vector-effect':'non-scaling-stroke',pathLength:1,'stroke-dasharray':'1 1'},gL);lineEl.push(e);
+    aLine.push(mk(e,[{strokeDashoffset:1,opacity:1},{strokeDashoffset:0,opacity:1,offset:.4},{strokeDashoffset:0,opacity:1,offset:.7},{strokeDashoffset:0,opacity:0}],900))}
+  /* 매일 동기화: 문서 막대가 원본 자리에서 사용자별 자리로 날아감 */
+  const gFly=$('gFly');gFly.textContent='';flyA.forEach(a=>a.cancel());flyA=[];
+  const rx=s=>homeX[(s/PER)|0]-B/2+6, ry=s=>homeY[(s/PER)|0]-B/2+7.5+(s%PER)*8.1;
+  for(let i=0;i<NR;i++){
+    const e=document.createElement('i');e.style.cssText='left:'+rx(rawSlot[i]).toFixed(1)+'px;top:'+ry(rawSlot[i]).toFixed(1)+'px;width:'+wid[i]+'px;background:'+COLORS[user[i]];gFly.appendChild(e);
+    const dx=rx(userSlot[i])-rx(rawSlot[i]), dy=ry(userSlot[i])-ry(rawSlot[i]), lift=-16-Math.abs(dx)*.05;
+    const A={transform:'translate(0px,0px)'}, M={transform:'translate('+(dx*.5).toFixed(1)+'px,'+(dy*.5+lift).toFixed(1)+'px)',offset:.5}, Z={transform:'translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px)'};
+    const a=e.animate([Object.assign({opacity:0},A),{opacity:1,offset:.04},M,{opacity:1,offset:.96},Object.assign({opacity:0},Z)],{duration:FLY,delay:userSlot[i]*STAG,fill:'both',easing:'cubic-bezier(.55,0,.25,1)'});
+    a.pause();a.currentTime=0;flyA.push(a);
+  }
+  const sw=$('sweep');sw.style.top=diskY+'px';sw.style.height=Hd+'px';
+  const sa=sw.animate([{transform:'translateX(-10px)',opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.9},{transform:'translateX('+(W+10)+'px)',opacity:0}],{duration:SYNC_T,fill:'both'});
+  sa.pause();sa.currentTime=0;flyA.push(sa);
+  /* 동기화가 끝나면 (일시정지 중에는 함께 멈춤) 이어서 진행 */
+  sa.onfinish=()=>{if(sq===SQ_SYNC){endSync();wake()}};
+  /* 크기 */
+  const availW=innerWidth*(portrait?.9:.86), availH=innerHeight-(portrait?160:120);
+  sc=Math.min(availW/(W+16),availH/H,1.25);
+  const st=$('stage');st.style.width=((W+16)*sc).toFixed(1)+'px';st.style.height=(H*sc).toFixed(1)+'px';
+  const bg=$('bg');bg.setAttribute('viewBox','-8 0 '+(W+16)+' '+H);bg.style.width=(W+16)+'px';bg.style.height=H+'px';bg.style.transform='scale('+sc+')';
+  const fx=$('fx');fx.style.width=W+'px';fx.style.height=H+'px';fx.style.transform='translate('+(8*sc).toFixed(2)+'px,0) scale('+sc+')';
+  $('lbM').style.left='0px';$('lbM').style.top=(memY*sc-21).toFixed(1)+'px';
+  $('lbD').style.left='0px';$('lbD').style.top=(diskY*sc-21).toFixed(1)+'px';
+  const cn=$('cnt');cn.style.right='0px';cn.style.top=(diskY*sc-21).toFixed(1)+'px';
+  rebind();
+}
+
+/* ================= 상태 (실수는 모두 Float64Array: 박싱·GC 없음) ================= */
+const X=new Float64Array(NB), Y=new Float64Array(NB), VX=new Float64Array(NB), VY=new Float64Array(NB), R=new Float64Array(NB), WR=new Float64Array(NB);
+const TXa=new Float64Array(NB), TYa=new Float64Array(NB), flashT=new Float64Array(NB).fill(-1e9);
+const land=new Uint8Array(NB), slotOf=new Int8Array(NB).fill(-1), owner=new Int8Array(CAP).fill(-1), lastUse=new Int32Array(NB);
+const wh=new Float64Array(WN), wv=new Float64Array(WN);
+const [CLK,LAST,DT,NEXT,WAIT,LX,LY,LO,LXT,LYT,LOT,IDX,PTX,PTY,PTA,SYN,WMAX]=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16];
+const S_=new Float64Array(17);
+let load=0, find=0, useClock=0, reads=0, shownReads=-1;
+let raf=0, paused=false, ptr=false, dry=false;
+const SQ_IDLE=0, SQ_WAIT=1, SQ_SYNC=2, SQ_SEARCH=3;
+let sq=SQ_IDLE, after=0;
+const AF_NONE=0, AF_COLD=1, AF_WARM=2, AF_SYNC=3, AF_RES=4;
+let searchN=0;                                             /* 0: 첫 조회, 1: 다시 조회 */
+const PT=new Int8Array(32), PA=new Int16Array(32);
+let PN=0, PI=0;
+const T_HOP=1, T_PICK=2, T_CALL=3, T_END=4;
+const pickT=new Float64Array(PAGE).fill(-1e9);
+
+/* 애니메이션 묶음과 값 캐시 */
+const AN=[];let TA=null, CA=null, NA=0;
+const I_L=NB*4, I_IDX=I_L+3, I_P=I_L+4;
+function rebind(){
+  AN.length=0;
+  for(let b=0;b<NB;b++){AN.push(aX[b]);AN.push(aY[b]);AN.push(aR[b]);AN.push(aO[b])}
+  AN.push(aLX);AN.push(aLY);AN.push(aLO);AN.push(aIdx);
+  for(let j=0;j<PAGE;j++){AN.push(aPick[j]);AN.push(aLine[j])}
+  NA=AN.length;TA=new Float64Array(NA);CA=new Float64Array(NA).fill(-1);
+}
+function flush(){for(let i=0;i<NA;i++){const v=TA[i]|0;if(v!==CA[i]){CA[i]=v;AN[i].currentTime=v}}}
+
+const cntNode=document.createTextNode('');$('cnt').appendChild(cntNode);
+/* 디스크에서 올린 블록 수. 다시 찾으면 「앞 → 지금」으로 보여 줌 (문자열은 미리 만듦) */
+const CSTR=[];for(let p=-1;p<=NB;p++)for(let i=0;i<=NB;i++)CSTR.push(p<0?'↑ '+i:'↑ '+p+'  →  '+i);
+let prevReads=-1;
+
+/* ================= 메모리(캐시) 동작 ================= */
+function goHome(b){slotOf[b]=-1;TXa[b]=homeX[b];TYa[b]=homeY[b];land[b]=1;if(!dry)blk[b].style.zIndex=++zc}
+function goSlot(b,k){slotOf[b]=k;owner[k]=b;TXa[b]=slotX[k];TYa[b]=slotY[k];land[b]=0;if(!dry)blk[b].style.zIndex=++zc}
+function coldState(){
+  for(let k=0;k<CAP;k++)owner[k]=-1;
+  for(let b=0;b<NB;b++){if(slotOf[b]>=0)goHome(b);else{TXa[b]=homeX[b];TYa[b]=homeY[b]}lastUse[b]=0;flashT[b]=-1e9}
+  const r=RES0[load];for(let k=0;k<r.length;k++){goSlot(r[k],k);lastUse[r[k]]=++useClock}
+}
+/* 블록 하나를 읽음: 메모리에 있으면 바로, 없으면 디스크에서 올림. 넘치면 가장 오래 안 쓴 블록이 내려감 */
+function call(b){
+  if(slotOf[b]>=0){lastUse[b]=++useClock;flashT[b]=S_[CLK];return false}
+  let k=-1;for(let i=0;i<CAP;i++)if(owner[i]<0){k=i;break}
+  if(k<0){let v=-1,lu=2147483647;for(let i=0;i<CAP;i++){const o=owner[i];if(lastUse[o]<lu){lu=lastUse[o];v=o}}k=slotOf[v];goHome(v);owner[k]=-1}
+  goSlot(b,k);lastUse[b]=++useClock;flashT[b]=S_[CLK]+560;reads++;
+  return true;
+}
+function plan(){
+  prevReads=searchN===0?-1:reads;PN=0;PI=0;reads=0;
+  if(find===0){const L=load===0?RAWB:USRB;for(let i=0;i<L.length;i++){PT[PN]=T_CALL;PA[PN++]=L[i]}}
+  else{for(let h=0;h<3;h++){PT[PN]=T_HOP;PA[PN++]=h}for(let j=0;j<PAGE;j++){PT[PN]=T_PICK;PA[PN++]=j;PT[PN]=T_CALL;PA[PN++]=pickB[load][j]}}
+  PT[PN]=T_END;PA[PN++]=0;
+  S_[NEXT]=S_[CLK]+(find?260:120);
+  for(let j=0;j<PAGE;j++)pickT[j]=-1e9;
+  S_[LOT]=find;if(find){S_[LXT]=4;S_[LYT]=memY+8.5;S_[LX]=4;S_[LY]=memY+8.5}
+  sq=SQ_SEARCH;
+}
+function runPlan(){
+  while(PI<PN&&S_[CLK]>=S_[NEXT]){
+    const t=PT[PI], a=PA[PI];PI++;
+    if(t===T_HOP){const f=a===0?.5:a===1?.25:(t0Tick+.5)/NR;S_[LXT]=4+(W-8)*f;S_[NEXT]=S_[CLK]+180}
+    else if(t===T_PICK){S_[LXT]=tickX[t0Tick+a];pickT[a]=S_[CLK];S_[NEXT]=S_[CLK]+170}
+    else if(t===T_CALL){const miss=call(a);S_[NEXT]=S_[CLK]+(miss?320:75)}
+    else if(t===T_END){S_[LOT]=0;sq=SQ_WAIT;S_[WAIT]=S_[CLK]+(searchN===0?1600:500);after=searchN===0?AF_WARM:AF_NONE}
+  }
+}
+function setLines(){
+  if(dry)return;
+  for(let j=0;j<PAGE;j++){const b=pickB[load][j];const e=lineEl[j];e.setAttribute('x1',tickX[t0Tick+j]);e.setAttribute('y1',memY+12);e.setAttribute('x2',homeX[b]);e.setAttribute('y2',homeY[b]-B/2)}
+}
+
+/* ================= 물리: 질량·스프링·충돌, 물결 ================= */
+const SUB=1/240, HS=new Float64Array(2);                   /* HS[0]=부분 단계 길이 (실수를 인자로 넘기지 않음) */
+/* 물결: 1차원 파동 */
+function waves(){
+  const h=HS[0];
+  for(let i=0;i<WN;i++){const l=i>0?wh[i-1]:wh[1], r=i<WN-1?wh[i+1]:wh[WN-2];wv[i]+=((l+r-2*wh[i])*260-wh[i]*5-wv[i]*2.4)*h}
+  for(let i=0;i<WN;i++){let v=wh[i]+wv[i]*h;if(v>9)v=9;else if(v<-9)v=-9;wh[i]=v}
+}
+/* 블록 하나: 질량이 있는 스프링, 물결에 출렁임, 포인터에 밀림 */
+function moveBlock(b){
+  const h=HS[0], ww=(W+16)/(WN-1);
+  const inTank=Y[b]<memBot;
+  let wi=((X[b]+8)/ww)|0;if(wi<0)wi=0;else if(wi>WN-1)wi=WN-1;
+  let ty=TYa[b];if(inTank&&slotOf[b]>=0)ty+=wh[wi]*.55;
+  const m=mass[b], C=inTank?12.5:9.5;
+  let vx=VX[b]+(62*(TXa[b]-X[b])-C*VX[b])/m*h, vy=VY[b]+(62*(ty-Y[b])-C*VY[b])/m*h;
+  if(ptr){const dx=X[b]-S_[PTX], dy=Y[b]-S_[PTY], d2=dx*dx+dy*dy;if(d2<2500&&d2>1){const d=Math.sqrt(d2), f=(50-d)*540/m*h;vx+=dx/d*f;vy+=dy/d*f}}
+  const sp=vx*vx+vy*vy;if(sp>490000){const k=700/Math.sqrt(sp);vx*=k;vy*=k}
+  VX[b]=vx;VY[b]=vy;
+  const py=Y[b], ny=py+vy*h;
+  X[b]+=vx*h;Y[b]=ny;
+  /* 수조 경계를 지나면 물이 밀려 물결이 임 */
+  if((py>=memBot)!==(ny>=memBot)){const imp=-vy*m*.035;for(let k=-2;k<=2;k++){const j=wi+k;if(j>=0&&j<WN)wv[j]+=imp*(k===0?1:(k===-1||k===1)?.6:.25)}}
+  else if(inTank&&ny>surfY){const imp=(vx*.0016+vy*.0022)*m;if(imp>.02||imp<-.02)wv[wi]-=imp}
+  /* 옆으로 움직이면 기울고 되돌아옴 */
+  let rt=vx*.018;if(rt>9)rt=9;else if(rt<-9)rt=-9;
+  WR[b]+=(110*(rt-R[b])-13*WR[b])*h;R[b]+=WR[b]*h;
+  /* 디스크 자리에 내려앉으면 이웃 블록이 흔들림 */
+  if(land[b]===1&&ny>diskY){const dy=ny-homeY[b];if(dy<5&&dy>-5&&sp>8000)thud(b)}
+  atHome[b]=(ny>diskY+4&&ny-homeY[b]<6&&homeY[b]-ny<6&&X[b]-homeX[b]<6&&homeX[b]-X[b]<6)?1:0;
+}
+function thud(b){
+  land[b]=0;const v=Math.sqrt(VX[b]*VX[b]+VY[b]*VY[b])*.16, c=b%COLS;
+  if(c>0){VX[b-1]-=v/mass[b-1];WR[b-1]-=v*.6}
+  if(c<COLS-1){VX[b+1]+=v/mass[b+1];WR[b+1]+=v*.6}
+  if(b>=COLS)VY[b-COLS]-=v*.6/mass[b-COLS];
+}
+/* 두 블록이 겹치면 서로 밀어냄. 오가는 블록은 무겁게 해 자리에 있던 이웃을 옆으로 밀고 지나감 */
+function collide(a,b){
+  const dx=X[b]-X[a], dy=Y[b]-Y[a], d2=dx*dx+dy*dy;
+  if(d2>=3844||d2<1e-6)return;
+  const d=Math.sqrt(d2);let nx=dx/d, ny=dy/d;
+  if(nx<.06&&nx>-.06){nx+=a<b?.12:-.12;const l=Math.sqrt(nx*nx+ny*ny);nx/=l;ny/=l}
+  const ex=TXa[a]-X[a], ey=TYa[a]-Y[a], fx=TXa[b]-X[b], fy=TYa[b]-Y[b];
+  const ta=ex*ex+ey*ey>400, tb=fx*fx+fy*fy>400;
+  const ia=(ta&&!tb?.12:1)/mass[a], ib=(tb&&!ta?.12:1)/mass[b], ov=(62-d)/(ia+ib);
+  X[a]-=nx*ov*ia;Y[a]-=ny*ov*ia;X[b]+=nx*ov*ib;Y[b]+=ny*ov*ib;
+  const vn=(VX[b]-VX[a])*nx+(VY[b]-VY[a])*ny;
+  if(vn<0){const j=-1.3*vn/(ia+ib);VX[a]-=j*nx*ia;VY[a]-=j*ny*ia;VX[b]+=j*nx*ib;VY[b]+=j*ny*ib;
+    const tv=(VX[b]-VX[a])*-ny+(VY[b]-VY[a])*nx;WR[a]+=tv*.08;WR[b]-=tv*.08}
+}
+const atHome=new Uint8Array(NB);
+function physics(){
+  const dt=S_[DT];
+  let n=Math.ceil(dt/SUB);if(n>12)n=12;if(n<1)return;
+  HS[0]=dt/n;
+  for(let s=0;s<n;s++){
+    waves();
+    for(let b=0;b<NB;b++)moveBlock(b);
+    /* 선반 안에 가만히 있는 블록은 앞을 지나는 블록과 부딪히지 않음 */
+    for(let a=0;a<NB;a++){
+      if(atHome[a]===1)continue;
+      const aDisk=Y[a]>diskY;
+      for(let b=0;b<NB;b++){
+        if(b===a)continue;
+        if(atHome[b]===1){if(aDisk)continue}else if(b<a)continue;
+        collide(a,b);
+      }
+    }
+  }
+}
+
+/* ================= 프레임 ================= */
+function step(){
+  const dt=S_[DT], ms=dt*1000;
+  S_[CLK]+=ms;
+  if(sq===SQ_SEARCH)runPlan();
+  else if(sq===SQ_WAIT){if(S_[CLK]>=S_[WAIT])doAfter()}
+  else if(dry&&sq===SQ_SYNC){S_[SYN]+=ms;if(S_[SYN]>=SYNC_T){S_[SYN]=0;endSync()}}
+  physics();
+  const k=1-Math.exp(-16*dt), k6=1-Math.exp(-6*dt);
+  S_[LX]+=(S_[LXT]-S_[LX])*k;S_[LY]+=(S_[LYT]-S_[LY])*k;S_[LO]+=(S_[LOT]-S_[LO])*k;
+  S_[IDX]+=(find-S_[IDX])*k6;
+  if(ptr){S_[PTA]-=dt;if(S_[PTA]<=0)ptr=false}
+}
+function render(){
+  const clk=S_[CLK];
+  for(let b=0;b<NB;b++){
+    const o=b*4;
+    TA[o]=(X[b]+OFF)*PX;TA[o+1]=(Y[b]+OFF)*PX;TA[o+2]=(R[b]+30)*1000;
+    let f=clk-flashT[b];if(f<0||flashT[b]<-1e8)f=0;else if(f>520)f=520;
+    TA[o+3]=f;
+  }
+  TA[I_L]=(S_[LX]+OFF)*PX;TA[I_L+1]=(S_[LY]+OFF)*PX;TA[I_L+2]=S_[LO]*1000;
+  TA[I_IDX]=S_[IDX]*1000;
+  for(let j=0;j<PAGE;j++){const on=pickT[j]>-1e8;let f=clk-pickT[j];if(f<0)f=0;
+    TA[I_P+2*j]=on?(f>200?200:f):0;TA[I_P+2*j+1]=on?(f>900?900:f):0}
+  if(dry)return;
+  flush();
+  /* 물 표면: 점 y만 정수로 */
+  let mx=0;
+  for(let i=0;i<WN;i++){const a=wh[i]<0?-wh[i]:wh[i];if(a>mx)mx=a}
+  if(mx>.02||S_[WMAX]>.02){for(let i=0;i<WN;i++){const y=((surfY+wh[i])*4)|0;wPts[i].y=y;sPts[i].y=y}}
+  S_[WMAX]=mx;
+  const ci=(prevReads+1)*(NB+1)+reads;if(ci!==shownReads){shownReads=ci;cntNode.data=CSTR[ci]}
+}
+function settled(){
+  if((sq!==SQ_IDLE&&sq!==SQ_SYNC)||ptr)return false;
+  for(let b=0;b<NB;b++){if(VX[b]>.6||VX[b]<-.6||VY[b]>.6||VY[b]<-.6||WR[b]>.3||WR[b]<-.3)return false;
+    const dx=X[b]-TXa[b], dy=Y[b]-TYa[b];if(dx>.3||dx<-.3||dy>.6||dy<-.6)return false}
+  for(let i=0;i<WN;i++)if(wh[i]>.03||wh[i]<-.03||wv[i]>.05||wv[i]<-.05)return false;
+  const dl=S_[LO]-S_[LOT], di=S_[IDX]-find;
+  return dl<.002&&dl>-.002&&di<.002&&di>-.002;
+}
+function frame(now){
+  raf=0;
+  S_[DT]=(now-S_[LAST])/1000;S_[LAST]=now;
+  if(S_[DT]>.05)S_[DT]=.05;else if(S_[DT]<0)S_[DT]=0;
+  step();render();
+  if(!settled())raf=requestAnimationFrame(frame);
+}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function wake(){if(RM||paused||document.hidden||raf)return;S_[LAST]=performance.now();raf=requestAnimationFrame(frame)}
+function sleep(){if(raf){cancelAnimationFrame(raf);raf=0}}
+
+/* ================= 연출 순서 ================= */
+function wait(ms,a){sq=SQ_WAIT;S_[WAIT]=S_[CLK]+ms;after=a}
+for(let b=0;b<NB;b++){const im=new Image();im.src=bgUsr[b].slice(5,-2);if(im.decode)im.decode().catch(()=>{})}
+/* 디스크 이름표: 지금 보이는 것이 어느 테이블인지. 동기화는 원본을 옮기지 않고 사용자별 테이블로 복사함 */
+const lbD=$('lbD'), DNAME=['디스크 · 원본 테이블','디스크 · 사용자별 테이블','디스크 · 사용자별 테이블로 복사'];
+function showBars(){for(let b=0;b<NB;b++)blk[b].style.backgroundImage=load?bgUsr[b]:bgRaw[b];lbD.textContent=DNAME[load]}
+function doAfter(){
+  const a=after;after=AF_NONE;sq=SQ_IDLE;
+  if(a===AF_COLD){searchN=0;plan()}
+  else if(a===AF_WARM){searchN=1;plan()}
+  else if(a===AF_SYNC){sq=SQ_SYNC;S_[SYN]=0;if(!dry){for(let b=0;b<NB;b++)blk[b].style.backgroundImage='none';startFly()}}
+  else if(a===AF_RES){coldState();wait(1100,AF_COLD)}
+}
+/* 동기화 중 문서 막대: 미리 만든 애니메이션을 재생만 함 (합성 스레드에서 돌고, 그동안 rAF는 쉼) */
+const gFlyEl=$('gFly'), swpEl=$('sweep');
+function startFly(){
+  const back=load===0;gFlyEl.style.display='block';swpEl.style.display='block';lbD.textContent=DNAME[back?0:2];
+  for(const a of flyA){a.playbackRate=back?-1:1;a.currentTime=back?a.effect.getComputedTiming().endTime:0;if(!paused&&!document.hidden)a.play()}
+}
+function stopFly(){for(const a of flyA){a.pause();a.playbackRate=1;a.currentTime=0}gFlyEl.style.display='none';swpEl.style.display='none'}
+function endSync(){if(!dry){showBars();stopFly()}sq=SQ_IDLE;setLines();wait(250,AF_RES)}
+function clearMarks(){reads=0;prevReads=-1;S_[LOT]=0;for(let j=0;j<PAGE;j++)pickT[j]=-1e9;for(let b=0;b<NB;b++)flashT[b]=-1e9}
+function onLoad(){
+  /* 새 적재: 모두 디스크로 내린 뒤 매일 동기화처럼 다시 쌓고, 다른 블록이 메모리를 차지한 상태에서 찾음 */
+  clearMarks();
+  for(let k=0;k<CAP;k++)owner[k]=-1;
+  for(let b=0;b<NB;b++)if(slotOf[b]>=0)goHome(b);
+  if(RM){showBars();setLines();finalRM();return}
+  wait(900,AF_SYNC);wake();
+}
+function onFind(){
+  clearMarks();
+  if(RM){finalRM();return}
+  if(sq===SQ_SYNC||after===AF_SYNC||after===AF_RES)return;  /* 동기화 중이면 끝난 뒤 새 방식으로 찾음 */
+  coldState();wait(1100,AF_COLD);wake();
+}
+function onRun(){
+  if(RM){finalRM();return}
+  if(sq!==SQ_IDLE&&!(sq===SQ_WAIT&&after===AF_NONE))return;
+  searchN=1;plan();wake();
+}
+/* 움직임 줄이기: 첫 조회가 끝난 모습을 바로 보여 줌 */
+function snap(){for(let b=0;b<NB;b++){X[b]=TXa[b];Y[b]=TYa[b];VX[b]=0;VY[b]=0;R[b]=0;WR[b]=0}wh.fill(0);wv.fill(0)}
+function finalRM(){
+  coldState();searchN=1;plan();
+  while(sq===SQ_SEARCH){S_[CLK]+=50;runPlan()}
+  sq=SQ_IDLE;after=AF_NONE;S_[CLK]+=2000;S_[LO]=S_[LOT]=0;S_[IDX]=find;for(let j=0;j<PAGE;j++)pickT[j]=-1e9;
+  snap();render();
+}
+
+document.querySelectorAll('.op').forEach(b=>b.addEventListener('click',()=>{
+  const g=b.dataset.g, v=+b.dataset.v;
+  document.querySelectorAll('.op[data-g="'+g+'"]').forEach(o=>o.setAttribute('aria-checked',o===b?'true':'false'));
+  if(g==='load'){if(v!==load){load=v;onLoad()}}else if(v!==find){find=v;onFind()}
+}));
+$('run').addEventListener('click',onRun);
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)onRun()}});
+addEventListener('keyup',e=>{if(e.code==='Space')e.preventDefault()});
+/* 포인터: passive로 받고 계산은 rAF에서 */
+const stage=$('stage');
+const onMove=e=>{
+  const r=stage.getBoundingClientRect();
+  S_[PTX]=(e.clientX-r.left)/sc-8;S_[PTY]=(e.clientY-r.top)/sc;S_[PTA]=.25;
+  ptr=true;wake();
+};
+stage.addEventListener('pointermove',onMove,{passive:true});
+stage.addEventListener('pointerdown',onMove,{passive:true});
+addEventListener('resize',()=>{
+  layout();setLines();
+  for(let b=0;b<NB;b++){if(slotOf[b]>=0){TXa[b]=slotX[slotOf[b]];TYa[b]=slotY[slotOf[b]]}else{TXa[b]=homeX[b];TYa[b]=homeY[b]}}
+  snap();render();wake();
+},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){sleep();if(sq===SQ_SYNC)for(const a of flyA)a.pause()}else{if(!paused&&sq===SQ_SYNC)for(const a of flyA)a.play();wake()}});
+addEventListener('message',e=>{
+  const d=e.data;if(!d||typeof d!=='object')return;
+  if(d.type==='pause'){paused=true;sleep();if(sq===SQ_SYNC)for(const a of flyA)a.pause()}
+  else if(d.type==='resume'){paused=false;if(sq===SQ_SYNC)for(const a of flyA)a.play();wake()}
+});
+
+/* ================= 시작 ================= */
+layout();setLines();
+coldState();snap();
+/* 예열(리허설): 첫 조회·다시 조회·방식 바꾸기·동기화를 화면에 쓰지 않고 한 번 돌려
+   모든 분기를 최적화된 코드로 만들어 둠 (실수 박싱 → GC 방지). 끝나면 처음 상태로 되돌림 */
+function rehearse(){
+  dry=true;
+  const run=nf=>{for(let i=0;i<nf;i++){ptr=(i%240)<50;S_[PTX]=W*((i%97)/97);S_[PTY]=memBot-20;S_[PTA]=1;S_[DT]=(i%5===0)?1/30:1/60;step();render();settled()}};
+  wait(0,AF_COLD);run(700);
+  find=1;clearMarks();coldState();wait(300,AF_COLD);run(420);
+  load=1;clearMarks();for(let k=0;k<CAP;k++)owner[k]=-1;for(let b=0;b<NB;b++){if(slotOf[b]>=0)goHome(b);land[b]=1}wait(300,AF_SYNC);run(600);
+  for(let i=0;i<300;i++)flush();
+  dry=false;load=0;find=0;sq=SQ_IDLE;after=AF_NONE;searchN=0;PN=0;PI=0;
+  for(let k=0;k<CAP;k++)owner[k]=-1;slotOf.fill(-1);
+  S_.fill(0);S_[LXT]=4;S_[LX]=4;ptr=false;
+  clearMarks();coldState();snap();land.fill(0);showBars();setLines();
+  zc=1;for(let b=0;b<NB;b++)blk[b].style.zIndex='';
+  CA.fill(-1);shownReads=-1;
+}
+if(RM){
+  load=1;find=1;
+  document.querySelectorAll('.op').forEach(o=>o.setAttribute('aria-checked',o.dataset.v==='1'?'true':'false'));
+  showBars();setLines();finalRM();
+}else{
+  rehearse();render();wait(900,AF_COLD);wake();
+}
+})();
+</script>
+</body>
+</html>
