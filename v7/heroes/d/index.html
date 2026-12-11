@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>이민주 · 전자결재</title>
+<link rel="icon" href="data:,">
+<script>(function(q,c){q=new URLSearchParams(location.search);c=document.documentElement.classList;if(q.get('embed')==='1'){c.add('embed');if(q.get('drive')==='parent')c.add('drive-parent')}if(q.get('theme')==='dark')c.add('dark');if(q.get('bg')==='transparent')c.add('bg-clear')})()</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#f1f1ef; --ink:#151515; --ink2:#585854; --acc:#0a6b45;
+  --m:20px; --f2:16px; --f5:clamp(34px,4.2vw,64px); --lh-t:1.22;
+  --ease:cubic-bezier(.2,0,0,1);
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (min-width:768px){:root{--m:32px}}
+@media (min-width:1200px){:root{--m:clamp(40px,3.4vw,72px)}}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;color:var(--ink);font-family:var(--sans);font-size:var(--f2);font-weight:400;word-break:keep-all;-webkit-font-smoothing:antialiased}
+
+.hero{position:relative;height:260vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;contain:strict}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;transition:opacity .9s var(--ease)}
+canvas.ready{opacity:1}
+canvas.aligned{cursor:default}
+.text{position:absolute;left:var(--m);right:var(--m);bottom:calc(var(--m) + env(safe-area-inset-bottom));z-index:2;pointer-events:none}
+.who{margin:0;font-size:var(--f2);line-height:1.5;color:var(--ink2)}
+.who span{white-space:nowrap}
+@media (max-width:419px){.who .sep{display:none}.who .b{display:block}} /* 좁은 화면: 뜻이 끊기는 자리에서 두 줄 */
+h1{margin:12px 0 0;font-size:var(--f5);line-height:var(--lh-t);letter-spacing:-.03em;font-weight:500;max-width:9.5em}
+
+/* 정렬되면 보이는 연대표 글자 */
+.tl{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .6s var(--ease)}
+.tl.on{opacity:1}
+.lb{position:absolute;left:0;top:0;font-size:14px;line-height:1.35;white-space:nowrap;color:var(--ink)}
+.lb i{display:block;font-style:normal;color:var(--ink2);font-variant-numeric:tabular-nums}
+.v .lb{text-align:right}
+/* 줄 간격이 두 줄 이름표보다 좁으면 연도·이름을 한 줄로 */
+.one .lb i{display:inline;margin-right:6px}
+.cap{position:absolute;left:0;top:0;margin:0;font-size:14px;line-height:1.4;color:var(--ink2);white-space:nowrap;transition:opacity .3s var(--ease)}
+.cap b{font-weight:500;color:var(--acc);font-variant-numeric:tabular-nums}
+.tip{position:absolute;left:0;top:0;z-index:3;margin:0;padding:6px 10px;font-size:14px;line-height:1.4;background:var(--ink);color:var(--bg);border-radius:4px;white-space:nowrap;opacity:0;transition:opacity .2s var(--ease);pointer-events:none}
+.tip.on{opacity:1}
+.v .tip{white-space:normal;max-width:calc(100% - 40px)}
+/* 오브제 전시(iframe): 이름 줄과 제목은 숨기고 오브제(연대표)만 */
+.embed,.embed body{height:100%;overflow:hidden}
+.embed .hero{height:100%}
+.embed .stage{position:relative;height:100%}
+.embed .text{display:none}
+.embed canvas{cursor:grab}
+.embed canvas.drag{cursor:grabbing}
+.drive-parent canvas,.embed canvas.aligned{cursor:default}
+/* 어두운 장면(?theme=dark) */
+.dark{--bg:#151515;--ink:#ecece8;--ink2:#a9a9a3;--acc:#4cc38a}
+.embed.bg-clear,.embed.bg-clear body{background:transparent} /* &bg=transparent 일 때만 투명 */
+@media (prefers-reduced-motion:reduce){
+  .hero{height:auto}
+  .stage{position:relative}
+  .tl,.tip,.cap,canvas{transition:none}
+}
+</style>
+</head>
+<body>
+<section class="hero" id="intro" aria-labelledby="hero-title">
+  <div class="stage" id="stage">
+    <canvas id="c" aria-hidden="true"></canvas>
+    <div class="tl" id="tl" aria-hidden="true">
+      <p class="cap" id="cap">결재 문서 <b>약 270만 건</b> 이관</p>
+    </div>
+    <p class="tip" id="tip" role="status"></p>
+    <div class="text" id="text">
+      <p class="who"><span>이민주 · 경력 12년 개발자</span><span class="sep"> · </span><span class="b">그룹웨어 전자결재 파트 리더(PL)</span></p>
+      <h1 id="hero-title">전자결재 모듈을 구축하고, 오픈 뒤 운영까지 맡습니다.</h1>
+    </div>
+  </div>
+</section>
+<script>
+(() => {
+  'use strict';
+  const hero = document.getElementById('intro');
+  const stage = document.getElementById('stage');
+  const cv = document.getElementById('c');
+  const tl = document.getElementById('tl');
+  const cap = document.getElementById('cap');
+  const tip = document.getElementById('tip');
+  const textEl = document.getElementById('text');
+  const cls = document.documentElement.classList;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EMBED = cls.contains('embed');
+  const DARK = cls.contains('dark');
+  const DRIVE = cls.contains('drive-parent');   // 진행도는 부모 postMessage로만
+  const CLEAR = cls.contains('bg-clear');       // &bg=transparent
+  const SPAN = .22;                             // 한 장이 날아가는 데 쓰는 진행도 폭
+  const NP = 12;                                // 포인터 자취 개수
+
+  /* 이력: content.txt의 경력·프로젝트. m = 개월 수(시작~끝 포함), 더미 높이는 m에 비례.
+     null은 쉰 기간(빈자리). 다인그룹은 2026.06부터 안정화 중이라 지금(2026.12)까지로 셈 */
+  const ITEMS = [
+    { y: '2012–2017', name: 'MES', m: 64, tip: '2012.03–2017.06 · 파인드정보기술 · MES 23건' },
+    null,
+    { y: '2019–2021', name: '제조', m: 31, tip: '2019.03–2021.09 · 에이치엔이노밸리 · 제조 업무 시스템 7건' },
+    { y: '2021–2022', name: '프리랜서', m: 5, tip: '2021.09–2022.01 · 프리랜서 · 작업표준체계 시스템 구축' },
+    null,
+    { y: '2023–2024', name: '포스코인터내셔널', m: 13, green: 1, tip: '2023.03–2024.03 · 포스코인터내셔널 그룹웨어 개편 구축 · 전자결재 PL' },
+    { y: '2024', name: '엔켐', m: 4, green: 1, tip: '2024.04–2024.07 · 엔켐 차세대 그룹웨어 구축 · 전자결재 PL' },
+    { y: '2024–2025', name: 'NDTM', m: 13, green: 1, tip: '2024.07–2025.07 · SK하이닉스 NDTM 통합결재 구축 · 전자결재 PL' },
+    { y: '2025', name: '시차출퇴근제', m: 3, green: 1, tip: '2025.08–2025.10 · SK하이닉스 전임직 시차출퇴근제 도입 · 전자결재 PL' },
+    { y: '2025–2026', name: '이화다이아몬드', m: 6, green: 1, tip: '2025.12–2026.05 · 이화다이아몬드공업 그룹웨어 구축 · 전자결재 PL' },
+    { y: '2026–', name: '다인그룹', m: 7, green: 1, migrate: 1, tip: '2026.06– · 다인그룹 전사 EP 구축 · 전자결재 PL' }
+  ];
+
+  /* 모든 움직임은 정점 셰이더가 계산한다.
+     프레임마다 CPU가 하는 일: 진행도·시간 uniform 몇 개 + 그리기 1회.
+     포인터가 움직인 프레임에만 자취 배열(uniform)을 한 번 더 올린다. */
+  const VS = `#version 300 es
+  #define SPAN ${SPAN.toFixed(2)}
+  #define NP ${NP}
+  layout(location=0) in vec2 aQ;
+  layout(location=1) in vec4 aA;   // 흩어진 자리(화면 비율), 쌓인 x y
+  layout(location=2) in vec4 aB;   // 위상, 속도, 처음 각도, 회전 속도 (겹침 요소: w h 더미번호)
+  layout(location=3) in vec4 aC;   // 호의 굽은 정도, 출발 지연, 바로 위 장의 지연, 종류
+  layout(location=4) in vec2 aD;   // 톤+4*더미번호, 바로 위 장 번호(-1 없음) (겹침 요소: 회색값, 투명도)
+  uniform vec2 uRes; uniform float uP, uT, uSw, uDepth, uThick, uEh, uChip, uGA, uLA, uNG, uCut, uFade, uR, uLand, uHover, uLift;
+  uniform vec3 uPaper[4]; uniform vec3 uEdgeC[4]; uniform vec3 uGreen, uGreenE;
+  uniform vec4 uPtr[NP]; uniform vec2 uPv[NP];   // 포인터 자취: x y 시각 세기, 속도
+  out vec2 vP; out vec2 vHs; out vec3 vI; out vec3 vF; out vec3 vE; flat out float vK;
+  float ease(float t){ return t<.5 ? 4.*t*t*t : 1.-pow(-2.*t+2.,3.)*.5; }
+  vec2 ripple(vec2 c){                         // 지나간 포인터에서 밀려났다 돌아오는 양
+    vec2 o=vec2(0.);
+    for(int i=0;i<NP;i++){
+      vec4 s=uPtr[i]; float age=uT-s.z;
+      if(age<0. || age>1.6) continue;
+      vec2 d=c-s.xy; float L=length(d);
+      if(L>uR || L<.01) continue;
+      float f=1.-L/uR; f*=f;
+      float a=age*5.5; float env=a*exp(1.-a);
+      o+=(d/L*s.w*14.+uPv[i]*.35)*f*env;
+    }
+    return o*(1.-uP*.85);
+  }
+  void main(){
+    float k=aC.w, w, h, rot=0., e=1., eh=0., al=1.;
+    vec2 c; vec3 face=vec3(0.), edge=vec3(0.);
+    vec2 up=vec2(sin(uLand),-cos(uLand));       // 쌓이는 방향(가로 연대표는 위, 세로는 오른쪽)
+    if(k>.5 && k<2.5){
+      c=aA.zw; w=aB.x; h=aB.y; rot=uLand; al=(k<1.5?uGA:uLA)*aD.y; face=k<1.5?vec3(.16,.16,.12):vec3(aD.x);
+      if(k>1.5 && abs(aB.z-uHover)<.5) c+=up*uLift;
+    } else {
+      float pile=floor(aD.x*.25+.01), tone=aD.x-pile*4.;
+      float idx=float(gl_InstanceID)-uNG; al=idx<uCut?1.:uFade;      // 줄일 때 뒤쪽 입자는 서서히 사라짐
+      e=ease(clamp((uP-aC.y)/SPAN,0.,1.));
+      vec2 f=aA.xy*uRes*1.1-uRes*.05+vec2(sin(uT*.23*aB.y+aB.x)*22., cos(uT*.19*aB.y+aB.x*1.3)*16.);
+      vec2 d=aA.zw-f;
+      c=mix(f,aA.zw,e)+vec2(-d.y,d.x)*aC.x*sin(3.14159265*e);         // 제자리로 곧게, 완만한 호
+      vec2 rp=ripple(c); c+=rp;
+      if(abs(pile-uHover)<.5) c+=up*uLift*e;                          // 올린 더미는 살짝 들림
+      float z=smoothstep(.93,1.,e); float sc=uChip+(1.-uChip)*z; w=uSw*sc; h=(uSw*1.414*(1.-z)+uDepth*z)*sc; // 내려앉기 직전에야 커짐
+      float sr=smoothstep(.4,.9,e);
+      rot=(aB.z+uT*aB.w)*(1.-sr)+uLand*sr;
+      eh=e>.5?uEh:0.;
+      int ti=int(tone+.5); face=uPaper[ti]; edge=uEdgeC[ti];
+      if(k>2.5){ float g=smoothstep(.55,1.,e); face=mix(face,uGreen,g); edge=mix(edge,uGreenE,g); }
+      if(e>=1. && aD.y>=0. && aD.y<uCut && dot(rp,rp)<.0025 && (uP-aC.z)/SPAN>=1.){ float hh=uThick+.3; c-=up*(h*.5-hh*.5); h=hh; } // 가려진 윗면은 그리지 않음
+    }
+    vec2 lo=vec2(-w*.5-2.,-h*.5-2.), hi=vec2(w*.5+3.,h*.5+eh+3.5);
+    vec2 p=mix(lo,hi,aQ);
+    float cs=cos(rot), sn=sin(rot);
+    vec2 q=c+vec2(cs*p.x-sn*p.y, sn*p.x+cs*p.y);
+    gl_Position=al>.001?vec4(q.x/uRes.x*2.-1., 1.-q.y/uRes.y*2., 0., 1.):vec4(-2.,-2.,0.,1.); // 안 보이면 화면 밖으로
+    vP=p; vHs=vec2(w,h)*.5; vI=vec3(e,eh,al); vF=face; vE=edge; vK=k;
+  }`;
+  const FS = `#version 300 es
+  precision mediump float;
+  in vec2 vP; in vec2 vHs; in vec3 vI; in vec3 vF; in vec3 vE; flat in float vK;
+  uniform float uDpr, uDark;
+  out vec4 o;
+  float box(vec2 p, vec2 c, vec2 hs){ vec2 d=abs(p-c)-hs; return max(d.x,d.y); }
+  float cov(float d){ return clamp(.5-d*uDpr,0.,1.); }
+  void main(){
+    float e=vI.x, eh=vI.y, al=vI.z;
+    if(vK>.5 && vK<1.5){ float r=length(vP/vHs); float a=al*pow(clamp(1.-r,0.,1.),1.6); o=vec4(vF*a,a); return; }
+    if(vK>1.5 && vK<2.5){ float a=cov(box(vP,vec2(0.),vHs))*al; o=vec4(vF*a,a); return; }
+    float sa=e<.6?.09*(1.-e/.6)*(1.-uDark):0.;
+    float cs=clamp(.5-box(vP,vec2(.8,1.4),vHs)*.9,0.,1.)*sa;
+    vec4 col=vec4(vec3(.12,.12,.08)*cs,cs);
+    float ce=eh>0.?cov(box(vP,vec2(0.,vHs.y+eh*.5),vec2(vHs.x,eh*.5))):0.;
+    col=vec4(vE*ce,ce)+col*(1.-ce);
+    float cf=cov(box(vP,vec2(0.),vHs));
+    vec3 fc=vF;
+    if(uDark>.5){ float inner=cov(box(vP,vec2(0.),vHs-vec2(1.))); fc*=mix(.78,1.,inner); } // 어두운 배경: 그림자 대신 아주 약한 테두리
+    o=(vec4(fc*cf,cf)+col*(1.-cf))*al;
+  }`;
+
+  let gl = null, prog = null, U = {}, stB;
+  let W = 0, H = 0, DPR = 1, N = 0, NG = 0, NL = 0, TOT = 0, L = null, scale = 1;
+  let PILE, ST, Nlive = 0, cutN = 0, fadeT0 = 0, lineBase = 0;
+  let heroTop = 0, range = 1, scrollY = window.scrollY;
+  let pTarget = RM ? 1 : 0, pDisp = pTarget, tween = null;
+  // 포인터: 이벤트에서는 값만 저장, 자취와 더미 고르기는 rAF에서
+  let rawX = 0, rawY = 0, pNew = false, pOn = false, sx = 0, sy = 0, sT = -1e9, ring = 0;
+  const PTR = new Float32Array(NP * 4), PV = new Float32Array(NP * 2);
+  for (let i = 0; i < NP; i++) PTR[i * 4 + 2] = -100;
+  let hoverWant = -1, hoverCur = -1, lift = 0, liftGoal = 0, tapPile = -1;
+  let running = false, ready = false, visible = true, paused = false, raf = 0, last = 0, time = 0, tlOn = false;
+  const work = new Float32Array(1200); let wi = 0, wn = 0, probe = 0, probeSum = 0, ema = 0;
+  const LINES = [[.2, .42], [.38, .72], [.52, .64], [.66, .7], [.8, .38]];
+  const LIFT = 8;
+  // embed(직접 조작): 완전히 흩어진 상태(p<0.4)는 흰 조각이 바탕과 섞여 빈 화면처럼 보여서, 반쯤 모인 상태까지만 되돌린다
+  const P0 = EMBED && !DRIVE ? .45 : 0;
+
+  function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // 입자 번호마다 고정된 난수: 입자 수나 창 폭이 바뀌어도 같은 번호는 같은 비율 자리에 있음
+  const hsh = (i, k) => { let t = (Math.imul(i + 1, 0x9E3779B1) + Math.imul(k, 0x85EBCA77)) >>> 0; t = Math.imul(t ^ t >>> 16, 0x7feb352d); t = Math.imul(t ^ t >>> 15, 0x846ca68b); return ((t ^ t >>> 16) >>> 0) / 4294967296; };
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+
+  function baseCount(w, h) {
+    let c = Math.round(2400 * Math.sqrt(w * h / (1440 * 900)));
+    if (w < 600) c = Math.min(c, 650);                         // 375는 크게 줄임
+    if ((navigator.hardwareConcurrency || 4) <= 4) c *= .75;
+    return clamp(Math.round(c * scale), 300, 2600);
+  }
+
+  /* 연대표 배치: 넓은 화면은 가로(왼쪽 2012 → 오른쪽 2026), 좁은 화면은 세로(위 2012 → 아래 2026) */
+  let mctx = null;
+  function labTextW() {
+    mctx = mctx || document.createElement('canvas').getContext('2d');
+    mctx.font = '14px ' + getComputedStyle(tl).fontFamily;
+    return Math.max(...ITEMS.filter(Boolean).map(it => mctx.measureText(it.y + ' ' + it.name).width + 6));
+  }
+  function layoutFor(w, h) {
+    let one = false;
+    // embed: 가로 칸 하나가 이름표(약 86px)보다 좁으면 세로 연대표(가로로 두면 이름이 서로 겹침)
+    const V = EMBED ? w * .88 / ITEMS.length < 86 : w < 900, n = ITEMS.filter(Boolean).length, S = ITEMS.length;
+    const m = w >= 1200 ? Math.max(40, w * .034) : w >= 768 ? 32 : 20;
+    const textTop = EMBED ? h : textEl.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+    const count = baseCount(w, h);
+    let slot, sw, anchors = [], land, maxLen, lbl;
+    if (!V) {
+      const x0 = w * .06, x1 = w * .94, base = Math.min(h * (EMBED ? .7 : .56), textTop - 70);
+      slot = (x1 - x0) / S; sw = Math.min(slot * .5, 68);
+      ITEMS.forEach((it, i) => { if (it) anchors.push([x0 + slot * (i + .5), base]); });
+      land = 0; maxLen = base - h * .1;
+    } else {
+      const y0 = EMBED ? h * .05 : Math.max(24, h * .04), y1 = (EMBED ? h * .95 : textTop - 24);
+      slot = (y1 - y0) / S; sw = Math.min(slot * .6, 40);
+      // 14px 두 줄(약 38px)이 칸보다 크면 한 줄 이름표: 실제 글자 폭을 재서 막대 시작점을 정한다
+      one = slot < 40;
+      const labelW = one ? Math.min(w * .6, labTextW() + 4) : Math.min(150, w * .34), bx = m + labelW + 14;
+      ITEMS.forEach((it, i) => { if (it) anchors.push([bx, y0 + slot * (i + .5)]); });
+      land = Math.PI / 2; maxLen = w - bx - m - 8; lbl = labelW;
+    }
+    const depth = sw * 1.414 * .36, eh0 = .7;
+    const items = ITEMS.filter(Boolean);
+    const total = items.reduce((a, it) => a + it.m, 0);
+    const counts = items.map(it => Math.max(6, Math.round(it.m / total * count)));
+    const maxC = Math.max(...counts);
+    const t = Math.max(.25, (maxLen - depth - 2) / maxC);
+    const up = [Math.sin(land), -Math.cos(land)];
+    return { V, one, n, sw, depth, t, eh: Math.max(t, eh0), count: counts.reduce((a, b) => a + b, 0), chip: w < 600 ? .17 : EMBED ? .1 : .13, land, up, slot, m, lbl,
+      piles: items.map((it, k) => ({ ax: anchors[k][0], ay: anchors[k][1], c: counts[k], green: !!it.green, migrate: !!it.migrate, it })) };
+  }
+
+  /* 레이아웃이 바뀔 때만: 정적 속성을 GPU에 한 번 올림 */
+  function build() {
+    N = L.count; Nlive = cutN = N; NG = L.n; NL = L.piles.reduce((a, p) => a + LINES.length + (p.green ? 3 : 0), 0); TOT = NG + N + NL;
+    PILE = new Uint8Array(N); ST = new Float32Array(TOT * 14);
+    const { piles, sw, depth, t, eh, n, up } = L;
+    // 아래층부터 모든 더미를 번갈아 담음: 앞에서 N개만 남기면 더미마다 위쪽이 고르게 빠짐
+    const items = [];
+    piles.forEach((pl, k) => { for (let j = 0; j < pl.c; j++) items.push([(j + .5) / pl.c, k, j]); });
+    items.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const at = piles.map(pl => new Int32Array(pl.c));
+    items.forEach(([, k, j], i) => { at[k][j] = i; });
+    const DL = new Float32Array(N);
+    // 오래된 이력부터 차례로 내려앉음(연대 순), 더미 안에서는 아래 장부터
+    items.forEach(([, k, j], i) => { PILE[i] = k; DL[i] = k / Math.max(1, n - 1) * .3 + .4 * j / piles[k].c + .06 * hsh(i, 8); });
+    let s = 0;
+    const put = (a0, a1, a2, a3, b0, b1, b2, b3, c0, c1, c2, c3, d0, d1) => { ST[s++] = a0; ST[s++] = a1; ST[s++] = a2; ST[s++] = a3; ST[s++] = b0; ST[s++] = b1; ST[s++] = b2; ST[s++] = b3; ST[s++] = c0; ST[s++] = c1; ST[s++] = c2; ST[s++] = c3; ST[s++] = d0; ST[s++] = d1; };
+    for (const pl of piles) put(0, 0, pl.ax - up[0] * 2, pl.ay - up[1] * 2, sw * 1.6, sw * .26, -1, 0, 0, -9, -1, 1, 0, .22);  // 바닥 그림자
+    items.forEach(([, k, j], i) => {
+      const pl = piles[k], above = j + 1 < pl.c ? at[k][j + 1] : -1, d = j * t + depth / 2 + eh;
+      let ax = hsh(i, 1), ay = hsh(i, 2), bend = (hsh(i, 7) - .5) * .24;
+      if (pl.migrate) {                       // 이관: 옛 시스템 쪽(연대표의 시작 쪽 화면 밖)에서 줄지어 날아옴
+        if (L.V) { ax = .25 + hsh(i, 1) * .3; ay = -.12 - hsh(i, 2) * .08; }
+        else { ax = -.12 - hsh(i, 1) * .08; ay = .2 + hsh(i, 2) * .25; }
+        bend = (hsh(i, 7) - .5) * .08;
+      }
+      put(ax, ay, pl.ax + up[0] * d, pl.ay + up[1] * d,
+        hsh(i, 3) * 6.283, .6 + hsh(i, 4) * .8, (hsh(i, 5) - .5) * 6.283, (hsh(i, 6) - .5) * .25,
+        bend, DL[i], above >= 0 ? DL[above] : -1, pl.green ? 3 : 0, ((hsh(i, 9) * 4) | 0) + 4 * k, above);
+    });
+    lineBase = s / 14;
+    placeLines(N, false);
+    gl.bindBuffer(gl.ARRAY_BUFFER, stB); gl.bufferData(gl.ARRAY_BUFFER, ST, gl.STATIC_DRAW);
+    gl.uniform1f(U.uSw, sw); gl.uniform1f(U.uDepth, depth); gl.uniform1f(U.uThick, t); gl.uniform1f(U.uEh, eh); gl.uniform1f(U.uChip, L.chip);
+    gl.uniform1f(U.uNG, NG); gl.uniform1f(U.uCut, N); gl.uniform1f(U.uFade, 1); gl.uniform1f(U.uR, W < 600 ? 90 : 140);
+    gl.uniform1f(U.uLand, L.land);
+    buildLabels();
+  }
+  // 맨 위 장의 문서 줄과 결재란: 남은 입자 수(keep) 기준 더미 꼭대기에
+  function placeLines(keep, upload) {
+    const { piles, sw, depth, t, eh, up } = L;
+    const cs = Math.cos(L.land), sn = Math.sin(L.land);
+    const top = piles.map(() => 0);
+    for (let i = 0; i < keep; i++) top[PILE[i]]++;
+    let s = lineBase * 14;
+    const put = (k, fx, fy, lx, ly, w, h, gray, a) => {
+      ST.fill(0, s, s + 14);
+      ST[s + 2] = fx + cs * lx - sn * ly; ST[s + 3] = fy + sn * lx + cs * ly; ST[s + 4] = w; ST[s + 5] = h; ST[s + 6] = k;
+      ST[s + 9] = -9; ST[s + 10] = -1; ST[s + 11] = 2; ST[s + 12] = gray; ST[s + 13] = a; s += 14;
+    };
+    piles.forEach((pl, k) => {
+      const d = (top[k] - 1) * t + depth / 2 + eh, fx = pl.ax + up[0] * d, fy = pl.ay + up[1] * d; // 맨 위 장 윗면 가운데
+      for (const [ry, len] of LINES) {
+        const sk = (ry - .5) * sw * .1, lw = sw * .72 * len;
+        put(k, fx, fy, -sw / 2 + sw * .14 - sk + lw / 2, -depth / 2 + depth * ry + .5, lw, 1, pl.green ? 1 : .082, pl.green ? .42 : .13);
+      }
+      if (pl.green) for (let b = 0; b < 3; b++) put(k, fx, fy, -sw / 2 + sw * (.6375 + b * .1), -depth / 2 + depth * .17, sw * .075, depth * .14, 1, .55); // 결재란
+    });
+    if (upload) { gl.bindBuffer(gl.ARRAY_BUFFER, stB); gl.bufferSubData(gl.ARRAY_BUFFER, lineBase * 56, ST, lineBase * 14, NL * 14); }
+  }
+  // 더미 끝(꼭대기) 좌표
+  const pileEnd = (pl, extra) => { const d = pl.c * L.t + L.depth + L.eh + (extra || 0); return [pl.ax + L.up[0] * d, pl.ay + L.up[1] * d]; };
+  // 연도·이름 글자와 이관 캡션: 배치가 바뀔 때만 다시 놓음
+  function buildLabels() {
+    tl.classList.toggle('v', L.V); tl.classList.toggle('one', !!L.one); tip.parentNode.classList.toggle('v', L.V);
+    tl.querySelectorAll('.lb').forEach(e => e.remove());
+    for (const pl of L.piles) {
+      const e = document.createElement('span');
+      e.className = 'lb';
+      e.innerHTML = '<i></i>';
+      e.firstChild.textContent = pl.it.y;
+      e.appendChild(document.createTextNode(pl.it.name));
+      if (!L.V) e.style.transform = `translate(${pl.ax}px,${pl.ay + 10}px) translateX(-50%)`;
+      else e.style.transform = `translate(${pl.ax - 14}px,${pl.ay}px) translate(-100%,-50%)`;
+      tl.appendChild(e);
+    }
+    const d = L.piles.find(p => p.migrate), [ex, ey] = pileEnd(d);
+    const cw = cap.offsetWidth;
+    if (!L.V) cap.style.transform = `translate(${clamp(ex - cw / 2, L.m, W - L.m - cw)}px,${ey - 14}px) translateY(-100%)`; // 다인그룹 더미 위, 화면 안쪽으로
+    else if (ex + 10 + cw <= W - 4) cap.style.transform = `translate(${ex + 10}px,${ey}px) translateY(-50%)`;
+    else cap.style.transform = `translate(${clamp(d.ax, 4, W - 4 - cw)}px,${d.ay + L.sw / 2 + 4}px)`; // 오른쪽에 자리가 없으면 마지막 더미 아래로
+  }
+  // 입자 줄이기: 앞에서 n개만 남기고 나머지는 0.6초 동안 사라지게(화면이 한 번에 바뀌지 않음)
+  function reduceTo(n) {
+    n = Math.max(200, Math.round(n));
+    if (n >= cutN) return;
+    cutN = n; fadeT0 = time; gl.uniform1f(U.uCut, n); start();
+  }
+  function measure() {
+    W = stage.clientWidth; H = stage.clientHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uDpr, DPR);
+    heroTop = hero.getBoundingClientRect().top + window.scrollY;
+    range = Math.max(1, (hero.offsetHeight - H) * .82);
+    cvRect();
+  }
+  function rebuild() { measure(); L = layoutFor(W, H); build(); }
+
+  // 포인터가 올라간 더미 번호(정렬된 뒤에만)
+  function pileAt(x, y) {
+    if (pDisp < .95 || !L) return -1;
+    const half = Math.max(L.sw / 2 + 6, L.V ? L.slot * .45 : L.slot * .45);
+    for (let k = 0; k < L.piles.length; k++) {
+      const pl = L.piles[k], [ex, ey] = pileEnd(pl, LIFT + 6);
+      if (!L.V) { if (Math.abs(x - pl.ax) < half && y > ey && y < pl.ay + 44) return k; }
+      else { if (Math.abs(y - pl.ay) < half && x > pl.ax - L.lbl - 14 && x < ex) return k; }
+    }
+    return -1;
+  }
+  function showTip(k) {
+    if (k < 0) { tip.classList.remove('on'); cap.style.opacity = ''; return; }
+    const pl = L.piles[k];
+    tip.textContent = pl.it.tip;
+    if (pl.migrate) cap.style.opacity = '0';
+    else cap.style.opacity = '';
+    const tw = tip.offsetWidth, th = tip.offsetHeight, [ex, ey] = pileEnd(pl, LIFT);
+    let x, y;
+    if (!L.V) { x = clamp(pl.ax - tw / 2, L.m, W - L.m - tw); y = ey - th - 10; }
+    else { x = clamp(pl.ax, L.m, W - L.m - tw); y = pl.ay - L.sw / 2 - th - 6; if (y < 4) y = pl.ay + L.sw / 2 + 6; }
+    tip.style.transform = `translate(${x}px,${y}px)`;
+    tip.classList.add('on');
+  }
+
+  /* 한 프레임: uniform 몇 개만 */
+  function update(dt) {
+    time += dt;
+    if (tween) { const k = clamp((time - tween.t0) / tween.dur, 0, 1); pTarget = tween.a + (tween.b - tween.a) * ease(k); if (k >= 1) tween = null; }
+    else if (!RM && !EMBED) { const v = (scrollY - heroTop) / range; pTarget = v > .995 ? 1 : clamp(v, 0, 1); }
+    pDisp += (pTarget - pDisp) * (1 - Math.exp(-dt * .007));          // dt 기반 지수 감쇠
+    if (Math.abs(pTarget - pDisp) < 2e-4) pDisp = pTarget;
+    const ts = time * .001;
+    // 포인터가 실제로 움직인 프레임에만: 자취 하나 추가, 올라간 더미 고르기
+    if (pNew) {
+      pNew = false;
+      hoverWant = tapPile >= 0 ? tapPile : pileAt(rawX, rawY);
+      if (!pOn) { pOn = true; sx = rawX; sy = rawY; sT = time; }
+      else {
+        const dx = rawX - sx, dy = rawY - sy, d = Math.hypot(dx, dy);
+        if (d > 14 || (d > 2 && time - sT > 60)) {
+          const el = Math.max(16, time - sT), o = ring * 4;
+          PTR[o] = rawX; PTR[o + 1] = rawY; PTR[o + 2] = ts; PTR[o + 3] = clamp(d / 20, .5, 1.4);
+          PV[ring * 2] = clamp(dx / el * 16, -40, 40); PV[ring * 2 + 1] = clamp(dy / el * 16, -40, 40);
+          ring = (ring + 1) % NP; sx = rawX; sy = rawY; sT = time;
+          gl.uniform4fv(U.uPtr, PTR); gl.uniform2fv(U.uPv, PV);
+        }
+      }
+    }
+    if (pDisp < .95 && hoverWant >= 0) { hoverWant = -1; tapPile = -1; }
+    // 들림: 다른 더미로 옮길 때는 먼저 내려놓고 올림
+    if (hoverWant !== hoverCur) { liftGoal = 0; if (lift < .3) { hoverCur = hoverWant; gl.uniform1f(U.uHover, hoverCur); showTip(hoverCur); } }
+    else liftGoal = hoverCur >= 0 ? LIFT : 0;
+    if (lift !== liftGoal) { lift = RM ? liftGoal : lift + (liftGoal - lift) * (1 - Math.exp(-dt * .02)); if (Math.abs(lift - liftGoal) < .05) lift = liftGoal; gl.uniform1f(U.uLift, lift); }
+    gl.uniform1f(U.uP, pDisp); gl.uniform1f(U.uT, ts);
+    gl.uniform1f(U.uGA, DARK ? 0 : clamp((pDisp - .3) / .7, 0, 1) * .5); gl.uniform1f(U.uLA, clamp((pDisp - .9) / .1, 0, 1));
+    if (cutN < Nlive) {
+      const k = clamp((time - fadeT0) / 600, 0, 1); gl.uniform1f(U.uFade, 1 - k);
+      if (k >= 1) { Nlive = cutN; placeLines(Nlive, true); }
+    }
+    const on = pDisp > .92; if (on !== tlOn) { tlOn = on; tl.classList.toggle('on', on); cv.classList.toggle('aligned', on); }
+  }
+  function render() {
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, TOT);
+  }
+  function frame(now) {
+    raf = 0;
+    if (!running) return;
+    const dt = Math.min(now - (last || now - 16.667), 50); last = now;   // dt 상한 50ms
+    const t0 = performance.now();
+    update(dt);
+    render();
+    const wk = performance.now() - t0;
+    work[wi] = wk; wi = (wi + 1) % work.length; if (wn < work.length) wn++;
+    // 기기 성능: 처음 30프레임으로 한 번 확인. 부모가 진행도를 주는 장면에서는 이것만 한다
+    if (probe >= 0 && ++probe > 5) {
+      probeSum += wk;
+      if (probe === 35) { const avg = probeSum / 30; probe = -1; if (avg > 2) { const f = Math.max(.45, 2 / avg); scale *= f; reduceTo(Nlive * f); } }
+    } else if (!DRIVE) {
+      ema += (wk - ema) * .05;
+      if (ema > 4 && scale > .5 && cutN === Nlive) { scale *= .7; ema = 0; reduceTo(Nlive * .7); }
+    }
+    // 정렬이 끝나고 자취·들림도 다 풀리면 정지
+    if (!tween && pDisp === pTarget && pTarget >= 1 && time - sT > 1700 && cutN === Nlive && !pNew && lift === liftGoal && hoverWant === hoverCur) { running = false; pOn = false; return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function start() { if (!ready || running || paused || !visible || document.hidden) return; if (RM) { still(); return; } running = true; last = 0; raf = requestAnimationFrame(frame); }
+  function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+  function still() { update(16); if (RM && hoverWant !== hoverCur) { lift = 0; update(16); } render(); }
+
+  /* 입력: 이벤트에서는 값만 저장 */
+  let cvL = 0, cvT = 0;
+  function cvRect() { const r = cv.getBoundingClientRect(); cvL = r.left; cvT = r.top; }
+  const toLocal = (x, y) => { rawX = x - cvL; rawY = y - cvT; pNew = true; start(); };
+  const leave = () => { pOn = false; if (tapPile < 0) { hoverWant = -1; start(); } };
+  cv.addEventListener('pointerleave', leave, { passive: true });
+  cv.addEventListener('touchend', () => { pOn = false; }, { passive: true });
+  const goTo = b => { if (RM) return; tween = { a: pTarget, b, t0: time, dur: 1800 }; start(); };
+  // 정렬된 뒤 누르기(터치): 그 더미의 한 줄을 띄우거나 닫음
+  const tapAligned = (x, y) => { const k = pileAt(x - cvL, y - cvT); tapPile = k === tapPile ? -1 : k; hoverWant = tapPile; pNew = true; start(); };
+  if (!EMBED) {
+    cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') toLocal(e.clientX, e.clientY); }, { passive: true });
+    cv.addEventListener('touchstart', e => { pOn = false; const t = e.touches[0]; toLocal(t.clientX, t.clientY); }, { passive: true });
+    cv.addEventListener('touchmove', e => { const t = e.touches[0]; toLocal(t.clientX, t.clientY); }, { passive: true });
+    let sr = 0;
+    window.addEventListener('scroll', () => { scrollY = window.scrollY; start(); clearTimeout(sr); sr = setTimeout(cvRect, 150); }, { passive: true });
+    cv.addEventListener('click', e => {
+      if (pDisp > .95) { if (e.pointerType !== 'mouse') tapAligned(e.clientX, e.clientY); return; }
+      if (!RM) window.scrollTo({ top: heroTop + range, behavior: 'smooth' });
+    });
+  } else {
+    let drag = null;
+    if (DRIVE) {
+      cv.addEventListener('pointermove', e => toLocal(e.clientX, e.clientY), { passive: true });
+      cv.addEventListener('click', e => { if (pDisp > .95 && e.pointerType !== 'mouse') tapAligned(e.clientX, e.clientY); });
+    } else {
+      // iframe: 끌기(가로, 마우스는 세로도)·휠로 진행도, 누르면 정렬↔흩어짐(정렬된 뒤 더미를 누르면 한 줄)
+      cv.addEventListener('pointerdown', e => {
+        drag = { x: e.clientX, y: e.clientY, p0: pTarget, moved: false, touch: e.pointerType === 'touch' };
+        try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      }, { passive: true });
+      cv.addEventListener('pointermove', e => {
+        toLocal(e.clientX, e.clientY);
+        if (!drag || RM) return;
+        const dx = e.clientX - drag.x, dy = drag.y - e.clientY;
+        const d = drag.touch || Math.abs(dx) >= Math.abs(dy) ? dx : dy;
+        if (!drag.moved && Math.abs(d) > 6) { drag.moved = true; cv.classList.add('drag'); }
+        if (drag.moved) { tween = null; pTarget = clamp(drag.p0 + d / (W * .6), P0, 1); }
+      }, { passive: true });
+      const end = e => {
+        if (drag && !drag.moved) {
+          const k = pDisp > .95 ? pileAt(e.clientX - cvL, e.clientY - cvT) : -1;
+          if (k >= 0 && drag.touch) tapAligned(e.clientX, e.clientY);
+          else if (k < 0) goTo(pTarget < (1 + P0) / 2 ? 1 : P0);
+        }
+        drag = null; cv.classList.remove('drag');
+      };
+      cv.addEventListener('pointerup', end, { passive: true });
+      cv.addEventListener('pointercancel', () => { drag = null; cv.classList.remove('drag'); }, { passive: true });
+      cv.addEventListener('wheel', e => {
+        if (RM) return;
+        const d = (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode === 1 ? 16 : 1);
+        const np = clamp(pTarget + d / 1400, P0, 1);
+        if (np === pTarget) return;                    // 끝에 닿으면 부모 페이지가 스크롤되게 둠
+        e.preventDefault(); tween = null; pTarget = np; start();
+      }, { passive: false });
+    }
+    window.addEventListener('message', e => {
+      if (e.source !== window.parent && e.source !== window) return;
+      const ty = e.data && e.data.type;
+      if (ty === 'pause') { paused = true; stop(); }
+      else if (ty === 'resume') { paused = false; start(); }
+      else if (ty === 'progress' && DRIVE && !RM) { const v = +e.data.value; if (v === v) { tween = null; pTarget = clamp(v, 0, 1); start(); } } // 따라가는 건 update의 지수 감쇠
+    });
+  }
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(hero);
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+  let rt = 0, lastW = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      if (!ready) return;
+      if (stage.clientWidth !== lastW || !EMBED && Math.abs(stage.clientHeight - H) > 120) { lastW = stage.clientWidth; rebuild(); }
+      else measure();                                // 모바일 주소창 높이 변화는 배치 유지
+      hoverWant = tapPile = -1;
+      still(); start();
+    }, 120);
+  }, { passive: true });
+
+  /* 시작: 긴 작업이 생기지 않게 여러 태스크로 나눔(컨텍스트 → 셰이더 병렬 컴파일 → 버퍼) */
+  const nextTask = f => setTimeout(f, 0);
+  function boot1() {
+    gl = cv.getContext('webgl2', { alpha: CLEAR, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
+    if (!gl) { tl.classList.add('on'); return; }
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); stop(); ready = false; });
+    nextTask(boot2);
+  }
+  let ext = null, introDone = false;
+  function boot2() {
+    ext = gl.getExtension('KHR_parallel_shader_compile');
+    const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    setTimeout(boot3, 16);
+  }
+  function boot3() {
+    if (ext && !gl.getProgramParameter(prog, ext.COMPLETION_STATUS_KHR)) { setTimeout(boot3, 16); return; }
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); return; }
+    gl.useProgram(prog);
+    for (const n of ['uRes', 'uP', 'uT', 'uSw', 'uDepth', 'uThick', 'uEh', 'uChip', 'uGA', 'uLA', 'uDpr', 'uPaper', 'uEdgeC', 'uGreen', 'uGreenE', 'uDark', 'uNG', 'uCut', 'uFade', 'uR', 'uPtr', 'uPv', 'uLand', 'uHover', 'uLift']) U[n] = gl.getUniformLocation(prog, n);
+    if (DARK) { // 흰 종이를 조금 눌러 눈부심을 줄이고 톤 차이로 입체감
+      gl.uniform3fv(U.uPaper, [.925, .925, .910, .875, .875, .860, .960, .960, .945, .835, .835, .820]);
+      gl.uniform3fv(U.uEdgeC, [.540, .540, .520, .480, .480, .465, .600, .600, .580, .430, .430, .415]);
+      gl.uniform3f(U.uGreen, .184, .620, .420);   // #2f9e6b, #151515 대비 5.4:1
+      gl.uniform3f(U.uGreenE, .110, .420, .282);
+      gl.uniform1f(U.uDark, 1);
+    } else {
+      gl.uniform3fv(U.uPaper, [.984, .984, .980, .973, .973, .965, .992, .992, .988, .965, .965, .953]);
+      gl.uniform3fv(U.uEdgeC, [.812, .812, .788, .776, .776, .749, .847, .847, .824, .749, .749, .722]);
+      gl.uniform3f(U.uGreen, .039, .420, .271);   // #0a6b45
+      gl.uniform3f(U.uGreenE, .024, .290, .188);
+      gl.uniform1f(U.uDark, 0);
+    }
+    gl.uniform4fv(U.uPtr, PTR); gl.uniform2fv(U.uPv, PV); gl.uniform1f(U.uHover, -1); gl.uniform1f(U.uLift, 0);
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    stB = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, stB);
+    [[1, 4, 0], [2, 4, 16], [3, 4, 32], [4, 2, 48]].forEach(([loc, sz, off]) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, sz, gl.FLOAT, false, 56, off); gl.vertexAttribDivisor(loc, 1); });
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (CLEAR) gl.clearColor(0, 0, 0, 0); else if (DARK) gl.clearColor(21 / 255, 21 / 255, 21 / 255, 1); else gl.clearColor(241 / 255, 241 / 255, 239 / 255, 1); // 불투명이 합성 비용이 적음
+    nextTask(boot4);
+  }
+  function boot4() {
+    rebuild(); lastW = W; ready = true;
+    if (RM) pDisp = pTarget = 1;
+    // embed: 흩어진 상태(p=0)는 바탕과 거의 같은 색이라 빈 화면으로 보인다. 처음 한 번은 스스로 정돈까지 보여 주고, 그다음은 끌기·휠로 되돌려 볼 수 있게
+    else if (EMBED && !DRIVE && !introDone) { introDone = true; pDisp = pTarget = P0; tween = { a: P0, b: 1, t0: time, dur: 2600 }; }
+    still();
+    cv.classList.add('ready');
+    start();
+  }
+  if (document.readyState === 'complete') requestAnimationFrame(() => nextTask(boot1));
+  else addEventListener('load', () => requestAnimationFrame(() => nextTask(boot1)), { once: true });
+
+  window.__hero = {
+    get p() { return pDisp; }, get n() { return Nlive; }, get running() { return running; }, get ready() { return ready; },
+    get hover() { return hoverCur; },
+    stats() { const a = Array.from(work.slice(0, wn)).sort((x, y) => x - y); const q = f => a[Math.min(a.length - 1, Math.floor(a.length * f))] || 0; return { n: Nlive, frames: wn, p50: q(.5), p95: q(.95), max: a[a.length - 1] || 0 }; },
+    reset() { wi = 0; wn = 0; },
+    reduce(f) { reduceTo(Nlive * f); },
+    pileCenter(k) { const pl = L.piles[k], [ex, ey] = pileEnd(pl); return [(pl.ax + ex) / 2 + cvL, (pl.ay + ey) / 2 + cvT]; }
+  };
+})();
+</script>
+</body>
+</html>

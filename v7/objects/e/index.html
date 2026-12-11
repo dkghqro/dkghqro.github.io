@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>결재함 서랍장</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#f1f1ef;--ink:#151515;--green:#0a6b45;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ink-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.2 0 0 0 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+  --lab:14;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.vp{position:fixed;inset:0;perspective:2400px;perspective-origin:50% 45%;user-select:none;-webkit-user-select:none}
+.sc,.rig,.chest,.dr{position:absolute;transform-style:preserve-3d}
+.sc{left:0;top:0;width:0;height:0}
+.rig{left:0;top:0;width:0;height:0;transform:rotateX(-24deg) rotateY(-30deg)}
+.chest{left:-190px;top:-176px;width:380px;height:328px}
+.chest i,.dr i,.dr b{position:absolute;display:block;font-style:normal;pointer-events:none}
+.chest .df,.chest .cd{pointer-events:auto}
+.dr.shut>:not(.df),.fsh.shut{display:none}
+
+/* 몸체 */
+.fp{left:0;top:0;width:380px;height:328px;transform:translateZ(160px);background:#3a3834}
+.fp i{background:#dfdcd6 var(--noise)}
+.top{left:-6px;top:-342px;width:392px;height:332px;transform-origin:50% 100%;transform:translateZ(166px) rotateX(90deg);
+  background:var(--noise),linear-gradient(#eeede9,#eeede9)}
+.tedge{left:-6px;top:-10px;width:392px;height:10px;transform:translateZ(166px);background:#e6e4df var(--noise);box-shadow:none}
+.tside{left:386px;top:-10px;width:332px;height:10px;transform-origin:0 50%;transform:translateZ(166px) rotateY(90deg);background:#cfccc6 var(--noise)}
+.rs{left:380px;top:0;width:320px;height:328px;transform-origin:0 50%;transform:translateZ(160px) rotateY(90deg);
+  background:var(--noise),linear-gradient(#cdc9c2,#cdc9c2)}
+.ls{left:-320px;top:0;width:320px;height:328px;transform-origin:100% 50%;transform:translateZ(160px) rotateY(-90deg);background:#c8c4bd}
+.leg{top:328px;width:14px;height:24px;background:#d6d3cd var(--noise)}
+.legs{top:328px;width:14px;height:24px;transform-origin:0 50%;background:#b9b5ae}
+.floor{left:-110px;top:162px;width:600px;height:380px;transform:rotateX(90deg);
+  background:none,none}
+.contact{left:-4px;top:192px;width:388px;height:320px;transform:rotateX(90deg);
+  background:none}
+.fsh{left:22px;top:352px;width:336px;height:232px;transform-origin:50% 0;transform:translateZ(160px) rotateX(90deg) scaleY(0);opacity:0;background:none}
+
+/* 서랍 */
+.dr{left:16px;width:348px;height:92px;transform:translateZ(161px)}
+.df{left:3px;top:3px;width:342px;height:86px;cursor:grab;touch-action:none;outline:none;
+  background:var(--noise),linear-gradient(#e7e5e0,#e7e5e0);
+  box-shadow:none}
+.df:active{cursor:grabbing}
+.df:focus-visible{box-shadow:inset 0 0 0 2px var(--green)}
+.lab{position:absolute;left:20px;top:13px;line-height:1.2;font-size:calc(var(--lab) * 1px);font-weight:500;letter-spacing:0;color:rgba(21,21,21,.72);white-space:nowrap;pointer-events:none}
+.hd{position:absolute;left:50%;top:58%;width:76px;height:6px;margin:-3px 0 0 -38px;border-radius:1px;
+  background:linear-gradient(#3a3936,#3a3936);box-shadow:none}
+.hd::before{content:"";position:absolute;left:-22px;right:-22px;top:-18px;bottom:-18px}
+.sh{position:absolute;left:0;top:0;width:100%;height:46px;opacity:0;pointer-events:none;background:none}
+.dtop{left:3px;top:-13px;width:342px;height:16px;transform-origin:50% 100%;transform:rotateX(90deg);background:#ebe9e5}
+.dside{left:345px;top:3px;width:16px;height:86px;transform-origin:0 50%;transform:rotateY(90deg);background:#c9c5be}
+.wl,.wr{top:30px;width:290px;height:54px;transform-origin:0 50%;transform:translateZ(-16px) rotateY(90deg);background:#d9d5ce;backface-visibility:visible}
+.wl{left:8px}.wr{left:340px;background:#cbc7c0}
+.fl{left:8px;top:-206px;width:332px;height:290px;transform-origin:50% 100%;transform:translateZ(-16px) rotateX(90deg);
+  background:linear-gradient(#d2cec6,#d2cec6)}
+.bk{left:8px;top:30px;width:332px;height:54px;transform:translateZ(-306px);background:#c7c2b9}
+.cd{left:22px;top:-12px;width:304px;height:96px;transform-origin:50% 100%;
+  transform:translateZ(var(--z)) rotateX(var(--a)) translateY(0);transition:transform .45s cubic-bezier(.2,.8,.2,1);
+  background-color:#f8f7f4;background-repeat:no-repeat;
+  background-image:linear-gradient(#c9c8c4,#c9c8c4),linear-gradient(#dad9d5,#dad9d5),linear-gradient(#dad9d5,#dad9d5),linear-gradient(#dad9d5,#dad9d5),linear-gradient(#dad9d5,#dad9d5),linear-gradient(#e2e1dd,#e2e1dd);
+  background-size:var(--w1) 4px,var(--w2) 3px,var(--w3) 3px,var(--w4) 3px,var(--w5) 3px,64px 16px;
+  background-position:16px 13px,16px 30px,16px 39px,16px 48px,16px 57px,16px 72px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.cd:hover{transform:translateZ(var(--z)) rotateX(var(--a)) translateY(-26px)}
+.st{position:absolute;right:26px;top:16px;width:31px;height:31px;border-radius:50%;border:2px solid var(--green);transform:rotate(-14deg);opacity:.86;
+  -webkit-mask-image:var(--ink-mask);mask-image:var(--ink-mask);-webkit-mask-size:60px;mask-size:60px}
+.st::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1px solid var(--green)}
+.st::before{content:"";position:absolute;left:8px;right:8px;top:12px;height:2px;background:var(--green);border-radius:1px}
+@media (prefers-reduced-motion:reduce){.cd{transition:none}}
+@media (max-width:600px){.hd{left:62%;top:62%}}
+</style>
+</head>
+<body>
+<main class="vp" aria-label="결재함 서랍장">
+  <div class="sc" id="sc"><div class="rig" id="rig"><div class="chest" id="chest">
+    <i class="floor"></i>
+    <i class="fsh shut" id="fsh"></i>
+    <i class="leg" style="left:10px;transform:translateZ(150px)"></i>
+    <i class="leg" style="left:356px;transform:translateZ(150px)"></i>
+    <i class="leg" style="left:356px;transform:translateZ(-136px)"></i>
+    <i class="rs"></i><i class="top"></i><i class="tedge"></i><i class="tside"></i>
+    <i class="fp">
+      <i style="left:0;top:0;width:380px;height:16px"></i><i style="left:0;top:312px;width:380px;height:16px"></i>
+      <i style="left:0;top:0;width:16px;height:328px"></i><i style="left:364px;top:0;width:16px;height:328px"></i>
+      <i style="left:0;top:108px;width:380px;height:10px"></i><i style="left:0;top:210px;width:380px;height:10px"></i>
+    </i>
+  </div></div></div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const W = 380, D = 320, HC = 328, LEG = 24, MAX = 226, BASE_X = -24, BASE_Y = -30, TILT = 8;
+  const LABELS = ['결재할 문서', '진행 중', '완료'];
+  const COUNTS = [6, 4, 9];
+  const STAMP_DRAWER = 2, STAMP_CARD = 0;
+  const chest = document.getElementById('chest');
+  const rig = document.getElementById('rig');
+  const sc = document.getElementById('sc');
+  const fsh = document.getElementById('fsh');
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  let RM = mq.matches;
+
+  // 의사 난수(고정 시드) — 카드 줄 길이만 다르게
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // 서랍 만들기 (1회)
+  const drawers = [];
+  for (let i = 0; i < 3; i++) {
+    const dr = document.createElement('div');
+    dr.className = i ? 'dr shut' : 'dr';
+    dr.style.top = (16 + i * 102) + 'px';
+    let cards = '';
+    for (let c = 0; c < COUNTS[i]; c++) {
+      const z = -34 - c * 28, a = 13 + rnd() * 4;
+      const w = n => Math.round(n) + 'px';
+      cards += '<i class="cd" style="--z:' + z + 'px;--a:' + a.toFixed(1) + 'deg;--w1:' + w(70 + rnd() * 70) +
+        ';--w2:' + w(200 + rnd() * 60) + ';--w3:' + w(180 + rnd() * 80) + ';--w4:' + w(190 + rnd() * 70) + ';--w5:' + w(60 + rnd() * 90) + '">' +
+        (i === STAMP_DRAWER && c === STAMP_CARD ? '<b class="st"></b>' : '') + '</i>';
+    }
+    dr.innerHTML =
+      '<i class="bk"></i><i class="fl"></i><i class="wl"></i><i class="wr"></i>' + cards +
+      '<i class="dside"></i><i class="dtop"></i>' +
+      '<i class="df" tabindex="0" role="button" aria-expanded="false" aria-label="' + LABELS[i] + '">' +
+      '<span class="lab">' + LABELS[i] + '</span><span class="hd"></span><span class="sh"></span></i>';
+    chest.appendChild(dr);
+    const front = dr.querySelector('.df');
+    drawers.push({
+      i, el: dr, front, sh: front.querySelector('.sh'),
+      x: 0, v: 0, target: 0, open: false, drag: false, pid: -1,
+      sx: 0, sy: 0, sp: 0, t0: 0, moved: false, tp: 0, vT: 0,
+      wx: -1, wo: -1, shut: i > 0
+    });
+  }
+  // 첫 화면: 맨 위 서랍만 살짝 열어 둔다(끌 수 있다는 단서)
+  drawers[0].x = drawers[0].target = 16;
+
+  // 상태
+  let raf = 0, last = 0, paused = false;
+  let rx = BASE_X, ry = BASE_Y, trx = BASE_X, try_ = BASE_Y, wrx = NaN, wry = NaN;
+  let px = 0, py = 0, hasPtr = false, dragX = 0, dragY = 0;
+  let vw = innerWidth, vh = innerHeight, s = 1;
+  let dragging = null;
+
+  // 측정용 링 버퍼(재할당 없음)
+  const perf = new Float32Array(8192); let pIdx = 0;
+  window.__obj = { perf, n: () => pIdx, reset: () => { pIdx = 0; } };
+
+  // 레이아웃: 크기 바뀔 때만 계산
+  function layout() {
+    vw = innerWidth; vh = innerHeight;
+    const cx = Math.cos(BASE_X * Math.PI / 180), sx = Math.sin(BASE_X * Math.PI / 180);
+    const cy = Math.cos(BASE_Y * Math.PI / 180), sy = Math.sin(BASE_Y * Math.PI / 180);
+    // 원근까지 넣어 닫힌 모습 중심과 열린 서랍 끝을 함께 계산
+    const P = 2400;
+    const box = (zMax, out) => {
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let c = 0; c < 2; c++) {
+        const X = a ? W / 2 + 6 : -W / 2 - 6, Y = b ? (HC + LEG) / 2 : -(HC + LEG) / 2 - 10, Z = c ? zMax : -D / 2;
+        const x1_ = X * cy + Z * sy, z1 = -X * sy + Z * cy;
+        const y2 = Y * cx - z1 * sx, z2 = Y * sx + z1 * cx;
+        const f = P / (P - z2), X2 = x1_ * f, Y2 = y2 * f;
+        if (X2 < x0) x0 = X2; if (X2 > x1) x1 = X2; if (Y2 < y0) y0 = Y2; if (Y2 > y1) y1 = Y2;
+      }
+      out[0] = x0; out[1] = x1; out[2] = y0; out[3] = y1;
+    };
+    const cl = [0, 0, 0, 0], op = [0, 0, 0, 0];
+    box(D / 2 + 6, cl); box(D / 2 + MAX + 24, op);
+    // 가로 가운데는 닫힌 모습과 열린 서랍을 합친 폭의 가운데로(닫힌 모습 기준이면 좁은 무대에서 열린 서랍이 왼쪽 밖으로 나갔다)
+    const ux0 = Math.min(cl[0], op[0]), ux1 = Math.max(cl[1], op[1]);
+    const ccx = (ux0 + ux1) / 2, ccy = (cl[2] + cl[3]) / 2;
+    const hw = (ux1 - ux0) / 2, hh = Math.max(ccy - op[2], op[3] - ccy);
+    s = Math.min(vw * 0.39 / hw, vh * 0.46 / hh, 1.7);
+    const ox = -ccx * s, oy = -ccy * s;
+    sc.style.transform = 'translate(' + (vw / 2 + ox).toFixed(1) + 'px,' + (vh / 2 + oy).toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
+    document.documentElement.style.setProperty('--lab', (14 / s).toFixed(3));
+    document.querySelector('.vp').style.perspective = Math.round(2400 * s) + 'px';
+  }
+
+  function kick() {
+    if (!raf && !paused && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+
+  function setOpen(d, open) {
+    d.open = open;
+    d.target = open ? MAX : 0;
+    d.front.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) for (const o of drawers) if (o !== d && !o.drag && (o.open || o.target > 0)) {
+      o.open = false; o.target = 0; o.front.setAttribute('aria-expanded', 'false');
+    }
+    if (RM) { d.x = d.target; d.v = 0; for (const o of drawers) if (!o.drag) { o.x = o.target; o.v = 0; } }
+    kick();
+  }
+
+  function frame(now) {
+    raf = 0;
+    if (paused || document.hidden) return;
+    const w0 = performance.now();
+    let dt = last ? (now - last) / 1000 : 1 / 120;
+    last = now;
+    if (dt > 0.05) dt = 0.05; else if (dt < 0) dt = 0;
+    let active = false;
+
+    // 기울기: 지수 감쇠로 관성 있게 따라옴
+    if (RM) { rx = BASE_X; ry = BASE_Y; }
+    else {
+      if (hasPtr) {
+        let nx = (px - vw / 2) / (vw / 2), ny = (py - vh / 2) / (vh / 2);
+        nx = nx < -1 ? -1 : nx > 1 ? 1 : nx; ny = ny < -1 ? -1 : ny > 1 ? 1 : ny;
+        try_ = BASE_Y + nx * TILT; trx = BASE_X - ny * TILT;
+      } else { try_ = BASE_Y; trx = BASE_X; }
+      const a = 1 - Math.exp(-4.2 * dt);
+      rx += (trx - rx) * a; ry += (try_ - ry) * a;
+      if (Math.abs(trx - rx) > 0.01 || Math.abs(try_ - ry) > 0.01) active = true;
+      else { rx = trx; ry = try_; }
+    }
+    const qx = Math.round(rx * 50) / 50, qy = Math.round(ry * 50) / 50;
+    if (qx !== wrx || qy !== wry) {
+      rig.style.transform = 'rotateX(' + qx.toFixed(2) + 'deg) rotateY(' + qy.toFixed(2) + 'deg)';
+      wrx = qx; wry = qy;
+    }
+
+    // 서랍: 스프링 감쇠 + 멈춤쇠
+    const rr = rx * Math.PI / 180, yr = ry * Math.PI / 180;
+    const dx = s * Math.sin(yr), dy = -s * Math.sin(rr) * Math.cos(yr);
+    const dd = dx * dx + dy * dy;
+    for (let k = 0; k < 3; k++) {
+      const d = drawers[k];
+      let K, C;
+      if (d.drag) {
+        let t = d.sp + ((dragX - d.sx) * dx + (dragY - d.sy) * dy) / dd;
+        if (t > MAX) t = MAX + (t - MAX) * 0.22; else if (t < 0) t = t * 0.22;
+        if (dt > 0) d.vT += ((t - d.tp) / dt - d.vT) * (1 - Math.exp(-18 * dt));
+        d.tp = t; d.target = t;
+        K = 900; C = 60;
+        if (d.x > MAX * 0.2) for (const o of drawers) if (o !== d && !o.drag && o.target > 0) {
+          o.open = false; o.target = 0; o.front.setAttribute('aria-expanded', 'false');
+        }
+        active = true;
+      } else { K = 170; C = 15; }
+      if (RM && !d.drag) { d.x = d.target; d.v = 0; }
+      else if (RM) { d.x = d.target; d.v = 0; }
+      else {
+        const n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n;
+        for (let j = 0; j < n; j++) {
+          d.v += (K * (d.target - d.x) - C * d.v) * h;
+          d.x += d.v * h;
+          if (!d.drag) {
+            if (d.x < 0) { d.x = 0; if (d.v < 0) d.v = -d.v * 0.18; }
+            else if (d.x > MAX) { d.x = MAX; if (d.v > 0) d.v = -d.v * 0.22; }
+          }
+        }
+        if (!d.drag && Math.abs(d.target - d.x) < 0.05 && Math.abs(d.v) < 0.4) { d.x = d.target; d.v = 0; }
+        else active = true;
+      }
+      const xr = Math.round(d.x * 10) / 10;
+      if (xr !== d.wx) {
+        d.el.style.transform = 'translateZ(' + (161 + xr) + 'px)';
+        d.wx = xr;
+        const shut = xr <= 0.2 && !d.drag;
+        if (shut !== d.shut) { d.shut = shut; d.el.classList.toggle('shut', shut); if (k === 2) fsh.classList.toggle('shut', shut); }
+        const o = Math.min(1, Math.max(0, d.x / 60));
+        const oq = Math.round(o * 100) / 100;
+        if (oq !== d.wo) {
+          d.wo = oq;
+          if (k < 2) drawers[k + 1].sh.style.opacity = oq;
+          else fsh.style.opacity = oq;
+        }
+        if (k === 2) fsh.style.transform = 'translateZ(160px) rotateX(90deg) scaleY(' + (Math.max(0, d.x) / MAX).toFixed(3) + ')';
+      }
+    }
+
+    perf[pIdx & 8191] = performance.now() - w0; pIdx++;
+    if (active) raf = requestAnimationFrame(frame); else last = 0;
+  }
+
+  // 입력: 이벤트에서는 값만 저장하고 계산은 rAF에서
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse' || e.pointerId === (dragging && dragging.pid)) { px = e.clientX; py = e.clientY; hasPtr = true; }
+    if (dragging && e.pointerId === dragging.pid) {
+      dragX = e.clientX; dragY = e.clientY;
+      if (!dragging.moved && Math.abs(dragX - dragging.sx) + Math.abs(dragY - dragging.sy) > 5) dragging.moved = true;
+    }
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hasPtr = false; kick(); } }, { passive: true });
+
+  for (const d of drawers) {
+    const f = d.front;
+    f.addEventListener('pointerdown', e => {
+      if (dragging || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      e.preventDefault();
+      try { f.setPointerCapture(e.pointerId); } catch (_) {}
+      dragging = d; d.drag = true; d.pid = e.pointerId;
+      d.sx = dragX = e.clientX; d.sy = dragY = e.clientY;
+      d.sp = d.tp = d.x; d.vT = 0; d.t0 = performance.now(); d.moved = false;
+      if (e.pointerType !== 'mouse') { px = e.clientX; py = e.clientY; hasPtr = true; }
+      kick();
+    });
+    const end = e => {
+      if (dragging !== d || e.pointerId !== d.pid) return;
+      dragging = null; d.drag = false; d.pid = -1;
+      if (e.pointerType !== 'mouse') hasPtr = false;
+      if (!d.moved && performance.now() - d.t0 < 400) { setOpen(d, !d.open); return; }
+      const proj = d.x + d.vT * 0.16;
+      setOpen(d, proj > MAX * 0.42);
+    };
+    f.addEventListener('pointerup', end);
+    f.addEventListener('pointercancel', end);
+    f.addEventListener('lostpointercapture', end);
+    f.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) setOpen(d, !d.open); }
+    });
+  }
+
+  // 전시 페이지 제어
+  addEventListener('message', e => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'pause') { paused = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } last = 0; }
+    else if (m.type === 'resume') { paused = false; last = 0; kick(); }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = 0; } last = 0; }
+    else kick();
+  });
+  mq.addEventListener('change', e => { RM = e.matches; kick(); });
+
+  let rz = 0;
+  addEventListener('resize', () => { if (!rz) rz = requestAnimationFrame(() => { rz = 0; layout(); kick(); }); }, { passive: true });
+  layout();
+  kick();
+})();
+</script>
+</body>
+</html>

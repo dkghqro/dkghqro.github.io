@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>이민주 · 전자결재 개발자</title>
+<script>if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.className += ' embed';</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#f1f1ef; --ink:#151515; --ink2:#585854; --acc:#0a6b45;
+  --m:20px; --f1:14px; --f2:16px; --f5:clamp(32px,4.2vw,64px);
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (min-width:768px){:root{--m:32px}}
+@media (min-width:1200px){:root{--m:clamp(40px,3.4vw,72px)}}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;color:var(--ink);font-family:var(--sans);font-size:var(--f2);line-height:1.6;font-weight:400;word-break:keep-all;-webkit-font-smoothing:antialiased}
+h1,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;contain:strict}
+.field{position:absolute;inset:0;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.field.over{cursor:grab}
+.field.drag{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lab{position:absolute;left:0;top:0;font-size:var(--f1);line-height:1;color:var(--ink2);white-space:nowrap;pointer-events:none;will-change:transform}
+button.lab{padding:4px 6px;margin:-4px -6px;border-radius:2px}
+
+.text{position:absolute;left:var(--m);right:var(--m);bottom:clamp(28px,6vh,72px);pointer-events:none}
+.who{font-weight:500}
+.who span{white-space:nowrap}
+h1{font-size:var(--f5);line-height:1.22;letter-spacing:-.03em;font-weight:400;margin-top:14px;max-width:11.5em;text-wrap:balance}
+@media (max-width:767px){
+  .who{font-size:15px}
+  h1{max-width:9em}
+}
+/* iframe 전시용: 오브제만 */
+.embed .text{display:none}
+.embed .hero{height:100vh;min-height:0}
+</style>
+</head>
+<body>
+<main>
+<section class="hero" id="hero" aria-label="소개">
+  <div class="field" id="field">
+    <canvas id="cvS" aria-hidden="true"></canvas>
+    <canvas id="cvL" aria-hidden="true"></canvas>
+    <canvas id="cvD" aria-hidden="true"></canvas>
+    <canvas id="cvF" aria-hidden="true"></canvas>
+  </div>
+  <div id="labs" aria-label="결재선">
+    <span class="lab" data-i="0">기안</span>
+    <span class="lab" data-i="1">검토</span>
+    <button class="lab" data-i="2" id="agree" type="button" aria-pressed="false" aria-label="합의, 병렬로 바꾸기">합의</button>
+    <span class="lab" data-i="5" aria-hidden="true">합의</span>
+    <span class="lab" data-i="3">승인</span>
+    <span class="lab" data-i="4">완료</span>
+  </div>
+  <div class="text">
+    <p class="who"><span>이민주 · 경력 12년 개발자 ·</span> <span>그룹웨어 전자결재 파트 리더(PL)</span></p>
+    <h1>전자결재 모듈을 구축하고, 오픈 뒤 운영까지 맡습니다.</h1>
+  </div>
+</section>
+</main>
+<script>
+(() => {
+  'use strict';
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EMBED = document.documentElement.classList.contains('embed');
+  const hero = document.getElementById('hero');
+  const field = document.getElementById('field');
+  const CVS = ['cvS','cvL','cvD','cvF'].map(id => document.getElementById(id));
+  const [cS, cL, cD, cF] = CVS.map(c => c.getContext('2d'));
+  const agreeBtn = document.getElementById('agree');
+  const labs = [...document.querySelectorAll('.lab')].map(el => ({el, i: +el.dataset.i, w: 0, x: NaN, y: NaN, o: -1}));
+
+  const ACC = '#0a6b45', LINE = 'rgba(21,21,21,0.42)';
+  // 0 기안 1 검토 2 합의 3 승인 4 완료 5 합의(병렬 때 갈라져 나온 원반)
+  const DEPTH = [0.7, 1.15, 1.4, 0.95, 0.6, 1.25];
+  const H = 1/240;                       // 고정 물리 스텝
+  const K_HOME = 40, C_HOME = 9, K_CHAIN = 20, C_CHAIN = 1.5, K_DRAG = 420, C_DRAG = 32;
+  const FREE_T = 1.6, REST = 0.5, GAP = 8;
+
+  let W = 0, HH = 0, DPR = 1, R = 30, fieldL = 0, fieldT = 0;
+  let stage = {x:0, y:0, w:1, h:1};
+  const B = [];
+  for (let i = 0; i < 6; i++) B.push({x:0, y:0, vx:0, vy:0, px:0, py:0, ax:0, ay:0, hx:0, hy:0, fx:0, fy:0,
+    lift:0, vl:0, press:0, vp:0, free:0, on: i < 5, init:false});
+  let cfx = 0, cfy = 0;                   // 합의 자리(병렬이면 두 원반의 가운데)
+  let split = 0, splitV = 0, splitT = 0;
+  let mx = 0, my = 0, smx = 0, smy = 0;
+  let drag = null, over = false;
+  const PX = new Float64Array(6), PY = new Float64Array(6), PR = new Float64Array(6);
+  const LPX = new Float64Array(6).fill(NaN), LPY = new Float64Array(6);
+  const mids = []; for (let i = 0; i < 6; i++) mids.push({x:0, y:0, vx:0, vy:0, tx:0, ty:0, init:false});
+
+  // ── 곡선 버퍼
+  const STEPS = 12, NCP = 9, MAXP = (NCP - 1) * STEPS + 1;
+  const curves = [0, 1].map(() => ({x: new Float64Array(MAXP), y: new Float64Array(MAXP), n: 0}));
+  const CX = new Float64Array(NCP + 2), CY = new Float64Array(NCP + 2);
+  function sampleInto(c){
+    let n = 0;
+    for (let i = 1; i < NCP; i++){
+      const x0=CX[i-1], x1=CX[i], x2=CX[i+1], x3=CX[i+2], y0=CY[i-1], y1=CY[i], y2=CY[i+1], y3=CY[i+2];
+      const ax = -x0+3*x1-3*x2+x3, bx = 2*x0-5*x1+4*x2-x3, cx = -x0+x2;
+      const ay = -y0+3*y1-3*y2+y3, by = 2*y0-5*y1+4*y2-y3, cy = -y0+y2;
+      for (let s = (i === 1 ? 0 : 1); s <= STEPS; s++){
+        const t = s/STEPS, t2 = t*t, t3 = t2*t;
+        c.x[n] = 0.5*(2*x1 + cx*t + bx*t2 + ax*t3); c.y[n] = 0.5*(2*y1 + cy*t + by*t2 + ay*t3); n++;
+      }
+    }
+    c.n = n;
+  }
+
+  // ── 스프라이트 (시작·리사이즈 때만)
+  let shadowSpr = null, shadowW = 0, shadowH = 0, discCache = new Map(), discCss = 0;
+  const cardSpr = [null, null]; const CW = 16, CH = 20;
+  const Q = 11;
+  function mk(w, h){ const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function buildSprites(){
+    let c, g;
+    // 문서 카드: 종이 + 글줄 두 개 + 위쪽 띠(초록, 반려면 먹색)
+    for (let k = 0; k < 2; k++){
+      c = mk(Math.ceil((CW + 2) * DPR), Math.ceil((CH + 2) * DPR)); g = c.getContext('2d');
+      g.scale(DPR, DPR); g.translate(1, 1);
+      g.fillStyle = '#fdfdfc'; g.fillRect(0, 0, CW, CH);
+      g.fillStyle = k ? '#151515' : ACC; g.fillRect(0, 0, CW, 3);
+      g.fillStyle = 'rgba(21,21,21,.28)'; g.fillRect(3.5, 7, CW - 7, 1); g.fillRect(3.5, 10.5, CW - 7, 1); g.fillRect(3.5, 14, CW - 10, 1);
+      g.strokeStyle = 'rgba(21,21,21,.38)'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, CW - 1, CH - 1);
+      cardSpr[k] = c;
+    }
+    discCache = new Map();
+  }
+  function discSprite(dark, qx, qy){
+    const key = (dark ? 1000 : 0) + qx * 32 + qy;
+    let c = discCache.get(key); if (c) return c;
+    const size = Math.ceil((R * 2 + 4) * DPR); c = mk(size, size); const g = c.getContext('2d'), h = size / DPR / 2;
+    g.scale(DPR, DPR); g.translate(h, h);
+    // 평면: 그라데이션·광택 없이 종이(흰 면 + 먹 테두리)와 먹(완료)만
+    g.fillStyle = dark ? '#151515' : '#fbfbfa'; g.beginPath(); g.arc(0, 0, R - 0.5, 0, Math.PI*2); g.fill();
+    g.lineWidth = 1; g.strokeStyle = dark ? '#151515' : 'rgba(21,21,21,.42)'; g.stroke();
+    discCss = size / DPR; discCache.set(key, c); return c;
+  }
+  const qz = v => Math.round(((v < -1 ? -1 : v > 1 ? 1 : v) + 1) / 2 * (Q - 1));
+
+  // ── 배치
+  function layout(){
+    const r = field.getBoundingClientRect();
+    fieldL = r.left; fieldT = r.top; W = r.width; HH = r.height;
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    for (const cv of CVS){ cv.width = Math.round(W * DPR); cv.height = Math.round(HH * DPR); }
+    const minD = Math.min(W, HH);
+    const WIDE = [[0,0.86],[0.24,0.2],[0.5,0.62],[0.76,0.14],[1,0.6]];
+    const TALL = [[0.1,0],[0.78,0.17],[0.42,0.5],[0.95,0.74],[0.2,0.98]];
+    let home;
+    if (EMBED){
+      if (W >= HH * 1.05){ home = WIDE; R = Math.max(24, Math.min(38, minD * 0.05));
+        const sw = Math.min(W * 0.78, HH * 1.7), sh = Math.min(HH * 0.5, sw * 0.42); stage = {x:(W-sw)/2, y:(HH-sh)/2 - 12, w:sw, h:sh}; }
+      else { home = TALL; R = W < 500 ? 24 : 30;
+        const sw = Math.min(W * 0.72, HH * 0.55), sh = Math.min(HH * 0.7, sw * 1.7); stage = {x:(W-sw)/2, y:(HH-sh)/2 - 12, w:sw, h:sh}; }
+    } else if (W >= 1100){ stage = {x:W*0.40, y:HH*0.13, w:W*0.53, h:HH*0.46}; home = WIDE; R = Math.max(26, Math.min(38, minD*0.04)); }
+    else if (W >= 700){ stage = {x:W*0.12, y:HH*0.11, w:W*0.76, h:HH*0.50}; home = WIDE; R = 30; }
+    else { stage = {x:W*0.14, y:HH*0.08, w:W*0.72, h:Math.min(HH*0.47, HH - 330 - HH*0.08)}; home = TALL; R = 24; }
+    for (let i = 0; i < 5; i++){ const b = B[i]; if (!b.init){ b.fx = home[i][0]; b.fy = home[i][1]; } }
+    if (!B[2].init){ cfx = home[2][0]; cfy = home[2][1]; }
+    updateHomes();
+    for (let i = 0; i < 6; i++){ const b = B[i]; if (!b.init || RM){ b.x = b.px = b.hx; b.y = b.py = b.hy; b.init = true; } }
+    buildSprites(); measureLabels(); needFull = true;
+  }
+  function measureLabels(){ for (const l of labs){ l.w = l.el.offsetWidth; l.x = NaN; } }
+  function splitOff(){ return Math.max(R*2.3, Math.min(W, HH) * 0.09); }
+  function splitN(){ // 검토→승인 방향에 수직
+    const dx = B[3].hx - B[1].hx, dy = B[3].hy - B[1].hy, L = Math.hypot(dx, dy) || 1;
+    return [-dy / L, dx / L];
+  }
+  function updateHomes(){
+    for (const i of [0, 1, 3, 4]){ const b = B[i]; b.hx = stage.x + b.fx*stage.w; b.hy = stage.y + b.fy*stage.h; }
+    const cx = stage.x + cfx*stage.w, cy = stage.y + cfy*stage.h;
+    if (splitT){ const [nx, ny] = splitN(), o = splitOff(); B[2].hx = cx - nx*o; B[2].hy = cy - ny*o; B[5].hx = cx + nx*o; B[5].hy = cy + ny*o; }
+    else { B[2].hx = cx; B[2].hy = cy; B[5].hx = cx; B[5].hy = cy; }
+  }
+  function setHomeFromDrop(i, x, y){
+    if (i === 2 || i === 5){
+      let cx = x, cy = y;
+      if (splitT){ const [nx, ny] = splitN(), o = splitOff() * (i === 2 ? -1 : 1); cx = x - nx*o; cy = y - ny*o; }
+      cfx = (cx - stage.x) / stage.w; cfy = (cy - stage.y) / stage.h;
+    } else { B[i].fx = (x - stage.x) / stage.w; B[i].fy = (y - stage.y) / stage.h; }
+    updateHomes();
+  }
+
+  // ── 물리 (고정 1/240초)
+  const CHAIN = [[0,1],[1,2],[2,3],[3,4],[1,5],[5,3]];
+  function bodyR(i){ return i === 5 ? R * Math.min(1, sp01() * 1.6) : R; }
+  function sp01(){ return split < 0 ? 0 : split > 1.2 ? 1.2 : split; }
+  function step(){
+    const h = H;
+    for (let i = 0; i < 6; i++){
+      const b = B[i]; b.px = b.x; b.py = b.y; if (!b.on) continue;
+      if (drag && drag.i === i){
+        b.ax = (drag.tx - b.x) * K_DRAG - b.vx * C_DRAG; b.ay = (drag.ty - b.y) * K_DRAG - b.vy * C_DRAG;
+      } else {
+        let k = K_HOME, c = C_HOME, hx = b.hx, hy = b.hy;
+        if (b.free > 0){ const f = b.free / FREE_T; k *= 1 - 0.92*f; c *= 1 - 0.8*f; b.free -= h; }
+        if (i === 5 && !splitT){ hx = B[2].x; hy = B[2].y; k = 90; c = 14; } // 합쳐질 때
+        b.ax = (hx - b.x) * k - b.vx * c; b.ay = (hy - b.y) * k - b.vy * c;
+      }
+    }
+    // 선의 장력: 이웃은 원래 거리만큼 떨어지려 한다
+    for (const [a, c] of CHAIN){
+      const A = B[a], C = B[c];
+      if (!A.on || !C.on || ((a === 5 || c === 5) && !splitT)) continue;
+      const dx = C.x - A.x, dy = C.y - A.y, d = Math.sqrt(dx*dx + dy*dy) || 1;
+      const rest = Math.hypot(C.hx - A.hx, C.hy - A.hy);
+      const nx = dx / d, ny = dy / d;
+      const rv = (C.vx - A.vx) * nx + (C.vy - A.vy) * ny;
+      const f = (d - rest) * K_CHAIN + rv * C_CHAIN;
+      A.ax += nx * f; A.ay += ny * f; C.ax -= nx * f; C.ay -= ny * f;
+    }
+    for (let i = 0; i < 6; i++){
+      const b = B[i]; if (!b.on) continue;
+      b.vx += b.ax * h; b.vy += b.ay * h; b.x += b.vx * h; b.y += b.vy * h;
+      const dg = drag && drag.i === i;
+      b.vl += (((dg ? 1 : 0) - b.lift) * 160 - b.vl * 18) * h; b.lift += b.vl * h;
+      b.vp += (-b.press * 300 - b.vp * 16) * h; b.press += b.vp * h;
+    }
+    splitV += ((splitT - split) * 70 - splitV * 12) * h; split += splitV * h;
+    // 원반끼리 충돌
+    for (let i = 0; i < 6; i++){
+      const a = B[i]; if (!a.on) continue;
+      for (let j = i + 1; j < 6; j++){
+        const c = B[j]; if (!c.on) continue;
+        if (i === 2 && j === 5 && !splitT) continue;
+        const ra = bodyR(i), rc = bodyR(j), min = ra + rc + GAP;
+        let dx = c.x - a.x, dy = c.y - a.y; const d2 = dx*dx + dy*dy;
+        if (d2 >= min*min) continue;
+        let d = Math.sqrt(d2); if (d < 0.001){ dx = 0.3; dy = 1; d = Math.hypot(dx, dy); }
+        const nx = dx / d, ny = dy / d, pen = min - d;
+        const wa = drag && drag.i === i ? 0 : 1, wc = drag && drag.i === j ? 0 : 1, ws = wa + wc;
+        if (!ws) continue;
+        const corr = Math.min(pen, 2.2) * 0.5 / ws;  // 한 스텝에 너무 튀지 않게
+        a.x -= nx * corr * wa; a.y -= ny * corr * wa; c.x += nx * corr * wc; c.y += ny * corr * wc;
+        const vn = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+        const push = pen * 900 * h / ws;               // 겹친 만큼 밀어낸다
+        let jn = push; if (vn < 0) jn += -(1 + REST) * vn / ws;
+        a.vx -= nx * jn * wa; a.vy -= ny * jn * wa; c.vx += nx * jn * wc; c.vy += ny * jn * wc;
+      }
+    }
+    // 벽
+    for (let i = 0; i < 6; i++){
+      const b = B[i]; if (!b.on || (drag && drag.i === i)) continue;
+      const r = bodyR(i) + 4;
+      if (b.x < r){ b.x = r; if (b.vx < 0) b.vx *= -0.55; } else if (b.x > W - r){ b.x = W - r; if (b.vx > 0) b.vx *= -0.55; }
+      if (b.y < r){ b.y = r; if (b.vy < 0) b.vy *= -0.55; } else if (b.y > HH - r - 24){ b.y = HH - r - 24; if (b.vy > 0) b.vy *= -0.55; }
+    }
+    // 병렬 원반이 들어가고 나옴
+    if (!B[5].on && splitT){ const b = B[5], [nx, ny] = splitN(); b.on = true; b.x = b.px = B[2].x + nx*0.5; b.y = b.py = B[2].y + ny*0.5; b.vx = B[2].vx; b.vy = B[2].vy; }
+    if (B[5].on && !splitT && split < 0.02){ B[5].on = false; retarget5(); }
+  }
+
+  // ── 문서 카드
+  const cards = []; for (let i = 0; i < 10; i++) cards.push({on:false, g:null, st:0, at:0, from:0, to:0, t:0, T:1, Hh:0, rej:false, rp:false, r0:0, vr:0, a:0, ox:0});
+  const HOLD = [0.8, 1.0, 1.0, 1.0, 0.8, 1.0];
+  let spawnCd = 0.4, clock = 0;
+  function freeCard(){ for (const c of cards) if (!c.on) return c; return null; }
+  function retarget5(){ for (const c of cards){ if (!c.on) continue; if (c.to === 5) c.to = 2; if (c.at === 5) c.at = 2; if (c.from === 5) c.from = 2; } }
+  function throwCard(c, to, rej){
+    const dx = PX[to] - PX[c.at], dy = PY[to] - PY[c.at], d = Math.sqrt(dx*dx + dy*dy);
+    c.st = 1; c.from = c.at; c.to = to; c.t = 0;
+    c.T = rej ? 0.75 + d / 1500 : 0.42 + d / 1500;
+    c.Hh = rej ? 70 + d * 0.42 : Math.min(150, 28 + d * 0.28);
+    c.r0 = -0.1; c.vr = (rej ? -1 : 1) * (Math.PI * (rej ? 2 : 1)) * (dx >= 0 ? 1 : -1);
+  }
+  function arrive(c){
+    const b = B[c.to], dx = PX[c.to] - PX[c.from], dy = PY[c.to] - PY[c.from], d = Math.hypot(dx, dy) || 1;
+    b.vp += c.rej ? 9 : 6;                                   // 받을 때 살짝 눌림
+    b.vx += dx / d * 45; b.vy += dy / d * 45 + 30;
+    c.at = c.to; c.t = 0;
+    const g = c.g;
+    if (c.at === 3 && g.copies > 1){
+      g.arrived++;
+      if (g.arrived >= g.copies){
+        for (const o of cards) if (o.on && o !== c && o.g === g){ o.st = 3; }
+        g.copies = 1; g.arrived = 0; c.st = 0; c.T = HOLD[3]; c.ox = 0;
+      } else { c.st = 2; c.ox = -6; }
+    } else { c.st = 0; c.T = HOLD[c.at]; c.ox = 0; }
+    if (c.rp) sendBack(c);
+  }
+  function nextFrom(c){
+    if (c.at === 0) c.rej = false;
+    if (c.at === 1 && splitT && B[5].on){
+      const twin = freeCard();
+      if (twin){
+        Object.assign(twin, {on:true, g:c.g, st:0, at:1, a:c.a, rej:false, rp:false, ox:0});
+        c.g.copies = 2; c.g.arrived = 0;
+        throwCard(c, 2, false); throwCard(twin, 5, false); return;
+      }
+    }
+    const to = c.at === 0 ? 1 : c.at === 1 ? 2 : c.at === 2 || c.at === 5 ? 3 : 4;
+    throwCard(c, to, false);
+  }
+  function updateCards(dt){
+    clock += dt;
+    let early = false, n = 0;
+    for (const c of cards){
+      if (!c.on) continue; n++;
+      if (c.a < 1 && c.st < 3) c.a = Math.min(1, c.a + dt * 4);
+      if (c.st === 0){
+        c.t += dt;
+        if (c.t >= c.T){ if (c.at === 4){ c.st = 4; c.t = 0; c.T = 0.5; } else nextFrom(c); }
+      } else if (c.st === 1){
+        c.t += dt; if (c.t >= c.T) arrive(c);
+      } else if (c.st === 3){ c.a -= dt * 5; if (c.a <= 0) c.on = false; }
+      else if (c.st === 4){ c.t += dt; if (c.t >= c.T) c.on = false; }
+      if (c.on && c.st !== 3 && c.st !== 4 && ((c.st === 1 ? c.to : c.at) <= 1)) early = true;
+    }
+    spawnCd -= dt;
+    if (!early && spawnCd <= 0 && n < 8){
+      const c = freeCard();
+      if (c){ Object.assign(c, {on:true, g:{copies:1, arrived:0}, st:0, at:0, t:0, T:HOLD[0], a:0, rej:false, rp:false, ox:0}); spawnCd = 0.6; }
+    }
+  }
+  // 반려: 그 원반에 있는 카드를 기안으로 튕겨 보낸다
+  function reject(i){
+    if (i === 0) return;
+    let pick = null;
+    for (const c of cards) if (c.on && (c.st === 0 || c.st === 2) && c.at === i){ pick = c; break; }
+    if (!pick) for (const c of cards) if (c.on && c.st === 1 && c.to === i){ pick = c; break; }
+    const b = B[i];
+    b.vp += 10; b.vx += (Math.random() < 0.5 ? -1 : 1) * 90;
+    if (!pick) return;
+    if (pick.st === 1){ pick.rp = true; return; }   // 날아오는 중이면 받자마자 돌려보낸다
+    sendBack(pick);
+  }
+  function sendBack(pick){
+    for (const o of cards) if (o.on && o !== pick && o.g === pick.g) o.st = 3;
+    pick.g = {copies:1, arrived:0}; pick.rej = true; pick.ox = 0; pick.rp = false;
+    if (RM){ pick.at = 0; pick.st = 0; pick.t = 0.4; pick.T = 1e9; needFull = true; return; }
+    throwCard(pick, 0, true);
+  }
+
+  // ── 표시 위치 (보간 + parallax)
+  function positions(alpha){
+    for (let i = 0; i < 6; i++){
+      const b = B[i], d = DEPTH[i];
+      PX[i] = b.px + (b.x - b.px) * alpha + smx*d*14; PY[i] = b.py + (b.y - b.py) * alpha + smy*d*10;
+      PR[i] = bodyR(i);
+    }
+  }
+  function midTarget(m, a, b){ m.tx = (PX[a] + PX[b]) / 2; m.ty = (PY[a] + PY[b]) / 2; }
+  function mids_(dt){
+    const s5 = B[5].on ? 5 : 2;
+    midTarget(mids[0], 0, 1); midTarget(mids[1], 3, 4); midTarget(mids[2], 1, 2); midTarget(mids[3], 1, s5); midTarget(mids[4], 2, 3); midTarget(mids[5], s5, 3);
+    const n = dt > 0 ? Math.max(1, Math.ceil(dt / H)) : 0, h = n ? dt / n : 0;
+    for (const m of mids){
+      if (!m.init || !n){ m.x = m.tx; m.y = m.ty; m.vx = m.vy = 0; m.init = true; continue; }
+      for (let s = 0; s < n; s++){ m.vx += ((m.tx - m.x) * 34 - m.vx * 7) * h; m.x += m.vx * h; m.vy += ((m.ty - m.y) * 34 - m.vy * 7) * h; m.y += m.vy * h; }
+    }
+  }
+  function buildCurves(){
+    const s5 = B[5].on ? 5 : 2;
+    for (let k = 0; k < 2; k++){
+      const A = k ? s5 : 2, mb = mids[2 + k], mc = mids[4 + k];
+      CX[1]=PX[0]; CY[1]=PY[0]; CX[2]=mids[0].x; CY[2]=mids[0].y; CX[3]=PX[1]; CY[3]=PY[1];
+      CX[4]=mb.x; CY[4]=mb.y; CX[5]=PX[A]; CY[5]=PY[A]; CX[6]=mc.x; CY[6]=mc.y;
+      CX[7]=PX[3]; CY[7]=PY[3]; CX[8]=mids[1].x; CY[8]=mids[1].y; CX[9]=PX[4]; CY[9]=PY[4];
+      CX[0]=CX[1]; CY[0]=CY[1]; CX[10]=CX[9]; CY[10]=CY[9];
+      sampleInto(curves[k]);
+    }
+  }
+
+  // ── 그리기: 정적 층(그림자·선·원반)은 움직였을 때만
+  const ORDER = new Int8Array(6); let nOrder = 0;
+  const LX = new Float64Array(6), LY = new Float64Array(6);
+  function sortOrder(){
+    nOrder = 0; for (let i = 0; i < 6; i++) if (B[i].on && (i !== 5 || sp01() > 0.02)) ORDER[nOrder++] = i;
+    for (let a = 1; a < nOrder; a++){ const v = ORDER[a]; let b = a - 1; while (b >= 0 && PY[ORDER[b]] > PY[v]){ ORDER[b+1] = ORDER[b]; b--; } ORDER[b+1] = v; }
+  }
+  function drawStatic(){
+    sortOrder();
+    cS.setTransform(DPR,0,0,DPR,0,0); cS.clearRect(0,0,W,HH);
+    // 그림자 없음(평면 원칙)
+    cS.globalAlpha = 1;
+    cL.setTransform(DPR,0,0,DPR,0,0); cL.clearRect(0,0,W,HH);
+    cL.lineCap = 'round'; cL.lineJoin = 'round'; cL.lineWidth = 1.25; cL.strokeStyle = LINE;
+    const a1 = B[5].on ? Math.min(1, sp01()*3) : 0;
+    for (let k = 0; k < (a1 > 0 ? 2 : 1); k++){
+      const c = curves[k]; cL.globalAlpha = k ? a1 : 1;
+      cL.beginPath(); cL.moveTo(c.x[0], c.y[0]); for (let i = 1; i < c.n; i++) cL.lineTo(c.x[i], c.y[i]); cL.stroke();
+    }
+    cL.globalAlpha = 1;
+    cD.setTransform(DPR,0,0,DPR,0,0); cD.clearRect(0,0,W,HH);
+    const light = discSprite(false, 0, 0), dark = discSprite(true, 0, 0);
+    for (let o = 0; o < nOrder; o++){
+      const i = ORDER[o], b = B[i], sc = PR[i] / R, lift = b.lift, p = b.press;
+      const rr = R * sc * (1 + lift*0.06), yy = PY[i] - lift*6 + p*3, sz = discCss * rr / R;
+      const sw = sz * (1 + p*0.05), sh = sz * (1 - p*0.08);
+      cD.drawImage(i === 4 ? dark : light, PX[i] - sw/2, yy - sh/2, sw, sh);
+      LX[i] = PX[i]; LY[i] = PY[i] + R*sc;
+      LPX[i] = PX[i]; LPY[i] = PY[i];
+    }
+    updateLabels();
+  }
+  function updateLabels(){
+    const sp = sp01();
+    for (const l of labs){
+      const i = l.i, show = i !== 5 || (B[5].on && sp > 0.02);
+      const o = !show ? 0 : i === 5 ? Math.round(Math.min(1, sp*1.6) * 100) / 100 : 1;
+      if (o !== l.o){ l.el.style.opacity = o; l.o = o; }
+      if (!show) continue;
+      const x = LX[i] - l.w/2, y = LY[i] + 12;
+      if (!(Math.abs(x - l.x) <= 0.05 && Math.abs(y - l.y) <= 0.05)){ l.x = x; l.y = y; l.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; }
+    }
+  }
+  function staticDirty(){
+    for (let i = 0; i < 6; i++){
+      const b = B[i];
+      if (!b.on){ if (LPX[i] === LPX[i] && i === 5){ LPX[5] = NaN; return true; } continue; }
+      if (!(Math.abs(PX[i] - LPX[i]) < 0.02 && Math.abs(PY[i] - LPY[i]) < 0.02)) return true;
+      if (Math.abs(b.lift) > 0.0005 || Math.abs(b.press) > 0.0005) return true;
+    }
+    if (Math.abs(splitT - split) > 0.0005) return true;
+    for (const m of mids) if (Math.abs(m.tx - m.x) > 0.02 || Math.abs(m.ty - m.y) > 0.02) return true;
+    return false;
+  }
+
+  // ── 움직이는 층(카드·고리): 바뀐 영역만
+  const RECT = new Float64Array(64), PRECT = new Float64Array(64); let nR = 0, nPR = 0;
+  function addRect(x, y, e){ if (nR < 16){ RECT[nR*4] = Math.floor(x - e); RECT[nR*4+1] = Math.floor(y - e); RECT[nR*4+2] = Math.ceil(e*2) + 1; RECT[nR*4+3] = Math.ceil(e*2) + 1; nR++; } }
+  const CP = {x:0, y:0, r:0, s:1};
+  function cardPos(c){
+    if (c.st === 1){
+      const u = Math.min(1, c.t / c.T), ax = PX[c.from], ay = PY[c.from], bx = PX[c.to], by = PY[c.to] - 2;
+      const hh = Math.min(c.Hh, Math.max(20, Math.min(ay, by) - 24)); // 꼭대기가 화면 밖으로 나가지 않게
+      CP.x = ax + (bx - ax) * u; CP.y = ay + (by - ay) * u - hh * 4 * u * (1 - u); CP.r = c.r0 + c.vr * u; CP.s = 1;
+    } else {
+      const b = B[c.at];
+      CP.x = PX[c.at] + c.ox; CP.y = PY[c.at] - 2 + b.press*3 - b.lift*6; CP.r = -0.1;
+      CP.s = c.st === 4 ? 1 - 0.6 * (c.t / c.T) : 1;
+    }
+  }
+  function drawMoving(){
+    nR = 0;
+    for (const c of cards){
+      if (!c.on) continue;
+      cardPos(c); addRect(CP.x, CP.y, 16);
+      if (c.st === 0 && c.at !== 4) addRect(PX[c.at], PY[c.at] - B[c.at].lift*6, PR[c.at] + 9);
+    }
+    cF.setTransform(DPR,0,0,DPR,0,0);
+    for (let k = 0; k < nPR; k++) cF.clearRect(PRECT[k*4], PRECT[k*4+1], PRECT[k*4+2], PRECT[k*4+3]);
+    for (let k = 0; k < nR; k++) cF.clearRect(RECT[k*4], RECT[k*4+1], RECT[k*4+2], RECT[k*4+3]);
+    if (nR){
+      cF.save(); cF.beginPath();
+      for (let k = 0; k < nR; k++) cF.rect(RECT[k*4], RECT[k*4+1], RECT[k*4+2], RECT[k*4+3]);
+      cF.clip();
+      // 처리 중 고리
+      cF.lineWidth = 1.5; cF.strokeStyle = ACC; cF.lineCap = 'round';
+      for (const c of cards){
+        if (!c.on || c.st !== 0 || c.at === 4) continue;
+        const i = c.at, a0 = clock * 3.4 + i, rr = PR[i] + 6;
+        cF.globalAlpha = 0.9 * c.a * Math.min(1, c.t * 5, (c.T - c.t) * 6);
+        cF.beginPath(); cF.arc(PX[i], PY[i] - B[i].lift*6, rr, a0, a0 + 1.5); cF.stroke();
+      }
+      // 카드
+      for (const c of cards){
+        if (!c.on) continue;
+        cardPos(c);
+        cF.globalAlpha = c.st === 4 ? c.a * (1 - c.t / c.T) : c.a;
+        const co = Math.cos(CP.r) * CP.s * DPR, si = Math.sin(CP.r) * CP.s * DPR;
+        cF.setTransform(co, si, -si, co, CP.x * DPR, CP.y * DPR);
+        cF.drawImage(cardSpr[c.rej ? 1 : 0], -(CW + 2) / 2, -(CH + 2) / 2, CW + 2, CH + 2);
+      }
+      cF.setTransform(DPR,0,0,DPR,0,0); cF.globalAlpha = 1;
+      cF.restore();
+    }
+    for (let k = 0; k < nR * 4; k++) PRECT[k] = RECT[k]; nPR = nR;
+  }
+
+  // ── 입력: 이벤트에서는 저장만
+  const inp = {x:0, y:0, t:0, mouse:false, dirty:false};
+  const vel = {x:0, y:0, lx:0, ly:0, lt:0};
+  let lastDown = {i:-1, t:0}, toggleTimer = 0;
+  function hit(x, y){
+    let best = -1, bd = Infinity;
+    for (let i = 0; i < 6; i++){
+      if (!B[i].on || (i === 5 && sp01() < 0.3)) continue;
+      const dx = PX[i] - x, dy = PY[i] - y, d = Math.sqrt(dx*dx + dy*dy), lim = Math.max(PR[i] + 8, 26);
+      if (d < lim && d < bd){ bd = d; best = i; }
+    }
+    return best;
+  }
+  function processInput(now){
+    if (drag && !drag.moved && !drag.held && now - drag.t0 > 480){ drag.held = true; reject(drag.i); } // 길게 누르기 = 반려
+    if (!inp.dirty) return;
+    inp.dirty = false;
+    const x = inp.x - fieldL, y = inp.y - fieldT;
+    if (inp.mouse && !RM){ mx = (x / W - 0.5) * 2; my = (y / HH - 0.5) * 2; }
+    if (drag){
+      if (Math.abs(x - drag.sx) + Math.abs(y - drag.sy) > 6) drag.moved = true;
+      const pad = PR[drag.i] + 6, d = DEPTH[drag.i];
+      drag.tx = Math.max(pad, Math.min(W - pad, x - drag.gx)) - smx*d*14;
+      drag.ty = Math.max(pad, Math.min(HH - pad - 24, y - drag.gy)) - smy*d*10;
+      if (RM){ B[drag.i].x = B[drag.i].px = drag.tx; B[drag.i].y = B[drag.i].py = drag.ty; }
+    } else if (inp.mouse){
+      const o = hit(x, y) >= 0; if (o !== over){ over = o; field.classList.toggle('over', o); }
+    }
+  }
+  field.addEventListener('touchstart', e => {
+    const t = e.touches[0]; if (hit(t.clientX - fieldL, t.clientY - fieldT) >= 0) e.preventDefault();
+  }, {passive:false});
+  field.addEventListener('pointerdown', e => {
+    const x = e.clientX - fieldL, y = e.clientY - fieldT, i = hit(x, y);
+    if (i < 0) return;
+    const now = performance.now();
+    if (lastDown.i === i && now - lastDown.t < 320){ // 두 번 누르기 = 반려
+      clearTimeout(toggleTimer); toggleTimer = 0; lastDown.i = -1; reject(i); wake(); return;
+    }
+    lastDown.i = i; lastDown.t = now;
+    const b = B[i];
+    drag = {i, sx: x, sy: y, gx: x - PX[i], gy: y - PY[i], tx: b.x, ty: b.y, moved: false, held: false, t0: now, id: e.pointerId};
+    vel.x = vel.y = 0; vel.lx = e.clientX; vel.ly = e.clientY; vel.lt = e.timeStamp;
+    field.setPointerCapture(e.pointerId); field.classList.add('drag');
+    wake();
+  });
+  field.addEventListener('pointermove', e => {
+    if (drag && e.pointerId !== drag.id) return;
+    const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : null, last = ev && ev.length ? ev[ev.length - 1] : e;
+    inp.x = last.clientX; inp.y = last.clientY; inp.mouse = e.pointerType === 'mouse'; inp.dirty = true;
+    if (drag){ // 던지는 속도 (지수 평활)
+      const dt = (last.timeStamp - vel.lt) / 1000;
+      if (dt > 0.002){ const k = 1 - Math.exp(-dt / 0.04); vel.x += ((last.clientX - vel.lx) / dt - vel.x) * k; vel.y += ((last.clientY - vel.ly) / dt - vel.y) * k; vel.lx = last.clientX; vel.ly = last.clientY; vel.lt = last.timeStamp; }
+    }
+    wake();
+  }, {passive:true});
+  function end(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag, b = B[d.i], x = e.clientX - fieldL, y = e.clientY - fieldT;
+    if (Math.abs(x - d.sx) + Math.abs(y - d.sy) > 6) d.moved = true;
+    drag = null; field.classList.remove('drag');
+    const stale = e.timeStamp - vel.lt > 80, sp = stale ? 0 : Math.hypot(vel.x, vel.y);
+    if (d.moved && sp > 450 && !RM){                    // 던지기: 관성으로 날아가고 천천히 제자리로
+      const k = Math.min(1, 2600 / sp); b.vx = vel.x * k; b.vy = vel.y * k; b.free = FREE_T;
+    } else if (d.moved){ setHomeFromDrop(d.i, d.tx, d.ty); }
+    else if (!d.held && (d.i === 2 || d.i === 5)){ toggleTimer = setTimeout(() => { toggleTimer = 0; toggle(); }, 260); }
+    wake();
+  }
+  field.addEventListener('pointerup', end);
+  field.addEventListener('pointercancel', end);
+  field.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag){ mx = my = 0; wake(); } }, {passive:true});
+
+  function toggle(){
+    splitT = splitT ? 0 : 1;
+    agreeBtn.setAttribute('aria-pressed', splitT ? 'true' : 'false');
+    agreeBtn.setAttribute('aria-label', splitT ? '합의, 직렬로 되돌리기' : '합의, 병렬로 바꾸기');
+    updateHomes();
+    if (RM){ split = splitT; B[5].on = !!splitT; for (const b of B){ b.x = b.px = b.hx; b.y = b.py = b.hy; } if (!splitT) retarget5(); }
+    needFull = true; wake();
+  }
+  agreeBtn.addEventListener('click', toggle);
+  window.__hero = {pos: i => ({x: PX[i], y: PY[i]}), R: () => R, cards: () => cards.filter(c => c.on).map(c => ({st:c.st, at:c.at, to:c.to, rej:c.rej}))};
+
+  // ── 루프
+  let raf = 0, last = 0, t0 = 0, acc = 0, hint = 0, needFull = true;
+  let ready = false, paused = false, hidden = document.hidden, inView = true;
+  function wake(){ if (!ready || raf || paused || hidden || !inView) return; last = 0; raf = requestAnimationFrame(frame); }
+  function stop(){ if (raf) cancelAnimationFrame(raf); raf = 0; }
+  function frame(now){
+    raf = 0;
+    let dt = last ? (now - last) / 1000 : 0; if (dt > 0.05) dt = 0.05; last = now;
+    if (!t0) t0 = now;
+    if (RM) dt = 0;
+    processInput(now);
+    if (!RM){
+      const el = now - t0;
+      if (hint === 0 && el > 450){ hint = 1; B[1].vy -= 260; B[1].vl += 6; }
+      const a = 1 - Math.exp(-4 * dt); smx += (mx - smx) * a; smy += (my - smy) * a;
+      acc += dt; let n = 0;
+      while (acc >= H && n < 24){ step(); acc -= H; n++; }
+      if (n === 24) acc = 0;
+      positions(acc / H);
+      mids_(dt);
+      updateCards(dt);
+    } else {
+      smx = smy = 0; positions(1); mids_(0);
+      if (!cards.some(c => c.on)) Object.assign(cards[0], {on:true, g:{copies:1, arrived:0}, st:0, at:1, t:0.4, T:1e9, a:1, rej:false, ox:0});
+    }
+    if (needFull || staticDirty()){ buildCurves(); drawStatic(); needFull = false; }
+    drawMoving();
+    if (!RM) raf = paused || hidden || !inView ? 0 : requestAnimationFrame(frame);
+  }
+
+  document.addEventListener('visibilitychange', () => { hidden = document.hidden; if (hidden) stop(); else wake(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; if (inView) wake(); else stop(); }).observe(hero);
+  window.addEventListener('message', e => {
+    const d = e.data; if (!d || typeof d !== 'object') return;
+    if (d.type === 'pause'){ paused = true; stop(); } else if (d.type === 'resume'){ paused = false; wake(); }
+  });
+  let rzT = 0, firstRO = true;
+  function relayout(){ if (!ready) return; layout(); for (const m of mids) m.init = false; wake(); }
+  if ('ResizeObserver' in window) new ResizeObserver(() => { if (firstRO){ firstRO = false; return; } clearTimeout(rzT); rzT = setTimeout(relayout, 120); }).observe(field);
+  else addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(relayout, 120); });
+  addEventListener('scroll', () => { const r = field.getBoundingClientRect(); fieldL = r.left; fieldT = r.top; }, {passive:true});
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measureLabels(); needFull = true; wake(); });
+
+  // 첫 페인트(글자) 뒤 다음 작업에서 캔버스를 준비한다
+  function start(){
+    layout(); ready = true;
+    if (!RM) for (let i = 0; i < 5; i++){ B[i].y += 18 + i*4; B[i].py = B[i].y; }
+    wake();
+  }
+  requestAnimationFrame(() => setTimeout(start, 0));
+})();
+</script>
+</body>
+</html>
