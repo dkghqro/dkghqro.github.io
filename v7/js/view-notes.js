@@ -1,5 +1,5 @@
 // 노트 > RDB 성능 튜닝, 레이아웃 레퍼런스 (2026-12-12 사용자 지시: 기술 블로그처럼, RDB 성능 튜닝·오브제·레이아웃 레퍼런스·아이디어)
-// 튜닝 글의 문장과 숫자는 data/logs.json(승인 문장)과 content.txt 에서만 온다. 레퍼런스 표는 research/UI_모션_조사.md 2장
+// 튜닝 글의 문장과 숫자는 data/logs.json 에서만 온다
 (() => {
   const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   window.views = Object.assign(window.views || {}, {

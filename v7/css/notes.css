@@ -13,7 +13,7 @@
 /* 크기 비교: 막대 길이는 실제 용량 비율 */
 .nt .sz>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:4px;margin-top:12px}
 .nt .sz span{grid-column:1/-1;color:var(--sub);font-size:var(--f-cap)}
-.nt .sz i{display:block;height:16px;background:#b4b3ad}.nt .sz i.mem{background:var(--ink)}
+.nt .sz i{display:block;height:16px;background:var(--g2)}.nt .sz i.mem{background:var(--ink)}
 .nt .sz b{font-weight:600;font-variant-numeric:tabular-nums}
 /* 읽는 범위: 칸 하나가 디스크 블록(개념 그림) */
 .nt .bk>div{margin-top:12px}.nt .bk span{display:block;color:var(--sub);font-size:var(--f-cap);margin-bottom:8px}
@@ -21,7 +21,7 @@
 .nt .bl i{display:block;aspect-ratio:1;background:#e4e3df}.nt .bl i.on{background:var(--ink)}
 /* 이전·지금 */
 .nt .tm{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:8px;padding:16px 24px;background:var(--paper)}
-.nt .tm span{color:var(--sub);font-size:var(--f-cap)}.nt .tm i{display:block;height:4px;background:#b4b3ad;min-width:2px}.nt .tm i.now{background:var(--acc)}
+.nt .tm span{color:var(--sub);font-size:var(--f-cap)}.nt .tm i{display:block;height:4px;background:var(--g2);min-width:2px}.nt .tm i.now{background:var(--acc)}
 .nt .tm b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
 .nt .more{margin-top:40px;display:flex;gap:16px;flex-wrap:wrap}
 .nt .more a,.nt .rf a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}.nt .more a:hover,.nt .rf a:hover{text-decoration-color:var(--ink)}

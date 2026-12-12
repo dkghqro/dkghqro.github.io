@@ -1,5 +1,4 @@
 {
-  "_memo": "포트폴리오 노트 > 「라이브러리」 화면 원고(2026-12-12). tried 가 true 인 것만 「써 봤다」고 적었다(research/libs/demos 에서 실제로 돌린 것). 별 수·다운로드 수는 넣지 않았다. anime.js 항목의 「옮겼습니다」는 apply.md A 를 v7 에 넣은 뒤에 참이 된다. 넣지 않으면 here_alt 문장으로 바꾼다.",
   "title": "공개 라이브러리를 써 보고, 넣을지 정했습니다",
   "note": "라이브러리는 다른 개발자가 만들어 공개한 코드 묶음입니다. 열네 가지를 살펴봤습니다. 그중 여섯 가지는 이 사이트 화면에 직접 써 보고, 라이브러리 없이 만든 것과 나란히 놓아 비교했습니다. 결론은 「하나도 넣지 않는다」입니다. 써 보며 배운 방식 한 가지만 라이브러리 없이 옮겼습니다.",
   "howto": {
@@ -49,7 +48,7 @@
         "body": [
           "받는 방법은 셋입니다. 설치한 뒤 여러 파일을 하나로 합쳐 주는 도구로 묶는 방법, 인터넷 주소로 불러오는 방법, 배포 파일을 받아 사이트 폴더에 넣는 방법입니다. 이번에는 세 번째를 골랐습니다. 받아 둔 파일은 인터넷이 끊겨도 그대로 움직이기 때문입니다."
         ],
-        "code": "npm pack animejs        # 공식 배포 파일을 내려받기만 함(설치·실행 없음)\ntar xzf animejs-5.0.1.tgz\ncp package/dist/bundles/anime.umd.min.js  vendor/anime-5.0.1.umd.min.js"
+        "code": "# 공식 배포 파일을 내려받기만 함(설치·실행 없음)\nnpm pack animejs\ntar xzf animejs-5.0.1.tgz\ncp package/dist/bundles/anime.umd.min.js  vendor/anime-5.0.1.umd.min.js"
       },
       {
         "t": "불러오기",
@@ -57,7 +56,7 @@
         "body": [
           "받은 파일은 화면 파일에 한 줄을 적어 불러옵니다. 파일 종류에 따라 script 한 줄이나 import 한 줄을 씁니다."
         ],
-        "code": "<script src=\"vendor/anime-5.0.1.umd.min.js\"></script>   <!-- 이 줄 뒤부터 anime 라는 이름으로 불러 씀 -->\n\n<script type=\"module\">\n  import autoAnimate from './vendor/auto-animate-0.11.0.min.mjs';   // 모듈 파일\n</script>"
+        "code": "<!-- 이 줄 뒤부터 anime 라는 이름으로 불러 씀 -->\n<script src=\"vendor/anime-5.0.1.umd.min.js\"></script>\n\n<!-- 모듈 파일 -->\n<script type=\"module\">\n  import autoAnimate from './vendor/auto-animate-0.11.0.min.mjs';\n</script>"
       },
       {
         "t": "화면에 연결",
@@ -65,7 +64,7 @@
         "body": [
           "무엇을, 얼마 동안, 어떤 순서로 움직일지 적습니다. 아래는 anime.js로 「AI와 일하는 방식」 그림의 선을 그리고, 선이 닿을 때 번호 원을 켜 본 코드입니다."
         ],
-        "code": "const tl = anime.createTimeline({ playbackEase: anime.cubicBezier(.2, 0, 0, 1) })\n  .add(anime.svg.createDrawable(line), { draw: ['0 0', '0 1'], duration: 800 }, 0);\ndots.forEach((dot, i) =>\n  tl.add(dot, { scale: [.8, 1], duration: 120 }, at[i] * 800));   // at[i]: 선에서 그 원까지의 비율"
+        "code": "// at[i]: 선에서 그 원까지의 비율\nconst tl = anime.createTimeline({ playbackEase: anime.cubicBezier(.2, 0, 0, 1) })\n  .add(anime.svg.createDrawable(line), { draw: ['0 0', '0 1'], duration: 800 }, 0);\ndots.forEach((dot, i) =>\n  tl.add(dot, { scale: [.8, 1], duration: 120 }, at[i] * 800));"
       },
       {
         "t": "확인",
@@ -74,7 +73,7 @@
           "움직임을 줄이도록 설정한 사람에게는 움직임 없이 마지막 모습을 보여 줍니다. 키보드만으로 같은 내용을 볼 수 있는지, 넓은 화면(1440px)과 휴대폰 폭(390px)에서 깨지지 않는지, 오류가 없는지 자동 테스트로 확인합니다.",
           "마지막으로 같은 효과를 라이브러리 없이 만들어 옆에 놓고 비교합니다. 여덟 장면에서 비교해 보니, 이 사이트에는 라이브러리를 넣지 않는 쪽이 나았습니다."
         ],
-        "code": "if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // 움직임 줄이기 설정이면 건너뜀"
+        "code": "// 움직임 줄이기 설정이면 건너뜀\nif (matchMedia('(prefers-reduced-motion: reduce)').matches) return;"
       },
       {
         "t": "버전 고정과 되돌리기",
@@ -102,8 +101,7 @@
         "u": "https://github.com/juliangarnier/anime",
         "tried": true,
         "use": "여러 움직임을 시간 순서대로 엮습니다.",
-        "here": "넣지 않았습니다. 대신 선이 닿는 순간에 번호 원이 켜지게 맞추는 방식을 배워, 「AI와 일하는 방식」 그림에 라이브러리 없이 옮겼습니다.",
-        "here_alt": "넣지 않았습니다. 막대 열 개 남짓이 한 번 움직이는 데 파일 131KB를 더 받을 이유가 없었습니다."
+        "here": "넣지 않았습니다. 대신 선이 닿는 순간에 번호 원이 켜지게 맞추는 방식을 배워, 「AI와 일하는 방식」 그림에 라이브러리 없이 옮겼습니다."
       },
       {
         "k": "움직임",

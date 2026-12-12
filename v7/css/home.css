@@ -13,6 +13,11 @@
 .hm .m{font-size:var(--f-body);color:var(--sub)}
 .hm .intro .r b{font-weight:600}
 .hm .say{max-width:40em}
+.hm .intro .r{display:flex;justify-content:space-between;align-items:flex-start;gap:48px}
+.hm .ob{flex:none;width:160px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.hm .ob img{display:block;width:160px;height:90px;object-fit:cover;background:var(--paper);outline:1px solid transparent;transition:outline-color var(--t-hov)}
+.hm .ob span{display:block;margin-top:8px}.hm .ob b{display:block;color:var(--ink);font-weight:600}
+.hm .ob:hover img,.hm .ob:focus-visible img{outline-color:var(--ink)}
 .hm .say p+p{margin-top:4px;color:var(--sub)}
 .hm .say p:first-child{font-weight:600;font-size:var(--f-h);margin-bottom:8px}
 .hm .mail{margin-top:12px;font-size:var(--f-body);display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
@@ -22,14 +27,15 @@
 @media (max-width:900px){
 .hm .intro{grid-template-columns:minmax(0,1fr);padding-top:32px}
 .hm .intro .r{margin-top:24px}
-.hm .intro .r{max-width:none}
+.hm .intro .r{max-width:none;display:block}
+.hm .ob{display:flex;align-items:center;gap:12px;width:auto;margin-top:24px}.hm .ob img{width:96px;height:54px}.hm .ob span{margin-top:0}
 }
 
 /* ── 홈 경력 간트(2026-12-11 시안 G, 12-12 디자인 평가 반영). 이름 충돌을 막으려고 .hm .gt 안에 가둔다 ──
    세로 기준선: 소개·차트·설명표 모두 왼쪽 칸 328px + 간격 48px = 376px 에서 오른쪽 칸이 시작한다.
    색: 초록은 전자결재(코비젼)와 지금에만, 선택은 검정에만. 막대 모서리는 2px 하나. */
 @keyframes gtfd{from{opacity:0;transform:translateY(12px)}}
-.hm .gt{--bar-co:#b4b3ad;--bar-pj:#b4b3ad;--bar-on:#8f8e88;--bar-dim:#d6d5d0;--dim:#6e6e69;--hov:#eae9e5;--bg:#f1f1ef;
+.hm .gt{--bar-co:var(--g2);--bar-pj:var(--g2);--bar-on:var(--g3);--bar-dim:var(--g1);--dim:#6e6e69;--hov:#eae9e5;--bg:var(--bg);
 &{padding:0 var(--m)}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .head b{font-weight:600;font-size:var(--f-h)}.head span{color:var(--sub);font-size:var(--f-cap)}
@@ -43,7 +49,7 @@
 .names .co .pd{margin-left:auto;font-size:var(--f-cap);font-weight:400;color:var(--sub);font-variant-numeric:tabular-nums}
 .grp:not([hidden]){padding-bottom:8px}
 /* 꺾쇠는 글자 대신 도형: 접힘 ›, 펼침 ⌄ */
-.names .co .tw{display:inline-block;width:6px;height:6px;margin:0 8px 2px 2px;flex:none;border-right:1.5px solid var(--sub);border-bottom:1.5px solid var(--sub);transform:rotate(-45deg);transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.names .co .tw{display:inline-block;width:6px;height:6px;margin:0 8px 2px 2px;flex:none;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(-45deg);transition:transform .2s cubic-bezier(.23,1,.32,1)}
 .names .co[aria-expanded=true] .tw{transform:translateY(-2px) rotate(45deg)}
 .names .co small{font-size:var(--f-cap);font-weight:400;color:var(--sub);margin-left:8px}
 .names .pj{padding-left:16px;color:var(--sub);cursor:pointer;transition:color var(--t-hov)}

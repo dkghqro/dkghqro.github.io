@@ -5,7 +5,7 @@
 .aiw .cap a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}.aiw .cap a:hover{text-decoration-color:var(--ink)}
 .aiw .fg{margin-top:24px}
 /* 여섯 단계 그림: 흰 판 하나. 위 줄은 AI, 아래 줄은 나, 선이 일이 넘어가는 순서 */
-.fg{--node:#8f8e88;--lane:#eef4f0;position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);background:var(--paper);padding:8px 32px 24px}
+.fg{--node:var(--g3);--lane:var(--tint);position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);background:var(--paper);padding:8px 32px 24px}
 .fg .lab{display:grid;grid-template-rows:72px 72px;align-items:center;color:var(--sub);font-size:var(--f-cap)}
 .fg .lab .me{color:var(--acc);font-weight:600}
 .fg .lab s{text-decoration:none}
@@ -50,7 +50,7 @@
 .aiw .months>div{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;column-gap:12px;height:28px}
 .aiw .months span{font-size:var(--f-cap);color:var(--sub);white-space:nowrap}
 .aiw .months u{display:block;text-decoration:none}
-.aiw .months i{display:block;height:6px;min-width:2px;background:#b4b3ad}
+.aiw .months i{display:block;height:6px;min-width:2px;background:var(--g2)}
 .aiw .months b{font-weight:400;font-size:var(--f-cap);color:var(--sub);text-align:right;font-variant-numeric:tabular-nums}
 .aiw .months .peak i{background:var(--ink)}
 .aiw .months .peak span,.aiw .months .peak b{color:var(--ink)}

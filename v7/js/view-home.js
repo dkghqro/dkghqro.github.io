@@ -1,5 +1,5 @@
 // 소개(홈): 소개 문장 → 경력 간트 → AI와 일하는 방식 그림 → 기본 정보. 경력·프로젝트·기술·자격·학력은 이 화면에만 둔다
-// 간트는 2026-12-11 사용자 결정 「일단 반영해줘」, 원본 drafts/layouts/home3/G.html
+// 경력 간트(시안 G)
 window.views = Object.assign(window.views || {}, {
   async home(el, _, ctx) {
     const L = await ctx.load('logs'), P = await ctx.load('projects'), fig = aiFigure(L, true);
@@ -20,6 +20,7 @@ window.views = Object.assign(window.views || {}, {
         <p>고객사가 쓰던 결재 시스템을 분석해 결재 기능과 프로세스를 설계하고 개발합니다.</p>
         <p>기존 결재 문서는 새 그룹웨어로 이관합니다.</p>
       </div>
+      <a class="ob" href="#/lab/objects"><img src="media/thumbs/e.webp" alt="" width="160" height="90"><span><b>오브제</b> 이 사이트를 위해 만든 일곱 점</span></a>
     </div>
   </section>
 
@@ -55,7 +56,7 @@ window.views = Object.assign(window.views || {}, {
         catch { b.textContent = mail; }
       });
     });
-    // 경력 간트: 시안 G(drafts/layouts/home3/G.html)와 같은 코드
+    // 경력 간트: 시안 G와 같은 코드
 const CO = [
   { n: '파인드정보기술', r: '개발자', s: '2012.03', e: '2017.06', total: 23, note: '차트에는 대표 4건만 넣었습니다.', items: [
     ['S&T모티브 FCM MES 구축', '2012.07', '2012.12', 'C#', 'MS-SQL', 'PLC'],
@@ -105,7 +106,7 @@ function build() {
     th += `<div class="row${c.dim ? ' dim' : ''}" data-c="${ci}"><button type="button" tabindex="-1" class="bar co${c.apv ? ' apv' : ''}" data-c="${ci}" style="left:${X(c.s)}px;width:${W(c.s, c.e)}px" aria-label="${c.n} ${ym(c.s)} – ${ym(c.e)}"></button></div><div class="grp" data-g="${ci}">`;
     c.items.forEach((p, pi) => {
       const k = ci + '-' + pi, cls = c.apv ? (p[2] ? ' apv' : ' cur') : '';
-      nh += `<div class="row pj${c.dim ? ' dim' : ''}" data-k="${k}">${p[0]}</div>`;
+      nh += `<div class="row pj${c.dim ? ' dim' : ''}" role="button" tabindex="0" data-k="${k}">${p[0]}</div>`;
       th += `<div class="row${c.dim ? ' dim' : ''}" data-k="${k}"><button type="button" class="bar pj${cls}" data-k="${k}" data-s="${M(p[1])}" data-e="${M(p[2] ?? NOW)}" style="left:${X(p[1])}px;width:${W(p[1], p[2])}px;transition-delay:${RM ? 0 : Math.min(240, pi * 40)}ms" aria-label="${p[0]} ${ym(p[1])} – ${ym(p[2], '안정화 중')}"></button></div>`;
     });
     nh += '</div>'; th += '</div>';
@@ -154,6 +155,7 @@ function wire() {
   const pick = k => { const [ci, pi] = k.split('-').map(Number); show(ci, pi); };
   chart.querySelectorAll('[data-k]').forEach(it => {
     if (it.classList.contains('bar') || it.classList.contains('pj')) it.addEventListener('click', () => pick(it.dataset.k));
+    if (it.classList.contains('pj')) it.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(it.dataset.k); } });
     it.addEventListener('mouseenter', () => { chart.querySelectorAll(`.row[data-k="${it.dataset.k}"]`).forEach(r => r.classList.add('hov'));
       const me = track.querySelector(`.bar[data-k="${it.dataset.k}"]`), a = +me.dataset.s, b = +me.dataset.e; track.classList.add('focusing');
       track.querySelectorAll('.bar.pj').forEach(x => x.classList.toggle('lit', +x.dataset.s <= b && +x.dataset.e >= a)); });

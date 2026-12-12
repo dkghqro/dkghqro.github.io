@@ -41,8 +41,8 @@ window.views = Object.assign(window.views || {}, {
   async lab(el, _, ctx) {
     const d = await ctx.load('lab'), items = ctx.visible(d.items);
     el.innerHTML = `<h1 class="ph">${e(d.title)}</h1>${d.note ? `<p class="note">${e(d.note)}</p>` : ''}
-      <div class="lab-tabs" role="tablist">${items.map(x => `<button type="button" role="tab" data-id="${e(x.id)}">${e(x.t)}</button>`).join('')}</div>
-      <div class="lab-show"><div class="lab-stage" id="ls"></div><div class="lab-cap" id="lc"></div></div>`;
+      <div class="lab-show"><div class="lab-stage" id="ls"></div><div class="lab-cap" id="lc"></div></div>
+      <div class="lab-tabs" role="tablist">${items.map(x => `<button type="button" role="tab" data-id="${e(x.id)}"><img src="media/thumbs/${e(x.id)}.webp" alt="" width="160" height="90" loading="lazy"><span>${e(x.t)}</span></button>`).join('')}</div>`;
     const stage = el.querySelector('#ls'), cap = el.querySelector('#lc');
     let leave = null;
     const pick = async id => {
