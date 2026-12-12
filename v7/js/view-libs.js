@@ -48,6 +48,21 @@
       let rt; const onR = () => { clearTimeout(rt); rt = setTimeout(draw, 120); };
       addEventListener('resize', onR); draw(); document.fonts?.ready.then(draw);
       if (!ctx.reduced?.matches) requestAnimationFrame(() => { draw(); hw.classList.add('run'); });
+
+      // 목록 등장: anime.js(MIT). 이 화면에 들어올 때만 내려받는다. 못 받거나 움직임을 줄인 환경에서는 목록이 처음부터 그대로 보인다
+      if (!ctx.reduced?.matches) {
+        const got = window.anime ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/anime-5.0.1.umd.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+        got.then(() => {
+          if (!el.isConnected) return;
+          const io = new IntersectionObserver(es => es.forEach(x => {
+            if (!x.isIntersecting) return; io.unobserve(x.target);
+            window.anime.animate(x.target.children, { opacity: [0, 1], y: [8, 0], duration: 480, delay: window.anime.stagger(48), ease: window.anime.cubicBezier(.2, 0, 0, 1) });
+          }), { threshold: .15 });
+          // 이미 보이는 목록은 건드리지 않는다(깜빡임 방지)
+          el.querySelectorAll('.ls').forEach(u => { if (u.getBoundingClientRect().top < innerHeight) return; [...u.children].forEach(li => li.style.opacity = 0); io.observe(u); });
+          ctx.onLeave(() => io.disconnect());
+        }).catch(() => {});
+      }
     }
   });
 })();
