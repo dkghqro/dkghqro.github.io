@@ -20,7 +20,7 @@ window.views = Object.assign(window.views || {}, {
         <p>고객사가 쓰던 결재 시스템을 분석해 결재 기능과 프로세스를 설계하고 개발합니다.</p>
         <p>기존 결재 문서는 새 그룹웨어로 이관합니다.</p>
       </div>
-      <p class="go"><a href="#/objects"><b>오브제</b> 이 사이트를 위해 만든 다섯 점</a><a href="#/ai"><b>AI와 일하는 방식</b> 요청 한 건을 처리하는 여섯 단계</a></p>
+      <p class="go"><a href="#/objects"><b>오브제</b> 이 사이트를 위해 만든 여섯 점</a><a href="#/ai"><b>AI와 일하는 방식</b> 요청 한 건을 처리하는 여섯 단계</a></p>
     </div>
   </section>
 

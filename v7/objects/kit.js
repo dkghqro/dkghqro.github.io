@@ -16,7 +16,7 @@ const plays = mini ? S.mini.plays : S.plays;
 const vb = alt ? alt.view : [0, 0, S.view[0], S.view[1]];
 root.innerHTML = `<div class="tabs" role="tablist" aria-label="장면">${plays.map((p, i) => `<button type="button" role="tab" data-i="${i}">${esc(p.t)}</button>`).join('')}</div>
   <svg role="img" aria-label="${esc(S.title)}"></svg>
-  <div class="say" aria-live="off"><span class="n"></span><p></p></div>
+  <div class="say" aria-live="off"><span class="n"></span><p></p><small class="core"></small></div>
   <p class="key" aria-hidden="true">${(S.key || [['req', '요청'], ['res', '응답']]).map(([c, t]) => `<span><i class="${c}"></i>${esc(t)}</span>`).join('')}${!mini && S.sw ? `<span class="sw">${esc(S.sw.hint)}</span>` : ''}<span class="turn">끌어서 돌려 보기</span></p>`;
 const svg = root.querySelector('svg'), say = root.querySelector('.say'), sayN = say.querySelector('.n'), sayP = say.querySelector('p');
 const tabs = [...root.querySelectorAll('.tabs button')];
@@ -150,6 +150,7 @@ async function play(i, own) {
   if (!own && down.size) { down.clear(); SW.nodes.forEach(id => N[id] && N[id].g.setAttribute('aria-pressed', false)); }
   tabs.forEach((b, j) => b.setAttribute('aria-selected', !own && j === i));
   say.classList.toggle('own', !!own);
+  { const c = say.querySelector('.core'), cs = plays[i].core; if (c) c.innerHTML = cs ? '<b>핵심 개념</b>' + cs.map(x => `<span>${esc(x)}</span>`).join('') : ''; }
   reset(); setState(p.start);
   for (let s = 0; s < p.steps.length; s++) {
     const st = p.steps[s];

@@ -62,3 +62,8 @@ svg{cursor:grab}svg.turning{cursor:grabbing}
 @media (max-width:640px){#o{padding:12px 12px 12px;grid-template-rows:auto auto minmax(0,1fr) auto}.tabs{grid-row:1}.key{position:static;grid-row:2;flex-wrap:wrap;gap:2px 14px;margin-top:6px}svg{grid-row:3}.say{grid-row:4}}
 .has-sw #o{grid-template-rows:auto auto minmax(0,1fr) auto}.has-sw .tabs{grid-row:1}.has-sw .key{position:static;grid-row:2;flex-wrap:wrap;gap:2px 16px;margin-top:6px}.has-sw svg{grid-row:3}.has-sw .say{grid-row:4}
 .say.own{grid-template-columns:96px minmax(0,1fr)}
+
+/* 장면의 핵심 개념: 설명 아래 한 줄, 조작 없이 늘 보인다 */
+.say .core{grid-column:2;display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:8px;font-size:13px;line-height:20px;color:var(--sub)}
+.say .core:empty{display:none}.say .core b{font-weight:600;color:var(--ink);margin-right:6px}.say .core span{padding:0 8px;border:1px solid var(--line2)}
+.mini .say .core{display:none}
