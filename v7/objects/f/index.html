@@ -32,14 +32,14 @@ main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:cente
 .seg{display:flex;align-items:center;gap:2px}
 .sl{color:rgba(21,21,21,.25);padding:0 2px}
 button{appearance:none;border:0;background:none;margin:0;font:inherit;color:inherit;cursor:pointer;border-radius:999px;-webkit-user-select:none;user-select:none}
-.op{padding:12px 6px;color:rgba(21,21,21,.4);transition:color .35s cubic-bezier(.2,0,0,1)}
+.op{padding:12px 6px;color:rgba(21,21,21,.4);transition:color .32s cubic-bezier(.2,0,0,1)}
 .op[aria-checked="true"]{color:#151515}
 .op span{position:relative;display:inline-block;padding-bottom:4px}
-.op span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#151515;transform:scaleX(0);transform-origin:0 50%;transition:transform .45s cubic-bezier(.2,0,0,1)}
+.op span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#151515;transform:scaleX(0);transform-origin:0 50%;transition:transform .56s cubic-bezier(.2,0,0,1)}
 .op[aria-checked="true"] span::after{transform:scaleX(1)}
 .run{display:inline-flex;align-items:center;gap:8px;padding:12px 10px 12px 4px;color:#151515}
-.run i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(21,21,21,.4);position:relative;transition:background-color .3s,border-color .3s}
-.run i::after{content:"";position:absolute;left:7.5px;top:5.5px;border-left:6px solid #151515;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:border-left-color .3s}
+.run i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(21,21,21,.4);position:relative;transition:background-color .32s,border-color .32s}
+.run i::after{content:"";position:absolute;left:7.5px;top:5.5px;border-left:6px solid #151515;border-top:4px solid transparent;border-bottom:4px solid transparent}
 .run:hover i{background:#151515;border-color:#151515}.run:hover i::after{border-left-color:#f1f1ef}
 button:focus-visible{outline:1px solid #151515;outline-offset:2px}
 @media (max-width:599px){.ctl{flex-direction:column;gap:0}}
@@ -191,7 +191,7 @@ function layout(){
     const e=document.createElement('i');e.style.cssText='left:'+rx(rawSlot[i]).toFixed(1)+'px;top:'+ry(rawSlot[i]).toFixed(1)+'px;width:'+wid[i]+'px;background:'+COLORS[user[i]];gFly.appendChild(e);
     const dx=rx(userSlot[i])-rx(rawSlot[i]), dy=ry(userSlot[i])-ry(rawSlot[i]), lift=-16-Math.abs(dx)*.05;
     const A={transform:'translate(0px,0px)'}, M={transform:'translate('+(dx*.5).toFixed(1)+'px,'+(dy*.5+lift).toFixed(1)+'px)',offset:.5}, Z={transform:'translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px)'};
-    const a=e.animate([Object.assign({opacity:0},A),{opacity:1,offset:.04},M,{opacity:1,offset:.96},Object.assign({opacity:0},Z)],{duration:FLY,delay:userSlot[i]*STAG,fill:'both',easing:'cubic-bezier(.55,0,.25,1)'});
+    const a=e.animate([Object.assign({opacity:0},A),{opacity:1,offset:.04},M,{opacity:1,offset:.96},Object.assign({opacity:0},Z)],{duration:FLY,delay:userSlot[i]*STAG,fill:'both',easing:'cubic-bezier(.2,0,0,1)'});
     a.pause();a.currentTime=0;flyA.push(a);
   }
   const sw=$('sweep');sw.style.top=diskY+'px';sw.style.height=Hd+'px';

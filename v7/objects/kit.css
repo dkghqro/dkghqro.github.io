@@ -17,22 +17,22 @@ svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-web
 .link.dash{stroke-dasharray:4 4}
 .link.on{stroke:var(--ink)}
 .node{cursor:grab}.node.drag{cursor:grabbing}
-.node rect{fill:var(--paper);stroke:var(--line2);stroke-width:1;transition:stroke .2s,fill .2s}
+.node .sh{fill:var(--paper);stroke:var(--line2);stroke-width:1;transition:stroke .2s,fill .2s}
 .node .t{font-size:13px;font-weight:600;fill:var(--ink);text-anchor:middle}
 .node .s{font-size:13px;fill:var(--sub);text-anchor:middle}
 .node .b{font-size:13px;font-weight:600;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg,#f0f0ee);stroke-width:5px;stroke-linejoin:round}
-.node:hover rect,.node.pick rect{stroke:var(--g3)}
-.node.on rect{stroke:var(--ink);stroke-width:2}
-.node.ok rect{stroke:var(--ink);stroke-width:2}
-.node.done rect{fill:var(--ink);stroke:var(--ink)}.node.done .t{fill:var(--paper)}.node.done .s{fill:var(--line)}
-.node.ng rect{stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4}
-.node.off rect{fill:var(--bg)}.node.off .t,.node.off .s{fill:var(--g3)}
-.node.me rect{fill:var(--tint);stroke:var(--acc)}.node.me .t{fill:var(--acc)}
-.tok circle{fill:var(--ink)}
-.tok.res circle{fill:var(--paper);stroke:var(--ink);stroke-width:2}
-.tok.bad circle{fill:var(--paper);stroke:var(--ink);stroke-width:2;stroke-dasharray:3 2}
+.node:hover .sh,.node.pick .sh{stroke:var(--g3)}
+.node.on .sh{stroke:var(--ink);stroke-width:2}
+.node.ok .sh{stroke:var(--ink);stroke-width:2}
+.node.done .sh{fill:var(--ink);stroke:var(--ink)}.node.done .t{fill:var(--paper)}.node.done .s{fill:var(--line)}
+.node.ng .sh{stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4}
+.node.off .sh{fill:var(--bg)}.node.off .t,.node.off .s{fill:var(--g3)}
+.node.me .sh{fill:var(--tint);stroke:var(--acc)}.node.me .t{fill:var(--acc)}
+.tok .sh{fill:var(--ink)}
+.tok.res .sh{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+.tok.bad .sh{fill:var(--paper);stroke:var(--ink);stroke-width:2;stroke-dasharray:3 2}
 .tok path{stroke:var(--ink);stroke-width:2;fill:none;opacity:0}
-.tok.x path{opacity:1}.tok.x circle{opacity:0}
+.tok.x path{opacity:1}.tok.x .sh{opacity:0}
 .say{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:16px;align-items:start;border-top:1px solid var(--ink);padding-top:10px;min-height:66px}
 .say .n{font-size:13px;line-height:24px;color:var(--sub);font-variant-numeric:tabular-nums}
 .say p{max-width:46em}
@@ -43,4 +43,12 @@ svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-web
 .key i.bad{background:var(--paper);border:2px dashed var(--ink)}
 .mini #o{padding:0;grid-template-rows:minmax(0,1fr) auto}.mini .tabs,.mini .key{display:none}
 .mini .say{grid-template-columns:minmax(0,1fr);border-top:0;min-height:0;padding:0 0 4px}.mini .say .n{display:none}.mini .say p{font-size:13px;line-height:20px;color:var(--sub)}
+/* 오브제마다 다른 생김새 */
+.node.k-dot .t,.node.k-dot .s{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.node.k-dot.ok .sh,.node.k-dot.on .sh{stroke-width:3}
+.node.k-dot.ok .sh{fill:var(--ink)}
+.node.k-wall .sh{fill:var(--g2);stroke:none}.node.k-wall.ok .sh,.node.k-wall.on .sh{fill:var(--ink);stroke:none}.node.k-wall.ng .sh{fill:var(--ink);stroke:none}
+.o-apv .link{stroke-width:3;stroke:var(--line2)}.o-apv .link.dash{stroke-width:1.5}.o-apv .link.on{stroke:var(--ink)}
+.o-deploy .link:not(.dash){stroke-width:2}
 @media (max-width:640px){#o{padding:12px 12px 12px}.key{display:none}}
+.node.k-dot.done .t{fill:var(--ink)}.node.k-dot.done .s{fill:var(--sub)}

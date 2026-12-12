@@ -7,6 +7,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const mk = (n, a = {}, p) => { const x = document.createElementNS(NS, n); for (const k in a) x.setAttribute(k, a[k]); p && p.appendChild(x); return x; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 if (mini) document.documentElement.classList.add('mini');
+if (S.cls) document.documentElement.classList.add(S.cls);
 const root = document.getElementById('o');
 // 좁은 화면에서는 세로 배치(tall)를 쓴다
 const alt = mini ? S.mini : (S.tall && innerWidth < 560 ? S.tall : null);
@@ -36,12 +37,27 @@ const route = l => {
 };
 const drawLinks = () => links.forEach(l => l.el.setAttribute('points', route(l).map(p => p.join(',')).join(' ')));
 const along = (a, b) => { const l = links.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a)); if (!l) return [[N[a].x, N[a].y], [N[b].x, N[b].y]]; const p = route(l); return l.a === a ? p : p.reverse(); };
+// 모양: box 상자, pill 둥근 상자, db 원통, wall 벽(세로 막대), dot 점(이름은 점 옆이나 위)
 Object.values(N).forEach(n => {
-  const g = n.g = mk('g', { class: 'node' + (n.c ? ' ' + n.c : ''), tabindex: 0, role: 'button', 'aria-label': `${n.t}. ${n.d || ''}` }, gN);
-  mk('rect', { x: -n.w / 2, y: -n.h / 2, width: n.w, height: n.h }, g);
-  mk('text', { class: 't', y: n.s ? -3 : 5 }, g).textContent = n.t;
-  if (n.s) mk('text', { class: 's', y: 16 }, g).textContent = n.s;
-  n.b = mk('text', { class: 'b', y: n.h / 2 + 20 }, g);
+  let k = n.k || 'box'; if (k === 'wall' && alt) k = 'box';
+  const g = n.g = mk('g', { class: `node k-${k}` + (n.c ? ' ' + n.c : ''), tabindex: 0, role: 'button', 'aria-label': `${n.t}. ${n.d || ''}` }, gN);
+  n.kc = `node k-${k} `; n.hx = n.x; n.hy = n.y;
+  const T = (c, x, y, a, txt) => { const t = mk('text', { class: c, x, y, ...(a ? { style: `text-anchor:${a}` } : {}) }, g); t.textContent = txt || ''; return t; };
+  if (k === 'dot') {
+    const r = 15; n.w = n.h = r * 2; mk('circle', { class: 'sh', r }, g);
+    const side = alt && alt.side ? (alt.side[n.id] || 'r') : (mini ? 'b' : 't');
+    if (side === 't') { T('t', 0, -r - (n.s ? 27 : 10), '', n.t); n.s && T('s', 0, -r - 10, '', n.s); n.b = T('b', 0, r + 22); }
+    else if (side === 'b') { T('t', 0, r + 22, '', n.t); n.b = T('b', 0, -r - 10); }
+    else { const d = side === 'r' ? 1 : -1, a = side === 'r' ? 'start' : 'end'; T('t', d * (r + 10), n.s ? -3 : 5, a, n.t); n.s && T('s', d * (r + 10), 15, a, n.s); n.b = T('b', -d * (r + 10), 5, side === 'r' ? 'end' : 'start'); }
+  } else if (k === 'wall') {
+    n.w = 22; n.h = 132; mk('rect', { class: 'sh', x: -11, y: -66, width: 22, height: 132 }, g);
+    T('t', 0, -66 - (n.s ? 27 : 10), '', n.t); n.s && T('s', 0, -76, '', n.s); n.b = T('b', 0, 66 + 20);
+  } else {
+    if (k === 'db') { n.h = 68; const w = n.w, h = n.h, e = 8; mk('path', { class: 'sh', d: `M${-w / 2} ${-h / 2 + e}a${w / 2} ${e} 0 0 1 ${w} 0v${h - 2 * e}a${w / 2} ${e} 0 0 1 ${-w} 0zM${-w / 2} ${-h / 2 + e}a${w / 2} ${e} 0 0 0 ${w} 0` }, g); }
+    else mk('rect', { class: 'sh', x: -n.w / 2, y: -n.h / 2, width: n.w, height: n.h, ...(k === 'pill' ? { rx: n.h / 2 } : {}) }, g);
+    const o = k === 'db' ? 5 : 0;
+    T('t', 0, (n.s ? -3 : 5) + o, '', n.t); n.s && T('s', 0, 16 + o, '', n.s); n.b = T('b', 0, n.h / 2 + 20);
+  }
   n.base = n.c || '';
 });
 const place = n => n.g.setAttribute('transform', `translate(${n.x},${n.y})`);
@@ -56,7 +72,7 @@ async function hop(a, b, kind, my, end) {
   const B = N[b];
   links.forEach(l => { if ((l.a === a && l.b === b) || (l.a === b && l.b === a)) l.el.classList.add('on'); });
   if (RM) return true;
-  const g = mk('g', { class: 'tok ' + (kind || 'req') }, gT); mk('circle', { r: 7 }, g); mk('path', { d: 'M-6 -6 6 6M6 -6-6 6' }, g);
+  const g = mk('g', { class: 'tok ' + (kind || 'req') }, gT); S.tok === 'page' ? mk('rect', { class: 'sh', x: -6, y: -8, width: 12, height: 16 }, g) : S.tok === 'cube' ? mk('rect', { class: 'sh', x: -6.5, y: -6.5, width: 13, height: 13 }, g) : mk('circle', { class: 'sh', r: 7 }, g); mk('path', { d: 'M-6 -6 6 6M6 -6-6 6' }, g);
   const D = 560; let t = 0, last = performance.now();
   // 막히는 요청은 상자 앞에서 멈춘다
   const P = along(a, b), seg = P.slice(1).map((p, i) => Math.hypot(p[0] - P[i][0], p[1] - P[i][1])), len = Math.max(1, seg.reduce((x, y) => x + y, 0));
@@ -68,8 +84,8 @@ async function hop(a, b, kind, my, end) {
   if (end === 'drop') { g.classList.add('x'); await sleep(560, my); }
   g.remove(); return my === run;
 }
-const setState = set => { for (const id in set || {}) { const v = set[id], n = N[id]; const c = typeof v === 'string' ? v : v.c; n.g.setAttribute('class', 'node ' + (c ?? n.base)); n.b.textContent = (typeof v === 'object' && v.n) || ''; } };
-const reset = () => { Object.values(N).forEach(n => { n.g.setAttribute('class', 'node ' + n.base); n.b.textContent = ''; }); links.forEach(l => l.el.classList.remove('on')); gT.innerHTML = ''; };
+const setState = set => { for (const id in set || {}) { const v = set[id], n = N[id]; const c = typeof v === 'string' ? v : v.c; n.g.setAttribute('class', n.kc + (c ?? n.base)); n.b.textContent = (typeof v === 'object' && v.n) || ''; } };
+const reset = () => { Object.values(N).forEach(n => { n.g.setAttribute('class', n.kc + n.base); n.b.textContent = ''; }); links.forEach(l => l.el.classList.remove('on')); gT.innerHTML = ''; };
 let cur = { n: '', p: '' }, held = null;
 const paint = () => { const v = held || cur; sayN.textContent = v.n; sayP.textContent = v.p; say.classList.toggle('hold', !!held); };
 
@@ -106,7 +122,9 @@ Object.values(N).forEach(n => {
   let d = null;
   g.addEventListener('pointerdown', ev => { const p = pt(ev); d = { dx: n.x - p.x, dy: n.y - p.y }; g.setPointerCapture(ev.pointerId); g.classList.add('drag'); if (ev.pointerType !== 'mouse') tell(true); });
   g.addEventListener('pointermove', ev => { if (!d) return; const p = pt(ev); n.x = Math.max(vb[0] + n.w / 2, Math.min(vb[0] + vb[2] - n.w / 2, p.x + d.dx)); n.y = Math.max(vb[1] + n.h / 2, Math.min(vb[1] + vb[3] - n.h / 2 - 22, p.y + d.dy)); place(n); drawLinks(); });
-  const up = ev => { if (!d) return; d = null; g.classList.remove('drag'); if (ev.pointerType !== 'mouse') setTimeout(() => tell(false), 2400); };
+  // 놓으면 제자리로 돌아간다
+  const home = async () => { const x0 = n.x, y0 = n.y, t0 = performance.now(), D = RM ? 0 : 320; for (;;) { const k = D ? Math.min(1, (performance.now() - t0) / D) : 1, q = ease(k); n.x = x0 + (n.hx - x0) * q; n.y = y0 + (n.hy - y0) * q; place(n); drawLinks(); if (k >= 1 || d) return; await frame(); } };
+  const up = ev => { if (!d) return; d = null; g.classList.remove('drag'); home(); if (ev.pointerType !== 'mouse') setTimeout(() => tell(false), 2400); };
   g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
 });
 addEventListener('message', ev => { const t = ev.data && ev.data.type; if (t === 'pause') paused = true; else if (t === 'resume') paused = false; });

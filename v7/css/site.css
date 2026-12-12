@@ -148,3 +148,4 @@ figcaption{font-size:var(--f-cap);color:var(--sub);margin-top:8px}
 
 .foot .copy{padding:10px 0;margin:-10px 0}
 .lab-stage iframe:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+@media (max-width:640px){.lab-tabs span{font-size:0}.lab-tabs span i{font-size:var(--f-cap)}}
