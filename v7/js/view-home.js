@@ -1,6 +1,9 @@
-// 홈: 소개 + 경력 간트 (2026-12-11 사용자 결정 「일단 반영해줘」, 원본 drafts/layouts/home3/G.html)
+// 소개(홈): 소개 문장 → 경력 간트 → AI와 일하는 방식 그림 → 기본 정보. 경력·프로젝트·기술·자격·학력은 이 화면에만 둔다
+// 간트는 2026-12-11 사용자 결정 「일단 반영해줘」, 원본 drafts/layouts/home3/G.html
 window.views = Object.assign(window.views || {}, {
   async home(el, _, ctx) {
+    const L = await ctx.load('logs'), P = await ctx.load('projects'), fig = aiFigure(L, true);
+    const e = ctx.esc;
     el.innerHTML = `<div class="hm">
   <section class="in intro" aria-labelledby="who">
     <div class="l">
@@ -17,18 +20,28 @@ window.views = Object.assign(window.views || {}, {
         <p>고객사가 쓰던 결재 시스템을 분석해 결재 기능과 프로세스를 설계하고 개발합니다.</p>
         <p>기존 결재 문서는 새 그룹웨어로 이관합니다.</p>
       </div>
-      <p class="go"><a href="#/me/career">경력</a><a href="#/apv/done">프로젝트</a><a href="#/bbs/tools">기술</a><a href="#/lab/objects">오브제 전시</a></p>
     </div>
   </section>
 
   <section class="gt" aria-labelledby="gth">
-    <div class="head"><b id="gth">경력</b>
-      <span>회사를 누르면 그 회사 프로젝트가 펼쳐집니다.</span></div>
+    <div class="head"><b id="gth">경력</b></div>
     <div class="chart pre" id="chart">
       <div class="names" id="names"></div>
       <div class="scroll" id="scroll"><div class="track" id="track"></div></div>
     </div>
     <div class="card" id="card" aria-live="polite"></div>
+  </section>
+
+  <section class="aih" aria-labelledby="aih">
+    <div class="head"><b id="aih">AI와 일하는 방식</b>
+      <a href="#/ai">자세히 보기</a></div>
+    ${fig.html}
+    <p class="e2e">E2E는 실제 사용자처럼 화면을 조작해 확인하는 자동 테스트입니다.</p>
+  </section>
+
+  <section class="pf" aria-labelledby="pfh">
+    <div class="head"><b id="pfh">${e(P.profile.title)}</b></div>
+    <div class="cols">${[P.profile.rows.slice(0, 3), P.profile.rows.slice(3)].map(g => `<dl>${g.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`).join('')}</div>
   </section>
 
 </div>`;
@@ -66,39 +79,39 @@ const CO = [
     ['SK하이닉스 전임직 시차출퇴근제 도입', '2025.08', '2025.10', 'C# · .NET', 'Oracle'],
     ['이화다이아몬드공업 그룹웨어 구축', '2025.12', '2026.05', 'Java · Spring', 'Oracle'],
     ['다인그룹(한국야금) 전사 EP 구축', '2026.06', null, 'Java · Spring', 'MariaDB']] }];
-// 지금 프로젝트에서 AI와 나누는 순서: data/logs.json 승인 문장
-const AI = { title: '오류·수정 요청은 AI 에이전트로 분석하고, 수정 방향은 제가 정합니다',
-  note: '오픈 뒤 안정화 기간에 요청 한 건을 아래 순서로 처리합니다. 초록 표시는 제가 판단하고 확인하는 단계입니다.',
-  steps: [['요청 접수', 'AI'], ['원인 분석', 'AI'], ['수정 방향 결정', '나'], ['수정과 로컬 E2E', 'AI · 나'], ['커밋과 개발 배포', '나 · AI'], ['운영 배포와 확인', '나']] };
 
+// 회사에서 한 업무 한 줄은 data/projects.json(현재 회사, 이전 경력)에서 시작 연월로 찾는다
+const WORK = Object.fromEntries([P.current, ...P.archive.items].map(x => [x.s, (x.short || x.body).replace(/, \d+건$/, '')]));
 const $ = s => el.querySelector(s);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const M = s => { const [y, m] = s.split('.').map(Number); return y * 12 + m - 1; };
 const NOW = '2026.12', O = M('2012.01'), END = M('2027.03');
 const names = $('#names'), track = $('#track'), scroll = $('#scroll'), card = $('#card'), chart = $('#chart');
 let PX = 0; // 한 달 너비. 화면 폭에 맞추되 좁은 화면은 최소 9px로 두고 가로로 넘긴다
-const fit = () => { PX = innerWidth < 700 ? scroll.clientWidth / (END - O) : Math.max(4, scroll.clientWidth / (END - O)); track.style.width = (END - O) * PX + 'px'; };
+const fit = () => { PX = scroll.clientWidth / (END - O); track.style.width = (END - O) * PX + 'px'; };
 const X = s => (M(s ?? NOW) - O) * PX;
-const W = (s, e) => Math.max(PX * 1.2, X(e) - X(s));
+const W = (s, e) => Math.max(12, X(e) - X(s));
+// 막대 옆 기간 글자: 왼쪽에 자리가 있으면 막대 앞에, 없으면 막대 뒤에
 const ym = (s, w = '재직 중') => s || w;
 
 function build() {
   fit();
   let nh = '<div class="yh"></div>', th = '<div class="years">';
-  for (let y = 2012; y <= 2026; y++) if (PX * 12 > 54 || (PX * 24 > 54 ? y % 2 === 0 : (y - 2012) % 4 === 0)) th += `<span style="left:${X(y + '.01')}px">${y}</span>`;
+  for (let y = 2012; y <= 2026; y++) if ((PX * 12 > 96 || (PX * 24 > 54 ? y % 2 === 0 : (y - 2012) % 4 === 0)) && X(NOW) - X(y + '.01') > 96) th += `<span style="left:${X(y + '.01')}px">${y}</span>`;
+  th += `<span class="nowl" style="left:${X(NOW)}px">지금</span>`;
   th += '</div>';
   CO.forEach((c, ci) => {
-    nh += `<div class="row co${c.dim ? ' dim' : ''}" role="button" tabindex="0" aria-expanded="false" data-c="${ci}"><span class="tw">›</span>${c.n}<small>${c.total ?? c.items.length}건</small></div><div class="grp" data-g="${ci}">`;
-    th += `<div class="row${c.dim ? ' dim' : ''}" data-c="${ci}"><button type="button" class="bar co${c.apv ? ' apv' : ''}${c.e ? '' : ' open-end'}" data-c="${ci}" style="left:${X(c.s)}px;width:${W(c.s, c.e)}px" aria-label="${c.n} ${ym(c.s)} – ${ym(c.e)}">${W(c.s, c.e) > 150 ? `${ym(c.s)} – ${ym(c.e)}` : ''}</button></div><div class="grp" data-g="${ci}">`;
+    nh += `<div class="row co${c.dim ? ' dim' : ''}" role="button" tabindex="0" aria-expanded="false" data-c="${ci}"><span class="tw"></span>${c.n}<small>${c.total ?? c.items.length}건</small><span class="pd">${ym(c.s)} – ${ym(c.e)}</span></div><div class="grp" data-g="${ci}">`;
+    th += `<div class="row${c.dim ? ' dim' : ''}" data-c="${ci}"><button type="button" tabindex="-1" class="bar co${c.apv ? ' apv' : ''}" data-c="${ci}" style="left:${X(c.s)}px;width:${W(c.s, c.e)}px" aria-label="${c.n} ${ym(c.s)} – ${ym(c.e)}"></button></div><div class="grp" data-g="${ci}">`;
     c.items.forEach((p, pi) => {
       const k = ci + '-' + pi, cls = c.apv ? (p[2] ? ' apv' : ' cur') : '';
       nh += `<div class="row pj${c.dim ? ' dim' : ''}" data-k="${k}">${p[0]}</div>`;
-      th += `<div class="row${c.dim ? ' dim' : ''}" data-k="${k}"><button type="button" class="bar pj${cls}${p[2] ? '' : ' open-end'}" data-k="${k}" data-s="${M(p[1])}" data-e="${M(p[2] ?? NOW)}" style="left:${X(p[1])}px;width:${W(p[1], p[2])}px;transition-delay:${RM ? 0 : 120 + pi * 50}ms" aria-label="${p[0]} ${ym(p[1])} – ${ym(p[2], '안정화 중')}"></button></div>`;
+      th += `<div class="row${c.dim ? ' dim' : ''}" data-k="${k}"><button type="button" class="bar pj${cls}" data-k="${k}" data-s="${M(p[1])}" data-e="${M(p[2] ?? NOW)}" style="left:${X(p[1])}px;width:${W(p[1], p[2])}px;transition-delay:${RM ? 0 : Math.min(240, pi * 40)}ms" aria-label="${p[0]} ${ym(p[1])} – ${ym(p[2], '안정화 중')}"></button></div>`;
     });
     nh += '</div>'; th += '</div>';
   });
-  // 쉰 기간, 연도 눈금, 지금
-  th += `<div class="now" style="left:${X(NOW)}px;top:34px" title="지금"></div>`;
+  // 지금 선
+  th += `<div class="now" style="left:${X(NOW)}px"></div>`;
   names.innerHTML = nh; track.innerHTML = th;
 }
 
@@ -109,10 +122,8 @@ function toggle(i, open, instant) {
   open = open ?? head.getAttribute('aria-expanded') !== 'true';
   head.setAttribute('aria-expanded', open);
   groups(i).forEach(g => {
-    const full = g.scrollHeight + 'px';
-    if (instant || RM) { g.style.height = open ? 'auto' : '0px'; return; }
-    g.style.height = open ? '0px' : full; g.offsetHeight; g.style.height = open ? full : '0px';
-    if (open) g.addEventListener('transitionend', () => { if (head.getAttribute('aria-expanded') === 'true') g.style.height = 'auto'; }, { once: true });
+    g.hidden = !open;
+    g.classList.remove('in'); if (open && !instant && !RM) { void g.offsetWidth; g.classList.add('in'); }
   });
 }
 
@@ -121,18 +132,16 @@ function show(ci, pi) {
   el.querySelectorAll('.on').forEach(e => e.classList.remove('on'));
   const c = CO[ci];
   if (pi == null) {
-    names.querySelector(`.co[data-c="${ci}"]`); track.querySelector(`.bar.co[data-c="${ci}"]`).classList.add('on');
+    names.querySelector(`.co[data-c="${ci}"]`).classList.add('on'); track.querySelector(`.bar.co[data-c="${ci}"]`).classList.add('on');
     card.innerHTML = `<div class="fade"><p class="t">${c.n}</p><p class="p">${ym(c.s)} – ${ym(c.e)}</p></div>
-      <div class="fade"><dl><dt>프로젝트</dt><dd>${c.total ?? c.items.length}건${c.note ? ` · ${c.note}` : ''}</dd></dl>
-      <p style="color:var(--sub);margin-top:12px">프로젝트를 누르면 기간과 개발 환경이 나옵니다.</p></div>`;
+      <div class="fade"><dl>${WORK[c.s] && c.items.length > 1 ? `<div><dt>업무</dt><dd>${e(WORK[c.s])}</dd></div>` : ''}<div><dt>프로젝트</dt><dd>${c.total ?? c.items.length}건${c.note ? ` · ${c.note}` : ''}</dd></div></dl>
+      <p class="hint">프로젝트를 누르면 기간과 개발 환경이 나옵니다.</p></div>`;
     return;
   }
   const p = c.items[pi], k = ci + '-' + pi;
   track.querySelector(`.bar[data-k="${k}"]`).classList.add('on'); names.querySelector(`.pj[data-k="${k}"]`).classList.add('on');
-  const cur = !p[2];
   card.innerHTML = `<div class="fade"><p class="t">${p[0]}</p><p class="p">${c.n} · ${ym(p[1])} – ${ym(p[2], '안정화 중')}</p></div>
-    <div class="fade"><dl><dt>개발 환경</dt><dd>${p[3]}</dd>${p[4] ? `<dt>DB</dt><dd>${p[4]}</dd>` : ''}${p[5] ? `<dt>연동</dt><dd>${p[5]}</dd>` : ''}</dl>
-    ${cur ? `<div class="ai"><b>${AI.title}</b><p style="color:var(--sub)">${AI.note}</p><ol>${AI.steps.map(([t, w]) => `<li class="${w.startsWith('나') ? 'me' : ''}"><em>${w}</em>${t}</li>`).join('')}</ol></div>` : ''}</div>`;
+    <div class="fade"><dl><div><dt>개발 환경</dt><dd>${p[3]}</dd></div>${p[4] ? `<div><dt>DB</dt><dd>${p[4]}</dd></div>` : ''}${p[5] ? `<div><dt>연동</dt><dd>${p[5]}</dd></div>` : ''}</dl></div>`;
 }
 
 function wire() {
@@ -143,17 +152,17 @@ function wire() {
   });
   track.querySelectorAll('.bar.co').forEach(b => b.onclick = () => { const i = +b.dataset.c; CO.forEach((_, j) => toggle(j, j === i)); show(i); });
   const pick = k => { const [ci, pi] = k.split('-').map(Number); show(ci, pi); };
-  el.querySelectorAll('[data-k]').forEach(el => {
-    if (el.classList.contains('bar') || el.classList.contains('pj')) el.addEventListener('click', () => pick(el.dataset.k));
-    el.addEventListener('mouseenter', () => { el.querySelectorAll(`.row[data-k="${el.dataset.k}"]`).forEach(r => r.classList.add('hov'));
-      const me = track.querySelector(`.bar[data-k="${el.dataset.k}"]`), a = +me.dataset.s, b = +me.dataset.e; track.classList.add('focusing');
+  chart.querySelectorAll('[data-k]').forEach(it => {
+    if (it.classList.contains('bar') || it.classList.contains('pj')) it.addEventListener('click', () => pick(it.dataset.k));
+    it.addEventListener('mouseenter', () => { chart.querySelectorAll(`.row[data-k="${it.dataset.k}"]`).forEach(r => r.classList.add('hov'));
+      const me = track.querySelector(`.bar[data-k="${it.dataset.k}"]`), a = +me.dataset.s, b = +me.dataset.e; track.classList.add('focusing');
       track.querySelectorAll('.bar.pj').forEach(x => x.classList.toggle('lit', +x.dataset.s <= b && +x.dataset.e >= a)); });
-    el.addEventListener('mouseleave', () => { el.querySelectorAll('.row.hov').forEach(r => r.classList.remove('hov')); track.classList.remove('focusing'); });
+    it.addEventListener('mouseleave', () => { chart.querySelectorAll('.row.hov').forEach(r => r.classList.remove('hov')); track.classList.remove('focusing'); });
   });
 }
 
 // 처음: 코비젼만 펼치고 지금 프로젝트를 고른 채, 막대가 왼쪽부터 자란다. 좁은 화면은 오른쪽 끝(지금)을 보여 준다
-build(); wire();
+build(); wire(); fig.wire(el);
 CO.forEach((_, i) => toggle(i, i === 3, true)); show(3, 5);
 if (scroll.scrollWidth > scroll.clientWidth + 4) scroll.scrollLeft = scroll.scrollWidth;
 requestAnimationFrame(() => requestAnimationFrame(() => chart.classList.remove('pre')));

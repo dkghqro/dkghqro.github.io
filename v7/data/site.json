@@ -7,7 +7,6 @@
     "user": "bsg0014",
     "domain": "naver.com"
   },
-  "featured": "a",
   "footer": "채용 검토 목적으로 만든 페이지입니다. 고객사 화면은 식별 정보를 가렸습니다. © 2026 이민주",
   "menu": [
     {
@@ -15,89 +14,34 @@
       "name": "소개"
     },
     {
-      "id": "me",
-      "name": "경력",
-      "children": [
-        {
-          "id": "career",
-          "name": "경력",
-          "view": "career"
-        },
-        {
-          "id": "time",
-          "name": "경력 연대표",
-          "view": "timeline"
-        },
-        {
-          "id": "profile",
-          "name": "기본 정보",
-          "view": "profile"
-        }
-      ]
+      "id": "ai",
+      "name": "AI와 일하는 방식",
+      "view": "flow"
     },
     {
-      "id": "apv",
-      "name": "프로젝트",
-      "children": [
-        {
-          "id": "done",
-          "name": "끝난 프로젝트",
-          "view": "box",
-          "box": "done"
-        },
-        {
-          "id": "doing",
-          "name": "진행 중",
-          "view": "box",
-          "box": "doing"
-        },
-        {
-          "id": "flow",
-          "name": "요청 처리 순서",
-          "view": "flow"
-        }
-      ]
-    },
-    {
-      "id": "bbs",
-      "name": "기술",
-      "children": [
-        {
-          "id": "sys",
-          "name": "시스템 구성",
-          "view": "sys"
-        },
-        {
-          "id": "tools",
-          "name": "업무 도구",
-          "view": "toolsmap"
-        },
-        {
-          "id": "runs",
-          "name": "E2E 실행",
-          "view": "runs"
-        },
-        {
-          "id": "lib",
-          "name": "자료실",
-          "view": "lib"
-        },
-        {
-          "id": "log",
-          "name": "작업 기록",
-          "view": "log"
-        }
-      ]
+      "id": "tools",
+      "name": "업무 도구",
+      "view": "toolsmap"
     },
     {
       "id": "lab",
-      "name": "개인 프로젝트",
+      "name": "노트",
       "side": true,
       "children": [
         {
+          "id": "tuning",
+          "name": "RDB 성능 튜닝",
+          "view": "tuning"
+        },
+        {
           "id": "objects",
-          "name": "공방",
+          "name": "오브제",
           "view": "lab"
+        },
+        {
+          "id": "refs",
+          "name": "레이아웃 레퍼런스",
+          "view": "refs"
         },
         {
           "id": "making",
@@ -107,5 +51,17 @@
       ]
     }
   ],
-  "personal": "이 메뉴에는 이 사이트를 만들며 한 개인 프로젝트를 모았습니다. 실제 업무 기록은 프로젝트와 기술 메뉴에 있습니다."
+  "personal": "업무에서 풀어 본 문제와 이 사이트를 만든 과정을 적는 노트입니다.",
+  "moved": {
+    "me": "home",
+    "apv": "home",
+    "apv/flow": "ai",
+    "bbs": "tools",
+    "bbs/sys": "home",
+    "bbs/tools": "tools",
+    "bbs/runs": "ai",
+    "bbs/lib": "tools",
+    "bbs/log": "lab/tuning",
+    "bbs/log/sap-form": "ai"
+  }
 }

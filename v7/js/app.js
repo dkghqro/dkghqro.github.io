@@ -1,4 +1,5 @@
 // 틀: 상단 메뉴(큰 메뉴)와 좌측 메뉴(하위 메뉴)를 그리고, 주소 #/큰메뉴/하위메뉴/항목 에 맞는 화면을 부릅니다.
+// 하위 메뉴가 없는 큰 메뉴(소개, AI와 일하는 방식, 업무 도구)는 좌측 메뉴 없이 한 화면입니다. 주소는 #/큰메뉴/항목
 // 내용은 data/*.json, 화면 모양은 views.js 에 있습니다.
 (async () => {
 const views = window.views;
@@ -41,47 +42,46 @@ wireCopy($('#copy2'));
 const first = m => m.children ? `#/${m.id}/${m.children[0].id}` : `#/${m.id}`;
 $('#gnb').innerHTML = menu.map(m => `${m.side ? '<span class="div" aria-hidden="true"></span>' : ''}<a href="${first(m)}" data-id="${m.id}">${esc(m.name)}</a>`).join('');
 
-// 결재함 건수(데이터에서 자동으로)
-const counts = {};
-const P = await load('projects');
-const boxOf = p => /중$/.test(p.period) ? 'doing' : 'done';
-for (const p of visible(P.items)) counts[boxOf(p)] = (counts[boxOf(p)] || 0) + 1;
-counts.todo = 0;
-const L = await load('logs'); counts.log = visible(L.items).length;
+// 없앤 화면의 옛 주소는 site.json 의 moved 표를 보고 새 주소로 바꿉니다(가장 길게 맞는 것 먼저)
+const moved = Object.entries(site.moved || {}).sort((a, b) => b[0].length - a[0].length);
+const forward = path => {
+  if (menu.some(m => m.id === path.split('/')[0])) return null;
+  const hit = moved.find(([from]) => path === from || path.startsWith(from + '/'));
+  if (!hit) return null;
+  const rest = path.slice(hit[0].length);
+  return hit[1] + (hit[1] === 'tools' && hit[0] === 'bbs/tools' ? rest : '');
+};
 
 const view = $('#view'), lnb = $('#lnb'), page = $('#page');
 const listScroll = {};
 let prev = { key: '', sub: '' }, firstPaint = true;
 
 async function route() {
-  const [gid = 'home', lid = '', ...rest] = location.hash.replace(/^#\/?/, '').split('/');
+  const path = location.hash.replace(/^#\/?/, '');
+  const to = forward(path);
+  if (to) { location.replace('#/' + to); return; }
+  const [gid = 'home', lid = '', ...rest] = path.split('/');
   const g = menu.find(x => x.id === gid) || menu[0];
   const l = g.children ? (g.children.find(x => x.id === lid) || g.children[0]) : null;
-  const m = l || { id: g.id, name: g.name, view: g.id };
-  const sub = decodeURIComponent(rest.join('/'));
+  const m = l || { id: g.id, name: g.name, view: g.view || g.id };
+  const sub = decodeURIComponent((l ? rest : [lid, ...rest]).filter(Boolean).join('/'));
   const key = `${g.id}/${m.id}`;
   if (prev.key === key && !prev.sub) listScroll[key] = scrollY;
   const back = prev.key === key && prev.sub && !sub ? prev.sub : null;
 
   document.querySelectorAll('#gnb a').forEach(a => a.dataset.id === g.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   page.classList.toggle('wide', !g.children);
+  page.classList.toggle('home', g.id === 'home');
   if (g.children) {
-    let grp = null;
-    lnb.innerHTML = g.children.map(c => {
-      const head = c.group && c.group !== grp ? `<p class="g">${esc(c.group)}</p>` : ''; grp = c.group || grp;
-      const n = c.box ? counts[c.box] : c.id === 'log' ? counts.log : null;
-      return `${head}<a href="#/${g.id}/${c.id}" data-id="${c.id}"${c.id === m.id ? ' aria-current="page"' : ''}>${esc(c.name)}${n != null ? `<small>${n}</small>` : ''}</a>`;
-    }).join('');
+    lnb.innerHTML = g.children.map(c => `<a href="#/${g.id}/${c.id}" data-id="${c.id}"${c.id === m.id ? ' aria-current="page"' : ''}>${esc(c.name)}</a>`).join('');
     lnb.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   } else lnb.innerHTML = '';
 
-  const ctx = { site, menu, g, m, sub, base: `#/${g.id}/${m.id}`, href: (gi, li, s) => `#/${gi}/${li}${s ? '/' + s : ''}`,
-    load, esc, visible, onLeave, reduced, counts, boxOf, setAside() {} };
+  const ctx = { site, menu, g, m, sub, base: l ? `#/${g.id}/${m.id}` : `#/${g.id}`, load, esc, visible, onLeave, reduced };
   cleanups.forEach(f => { try { f(); } catch {} }); cleanups = [];
   try {
     view.innerHTML = '';
     await views[m.view](view, null, ctx);
-    if (g.side) view.insertAdjacentHTML('afterbegin', `<p class="personal">${esc(site.personal)}</p>`);
   } catch (e) {
     view.innerHTML = `<h1 class="ph">화면을 불러오지 못했습니다</h1><p class="note">${esc(e.message)}</p>`;
   }

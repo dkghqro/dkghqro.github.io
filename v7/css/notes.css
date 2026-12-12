@@ -1,0 +1,42 @@
+/* 노트: RDB 성능 튜닝 글, 레이아웃 레퍼런스. 평면, 간격 4px 배수 */
+.main>.nt{max-width:1344px}
+.nt .sec{display:flex;gap:12px;margin:56px 0 0;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+.nt .sec span{color:var(--sub);font-weight:400;font-variant-numeric:tabular-nums}
+.nt .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,376px);column-gap:48px;align-items:start}
+.nt dl>div{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.nt dt{color:var(--sub);font-size:var(--f-cap)}.nt dd{margin:0}.nt dd span{display:block;color:var(--sub);font-size:var(--f-cap)}
+.nt dt small{display:block;font-size:var(--f-cap);color:var(--ink)}
+.nt .me dt{color:var(--acc);font-weight:600}
+.nt .figs{display:grid;row-gap:16px;padding-top:16px}
+.nt figure{margin:0;background:var(--paper);padding:16px 24px 24px}
+.nt figcaption{font-weight:600;margin-bottom:12px}
+/* 크기 비교: 막대 길이는 실제 용량 비율 */
+.nt .sz>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:4px;margin-top:12px}
+.nt .sz span{grid-column:1/-1;color:var(--sub);font-size:var(--f-cap)}
+.nt .sz i{display:block;height:16px;background:#b4b3ad}.nt .sz i.mem{background:var(--ink)}
+.nt .sz b{font-weight:600;font-variant-numeric:tabular-nums}
+/* 읽는 범위: 칸 하나가 디스크 블록(개념 그림) */
+.nt .bk>div{margin-top:12px}.nt .bk span{display:block;color:var(--sub);font-size:var(--f-cap);margin-bottom:8px}
+.nt .bl{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px}
+.nt .bl i{display:block;aspect-ratio:1;background:#e4e3df}.nt .bl i.on{background:var(--ink)}
+/* 이전·지금 */
+.nt .tm{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:8px;padding:16px 24px;background:var(--paper)}
+.nt .tm span{color:var(--sub);font-size:var(--f-cap)}.nt .tm i{display:block;height:4px;background:#b4b3ad;min-width:2px}.nt .tm i.now{background:var(--acc)}
+.nt .tm b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.nt .more{margin-top:40px;display:flex;gap:16px;flex-wrap:wrap}
+.nt .more a,.nt .rf a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}.nt .more a:hover,.nt .rf a:hover{text-decoration-color:var(--ink)}
+.nt .more span{color:var(--sub)}
+/* 레퍼런스 */
+.nt .rf{list-style:none;margin:0;padding:0}
+.nt .rf li{display:grid;grid-template-columns:232px minmax(0,1fr) minmax(0,1fr);column-gap:24px;padding:12px 0;border-bottom:1px solid var(--line)}
+.nt .rf a{justify-self:start;align-self:start;padding:8px 0;margin:-8px 0}.nt .rf .h{color:var(--sub);font-size:var(--f-cap)}
+.nt .dr{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px}
+@media (min-width:1101px){.nt .dr{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.nt .figs:has(>.tm:only-child){align-self:end}
+.nt .dr img{display:block;width:100%;height:auto;border:1px solid var(--line2)}
+.nt .dr b{display:flex;gap:12px;margin-top:12px;font-weight:600}.nt .dr b span{color:var(--sub);font-weight:400}
+.nt .dr p{color:var(--sub);margin-top:4px}
+.nt .dr .pick img{border-color:var(--ink)}.nt .dr .pick b{color:var(--acc)}
+@media (max-width:1100px){.nt .cols{grid-template-columns:minmax(0,1fr) minmax(0,340px);column-gap:32px}.nt .rf li{grid-template-columns:200px minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:900px){.nt .cols,.nt .rf li{grid-template-columns:minmax(0,1fr);row-gap:4px}.nt .bl{grid-template-columns:repeat(16,minmax(0,1fr))}}
+@media (max-width:560px){.nt .dr{grid-template-columns:minmax(0,1fr)}.nt dl>div{grid-template-columns:minmax(0,1fr);row-gap:2px}.nt dt small{display:inline;margin-left:8px}}
