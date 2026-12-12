@@ -25,7 +25,7 @@
         <div class="steps">${H.steps.map((s, i) => `<section><div class="l"><h3><span>${i + 1}</span>${e(s.t)}</h3></div>
           <div class="r">${s.body.map(p => `<p>${e(p)}</p>`).join('')}
           ${s.rows ? `<dl>${s.rows.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}
-          ${s.code ? `<pre>${e(s.code)}</pre>` : ''}</div></section>`).join('')}</div>
+          ${s.code ? `<pre>${e(s.code).replace(/\//g, '/<wbr>')}</pre>` : ''}</div></section>`).join('')}</div>
         <h2 class="sec">${e(L.title)}</h2><p class="note">${e(L.note)}</p>
         ${L.groups.map(g => `<h3 class="grp">${e(g)}</h3><ul class="ls">${L.rows.filter(r => r.k === g).map(r => `<li>
           <a href="${e(r.u)}" target="_blank" rel="noopener noreferrer">${e(r.n)}</a><span class="t${r.tried ? ' y' : ''}">${r.tried ? '써 봄' : '읽음'}</span>

@@ -44,9 +44,19 @@ window.views = Object.assign(window.views || {}, {
       <div class="lab-show"><div class="lab-stage" id="ls"></div><div class="lab-cap" id="lc"></div></div>
       <div class="lab-tabs" role="tablist">${items.map(x => `<button type="button" role="tab" data-id="${e(x.id)}"><img src="media/thumbs/${e(x.id)}.webp" alt="" width="160" height="90" loading="lazy"><span>${e(x.t)}</span></button>`).join('')}</div>`;
     const stage = el.querySelector('#ls'), cap = el.querySelector('#lc');
-    let leave = null;
+    let leave = null, turn = 0;
     const pick = async id => {
-      if (leave) leave(); leave = null;
+      const old = leave, oldF = stage.querySelector('iframe'), my = ++turn; leave = null;
+      if (old && (ctx.reduced?.matches || !oldF)) old();
+      else if (old) { // 새 오브제가 보일 준비가 되면 이전 것을 거둔다(무대가 비지 않게). 1.5초 안에 안 뜨면 그냥 거둔다
+        const t0 = performance.now();
+        const tick = () => {
+          const ready = [...stage.querySelectorAll('iframe')].some(x => x !== oldF && x.classList.contains('in'));
+          if (ready || my !== turn || performance.now() - t0 > 1500) { oldF.classList.remove('in'); setTimeout(old, ready && my === turn ? 320 : 0); }
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
       el.querySelectorAll('.lab-tabs button').forEach(b => { const on = b.dataset.id === id; on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); b.setAttribute('aria-selected', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
       const local = []; const o = await mountObject(stage, { ...ctx, onLeave: f => local.push(f) }, id);
       leave = () => local.forEach(f => f());

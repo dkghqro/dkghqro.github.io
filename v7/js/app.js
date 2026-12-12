@@ -56,6 +56,9 @@ const view = $('#view'), lnb = $('#lnb'), page = $('#page');
 const listScroll = {};
 let prev = { key: '', sub: '' }, firstPaint = true;
 
+// 화면에서 쓰는 데이터를 한가할 때 미리 받아 둔다(화면을 옮길 때 본문이 비는 순간이 없게)
+const warm = () => ['logs', 'projects', 'timeline', 'tools', 'lab', 'notes', 'making', 'libs', 'systems'].forEach(n => load(n).catch(() => {}));
+'requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 1500 }) : setTimeout(warm, 600);
 async function route() {
   const path = location.hash.replace(/^#\/?/, '');
   const to = forward(path);
@@ -80,7 +83,6 @@ async function route() {
   const ctx = { site, menu, g, m, sub, base: l ? `#/${g.id}/${m.id}` : `#/${g.id}`, load, esc, visible, onLeave, reduced };
   cleanups.forEach(f => { try { f(); } catch {} }); cleanups = [];
   try {
-    view.innerHTML = '';
     await views[m.view](view, null, ctx);
   } catch (e) {
     view.innerHTML = `<h1 class="ph">화면을 불러오지 못했습니다</h1><p class="note">${esc(e.message)}</p>`;
