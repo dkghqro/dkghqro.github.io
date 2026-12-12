@@ -30,6 +30,7 @@ Object.values(N).forEach(n => {
   else if (k === 'dot') { n.r = mini ? 20 : 26; n.bh = n.z || 12; n.bw = n.bd = n.r * 2; }
   else if (k === 'wall') { n.bw = alt ? 132 : 16; n.bd = alt ? 30 : (n.dp || 190); n.bh = alt ? 18 : (n.z || 84); }
   else { n.bw = n.w; n.bd = n.dp || (alt ? 54 : 84); n.bh = (n.z || (k === 'pill' ? 14 : 36)) * (alt ? .6 : 1); }
+  if (alt && !mini && alt.nosub) n.s = '';   // 좁은 화면에서 이름표가 겹치는 오브제는 보조 글자를 숨기고 이름만 남긴다
   if (alt && k === 'db') { n.r = 36; n.bh = 34; }
   // 그리는 자리와 크기를 길이 지나는 점과 따로 둘 수 있다(긴 벽)
   const sz = alt && alt.size && alt.size[n.id], sh = alt ? alt.shift && alt.shift[n.id] : n.off;

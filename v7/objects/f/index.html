@@ -28,6 +28,8 @@ main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:cente
 .cnt{font-variant-numeric:tabular-nums;color:rgba(21,21,21,.75)}
 .ctl{display:flex;gap:clamp(18px,4vw,44px);align-items:center;font:500 14px/1 var(--sans)}
 .grp{display:flex;align-items:center;gap:10px}
+.core{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;margin:0;padding:0 12px;font:400 13px/20px var(--sans);color:rgba(21,21,21,.6)}
+.core b{font-weight:600;color:var(--ink);margin-right:6px}.core span{padding:0 8px;border:1px solid rgba(21,21,21,.25)}
 .gl{color:rgba(21,21,21,.5)}
 .seg{display:flex;align-items:center;gap:2px}
 .sl{color:rgba(21,21,21,.25);padding:0 2px}
@@ -72,6 +74,7 @@ button:focus-visible{outline:1px solid #151515;outline-offset:2px}
       <div class="seg" role="radiogroup" aria-label="찾는 방식"><button class="op" role="radio" aria-checked="true" data-g="find" data-v="0"><span>12건 모두 읽기</span></button><span class="sl">/</span><button class="op" role="radio" aria-checked="false" data-g="find" data-v="1"><span>인덱스로 3건만 읽기</span></button></div>
     </div>
   </div>
+  <p class="core"><b>핵심 개념</b><span>DB 메모리(버퍼풀)</span><span>디스크 읽기</span><span>사용자별로 모은 테이블</span><span>인덱스</span></p>
 </main>
 <script>
 (()=>{

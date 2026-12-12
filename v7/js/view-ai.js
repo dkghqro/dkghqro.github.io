@@ -6,15 +6,15 @@
   const LOOP = '<span class="loop"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11.2 1.6v3h3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>E2E</span>';
 
   // 요청 한 건의 판: 위 줄은 AI, 아래 줄은 나. 단계마다 남는 것을 그 생김새(목록, 분석, 지시, diff, 결과서, 화면)로 놓는다
-  // 글자는 logs.json 의 단계 이름과 「남는 것」에서만 가져온다. 줄 모양은 뼈대일 뿐 실제 내용이 아니다
+  // 글자는 logs.json 의 단계 이름과 「남는 것」에서만 가져온다. 카드 안의 낱말은 logs.json 의 사례 한 건(이관 문서함 첫 조회)에서 가져온다. 근거가 없는 카드(diff, 커밋, 화면)는 줄 모양만 둔다
   const bars = (...w) => w.map(x => `<i style="width:${x}%"></i>`).join('');
   const CK = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.2l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   const sheet = n => `<span class="k-sheet">${Array.from({ length: n }, () => `<u>${CK}<i></i></u>`).join('')}</span>`;
   const ART = [
-    { a: ['유형별 요청 목록', `<span class="k-list">${[70, 52, 84, 60].map(w => `<u><b></b><i style="width:${w}%"></i></u>`).join('')}</span>`] },
-    { a: ['원인과 수정 방안', `<span class="k-src"><em>로그</em><em>쿼리</em><em>소스</em></span><span class="k-kv"><u><b>원인</b><i></i></u><u><b>수정 방안</b><i></i></u></span>`] },
-    { m: ['수정 지시', `<span class="k-kv"><u><b>방향</b><i></i></u><u><b>범위</b><i></i></u></span>`] },
-    { a: ['바뀐 코드, 로컬 결과서', `<span class="k-diff"><u class="del"><b>−</b>${bars(58)}</u><u class="add"><b>+</b>${bars(72)}</u><u class="add"><b>+</b>${bars(44)}</u></span>${sheet(3)}`], m: ['바뀐 코드 확인', '', 1] },
+    { a: ['유형별 요청 목록', `<span class="k-list tx">${['이관 문서함 첫 조회', '이관 문서 제목 검색', '통합검색 수집 뷰 조회'].map((t, k) => `<u${k ? '' : ' class="on"'}><b></b><em>${t}</em></u>`).join('')}</span>`] },
+    { a: ['원인과 수정 방안', `<span class="k-src"><em>로그</em><em>쿼리</em><em>소스</em></span><span class="k-kv tx"><u><b>원인</b><em>테이블이 DB 메모리보다 큼</em></u></span><span class="k-kv"><u><b>수정 방안</b><i></i></u></span>`] },
+    { m: ['수정 지시', `<span class="k-kv tx"><u><b>방향</b><em>인덱스 추가, 문서 ID 먼저 고름</em></u><u><b>조건</b><em>운영 테이블을 잠그지 않음</em></u></span>`] },
+    { a: ['바뀐 코드, 로컬 결과서', `<span class="k-diff"><u class="del"><b>−</b>${bars(58)}</u><u class="add"><b>+</b>${bars(72)}</u><u class="add"><b>+</b>${bars(44)}</u></span><span class="k-kv tx"><u>${CK}<em>개선 전후 목록 결과 같음</em></u></span>`], m: ['바뀐 코드 확인', '', 1] },
     { m: ['커밋 확인, 개발 배포', `<span class="k-git"><i></i><i></i><i class="on"></i></span>`], a: ['개발 서버 결과서', sheet(3), 1] },
     { m: ['반영된 운영 화면', `<span class="k-win"><i></i><u>${bars(64, 40)}</u></span>`] }
   ];

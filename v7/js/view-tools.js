@@ -104,7 +104,7 @@ window.views.toolsmap = async function (el, _data, ctx) {
     if (!calm) { detail.classList.remove('tm-in'); void detail.offsetWidth; detail.classList.add('tm-in'); }
   };
   // 고른 카드 아래로 판의 꼭지가 따라간다
-  const notch = () => { const b = el.querySelector('.tg-c[aria-expanded="true"]'); if (!b || !detail.isConnected) return; const r = b.getBoundingClientRect(), o = detail.getBoundingClientRect(); detail.style.setProperty('--cx', (r.left + r.width / 2 - o.left).toFixed(1) + 'px'); };
+  const notch = () => { const b = el.querySelector('.tg-c[aria-expanded="true"]'); if (!b || !detail.isConnected) return; { const one = matchMedia('(max-width:700px)').matches, ul = el.querySelector('.tg'); if (one) { if (detail.parentElement !== b.parentElement) b.parentElement.appendChild(detail); } else if (detail.previousElementSibling !== ul) ul.after(detail); } const r = b.getBoundingClientRect(), o = detail.getBoundingClientRect(); detail.style.setProperty('--cx', (r.left + r.width / 2 - o.left).toFixed(1) + 'px'); };
 
   // 그림 재생: 처음 한 바퀴만 한 점씩 차례로. 조각(.q)이 하나씩 켜지고 다 켜지면 다음 그림으로 넘어간다. 누르면 그 그림만 다시 돈다
   let tm = 0, at = 0, alive = true;
