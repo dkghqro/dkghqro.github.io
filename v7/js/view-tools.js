@@ -78,7 +78,7 @@ window.views.toolsmap = async function (el, _data, ctx) {
     <h1 class="ph">반복되는 일은 도구에 맡겼습니다</h1>
     <p class="note">구축부터 보안까지, 어느 단계에 어떤 도구를 붙였는지 한 장에 그렸습니다. 도구에 맡길 일과 직접 판단할 일은 제가 정합니다.</p>
     <div class="tm-map">
-      <div class="tm-head" aria-hidden="true"><span class="tm-k">도구</span>${STAGES.map(s => `<span class="c"><b>${e(s.t)}</b><small>${e(s.s)}</small></span>`).join('')}</div>
+      <div class="tm-head" aria-hidden="true"><span class="tm-k">도구</span>${STAGES.map(s => `<span class="c"><b>${e(s.t)}</b></span>`).join('')}</div>
       <ul class="tm-rows">${tools.map(x => `<li><button type="button" class="tm-row" data-id="${e(x.id)}" aria-expanded="false" aria-controls="tm-detail">
         <span class="tm-k"><b>${e(x.t)}</b><small>${e(x.short)}</small></span>
         <span class="tm-track" aria-hidden="true">${track(x)}</span>

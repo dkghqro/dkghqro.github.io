@@ -108,8 +108,9 @@
 /* 홈 맨 아래: 기본 정보. 왼쪽 기술, 오른쪽 자격·학력. 위아래를 먹색 선으로 닫는다 */
 .hm .pf{margin-top:48px}
 .hm .pf .head{margin-bottom:16px}.hm .pf .head b{font-weight:600;font-size:var(--f-h)}
-.hm .pf .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
-.hm .pf dl>div{display:grid;grid-template-columns:136px minmax(0,1fr);column-gap:16px;padding:8px 0}
-.hm .pf dl{padding:8px 0}
+.hm .pf .cols{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.hm .pf dl>div{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;padding:8px 0}
+.hm .pf dl:first-child{padding-top:8px}.hm .pf dl:last-child{padding-bottom:8px}
 .hm .pf dt{color:var(--sub);font-size:var(--f-cap);padding-top:1px}.hm .pf dd{margin:0}
-@media (max-width:900px){.hm .pf .cols{grid-template-columns:minmax(0,1fr)}.hm .pf dl+dl{padding-top:0}.hm .pf dl>div{grid-template-columns:minmax(0,1fr);row-gap:2px}}
+@media (max-width:1100px){.hm .pf dl>div{grid-template-columns:252px minmax(0,1fr)}}
+@media (max-width:900px){.hm .pf dl>div{grid-template-columns:minmax(0,1fr);row-gap:2px}}

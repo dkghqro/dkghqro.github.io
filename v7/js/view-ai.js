@@ -23,7 +23,12 @@
         const draw = () => {
           if (!fg.isConnected) { removeEventListener('resize', onR); return; }
           const o = svg.getBoundingClientRect();
-          pl.setAttribute('points', [...fg.querySelectorAll('.dot.lead')].map(d => { const r = d.getBoundingClientRect(); return `${(r.left + r.width / 2 - o.left).toFixed(1)},${(r.top + r.height / 2 - o.top).toFixed(1)}`; }).join(' '));
+          const leads = [...fg.querySelectorAll('.dot.lead')];
+          const pts = leads.map(d => { const r = d.getBoundingClientRect(); return [r.left + r.width / 2 - o.left, r.top + r.height / 2 - o.top]; });
+          pl.setAttribute('points', pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '));
+          // 원마다 「선 길이에서 이 원까지의 비율」을 넣는다. ai.css 가 이 값으로 선이 닿을 때 원을 켠다
+          let sum = 0; const len = pts.map((p, i) => i ? (sum += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1])) : 0);
+          leads.forEach((d, i) => d.style.setProperty('--at', sum ? (len[i] / sum).toFixed(4) : 0));
         };
         let rt; const onR = () => { clearTimeout(rt); rt = setTimeout(draw, 120); };
         addEventListener('resize', onR); draw(); requestAnimationFrame(() => { draw(); fg.classList.add('in'); }); document.fonts?.ready.then(draw);
@@ -60,8 +65,8 @@
       const row = (t, v, cls) => v ? `<div${cls ? ` class="${cls}"` : ''}><dt>${t}</dt><dd>${e(v)}</dd></div>` : '';
       if (sap) el.querySelector('#shot').innerHTML = `<img src="${e(sap.evidence[0].src)}" alt="${e(sap.evidence[0].cap)}" width="1550" height="1490" loading="lazy">
         <figcaption><b>${e(sap.title)}</b><p class="src">${e(sap.evidence[0].cap)}</p>
-        <dl>${row('대상', sap.symptom)}${row('제가 정한 것', sap.decision, 'me')}${row('확인', sap.check)}${row('결과', sap.result)}</dl>
-        ${sap.report ? `<table class="rep"><caption>${e(sap.report.title)}</caption>${sap.report.rows.map(([no, t, r]) => `<tr${r === '실패' ? ' class="ng"' : ''}><th scope="row">${e(no)}</th><td>${e(t)}</td><td>${e(r)}</td></tr>`).join('')}</table>` : ''}</figcaption>`;
+        <dl>${row('대상', sap.symptom)}${row('제가 정한 것', sap.decision, 'me')}${row('확인', sap.check)}${row('결과', sap.result)}</dl></figcaption>
+        ${sap.report ? `<table class="rep"><caption>${e(sap.report.title)}</caption>${sap.report.rows.map(([no, t, r]) => `<tr${r === '실패' ? ' class="ng"' : ''}><th scope="row">${e(no)}</th><td>${e(t)}</td><td>${e(r)}</td></tr>`).join('')}</table>` : ''}`;
     }
   });
 })();
