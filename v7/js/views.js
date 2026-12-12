@@ -1,5 +1,5 @@
 // 화면 모양. site.json 메뉴의 "view" 값이 아래 함수 이름입니다.
-// 이 파일: 오브제를 띄우는 틀(mountObject)과 노트의 오브제·만드는 과정. 나머지 화면은 view-*.js
+// 이 파일: 오브제를 띄우는 틀(mountObject), 오브제 화면, 노트의 만드는 과정. 나머지 화면은 view-*.js
 // 모든 글은 data/*.json 에서 옵니다. 여기에 사실 문장을 직접 쓰지 않습니다.
 (() => {
 const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -8,67 +8,88 @@ const KEEP = 'moveBefore' in Element.prototype;
 const pool = { el: null, map: new Map() };
 const poolEl = () => pool.el || (pool.el = Object.assign(document.createElement('div'), { id: 'obj-pool', inert: true }), pool.el.setAttribute('aria-hidden', 'true'),
   pool.el.style.cssText = 'position:fixed;left:-10000px;top:0;width:0;height:0;visibility:hidden;pointer-events:none', document.body.append(pool.el), pool.el);
-async function mountObject(box, ctx, id, extra = '') {
+// opt.min: 무대가 이보다 좁으면 이 폭으로 그린 뒤 줄여서 보여 준다(좁은 무대에서 오브제 배치가 겹치지 않게)
+// opt.delay: 띄우기 전 기다리는 시간, opt.onTouch: 보는 사람이 오브제를 처음 만졌을 때
+async function mountObject(box, ctx, id, extra = '', opt = {}) {
   const lab = await ctx.load('lab');
   const o = lab.items.find(x => x.id === id); if (!o || !box) return null;
   const key = id + extra;
   let f = KEEP && pool.map.get(key);
   const post = type => { try { f.contentWindow.postMessage({ type }, '*'); } catch {} };
-  let gone = false;
-  if (f) { pool.map.delete(key); f.style.width = f.style.height = ''; box.moveBefore(f, null); f.classList.add('in'); }
+  let gone = false, done;
+  const ready = new Promise(r => done = r);
+  const fit = () => {
+    if (!opt.min || !f) return;
+    const w = box.clientWidth, h = box.clientHeight; if (!w) return;
+    const vw = Math.max(w, opt.min), k = w / vw;
+    f.style.width = vw + 'px'; f.style.height = Math.round(h / k) + 'px'; f.style.transform = k < 1 ? `scale(${k})` : '';
+  };
+  const touch = () => { if (!opt.onTouch) return; try { const w = f.contentWindow, h = ev => { if (!ev.isTrusted) return; w.removeEventListener('pointerdown', h, true); if (!gone) opt.onTouch(); }; w.addEventListener('pointerdown', h, true); } catch {} };
+  // 눌러야 그림이 생기는 오브제는 처음 한 번 몇 군데를 대신 눌러 둔다(빈 화면으로 시작하지 않게)
+  const demo = () => { if (!opt.demo || f.dataset.demo) return; f.dataset.demo = '1';
+    opt.demo.forEach(([x, y], i) => setTimeout(() => { if (gone) return; try { const w = f.contentWindow; w.dispatchEvent(new w.PointerEvent('pointerdown', { clientX: w.innerWidth * x, clientY: w.innerHeight * y, button: 0, bubbles: true })); } catch {} }, 700 + i * 420)); };
+  if (f) { pool.map.delete(key); f.style.width = f.style.height = f.style.transform = ''; fit(); box.moveBefore(f, null); f.classList.add('in'); touch(); done(); }
   else {
     f = document.createElement('iframe'); f.title = o.t;
-    f.addEventListener('load', () => f.classList.add('in'), { once: true });
-    setTimeout(() => { const go = () => { if (!gone) { f.src = o.path + '?embed=1' + extra; box.appendChild(f); } };
-      'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 600 }) : go(); }, ctx.reduced?.matches ? 0 : 320);
+    f.addEventListener('load', () => { f.classList.add('in'); touch(); demo(); done(); }, { once: true });
+    setTimeout(() => { const go = () => { if (!gone) { f.src = o.path + '?embed=1' + extra; fit(); box.appendChild(f); } };
+      'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 600 }) : go(); }, opt.delay ?? (ctx.reduced?.matches ? 0 : 320));
   }
+  const ro = opt.min && 'ResizeObserver' in window ? new ResizeObserver(fit) : null; ro?.observe(box);
   let on = true, vis = !document.hidden;
   const sync = () => post(on && vis ? 'resume' : 'pause');
   const io = new IntersectionObserver(es => { on = es[0].isIntersecting; sync(); }); io.observe(box);
   const vc = () => { vis = !document.hidden; sync(); }; document.addEventListener('visibilitychange', vc);
   ctx.onLeave(() => {
-    gone = true; io.disconnect(); document.removeEventListener('visibilitychange', vc);
-    if (KEEP && f.isConnected && f.getAttribute('src') && box.clientWidth) { post('pause'); f.style.width = box.clientWidth + 'px'; f.style.height = box.clientHeight + 'px'; poolEl().moveBefore(f, null); pool.map.set(key, f); }
+    gone = true; io.disconnect(); ro?.disconnect(); document.removeEventListener('visibilitychange', vc); done();
+    if (KEEP && f.isConnected && f.getAttribute('src') && box.clientWidth) { post('pause'); if (!opt.min) { f.style.width = box.clientWidth + 'px'; f.style.height = box.clientHeight + 'px'; } poolEl().moveBefore(f, null); pool.map.set(key, f); }
     else { f.src = 'about:blank'; f.remove(); }
   });
-  return o;
+  return { o, ready };
 }
 
+const DEMO = {};
 window.mountObject = mountObject;
 window.views = Object.assign(window.views || {}, {
 
-  // 노트 > 공방: 오브제 한 점씩
+  // 오브제: 왼쪽에 이름표, 오른쪽에 무대, 무대 아래에 오브제 목록
   async lab(el, _, ctx) {
-    const d = await ctx.load('lab'), items = ctx.visible(d.items);
-    el.innerHTML = `<h1 class="ph">${e(d.title)}</h1>${d.note ? `<p class="note">${e(d.note)}</p>` : ''}
-      <div class="lab-show"><div class="lab-stage" id="ls"></div><div class="lab-cap" id="lc"></div></div>
-      <div class="lab-tabs" role="tablist">${items.map(x => `<button type="button" role="tab" data-id="${e(x.id)}"><img src="media/thumbs/${e(x.id)}.webp" alt="" width="160" height="90" loading="lazy"><span>${e(x.t)}</span></button>`).join('')}</div>`;
-    const stage = el.querySelector('#ls'), cap = el.querySelector('#lc');
-    let leave = null, turn = 0;
+    const d = await ctx.load('lab'), items = ctx.visible(d.items), RM = !!ctx.reduced?.matches;
+    const two = n => String(n).padStart(2, '0');
+    el.innerHTML = `<div class="gal">
+      <div class="lab-h"><h1 class="ph">${e(d.title)}</h1>${d.note ? `<p class="note">${e(d.note)}</p>` : ''}</div>
+      <div class="lab-stage" id="ls"><p class="lab-hint" id="lh" aria-hidden="true"></p></div>
+      <div class="lab-cap"><div id="lc" aria-live="polite"></div>
+        <p class="lab-nav"><button type="button" data-go="-1" aria-label="이전 오브제"><i></i></button><span id="ln"></span><button type="button" data-go="1" aria-label="다음 오브제"><i></i></button></p></div>
+      <div class="lab-tabs" role="tablist" aria-label="오브제 목록" style="--n:${items.length}">${items.map((x, i) => `<button type="button" role="tab" data-id="${e(x.id)}"><img src="media/thumbs/${e(x.id)}.webp" alt="" width="160" height="90" loading="lazy"><span><i>${two(i + 1)}</i>${e(x.t)}</span></button>`).join('')}</div></div>`;
+    const stage = el.querySelector('#ls'), cap = el.querySelector('#lc'), hint = el.querySelector('#lh'), no = el.querySelector('#ln'), box = el.querySelector('.gal');
+    const tabs = [...el.querySelectorAll('.lab-tabs button')];
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    let leave = null, turn = 0, cur = 0;
+    // 누르는 순간 무대와 이름표가 함께 옅어지고, 새 오브제가 준비되면 함께 나타난다
     const pick = async id => {
-      const old = leave, oldF = stage.querySelector('iframe'), my = ++turn; leave = null;
-      // 이전 오브제는 새 오브제가 보일 준비가 될 때까지 남겨 두고, 그 순간 무대와 설명 글을 함께 바꾼다(무대가 비거나 둘이 겹쳐 보이지 않게)
-      const swap = !!(old && oldF && !ctx.reduced?.matches);
-      if (old && !swap) old();
-      if (swap) stage.classList.add('cut');
-      el.querySelectorAll('.lab-tabs button').forEach(b => { const on = b.dataset.id === id; on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); b.setAttribute('aria-selected', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
-      const local = []; const o = await mountObject(stage, { ...ctx, onLeave: f => local.push(f) }, id);
-      leave = () => local.forEach(f => f());
-      const show = () => { if (o && my === turn) cap.innerHTML = `<b>${e(o.t)}</b><p>${e(o.d)}</p><small>조작 ${e(o.act)} / 제작 ${e(o.mat)}</small>`; };
-      if (!swap) show();
-      else {
-        const t0 = performance.now();
-        const tick = () => {
-          const ready = [...stage.querySelectorAll('iframe')].some(x => x !== oldF && x.classList.contains('in'));
-          if (ready || my !== turn || performance.now() - t0 > 1500) { old(); show(); requestAnimationFrame(() => my === turn && stage.classList.remove('cut')); }
-          else requestAnimationFrame(tick);
-        };
-        tick();
-      }
-      history.replaceState(null, '', `${ctx.base}/${id}`);
+      const my = ++turn, first = !leave;
+      cur = Math.max(0, items.findIndex(x => x.id === id)); const x = items[cur];
+      tabs.forEach(b => { const on = b.dataset.id === x.id; on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && !first) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+      history.replaceState(null, '', `${ctx.base}/${x.id}`);
+      if (!first && !RM) { box.classList.add('out'); await wait(120); if (my !== turn) return; }
+      if (leave) { leave(); leave = null; }
+      const local = [], off = () => local.forEach(f => f());
+      hint.classList.remove('used'); stage.classList.toggle('tall', !!x.tall);
+      const r = await mountObject(stage, { ...ctx, onLeave: f => local.push(f) }, x.id, '', { min: x.tall ? 0 : 700, delay: first ? undefined : 0, demo: DEMO[x.id], onTouch: () => hint.classList.add('used') });
+      if (my !== turn) { off(); return; }
+      leave = off;
+      cap.innerHTML = `<b>${e(x.t)}</b><p>${e(x.d)}</p>${x.work ? `<p class="wk">${e(x.work)}</p>` : ''}<dl><div><dt>조작</dt><dd>${e(x.act)}</dd></div><div><dt>제작</dt><dd>${e(x.mat)}</dd></div></dl>`;
+      hint.innerHTML = `<svg viewBox="0 0 20 20" width="20" height="20"><circle cx="10" cy="10" r="2.5" fill="currentColor"/><path d="M6 6.5 2.5 10 6 13.5M14 6.5 17.5 10 14 13.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>${e(x.act)}`;
+      no.textContent = `${two(cur + 1)} / ${two(items.length)}`;
+      await Promise.race([r.ready, wait(1200)]);
+      if (my === turn) box.classList.remove('out');
     };
-    ctx.onLeave(() => leave && leave());
-    el.querySelectorAll('.lab-tabs button').forEach(b => b.addEventListener('click', () => pick(b.dataset.id)));
+    ctx.onLeave(() => { turn++; leave && leave(); });
+    const step = n => pick(items[(cur + n + items.length) % items.length].id);
+    tabs.forEach(b => b.addEventListener('click', () => pick(b.dataset.id)));
+    el.querySelectorAll('.lab-nav button').forEach(b => b.addEventListener('click', () => step(+b.dataset.go)));
+    el.querySelector('.lab-tabs').addEventListener('keydown', ev => { if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return; ev.preventDefault(); step(ev.key === 'ArrowRight' ? 1 : -1).then(() => tabs[cur].focus()); });
     pick(items.find(x => x.id === ctx.sub) ? ctx.sub : items[0].id);
   },
 

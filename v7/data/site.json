@@ -24,6 +24,11 @@
       "view": "toolsmap"
     },
     {
+      "id": "objects",
+      "name": "오브제",
+      "view": "lab"
+    },
+    {
       "id": "lab",
       "name": "노트",
       "side": true,
@@ -32,11 +37,6 @@
           "id": "tuning",
           "name": "RDB 성능 튜닝",
           "view": "tuning"
-        },
-        {
-          "id": "objects",
-          "name": "오브제",
-          "view": "lab"
         },
         {
           "id": "refs",
@@ -63,6 +63,7 @@
     "bbs/runs": "ai",
     "bbs/lib": "tools",
     "bbs/log": "lab/tuning",
-    "bbs/log/sap-form": "ai"
+    "bbs/log/sap-form": "ai",
+    "lab/objects": "objects"
   }
 }

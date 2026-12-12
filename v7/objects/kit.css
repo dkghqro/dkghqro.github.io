@@ -1,0 +1,46 @@
+/* 오브제 공통: 요소(상자)와 길(선), 그 위를 지나가는 요청 한 건, 아래에 지금 일어나는 일 한 줄. 평면 단색 */
+:root{--bg:#f1f1ef;--paper:#fff;--ink:#151515;--sub:#5c5c58;--line:#dededa;--line2:#c6c6c1;--g2:#b4b3ad;--g3:#8f8e88;--acc:#0a6b45;--tint:#eef4f0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.6 "Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#o{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:16px 24px 16px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;line-height:20px;color:var(--sub)}
+.tabs button{padding:6px 0;border-bottom:1px solid transparent;transition:color .12s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.zone rect{fill:none;stroke:var(--line2);stroke-dasharray:4 4}
+.zone text{font-size:13px;fill:var(--sub)}
+.link{stroke:var(--g2);stroke-width:1.5;fill:none;transition:stroke .2s}
+.link.dash{stroke-dasharray:4 4}
+.link.on{stroke:var(--ink)}
+.node{cursor:grab}.node.drag{cursor:grabbing}
+.node rect{fill:var(--paper);stroke:var(--line2);stroke-width:1;transition:stroke .2s,fill .2s}
+.node .t{font-size:13px;font-weight:600;fill:var(--ink);text-anchor:middle}
+.node .s{font-size:13px;fill:var(--sub);text-anchor:middle}
+.node .b{font-size:13px;font-weight:600;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg,#f0f0ee);stroke-width:5px;stroke-linejoin:round}
+.node:hover rect,.node.pick rect{stroke:var(--g3)}
+.node.on rect{stroke:var(--ink);stroke-width:2}
+.node.ok rect{stroke:var(--ink);stroke-width:2}
+.node.done rect{fill:var(--ink);stroke:var(--ink)}.node.done .t{fill:var(--paper)}.node.done .s{fill:var(--line)}
+.node.ng rect{stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4}
+.node.off rect{fill:var(--bg)}.node.off .t,.node.off .s{fill:var(--g3)}
+.node.me rect{fill:var(--tint);stroke:var(--acc)}.node.me .t{fill:var(--acc)}
+.tok circle{fill:var(--ink)}
+.tok.res circle{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+.tok.bad circle{fill:var(--paper);stroke:var(--ink);stroke-width:2;stroke-dasharray:3 2}
+.tok path{stroke:var(--ink);stroke-width:2;fill:none;opacity:0}
+.tok.x path{opacity:1}.tok.x circle{opacity:0}
+.say{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:16px;align-items:start;border-top:1px solid var(--ink);padding-top:10px;min-height:66px}
+.say .n{font-size:13px;line-height:24px;color:var(--sub);font-variant-numeric:tabular-nums}
+.say p{max-width:46em}
+.say.hold .n{color:var(--ink);font-weight:600}
+.key{position:absolute;right:24px;top:20px;display:flex;gap:16px;font-size:13px;line-height:20px;color:var(--sub)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--ink);vertical-align:-1px}
+.key i.res{background:var(--paper);border:2px solid var(--ink)}
+.key i.bad{background:var(--paper);border:2px dashed var(--ink)}
+.mini #o{padding:0;grid-template-rows:minmax(0,1fr) auto}.mini .tabs,.mini .key{display:none}
+.mini .say{grid-template-columns:minmax(0,1fr);border-top:0;min-height:0;padding:0 0 4px}.mini .say .n{display:none}.mini .say p{font-size:13px;line-height:20px;color:var(--sub)}
+@media (max-width:640px){#o{padding:12px 12px 12px}.key{display:none}}

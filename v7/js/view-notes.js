@@ -1,4 +1,4 @@
-// 노트 > RDB 성능 튜닝, 레이아웃 레퍼런스 (2026-12-12 사용자 지시: 기술 블로그처럼, RDB 성능 튜닝·오브제·레이아웃 레퍼런스·아이디어)
+// 노트 > RDB 성능 튜닝, 레이아웃 레퍼런스
 // 튜닝 글의 문장과 숫자는 data/logs.json 에서만 온다
 (() => {
   const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -18,9 +18,10 @@
         <h1 class="ph">${e(N.title)}</h1><p class="note">${e(N.note)}</p>
         ${N.order.map((id, n) => { const x = L.items.find(v => v.id === id); return `<section>
           <h2 class="sec"><span>${n + 1}</span>${e(N.names[id])}</h2>
-          <div class="cols"><dl>${row('증상', e(x.symptom))}${row('원인<small>AI 에이전트</small>', e(x.cause))}${row('제가 정한 것', e(x.decision), 'me')}${row('안전', e(x.safety))}${row('확인', e(x.check))}
-            ${row('결과', e(x.result) + (x.resultNote ? `<span>${e(x.resultNote)}</span>` : ''))}</dl>
-          <div class="figs">${id === 'migr-query' ? size + blocks : ''}${times(x)}</div></div></section>`; }).join('')}
+          ${(() => { const A = row('증상', e(x.symptom)) + row('원인<small>AI 에이전트</small>', e(x.cause)) + row('제가 정한 것', e(x.decision), 'me');
+            const B = row('안전', e(x.safety)) + row('확인', e(x.check)) + row('결과', e(x.result) + (x.resultNote ? `<span>${e(x.resultNote)}</span>` : ''));
+            return id === 'migr-query' ? `<div class="cols"><dl>${A}${B}</dl><div class="figs">${size}${blocks}${times(x)}</div></div>`
+              : `<div class="cols two"><dl>${A}</dl><div><dl>${B}</dl><div class="figs">${times(x)}</div></div></div>`; })()}</section>`; }).join('')}
         <p class="more"><a href="${e(N.object.href)}">${e(N.object.t)}</a><span>${e(N.object.d)}</span></p>
       </article>`;
     },

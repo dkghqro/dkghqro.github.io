@@ -4,6 +4,9 @@
 .aiw .cap{color:var(--sub);font-size:var(--f-body);line-height:1.6;margin:8px 0 0;max-width:44em}
 .aiw .cap a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}.aiw .cap a:hover{text-decoration-color:var(--ink)}
 .aiw .fg{margin-top:24px}
+/* 그림 아래 설명 세 문단: 왼쪽 칸 328px, 나머지 두 칸은 425px 시작선부터 */
+.aiw .caps{display:grid;grid-template-columns:328px minmax(0,1fr) minmax(0,1fr);column-gap:48px;margin-top:16px}.aiw .caps .cap{margin:0}
+@media (max-width:1100px){.aiw .caps{grid-template-columns:minmax(0,1fr);row-gap:8px}}
 /* 여섯 단계 그림: 흰 판 하나. 위 줄은 AI, 아래 줄은 나, 선이 일이 넘어가는 순서 */
 .fg{--node:var(--g3);--lane:var(--tint);position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);background:var(--paper);padding:8px 32px 24px}
 .fg .lab{display:grid;grid-template-rows:72px 72px;align-items:center;color:var(--sub);font-size:var(--f-cap)}
@@ -55,21 +58,49 @@
 .aiw .months .peak i{background:var(--ink)}
 .aiw .months .peak span,.aiw .months .peak b{color:var(--ink)}
 .aiw .shot{display:grid;grid-template-columns:328px minmax(0,640px) minmax(0,1fr);column-gap:48px;align-items:start;margin:72px 0 0}
-.aiw .shot img{grid-column:2;grid-row:1;display:block;width:100%;max-width:640px;height:auto;border:1px solid var(--line2)}
+.aiw .shot .pic{grid-column:2;grid-row:1;position:relative;max-width:640px}
+.aiw .shot img{display:block;width:100%;height:auto;border:1px solid var(--line2)}
+/* 재생 중 자막: 지금 확인하는 항목 */
+.aiw .shot .sub{position:absolute;left:0;right:0;bottom:0;margin:0;padding:8px 16px;background:var(--ink);color:var(--paper);font-size:var(--f-cap);line-height:20px;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s var(--ease)}
+.aiw .shot .sub.on{opacity:1;transform:none}
 .aiw .shot figcaption{grid-column:1;grid-row:1}
 .aiw .shot b{font-weight:600}.aiw .shot p{margin-top:8px}.aiw .shot .src{color:var(--sub);font-size:var(--f-cap)}
 /* 그 한 건: 대상, 제가 정한 것, 확인, 결과 */
 .aiw .shot dl{margin-top:16px;border-top:1px solid var(--ink);color:var(--ink)}
 .aiw .shot dl>div{padding:12px 0;border-bottom:1px solid var(--line)}
 .aiw .shot dt{color:var(--sub);font-size:var(--f-cap)}
-/* E2E 결과서 발췌: 흰 판, 실패한 줄만 굵게 */
-.aiw .rep{grid-column:3;grid-row:1;width:100%;border-collapse:collapse;background:var(--paper);font-size:var(--f-cap);line-height:20px;color:var(--ink)}
-.aiw .rep caption{text-align:left;font-weight:600;font-size:var(--f-body);line-height:24px;padding-bottom:8px;background:var(--bg)}
-.aiw .rep th,.aiw .rep td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;font-weight:400;vertical-align:top}
-.aiw .rep tr:last-child>*{border-bottom:0}
-.aiw .rep th{color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}.aiw .rep td:last-child{white-space:nowrap;text-align:right}
-.aiw .rep .ng td{font-weight:600}.aiw .rep small{display:block;font-size:var(--f-cap);font-weight:400;color:var(--sub)}.aiw .shot .me dt{color:var(--acc);font-weight:600}.aiw .shot dd{margin:0}
-@media (max-width:1300px){.aiw .shot{grid-template-columns:328px minmax(0,1fr)}.aiw .shot img{grid-row:1/span 2}.aiw .rep{grid-column:1;grid-row:2;margin-top:24px}}
+.aiw .shot .me dt{color:var(--acc);font-weight:600}.aiw .shot dd{margin:0}
+/* E2E 결과서 한 건이 도는 모습: 흰 판, 항목이 차례로 실행되고 통과·실패가 찍힌다 */
+.aiw .run{grid-column:3;grid-row:1;background:var(--paper);padding:16px 20px 20px;font-size:var(--f-cap);line-height:20px}
+.aiw .run-h{display:block}
+.aiw .run-h b{font-size:var(--f-body);line-height:24px}
+.aiw .run-btn{display:flex;align-items:center;gap:6px;min-height:44px;margin:8px 0 -12px auto;color:var(--sub);white-space:nowrap;transition:color var(--t-hov)}
+.aiw .run-btn:hover{color:var(--ink)}
+.aiw .run-bar{height:2px;background:var(--line);margin-top:8px}
+.aiw .run-bar i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left}
+.aiw .run-l{list-style:none;margin:0;padding:0}
+.aiw .run-l li,.aiw .run-me{display:grid;grid-template-columns:20px 40px minmax(0,1fr) auto;column-gap:8px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line);margin:0}
+.aiw .run .no{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.aiw .run .t{transition:color .2s}
+.aiw .run small{display:block;font-size:var(--f-cap);color:var(--sub)}
+.aiw .run .r{transition:opacity .2s}
+.aiw .run .ng .t,.aiw .run .ng .r{font-weight:600}.aiw .run .ng small{font-weight:400}
+/* 표시: 기다림은 빈 원, 실행 중은 도는 선, 끝나면 통과는 채운 원에 체크, 실패는 가위표 */
+.aiw .run .mk{position:relative;width:16px;height:16px;margin-top:2px;border-radius:50%;border:1.5px solid var(--ink);background:var(--ink);transition:background-color .2s,border-color .2s,transform .2s cubic-bezier(.23,1,.32,1)}
+.aiw .run .mk::after{content:"";position:absolute;left:4.5px;top:2px;width:4px;height:7px;border-right:1.5px solid var(--paper);border-bottom:1.5px solid var(--paper);transform:rotate(45deg);transition:opacity .2s}
+.aiw .run .ng .mk{background:var(--paper)}
+.aiw .run .ng .mk::after{left:2px;top:5.5px;width:9px;height:0;border-right:0;border-bottom:1.5px solid var(--ink);transform:rotate(45deg)}
+.aiw .run .ng .mk::before{content:"";position:absolute;left:2px;top:5.5px;width:9px;border-bottom:1.5px solid var(--ink);transform:rotate(-45deg);transition:opacity .2s}
+.aiw .run-me{border-bottom:0;padding-bottom:0}
+.aiw .run-me .no,.aiw .run-me .t{color:var(--acc);font-weight:600}
+.aiw .run-me .mk{background:var(--acc);border-color:var(--acc)}
+.aiw .run [data-s=wait] .mk,.aiw .run [data-s=run] .mk{background:var(--paper);border-color:var(--g2);transform:scale(.8)}
+.aiw .run [data-s=wait] .mk::after,.aiw .run [data-s=wait] .mk::before,.aiw .run [data-s=run] .mk::after,.aiw .run [data-s=run] .mk::before{opacity:0}
+.aiw .run [data-s=wait] .r,.aiw .run [data-s=run] .r,.aiw .run [data-s=wait] small,.aiw .run [data-s=run] small{opacity:0}
+.aiw .run [data-s=wait] .t,.aiw .run [data-s=wait] .no{color:var(--g3)}
+.aiw .run [data-s=run] .mk{border-color:var(--ink);border-right-color:transparent;animation:run-spin .56s linear infinite}
+@keyframes run-spin{to{rotate:360deg}}
+@media (max-width:1300px){.aiw .shot{grid-template-columns:328px minmax(0,1fr)}.aiw .shot .pic{grid-row:1/span 2}.aiw .run{grid-column:1;grid-row:2;margin-top:24px}}
 @media (max-width:1100px){.aiw .e2e,.aiw .shot{grid-template-columns:252px minmax(0,1fr)}.fg{padding:8px 20px 20px}}
 @media (max-width:900px){
 /* 좁은 화면: 단계를 세로로 세우고 왼쪽 두 칸이 AI와 나 */
@@ -82,7 +113,7 @@
 .fg .loop{display:none}
 .fg .tx,.fg.compact .tx{padding:12px 0 12px 12px}
 .aiw .e2e,.aiw .shot{grid-template-columns:minmax(0,1fr);row-gap:24px}
-.aiw .shot img,.aiw .shot figcaption,.aiw .rep{grid-column:1;grid-row:auto}
+.aiw .shot .pic,.aiw .shot figcaption,.aiw .run{grid-column:1;grid-row:auto}.aiw .run{margin-top:0}
 .aiw .shot{margin-top:56px}
 }
 @media (prefers-reduced-motion:reduce){.fg .dot.lead{transition:none}.fg.in{animation:none}}

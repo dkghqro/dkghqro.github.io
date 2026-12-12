@@ -45,11 +45,10 @@ $('#gnb').innerHTML = menu.map(m => `${m.side ? '<span class="div" aria-hidden="
 // 없앤 화면의 옛 주소는 site.json 의 moved 표를 보고 새 주소로 바꿉니다(가장 길게 맞는 것 먼저)
 const moved = Object.entries(site.moved || {}).sort((a, b) => b[0].length - a[0].length);
 const forward = path => {
-  if (menu.some(m => m.id === path.split('/')[0])) return null;
   const hit = moved.find(([from]) => path === from || path.startsWith(from + '/'));
-  if (!hit) return null;
+  if (!hit || (!hit[0].includes('/') && menu.some(m => m.id === path.split('/')[0]))) return null;
   const rest = path.slice(hit[0].length);
-  return hit[1] + (hit[1] === 'tools' && hit[0] === 'bbs/tools' ? rest : '');
+  return hit[1] + ((hit[1] === 'tools' && hit[0] === 'bbs/tools') || hit[1] === 'objects' ? rest : '');
 };
 
 const view = $('#view'), lnb = $('#lnb'), page = $('#page');
@@ -73,6 +72,7 @@ async function route() {
   const back = prev.key === key && prev.sub && !sub ? prev.sub : null;
 
   document.querySelectorAll('#gnb a').forEach(a => a.dataset.id === g.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.querySelector('#gnb [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   page.classList.toggle('wide', !g.children);
   page.classList.toggle('home', g.id === 'home');
   if (g.children) {
