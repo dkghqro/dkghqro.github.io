@@ -72,7 +72,7 @@
 .grp[hidden]{display:none}
 /* 펼칠 때 높이를 늘리지 않고(레이아웃 전환 금지 R14) 줄이 차례로 나타난다: 40ms 간격, 합계 240ms(R05) */
 .grp.in>.row{animation:gtfd .32s cubic-bezier(.05,.7,.1,1) both}
-.grp.in>.row:nth-child(2){animation-delay:40ms}.grp.in>.row:nth-child(3){animation-delay:80ms}.grp.in>.row:nth-child(4){animation-delay:120ms}.grp.in>.row:nth-child(5){animation-delay:160ms}.grp.in>.row:nth-child(6){animation-delay:200ms}.grp.in>.row:nth-child(n+7){animation-delay:240ms}
+.grp.in>.row{animation-delay:120ms}
 /* 시간 축: 연도 글자 아래 6px 눈금만(행을 가로지르는 선은 넣지 않는다) */
 .years,.names .yh{height:32px;position:relative}
 .years span{position:absolute;top:2px;padding-left:6px;color:var(--sub);font-size:var(--f-cap);font-variant-numeric:tabular-nums}

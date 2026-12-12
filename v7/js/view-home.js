@@ -130,6 +130,9 @@ function toggle(i, open, instant) {
   const head = names.querySelector(`.co[data-c="${i}"]`);
   open = open ?? head.getAttribute('aria-expanded') !== 'true';
   head.setAttribute('aria-expanded', open);
+  // 아래 행은 뛰지 않고 새 자리로 미끄러진다(자리는 한 번에 바꾸고, 옮겨진 만큼 transform 으로 따라온다)
+  const flip = instant || RM ? [] : [...names.children, ...track.children].filter(x => x.offsetParent && x.matches('.row,.co,.grp')).map(x => [x, x.getBoundingClientRect().top]);
+  requestAnimationFrame(() => flip.forEach(([x, t]) => { const d = t - x.getBoundingClientRect().top; if (Math.abs(d) > 1) x.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)' }); }));
   groups(i).forEach(g => {
     g.hidden = !open;
     g.classList.remove('in'); if (open && !instant && !RM) { void g.offsetWidth; g.classList.add('in'); }

@@ -1,5 +1,5 @@
 // 오브제 공통 틀. 각 오브제는 window.SCENE 에 요소(nodes), 길(links), 장면(plays)을 적는다.
-// 장면은 저절로 차례로 돈다. 요소에 올리거나 누르면 그 요소의 한 줄 설명이 아래에 나오고, 요소는 끌어서 옮길 수 있다.
+// 장면은 저절로 차례로 돈다. 요소에 올리면 한 줄 설명이 아래에 나오고, 누르면 그 요소가 나오는 장면으로 넘어간다. 무대를 끌면 돌려 볼 수 있다.
 (() => {
 const S = window.SCENE, Q = new URLSearchParams(location.search), mini = Q.has('mini') && S.mini;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,16 +14,53 @@ const alt = mini ? S.mini : (S.tall && innerWidth < 560 ? S.tall : null);
 const plays = mini ? S.mini.plays : S.plays;
 const vb = alt ? alt.view : [0, 0, S.view[0], S.view[1]];
 root.innerHTML = `<div class="tabs" role="tablist" aria-label="장면">${plays.map((p, i) => `<button type="button" role="tab" data-i="${i}">${esc(p.t)}</button>`).join('')}</div>
-  <svg viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(S.title)}"></svg>
+  <svg role="img" aria-label="${esc(S.title)}"></svg>
   <div class="say" aria-live="off"><span class="n"></span><p></p></div>
-  <p class="key" aria-hidden="true">${(S.key || [['req', '요청'], ['res', '응답']]).map(([c, t]) => `<span><i class="${c}"></i>${esc(t)}</span>`).join('')}</p>`;
+  <p class="key" aria-hidden="true">${(S.key || [['req', '요청'], ['res', '응답']]).map(([c, t]) => `<span><i class="${c}"></i>${esc(t)}</span>`).join('')}<span class="turn">끌어서 돌려 보기</span></p>`;
 const svg = root.querySelector('svg'), say = root.querySelector('.say'), sayN = say.querySelector('.n'), sayP = say.querySelector('p');
 const tabs = [...root.querySelectorAll('.tabs button')];
-const gZ = mk('g', {}, svg), gL = mk('g', {}, svg), gT = mk('g', {}, svg), gN = mk('g', {}, svg);
-const N = Object.fromEntries(S.nodes.filter(n => !alt || alt.pos[n.id]).map(n => [n.id, { ...n, w: n.w || 132, h: n.h || 56, ...(alt ? { x: alt.pos[n.id][0], y: alt.pos[n.id][1], w: alt.w || 112 } : {}) }]));
-
-(alt ? [] : S.zones || []).forEach(z => { const g = mk('g', { class: 'zone' }, gZ); mk('rect', { x: z.x, y: z.y, width: z.w, height: z.h }, g); mk('text', { x: z.x + 12, y: z.y + 22 }, g).textContent = z.t; });
-// 길은 가로·세로로만 긋는다. r: 'h' 가로 먼저, 'v' 세로 먼저, 's' 가운데서 세로로 꺾기, 'z' 가운데서 가로로 꺾기, ['x'|'y', 값] 그 줄을 지나가기
+svg.removeAttribute('viewBox');
+const gP = mk('g', {}, svg), gL = mk('g', {}, svg), gN = mk('g', {}, svg), gT = mk('g', {}, svg), gB = mk('g', { class: 'labels' }, svg);
+const N = Object.fromEntries(S.nodes.filter(n => !alt || alt.pos[n.id]).map(n => [n.id, { ...n, w: n.w || 132, ...(alt ? { x: alt.pos[n.id][0], y: alt.pos[n.id][1], w: alt.w || 112 } : {}) }]));
+// 요소는 무대 위에 놓인 입체 블록이다. 종류마다 크기가 다르다: box 상자, pill 낮은 판, db 원통, wall 벽, dot 낮은 원판
+Object.values(N).forEach(n => {
+  const k = n.k = n.k || 'box';
+  if (k === 'db') { n.r = 44; n.bh = n.z || 58; n.bw = n.bd = 88; }
+  else if (k === 'dot') { n.r = mini ? 20 : 26; n.bh = n.z || 12; n.bw = n.bd = n.r * 2; }
+  else if (k === 'wall') { n.bw = alt ? 132 : 16; n.bd = alt ? 30 : 190; n.bh = n.z || (alt ? 40 : 84); }
+  else { n.bw = n.w; n.bd = n.dp || (alt ? 44 : 64); n.bh = (n.z || (k === 'pill' ? 14 : 36)) * (alt ? .6 : 1); }
+  if (alt && k === 'db') { n.r = 36; n.bh = 34; }
+  // 이름표 자리: on 윗면 위, up 블록 위, l·r 옆
+  n.lp = k === 'db' ? (alt && n.y > 100 ? 'dn' : 'up') : k === 'wall' ? (alt ? 'on' : 'up') : k === 'dot' ? (alt && !mini ? (alt.side && alt.side[n.id]) || 'r' : (!alt && S.side && S.side[n.id]) || 'up') : 'on';
+});
+// 시점: 끌면 돌아간다(yaw). k 는 내려다보는 정도
+const cam = { yaw: 0, k: alt && !mini ? .8 : .55 }, Y0 = S.yaw ?? (mini ? -.2 : alt ? -.12 : -.42), YR = alt && !mini ? .4 : .6;
+cam.yaw = Y0;
+const cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2, KZ = .86;
+let W = 0, H = 0, sc = 1, ox = 0, oy = 0;
+const raw = (x, y, z, yaw) => { const X = x - cx, Y = y - cy, c = Math.cos(yaw), s = Math.sin(yaw); return [X * c - Y * s, (X * s + Y * c) * cam.k - z * KZ, X * s + Y * c]; };
+const P = (x, y, z = 0) => { const q = raw(x, y, z, cam.yaw); return [ox + q[0] * sc, oy + q[1] * sc, q[2]]; };
+const M = mini ? 4 : 20, plate = [vb[0] - M, vb[1] - M, vb[2] + 2 * M, vb[3] + 2 * M];
+const fit = () => {
+  W = svg.clientWidth || 600; H = svg.clientHeight || 360;
+  const box = yaw => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; const put = (x, y, z) => { const q = raw(x, y, z, yaw); a = Math.min(a, q[0]); b = Math.max(b, q[0]); c = Math.min(c, q[1]); d = Math.max(d, q[1]); };
+    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([i, j]) => { put(plate[0] + plate[2] * i, plate[1] + plate[3] * j, 0); put(plate[0] + plate[2] * i, plate[1] + plate[3] * j, -10); });
+    Object.values(N).forEach(n => put(n.x, n.y, n.bh)); return [a, b, c, d]; };
+  const pt = 46, pb = 8, px = 8; sc = 9;
+  (alt ? [Y0] : [Y0 - YR * .4, Y0, Y0 + YR * .4]).forEach(y => { const q = box(y); sc = Math.min(sc, (W - 2 * px) / (q[1] - q[0]), (H - pt - pb) / (q[3] - q[2])); });
+  const q = box(Y0); ox = W / 2 - (q[0] + q[1]) / 2 * sc; oy = pt + (H - pt - pb) / 2 - (q[2] + q[3]) / 2 * sc;
+};
+const pts = a => a.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+// 직육면체: 윗면과 네 옆면. 보이는 옆면만 그린다
+const prism = (g, cls) => { const sd = [0, 1, 2, 3].map(i => mk('polygon', { class: (i < 2 ? 'sx ' : 'sy ') + cls }, g)), top = mk('polygon', { class: 'top ' + cls }, g);
+  return (x, y, w, d, z0, z1) => { const x0 = x - w / 2, x1 = x + w / 2, y0 = y - d / 2, y1 = y + d / 2, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw);
+    const F = [[[x1, y0], [x1, y1], s], [[x0, y1], [x0, y0], -s], [[x0, y1], [x1, y1], c], [[x1, y0], [x0, y0], -c]];
+    F.forEach(([p, q, v], i) => { sd[i].style.display = v > .001 ? '' : 'none'; if (v > .001) sd[i].setAttribute('points', pts([P(p[0], p[1], z1), P(q[0], q[1], z1), P(q[0], q[1], z0), P(p[0], p[1], z0)])); });
+    top.setAttribute('points', pts([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)])); }; };
+const drawPlate = prism(mk('g', { class: 'plate' }, gP), '');
+const zones = (alt ? alt.zones || [] : S.zones || []).map(z => ({ z, el: mk('polygon', { class: 'zone' }, gP), tx: mk('text', { class: 'zt' }, gP) }));
+zones.forEach(o => o.tx.textContent = o.z.t);
+// 길은 바닥에 가로·세로로만 긋는다. r: 'h' 가로 먼저, 'v' 세로 먼저, 's' 가운데서 세로로 꺾기, 'z' 가운데서 가로로 꺾기, ['x'|'y', 값] 그 줄을 지나가기
 const links = S.links.filter(([a, b, dash]) => N[a] && N[b] && !(mini && dash)).map(([a, b, dash, r]) => ({ a, b, r: (alt && alt.route && alt.route[a + '>' + b]) || (alt ? null : r), el: mk('polyline', { class: 'link' + (dash ? ' dash' : '') }, gL) }));
 const route = l => {
   const A = N[l.a], B = N[l.b], dx = B.x - A.x, dy = B.y - A.y; let r = l.r;
@@ -35,33 +72,35 @@ const route = l => {
   if (r === 'z') return [[A.x, A.y], [A.x, A.y + dy / 2], [B.x, A.y + dy / 2], [B.x, B.y]];
   return r[0] === 'x' ? [[A.x, A.y], [r[1], A.y], [r[1], B.y], [B.x, B.y]] : [[A.x, A.y], [A.x, r[1]], [B.x, r[1]], [B.x, B.y]];
 };
-const drawLinks = () => links.forEach(l => l.el.setAttribute('points', route(l).map(p => p.join(',')).join(' ')));
 const along = (a, b) => { const l = links.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a)); if (!l) return [[N[a].x, N[a].y], [N[b].x, N[b].y]]; const p = route(l); return l.a === a ? p : p.reverse(); };
-// 모양: box 상자, pill 둥근 상자, db 원통, wall 벽(세로 막대), dot 점(이름은 점 옆이나 위)
 Object.values(N).forEach(n => {
-  let k = n.k || 'box'; if (k === 'wall' && alt) k = 'box';
-  const g = n.g = mk('g', { class: `node k-${k}` + (n.c ? ' ' + n.c : ''), tabindex: 0, role: 'button', 'aria-label': `${n.t}. ${n.d || ''}` }, gN);
-  n.kc = `node k-${k} `; n.hx = n.x; n.hy = n.y;
-  const T = (c, x, y, a, txt) => { const t = mk('text', { class: c, x, y, ...(a ? { style: `text-anchor:${a}` } : {}) }, g); t.textContent = txt || ''; return t; };
-  if (k === 'dot') {
-    const r = 15; n.w = n.h = r * 2; mk('circle', { class: 'sh', r }, g);
-    const side = alt && alt.side ? (alt.side[n.id] || 'r') : (mini ? 'b' : 't');
-    if (side === 't') { T('t', 0, -r - (n.s ? 27 : 10), '', n.t); n.s && T('s', 0, -r - 10, '', n.s); n.b = T('b', 0, r + 22); }
-    else if (side === 'b') { T('t', 0, r + 22, '', n.t); n.b = T('b', 0, -r - 10); }
-    else { const d = side === 'r' ? 1 : -1, a = side === 'r' ? 'start' : 'end'; T('t', d * (r + 10), n.s ? -3 : 5, a, n.t); n.s && T('s', d * (r + 10), 15, a, n.s); n.b = T('b', -d * (r + 10), 5, side === 'r' ? 'end' : 'start'); }
-  } else if (k === 'wall') {
-    n.w = 22; n.h = 132; mk('rect', { class: 'sh', x: -11, y: -66, width: 22, height: 132 }, g);
-    T('t', 0, -66 - (n.s ? 27 : 10), '', n.t); n.s && T('s', 0, -76, '', n.s); n.b = T('b', 0, 66 + 20);
-  } else {
-    if (k === 'db') { n.h = 68; const w = n.w, h = n.h, e = 8; mk('path', { class: 'sh', d: `M${-w / 2} ${-h / 2 + e}a${w / 2} ${e} 0 0 1 ${w} 0v${h - 2 * e}a${w / 2} ${e} 0 0 1 ${-w} 0zM${-w / 2} ${-h / 2 + e}a${w / 2} ${e} 0 0 0 ${w} 0` }, g); }
-    else mk('rect', { class: 'sh', x: -n.w / 2, y: -n.h / 2, width: n.w, height: n.h, ...(k === 'pill' ? { rx: n.h / 2 } : {}) }, g);
-    const o = k === 'db' ? 5 : 0;
-    T('t', 0, (n.s ? -3 : 5) + o, '', n.t); n.s && T('s', 0, 16 + o, '', n.s); n.b = T('b', 0, n.h / 2 + 20);
-  }
-  n.base = n.c || '';
+  const g = n.g = mk('g', { class: `node k-${n.k}` + (n.c ? ' ' + n.c : ''), tabindex: 0, role: 'button', 'aria-label': `${n.t}. ${n.d || ''}` }, gN);
+  n.kc = `node k-${n.k} `; n.base = n.c || '';
+  if (n.r) { n.sd = mk('path', { class: 'sy' }, g); n.tp = mk('ellipse', { class: 'top' }, g); } else n.draw = prism(g, '');
+  n.lab = mk('g', { class: 'lab' + (n.lp === 'on' ? ' on-top' : '') }, gB); n.tt = mk('text', { class: 't' }, n.lab); n.tt.textContent = n.t; n.b = mk('text', { class: 'b' }, n.lab);
 });
-const place = n => n.g.setAttribute('transform', `translate(${n.x},${n.y})`);
-Object.values(N).forEach(place); drawLinks();
+const toks = new Set();
+const render = () => {
+  drawPlate(plate[0] + plate[2] / 2, plate[1] + plate[3] / 2, plate[2], plate[3], -10, 0);
+  zones.forEach(({ z, el, tx }) => { const c = [[z.x, z.y], [z.x + z.w, z.y], [z.x + z.w, z.y + z.h], [z.x, z.y + z.h]].map(p => P(p[0], p[1])); el.setAttribute('points', pts(c)); const t = alt ? P(z.x + z.w - 30, z.y + z.h - 9) : P(z.x + z.w / 2, z.y + z.h - 12); tx.setAttribute('x', t[0]); tx.setAttribute('y', t[1] + 4); });
+  links.forEach(l => l.el.setAttribute('points', pts(route(l).map(p => P(p[0], p[1], 1)))));
+  const order = Object.values(N).map(n => {
+    const t = P(n.x, n.y, n.bh), b = P(n.x, n.y, 0);
+    if (n.r) { const rx = n.r * sc, ry = rx * cam.k; n.tp.setAttribute('cx', t[0]); n.tp.setAttribute('cy', t[1]); n.tp.setAttribute('rx', rx); n.tp.setAttribute('ry', ry);
+      n.sd.setAttribute('d', `M${t[0] - rx} ${t[1]}L${b[0] - rx} ${b[1]}A${rx} ${ry} 0 0 0 ${b[0] + rx} ${b[1]}L${t[0] + rx} ${t[1]}Z`); n.top = t[1] - ry; }
+    else { n.draw(n.x, n.y, n.bw, n.bd, 0, n.bh); const h = (Math.abs(n.bw * Math.sin(cam.yaw)) + Math.abs(n.bd * Math.cos(cam.yaw))) / 2 * cam.k * sc; n.top = t[1] - h; }
+    const up = n.top - t[1], rx = (n.r || 0) * sc;
+    if (n.lp === 'on' && n.k === 'wall') { n.tt.setAttribute('y', 4.5); n.b.setAttribute('x', n.bw / 2 * sc + 8); n.b.setAttribute('y', 4.5); n.b.style.textAnchor = 'start'; }
+    else if (n.lp === 'on') { n.tt.setAttribute('y', 4.5); n.b.setAttribute('y', up - 8); }
+    else if (n.lp === 'dn') { const dn = b[1] - t[1] + rx * cam.k; n.tt.setAttribute('y', dn + 16); n.b.setAttribute('y', dn + 33); }
+    else if (n.lp === 'up') { n.tt.setAttribute('y', up - 9); n.b.setAttribute('y', up - 26); }
+    else { const d = n.lp === 'r' ? 1 : -1; n.tt.setAttribute('x', d * (rx + 8)); n.tt.setAttribute('y', 4.5); n.tt.style.textAnchor = d > 0 ? 'start' : 'end'; n.b.setAttribute('x', -d * (rx + 8)); n.b.setAttribute('y', 4.5); n.b.style.textAnchor = d > 0 ? 'end' : 'start'; }
+    n.lab.setAttribute('transform', `translate(${t[0].toFixed(1)},${t[1].toFixed(1)})`); n.dep = t[2]; return n; }).sort((a, b) => a.dep - b.dep);
+  order.forEach(n => gN.appendChild(n.g));
+  toks.forEach(k => { const q = P(k.x, k.y, 9); k.g.setAttribute('transform', `translate(${q[0].toFixed(1)},${q[1].toFixed(1)})`); });
+};
+fit(); render();
+new ResizeObserver(() => { fit(); render(); }).observe(svg);
 
 // 시간: 멈춤(화면 밖, 탭 숨김)일 때는 흐르지 않는다
 let paused = false, run = 0;
@@ -73,24 +112,28 @@ async function hop(a, b, kind, my, end) {
   links.forEach(l => { if ((l.a === a && l.b === b) || (l.a === b && l.b === a)) l.el.classList.add('on'); });
   if (RM) return true;
   const g = mk('g', { class: 'tok ' + (kind || 'req') }, gT); S.tok === 'page' ? mk('rect', { class: 'sh', x: -6, y: -8, width: 12, height: 16 }, g) : S.tok === 'cube' ? mk('rect', { class: 'sh', x: -6.5, y: -6.5, width: 13, height: 13 }, g) : mk('circle', { class: 'sh', r: 7 }, g); mk('path', { d: 'M-6 -6 6 6M6 -6-6 6' }, g);
+  const k = { g, x: N[a].x, y: N[a].y }; toks.add(k);
   const D = 560; let t = 0, last = performance.now();
-  // 막히는 요청은 상자 앞에서 멈춘다
-  const P = along(a, b), seg = P.slice(1).map((p, i) => Math.hypot(p[0] - P[i][0], p[1] - P[i][1])), len = Math.max(1, seg.reduce((x, y) => x + y, 0));
-  const lastH = Math.abs(P[P.length - 1][1] - P[P.length - 2][1]) < 1;
-  const stop = end === 'drop' ? Math.max(0, 1 - ((lastH ? B.w : B.h) / 2 + 16) / len) : 1;
-  const at = k => { let d = k * len, i = 0; while (i < seg.length - 1 && d > seg[i]) d -= seg[i++]; const u = seg[i] ? d / seg[i] : 0; return [P[i][0] + (P[i + 1][0] - P[i][0]) * u, P[i][1] + (P[i + 1][1] - P[i][1]) * u]; };
-  while (t < D) { const q = at(ease(t / D) * stop); g.setAttribute('transform', `translate(${q[0]},${q[1]})`);
-    const now = await frame(); if (my !== run) { g.remove(); return false; } if (!paused) t += Math.min(50, now - last); last = now; }
+  // 막히는 요청은 블록 앞에서 멈춘다
+  const R = along(a, b), seg = R.slice(1).map((p, i) => Math.hypot(p[0] - R[i][0], p[1] - R[i][1])), len = Math.max(1, seg.reduce((x, y) => x + y, 0));
+  const lastH = Math.abs(R[R.length - 1][1] - R[R.length - 2][1]) < 1;
+  const stop = end === 'drop' ? Math.max(0, 1 - ((lastH ? B.bw : B.bd) / 2 + 18) / len) : 1;
+  const at = u0 => { let d = u0 * len, i = 0; while (i < seg.length - 1 && d > seg[i]) d -= seg[i++]; const u = seg[i] ? d / seg[i] : 0; return [R[i][0] + (R[i + 1][0] - R[i][0]) * u, R[i][1] + (R[i + 1][1] - R[i][1]) * u]; };
+  const put = () => { const q = P(k.x, k.y, 9); g.setAttribute('transform', `translate(${q[0].toFixed(1)},${q[1].toFixed(1)})`); };
+  const end_ = () => { toks.delete(k); g.remove(); };
+  while (t < D) { const q = at(ease(t / D) * stop); k.x = q[0]; k.y = q[1]; put();
+    const now = await frame(); if (my !== run) { end_(); return false; } if (!paused) t += Math.min(50, now - last); last = now; }
   if (end === 'drop') { g.classList.add('x'); await sleep(560, my); }
-  g.remove(); return my === run;
+  end_(); return my === run;
 }
-const setState = set => { for (const id in set || {}) { const v = set[id], n = N[id]; const c = typeof v === 'string' ? v : v.c; n.g.setAttribute('class', n.kc + (c ?? n.base)); n.b.textContent = (typeof v === 'object' && v.n) || ''; } };
-const reset = () => { Object.values(N).forEach(n => { n.g.setAttribute('class', n.kc + n.base); n.b.textContent = ''; }); links.forEach(l => l.el.classList.remove('on')); gT.innerHTML = ''; };
+const setState = set => { for (const id in set || {}) { const v = set[id], n = N[id]; const c = typeof v === 'string' ? v : v.c; n.g.setAttribute('class', n.kc + (c ?? n.base)); n.lab.classList.toggle('inv', n.lp === 'on' && /ok|done/.test(c ?? n.base)); n.b.textContent = (typeof v === 'object' && v.n) || ''; } };
+const reset = () => { Object.values(N).forEach(n => { n.g.setAttribute('class', n.kc + n.base); n.lab.classList.remove('inv'); n.b.textContent = ''; }); links.forEach(l => l.el.classList.remove('on')); gT.innerHTML = ''; toks.clear(); };
 let cur = { n: '', p: '' }, held = null;
 const paint = () => { const v = held || cur; sayN.textContent = v.n; sayP.textContent = v.p; say.classList.toggle('hold', !!held); };
 
+let curI = 0;
 async function play(i) {
-  const my = ++run, p = plays[i];
+  const my = ++run, p = plays[i]; curI = i;
   tabs.forEach((b, j) => b.setAttribute('aria-selected', j === i));
   reset(); setState(p.start);
   for (let s = 0; s < p.steps.length; s++) {
@@ -111,22 +154,24 @@ async function play(i) {
 }
 tabs.forEach(b => b.addEventListener('click', () => play(+b.dataset.i)));
 
-// 올리거나 누르면 한 줄 설명. 끌면 요소가 따라오고 길이 함께 움직인다
-const pt = ev => { const m = svg.getScreenCTM().inverse(); return { x: ev.clientX * m.a + ev.clientY * m.c + m.e, y: ev.clientX * m.b + ev.clientY * m.d + m.f }; };
+// 올리거나 초점을 주면 한 줄 설명. 누르면 그 요소가 나오는 장면으로 넘어간다. 무대를 끌면 돌아간다
+const uses = (p, id) => JSON.stringify([p.start, p.steps.map(s => [s.go, s.set, s.pre])]).includes('"' + id + '"');
+const jump = n => { for (let k = 1; k <= plays.length; k++) { const i = (curI + k) % plays.length; if (uses(plays[i], n.id)) return play(i); } };
+const byEl = el => { const g = el.closest && el.closest('.node'); return g && Object.values(N).find(n => n.g === g); };
 Object.values(N).forEach(n => {
-  const g = n.g, tell = on => { held = on ? { n: '설명', p: `${n.t}: ${n.d}` } : null; Object.values(N).forEach(x => x.g.classList.toggle('pick', on && x === n)); paint(); };
-  if (!n.d) return;
-  g.addEventListener('pointerenter', ev => ev.pointerType === 'mouse' && tell(true));
+  const g = n.g, tell = on => { held = on ? { n: '설명', p: `${n.t}: ${n.d}` } : null; Object.values(N).forEach(x => { x.g.classList.toggle('pick', on && x === n); x.lab.classList.toggle('pick', on && x === n); }); paint(); };
+  n.tell = tell; if (!n.d) return;
+  g.addEventListener('pointerenter', ev => ev.pointerType === 'mouse' && !drag && tell(true));
   g.addEventListener('pointerleave', ev => ev.pointerType === 'mouse' && tell(false));
   g.addEventListener('focus', () => tell(true)); g.addEventListener('blur', () => tell(false));
-  let d = null;
-  g.addEventListener('pointerdown', ev => { const p = pt(ev); d = { dx: n.x - p.x, dy: n.y - p.y }; g.setPointerCapture(ev.pointerId); g.classList.add('drag'); if (ev.pointerType !== 'mouse') tell(true); });
-  g.addEventListener('pointermove', ev => { if (!d) return; const p = pt(ev); n.x = Math.max(vb[0] + n.w / 2, Math.min(vb[0] + vb[2] - n.w / 2, p.x + d.dx)); n.y = Math.max(vb[1] + n.h / 2, Math.min(vb[1] + vb[3] - n.h / 2 - 22, p.y + d.dy)); place(n); drawLinks(); });
-  // 놓으면 제자리로 돌아간다
-  const home = async () => { const x0 = n.x, y0 = n.y, t0 = performance.now(), D = RM ? 0 : 320; for (;;) { const k = D ? Math.min(1, (performance.now() - t0) / D) : 1, q = ease(k); n.x = x0 + (n.hx - x0) * q; n.y = y0 + (n.hy - y0) * q; place(n); drawLinks(); if (k >= 1 || d) return; await frame(); } };
-  const up = ev => { if (!d) return; d = null; g.classList.remove('drag'); home(); if (ev.pointerType !== 'mouse') setTimeout(() => tell(false), 2400); };
-  g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); jump(n); } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); turn(cam.yaw + (ev.key === 'ArrowLeft' ? -.12 : .12)); } });
 });
+const turn = y => { cam.yaw = Math.max(Y0 - YR, Math.min(Y0 + YR, y)); render(); };
+let drag = null;
+svg.addEventListener('pointerdown', ev => { drag = { x: ev.clientX, yaw: cam.yaw, n: byEl(ev.target), moved: false, touch: ev.pointerType !== 'mouse' }; svg.setPointerCapture(ev.pointerId); });
+svg.addEventListener('pointermove', ev => { if (!drag) return; const dx = ev.clientX - drag.x; if (!drag.moved && Math.abs(dx) < 5) return; drag.moved = true; svg.classList.add('turning'); turn(drag.yaw + dx * .006); });
+const up = () => { if (!drag) return; const d = drag; drag = null; svg.classList.remove('turning'); if (d.moved || !d.n) return; jump(d.n); if (d.touch && d.n.tell) { d.n.tell(true); setTimeout(() => d.n.tell(false), 2400); } };
+svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', () => { drag = null; svg.classList.remove('turning'); });
 addEventListener('message', ev => { const t = ev.data && ev.data.type; if (t === 'pause') paused = true; else if (t === 'resume') paused = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) paused = true; else paused = false; });
 play(0);

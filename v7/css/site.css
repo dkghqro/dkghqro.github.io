@@ -57,7 +57,7 @@ img,video{display:block;max-width:100%}
 
 /* 화면 등장: 본문만 280ms (View Transition 은 오브제와 겹치면 끊겨 쓰지 않음) */
 .main.enter>*{animation:enter .32s var(--ease-enter) both}
-@keyframes enter{from{opacity:0;transform:translateY(8px)}}
+@keyframes enter{from{opacity:.35;transform:translateY(6px)}}
 
 /* ── 글자 ── */
 .ph{font-size:var(--f-h);line-height:1.4;letter-spacing:0}
@@ -89,7 +89,7 @@ figcaption{font-size:var(--f-cap);color:var(--sub);margin-top:8px}
 .lab-cap dl>div{display:grid;grid-template-columns:56px minmax(0,1fr);padding:8px 0;border-bottom:1px solid var(--line);font-size:var(--f-cap);line-height:20px}
 .lab-cap dt{color:var(--sub)}.lab-cap dd{margin:0}
 .lab-stage,.lab-cap>div{transition:opacity .2s var(--ease)}
-.gal.out .lab-stage,.gal.out .lab-cap>div{opacity:0;transition-duration:.12s}
+.lab-stage{transition:none}.gal.out .lab-stage iframe{opacity:0;transition-duration:.12s}.gal.out .lab-cap>div{opacity:.35;transition-duration:.12s}
 /* 이전·다음 */
 .lab-nav{display:flex;align-items:center;gap:4px;margin-top:8px;margin-left:-14px;color:var(--sub);font-size:var(--f-cap)}
 .lab-nav span{min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
