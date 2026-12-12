@@ -47,20 +47,24 @@ window.views = Object.assign(window.views || {}, {
     let leave = null, turn = 0;
     const pick = async id => {
       const old = leave, oldF = stage.querySelector('iframe'), my = ++turn; leave = null;
-      if (old && (ctx.reduced?.matches || !oldF)) old();
-      else if (old) { // 새 오브제가 보일 준비가 되면 이전 것을 거둔다(무대가 비지 않게). 1.5초 안에 안 뜨면 그냥 거둔다
-        const t0 = performance.now();
-        const tick = () => {
-          const ready = [...stage.querySelectorAll('iframe')].some(x => x !== oldF && x.classList.contains('in'));
-          if (ready || my !== turn || performance.now() - t0 > 1500) { oldF.classList.remove('in'); setTimeout(old, ready && my === turn ? 320 : 0); }
-          else requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      }
+      // 이전 오브제는 새 오브제가 보일 준비가 될 때까지 남겨 두고, 그 순간 무대와 설명 글을 함께 바꾼다(무대가 비거나 둘이 겹쳐 보이지 않게)
+      const swap = !!(old && oldF && !ctx.reduced?.matches);
+      if (old && !swap) old();
+      if (swap) stage.classList.add('cut');
       el.querySelectorAll('.lab-tabs button').forEach(b => { const on = b.dataset.id === id; on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); b.setAttribute('aria-selected', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
       const local = []; const o = await mountObject(stage, { ...ctx, onLeave: f => local.push(f) }, id);
       leave = () => local.forEach(f => f());
-      if (o) cap.innerHTML = `<b>${e(o.t)}</b><p>${e(o.d)}</p><small>조작 ${e(o.act)} / 제작 ${e(o.mat)}</small>`;
+      const show = () => { if (o && my === turn) cap.innerHTML = `<b>${e(o.t)}</b><p>${e(o.d)}</p><small>조작 ${e(o.act)} / 제작 ${e(o.mat)}</small>`; };
+      if (!swap) show();
+      else {
+        const t0 = performance.now();
+        const tick = () => {
+          const ready = [...stage.querySelectorAll('iframe')].some(x => x !== oldF && x.classList.contains('in'));
+          if (ready || my !== turn || performance.now() - t0 > 1500) { old(); show(); requestAnimationFrame(() => my === turn && stage.classList.remove('cut')); }
+          else requestAnimationFrame(tick);
+        };
+        tick();
+      }
       history.replaceState(null, '', `${ctx.base}/${id}`);
     };
     ctx.onLeave(() => leave && leave());

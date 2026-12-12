@@ -82,7 +82,8 @@ figcaption{font-size:var(--f-cap);color:var(--sub);margin-top:8px}
 .lab-tabs button:hover{color:var(--ink)}.lab-tabs button:hover img{outline-color:var(--line2)}
 .lab-tabs button[aria-current]{color:var(--ink);font-weight:600}.lab-tabs button[aria-current] img{outline-color:var(--ink)}
 .lab-show{display:grid;grid-template-columns:minmax(0,1fr) 248px;column-gap:48px;align-items:start;margin-top:24px}
-.lab-stage{position:relative;aspect-ratio:16/10;background:var(--bg)}
+.lab-stage{position:relative;aspect-ratio:4/3;background:var(--bg)}
+.lab-stage.cut iframe{transition:none}
 .lab-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .32s var(--ease)}
 .lab-stage iframe.in{opacity:1}
 .lab-cap{border-top:1px solid var(--ink);padding-top:12px}

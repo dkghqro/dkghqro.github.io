@@ -79,7 +79,7 @@
 .fg .sts{grid-template-columns:minmax(0,1fr)}
 .fg .st,.fg.compact .st{grid-template-rows:none;grid-template-columns:48px 48px minmax(0,1fr);border-top:1px solid var(--line)}
 .fg .c.a{border-bottom:0}
-.fg .loop,.fg.compact .loop{left:4px;top:auto;bottom:4px}.fg.compact .loop{display:none}
+.fg .loop{display:none}
 .fg .tx,.fg.compact .tx{padding:12px 0 12px 12px}
 .aiw .e2e,.aiw .shot{grid-template-columns:minmax(0,1fr);row-gap:24px}
 .aiw .shot img,.aiw .shot figcaption,.aiw .rep{grid-column:1;grid-row:auto}

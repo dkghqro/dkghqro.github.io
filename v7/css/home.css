@@ -17,6 +17,8 @@
 .hm .ob img{display:block;width:96px;height:54px;object-fit:cover;outline:1px solid var(--line);transition:outline-color var(--t-hov)}
 .hm .ob span{display:block}.hm .ob b{display:block;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2)}
 .hm .ob:hover img,.hm .ob:focus-visible img{outline-color:var(--ink)}
+.hm .ob b::after{content:"→";display:inline-block;margin-left:6px;font-weight:400;transition:transform var(--t-hov)}
+.hm .ob:hover b::after,.hm .ob:focus-visible b::after{transform:translateX(3px)}.hm .ob:hover b{text-decoration-color:var(--ink)}
 .hm .say p+p{margin-top:4px;color:var(--sub)}
 .hm .say p:first-child{font-weight:600;font-size:var(--f-h);margin-bottom:8px}
 .hm .mail{margin-top:12px;font-size:var(--f-body);display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
