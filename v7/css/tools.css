@@ -80,21 +80,21 @@
 .tm-detail .more{margin-top:20px}
 
 /* 작성한 문서: 분류 네 묶음. 묶음 이름과 건수, 그 아래 제목들 */
-.docs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px;margin:16px 0 0;align-items:start}
-.docs h3{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding-bottom:8px;border-bottom:1px solid var(--ink);font-size:var(--f-h);line-height:24px}
-.docs h3 b{font-weight:600}.docs h3 small{font-weight:400;font-size:var(--f-cap);color:var(--sub);font-variant-numeric:tabular-nums}
-.docs ul{list-style:none;margin:0;padding:0}
-.docs li{padding:8px 0;border-bottom:1px solid var(--line);line-height:24px}
-.docs p{font-size:var(--f-cap);line-height:20px;color:var(--sub);margin-top:2px}
+.docs{margin:16px 0 0;border-top:1px solid var(--ink)}
+.docs section{display:grid;grid-template-columns:160px minmax(0,1fr);column-gap:32px;padding:12px 0;border-bottom:1px solid var(--line)}
+.docs h3{margin:0;font-size:var(--f-h);font-weight:600;line-height:24px}
+.docs ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 32px}
+.docs li{line-height:24px}
+.docs p{font-size:var(--f-cap);line-height:20px;color:var(--sub)}
 
-@media (max-width:1100px){.tg{gap:8px}.tm-flow,.docs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}.tm-detail{padding:20px}}
+@media (max-width:1100px){.tg{gap:8px}.tm-flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}.docs ul{grid-template-columns:repeat(2,minmax(0,1fr))}.tm-detail{padding:20px}}
 @media (max-width:700px){.tm-detail::before{display:none}.tg li>.tm-detail{margin-top:8px}}
 @media (max-width:700px){
   .tg{grid-template-columns:minmax(0,1fr);row-gap:20px}
   .tg-c{grid-template-rows:132px auto;height:auto}
   .tg-fig{padding:12px 16px}
   .tg-tx{padding-top:8px}
-  .tm-flow,.docs{grid-template-columns:minmax(0,1fr)}
+  .tm-flow,.docs ul,.docs section{grid-template-columns:minmax(0,1fr)}.docs section{row-gap:6px}
   .tm-detail{padding:16px}
 }
 @media (prefers-reduced-motion:reduce){.tm-detail.tm-in>*{animation:none}.tm-detail::before,.tg-fig i,.tg-fig b,.tg-fig svg{transition:none}}

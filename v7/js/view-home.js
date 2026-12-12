@@ -72,7 +72,7 @@ const CO = [
     ['SK하이닉스 NDTM 통합결재 구축', '2024.07', '2025.07', 'C# · .NET', 'Oracle'],
     ['SK하이닉스 전임직 시차출퇴근제 도입', '2025.08', '2025.10', 'C# · .NET', 'Oracle'],
     ['이화다이아몬드공업 그룹웨어 구축', '2025.12', '2026.05', 'Java · Spring', 'Oracle'],
-    ['다인그룹(한국야금) 전사 EP 구축', '2026.06', null, 'Java · Spring', 'MariaDB']] }];
+    ['다인그룹(한국야금) 전사 EP 구축', '2026.06', null, 'Java · Spring', 'MariaDB', 'SAP RFC(JCo) · SAP 클라우드 OData API', 'Linux · Apache · Tomcat']] }];
 
 // 회사에서 한 업무 한 줄은 data/projects.json(현재 회사, 이전 경력)에서 시작 연월로 찾는다
 const WORK = Object.fromEntries([P.current, ...P.archive.items].map(x => [x.s, (x.short || x.body).replace(/, \d+건$/, '')]));
@@ -154,7 +154,7 @@ function show(ci, pi) {
   const p = c.items[pi], k = ci + '-' + pi;
   track.querySelector(`.bar[data-k="${k}"]`).classList.add('on'); names.querySelector(`.pj[data-k="${k}"]`).classList.add('on'); span(sel = track.querySelector(`.bar[data-k="${k}"]`));
   card.innerHTML = `<div class="fade"><p class="t">${p[0]}</p><p class="p">${c.n} · ${ym(p[1])} – ${ym(p[2], '안정화 중')}</p></div>
-    <div class="fade"><dl><div><dt>개발 환경</dt><dd>${p[3]}</dd></div>${p[4] ? `<div><dt>DB</dt><dd>${p[4]}</dd></div>` : ''}${p[5] ? `<div><dt>연동</dt><dd>${p[5]}</dd></div>` : ''}</dl></div>`;
+    <div class="fade"><dl><div><dt>역할</dt><dd>${c.r}</dd></div><div><dt>개발 환경</dt><dd>${p[3]}</dd></div>${p[4] ? `<div><dt>DB</dt><dd>${p[4]}</dd></div>` : ''}${p[6] ? `<div><dt>서버</dt><dd>${p[6]}</dd></div>` : ''}${p[5] ? `<div><dt>연동</dt><dd>${p[5]}</dd></div>` : ''}</dl></div>`;
 }
 
 function wire() {
