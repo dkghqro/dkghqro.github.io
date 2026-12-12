@@ -40,3 +40,5 @@
 @media (max-width:1100px){.nt .cols{grid-template-columns:minmax(0,1fr) minmax(0,340px);column-gap:32px}.nt .rf li{grid-template-columns:200px minmax(0,1fr) minmax(0,1fr)}}
 @media (max-width:900px){.nt .cols,.nt .rf li{grid-template-columns:minmax(0,1fr);row-gap:4px}.nt .bl{grid-template-columns:repeat(16,minmax(0,1fr))}}
 @media (max-width:560px){.nt .dr{grid-template-columns:minmax(0,1fr)}.nt dl>div{grid-template-columns:minmax(0,1fr);row-gap:2px}.nt dt small{display:inline;margin-left:8px}}
+
+@media (max-width:900px){.nt .cols.two{grid-template-columns:minmax(0,1fr)}}
