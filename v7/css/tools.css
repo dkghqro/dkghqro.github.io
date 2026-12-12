@@ -1,81 +1,99 @@
 /* 업무 도구(view-tools.js) 전용. 색·간격·글자 크기는 site.css :root 변수만 씁니다.
-   초록(--approve)은 「제가 판단한 지점」에만 씁니다. */
-
+   초록(--acc)은 「제가 판단한 지점」에만 씁니다. 평면 단색, 간격은 4px 배수 */
 .main>.tmw{max-width:1344px}
-.tmw h2.sec{margin-bottom:0}.tmw .files{margin-top:16px}
+.tmw h2.sec{margin-bottom:0}
 .tm-detail a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}.tm-detail a:hover{text-decoration-color:var(--ink)}
-.tm-map{margin:var(--s6) 0 0;border-top:1px solid var(--ink)}
-.tm-head,.tm-row{display:grid;grid-template-columns:var(--tk,376px) minmax(0,1fr);align-items:stretch}
-.tm-head{grid-template-columns:var(--tk,376px) repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line)}
-.tm-head>.c{position:relative;padding:var(--s2) var(--s2) var(--s2) 0;display:flex;flex-direction:column;min-width:0}
-.tm-head>.c::before{content:"";position:absolute;left:0;bottom:0;width:1px;height:6px;background:var(--line2)}
-.tm-head b{font-size:var(--f-cap);font-weight:400;color:var(--sub);transition:color var(--t-hov)}
-.tm-head .c.sel b{color:var(--ink);font-weight:600}.tm-map.focus .tm-head .c.sel:not(.hl) b{color:var(--sub);font-weight:400}.tm-head .c.hl b{color:var(--ink)}
-.tm-head>.c::before{transition:background-color var(--t-hov)}.tm-head .c.sel::before,.tm-head .c.hl::before{background:var(--ink)}
-.tm-head small{font-size:var(--fs-cap);color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tm-head>.tm-k{padding:var(--s2) 0;font-size:var(--fs-cap);color:var(--sub);align-self:end}
 
-.tm-rows{list-style:none}
-.tm-rows>li{padding-bottom:0}
-.tm-row{width:100%;text-align:left;min-height:44px;color:var(--sub);transition:color var(--t-hov)}
-.tm-row:hover,.tm-row[aria-expanded="true"]{color:var(--ink)}
-.tm-row[aria-expanded="true"] .tm-k b{font-weight:600}
-.tm-k{display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;gap:0 12px;padding:var(--s2) var(--s3) var(--s2) 0;min-width:0}
-.tm-k b{font-weight:400;font-size:var(--fs-body);line-height:24px}
-.tm-k small{font-size:var(--fs-cap);color:var(--sub);line-height:20px}
+/* 도구 다섯 점: 흰 판 위 그림 + 이름 + 쓴 단계 띠 */
+.tg{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:24px 0 0;padding:0}
+.tg-c{display:grid;grid-template-rows:148px auto;width:100%;height:100%;text-align:left;color:var(--ink)}
+.tg-fig{display:flex;flex-direction:column;justify-content:center;gap:12px;background:var(--paper);padding:16px 20px;border-top:2px solid transparent;transition:border-color var(--t-hov)}
+.tg-c:hover .tg-fig{border-top-color:var(--g2)}
+.tg-c[aria-expanded="true"] .tg-fig{border-top-color:var(--ink)}
+.tg-tx{display:grid;grid-template-columns:28px minmax(0,1fr);padding:12px 0 0}
+.tg-n{grid-row:1/span 3;font-size:var(--f-cap);line-height:24px;color:var(--sub);font-variant-numeric:tabular-nums}
+.tg-tx b{font-weight:400;line-height:24px;transition:color var(--t-hov)}
+.tg-c[aria-expanded="true"] .tg-tx b{font-weight:600}
+.tg-tx small{font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.tg-w{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.tg-st{display:inline-grid;grid-template-columns:repeat(6,10px);gap:2px;flex:none}
+.tg-st i{height:6px;background:var(--g1)}
+.tg-st i.on{background:var(--ink)}.tg-st i.me{background:var(--acc)}
+.tm-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:20px}
+.tm-key .k-dot{display:inline-block;width:10px;height:6px;background:var(--acc);margin-left:12px}
 
-.tm-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
-.tm-track .c{position:relative}
-.tm-track i{position:absolute;left:0;right:var(--s5);top:50%;height:4px;margin-top:-2px;background:var(--g3);transition:background-color var(--t-hov)}
-.tm-row:hover .tm-track i,.tm-row[aria-expanded="true"] .tm-track i{background:var(--ink)}
-.tm-track .l i{left:0}
-.tm-track .r i{right:0}
-.tm-track{transition:opacity .2s}.tm-map.focus .tm-row:not(.lit) .tm-track{opacity:.3}.tm-map.focus .tm-row.lit{color:var(--ink)}.tm-map.focus .tm-row.lit .tm-track i{background:var(--ink)}
-.tm-row:hover .dot,.tm-row.lit .dot,.tm-row[aria-expanded="true"] .dot{transform:scale(1.3)}
-.tm-track .dot{transition:transform .2s cubic-bezier(.23,1,.32,1);position:absolute;left:calc(50% - 12px);top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;outline:2px solid var(--bg);border-radius:50%;background:var(--approve)}
+/* 그림 공통: 조각 .q 는 켜지면 짙어진다 */
+.tg-fig span{display:block}
+.tg-fig i{display:block;font-style:normal}
+.tg-fig b{font-weight:400;font-size:var(--f-cap);line-height:20px;color:var(--sub);white-space:nowrap}
+.tg-fig svg{color:var(--ink);transition:opacity .2s}
+.tg-fig .f-cap{font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.tg-fig .q:not(.on) svg{opacity:0}
+/* 01 로컬세팅 마법사: 28칸이 차례로 채워진다 */
+.f-steps{display:grid!important;grid-template-columns:repeat(7,18px);gap:4px}
+.f-steps i{height:18px;background:var(--g1);transition:background-color .12s}
+.f-steps i.on{background:var(--ink)}
+/* 02 이관: 옛 DB의 문서가 새 DB로 넘어간다(원본은 그대로) */
+.f-mig{display:grid!important;grid-template-columns:auto minmax(24px,1fr) auto;align-items:end;column-gap:8px;--way:48px}
+.f-mig u{display:grid;grid-template-columns:repeat(2,14px);gap:4px;padding:6px;border:1px solid var(--line2);text-decoration:none}
+.f-mig u i{height:14px;background:var(--g2);transition:background-color .2s}
+.f-mig .to u i{background:var(--g1)}.f-mig .to u i.on{background:var(--ink)}
+.f-mig .way{position:relative;height:66px;border-bottom:1px solid var(--line2)}
+.f-mig .doc{position:absolute;left:0;bottom:26px;width:14px;height:14px;background:var(--ink);opacity:0}
+/* 03 검증: 원본과 이관 결과를 줄마다 맞대어 본다 */
+.f-ver .hd,.f-ver .rw{display:grid!important;grid-template-columns:44px minmax(0,1fr) 12px minmax(0,1fr) 12px;align-items:center;column-gap:6px;height:24px}
+.f-ver .hd{height:20px}
+.f-ver .rw i{height:8px;background:var(--g1);transition:background-color .2s}
+.f-ver .rw.on i{background:var(--g3)}
+.f-ver em{font-style:normal;font-size:var(--f-cap);color:var(--sub);text-align:center}
+.f-ver .rw.on b{color:var(--ink)}
+/* 04 E2E: 화면 단계가 차례로 확인되고 결과서가 남는다 */
+.f-e2e{border:1px solid var(--line2);padding:0 10px 4px}
+.f-e2e .bar{display:flex!important;gap:3px;height:12px;align-items:center;margin:0 -10px 2px;padding:0 6px;border-bottom:1px solid var(--line2)}
+.f-e2e .bar i{width:4px;height:4px;border-radius:50%;background:var(--g2)}
+.f-e2e .rw{display:grid!important;grid-template-columns:44px minmax(0,1fr) 12px;align-items:center;column-gap:6px;height:22px}
+.f-e2e .rw i{height:8px;background:var(--g1);transition:background-color .2s}
+.f-e2e .rw.on i{background:var(--g3)}.f-e2e .rw.on b{color:var(--ink)}
+.f-e2e .out{border-top:1px solid var(--line)}
+/* 05 보안 점검: 항목마다 판정 */
+.f-sec .rw{display:grid!important;grid-template-columns:minmax(0,1fr) 64px;align-items:center;column-gap:8px;height:24px}
+.f-sec .rw i{height:8px;background:var(--g1)}
+.f-sec .rw b{opacity:0;transition:opacity .2s;color:var(--ink);text-align:left}
+.f-sec .rw.on b{opacity:1}
+.f-sec .fix.on i{background:var(--ink)}.f-sec .fix b{font-weight:600}
+.f-sec .ask b{font-weight:600}.f-sec .ask.on i{background:var(--g3)}
 
-/* 등장: 선이 왼쪽에서 자라고 점이 뒤따라 찍힌다(줄마다 60ms 차이) */
-.tm-rows li .tm-track i{transform-origin:left;animation:tm-grow .56s cubic-bezier(.05,.7,.1,1) both}
-.tm-rows li .dot{animation:tm-dot .32s cubic-bezier(.23,1,.32,1) .32s both}
-.tm-rows li:nth-child(2) i{animation-delay:40ms}.tm-rows li:nth-child(3) i{animation-delay:80ms}.tm-rows li:nth-child(4) i{animation-delay:120ms}.tm-rows li:nth-child(5) i{animation-delay:160ms}
-@keyframes tm-grow{from{transform:scaleX(0)}}@keyframes tm-dot{from{scale:0}}
-.tm-key{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin-top:var(--s3)}
-.tm-key .k-bar{display:inline-block;width:24px;height:4px;background:var(--g3)}
-.tm-key .k-tip{margin-left:auto}
-.tm-key .k-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--approve);margin-left:var(--s3)}
-
-/* 상세 */
-.tm-detail{margin-top:var(--s8);border-top:1px solid var(--ink);padding-top:var(--s5);outline:none}
+/* 상세: 흰 판. 위 꼭지가 고른 카드 아래에 선다 */
+.tm-detail{position:relative;margin-top:24px;background:var(--paper);padding:24px 32px 28px;outline:none}
+.tm-detail::before{content:"";position:absolute;top:-8px;left:-8px;width:16px;height:16px;background:var(--paper);transform:translateX(var(--cx,200px)) rotate(45deg);transition:transform .32s cubic-bezier(.2,0,0,1)}
 .tm-detail.tm-in>*{animation:tm-in .2s var(--ease-enter) both}
 @keyframes tm-in{from{opacity:0}}
-.tm-t{margin:0 0 var(--s5);font-size:var(--f-h)}
+.tm-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:20px}
+.tm-t{margin:0;font-size:var(--f-h)}
+.tm-flow{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px;margin:0;padding:0}
+.tm-flow li{border-top:1px solid var(--line2);padding-top:12px;min-width:0}
+.tm-flow .lab{display:block;font-size:var(--f-cap);line-height:20px;color:var(--sub);font-weight:600;margin-bottom:8px}
+.tm-flow p{line-height:24px}
+.tm-flow li.me{border-top:2px solid var(--acc);padding-top:11px}
+.tm-flow li.me .lab{color:var(--acc)}
+.tm-flow .scope{font-size:var(--f-cap);line-height:20px;color:var(--sub);margin-top:8px}
+.tm-detail .more{margin-top:20px}
 
-.tm-flow{list-style:none;display:grid;grid-template-columns:328px repeat(3,minmax(0,1fr));gap:0 var(--s7)}
-.tm-flow li{border-top:1px solid var(--line);padding-top:var(--s3);min-width:0}
-.tm-flow .lab{display:block;font-size:var(--fs-cap);color:var(--sub);font-weight:600;margin-bottom:var(--s2)}
-.tm-flow p{font-size:var(--fs-small);line-height:1.65}
-.tm-flow li.me{border-top:2px solid var(--approve);padding-top:calc(var(--s3) - 1px)}
-.tm-flow li.me .lab{color:var(--approve)}
+/* 작성한 문서: 세 장 */
+.docs{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:16px 0 0;padding:0}
+.docs li{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:16px;align-items:start;border-top:1px solid var(--ink);padding-top:16px}
+.docs .pg{display:grid;align-content:start;gap:6px;height:64px;padding:10px 8px;background:var(--paper);border:1px solid var(--line2)}
+.docs .pg i{display:block;height:4px;background:var(--g2)}.docs .pg i:first-child{width:60%;background:var(--ink)}.docs .pg i:last-child{width:70%}
+.docs b{font-weight:600}
+.docs p{font-size:var(--f-cap);line-height:20px;color:var(--sub);margin-top:4px}
 
-.tm-flow .scope{font-size:var(--fs-cap);color:var(--sub);margin-top:var(--s2)}
-.tm-detail>.cap{margin-top:var(--s5)}
-.tm-detail>.cap:first-child{margin-top:0;margin-bottom:var(--s1)}
-
-@media (max-width:1100px){.tm-map{--tk:300px}.tm-flow{grid-template-columns:252px repeat(3,minmax(0,1fr));gap:0 var(--s5)}}
-@media (max-width:860px){.tm-map{--tk:200px}
-  .tm-flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5) var(--s5)}
+@media (max-width:1100px){.tg{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:24px}.tm-flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}.tm-detail{padding:20px}.tm-detail::before{display:none}}
+@media (max-width:700px){
+  .tg{grid-template-columns:minmax(0,1fr);row-gap:20px}
+  .tg-c{grid-template-rows:132px auto}
+  .tg-fig{padding:12px 16px}
+  .tg-tx{padding-top:8px}
+  .tm-flow,.docs{grid-template-columns:minmax(0,1fr)}
+  .tm-detail{padding:16px}
 }
-@media (max-width:600px){
-  .tm-head{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .tm-head>.tm-k{display:none}
-  .tm-head>.c{padding:var(--s2) 0}
-  .tm-head small{display:none}
-  .tm-row{grid-template-columns:minmax(0,1fr);min-height:0;padding-bottom:var(--s3)}
-  .tm-k{padding:var(--s3) 0 0}
-  .tm-track{height:20px}
-  .tm-flow{grid-template-columns:minmax(0,1fr)}
-}
-@media (prefers-reduced-motion:reduce){
-  .tm-detail.tm-in>*,.tm-rows li .tm-track i,.tm-rows li .dot{animation:none}
-  .tm-row{transition:none}
-}
+@media (prefers-reduced-motion:reduce){.tm-detail.tm-in>*{animation:none}.tm-detail::before,.tg-fig i,.tg-fig b,.tg-fig svg{transition:none}}

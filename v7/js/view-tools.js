@@ -1,5 +1,6 @@
-// 업무 도구: 일에 쓴 도구(에이전트로 만든 도구 2, 이관·검증 도구 2, E2E)가 일의 흐름(구축 → 이관 → 검증 → 오픈 → 운영 → 보안) 어디에 붙는지 한 장으로.
-// 도구를 누르면 「문제 → 도구가 한 일 → 제가 판단한 것 → 남은 것」이 열립니다. 아래에는 작성한 문서 목록.
+// 업무 도구: 일에 쓴 도구 다섯(에이전트로 만든 도구 2, 이관·검증 도구 2, E2E)을 전시물 다섯 점처럼 늘어놓는다.
+// 도구마다 「이 도구가 하는 일」을 작은 움직이는 그림으로 보여 주고, 쓴 단계(구축 → 이관 → 검증 → 오픈 → 안정화 → 보안)를 띠로 찍는다.
+// 도구를 누르면 「문제 → 도구가 한 일 → 제가 판단한 것 → 남은 것」이 아래 판에 열립니다. 그 아래에는 작성한 문서.
 // 도구·문서 이름은 data/tools.json. E2E 실행 횟수와 화면은 「AI와 일하는 방식」에만 둡니다.
 // 아래 MAP 의 문장과 수치는 사실 원본에 있는 것만 씁니다.
 (() => {
@@ -59,6 +60,16 @@ const MAP = [
 ];
 
 const FLOW = [['problem', '문제'], ['auto', '도구가 한 일'], ['judge_t', '제가 판단한 것'], ['result', '남은 것']];
+const CK = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.2l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+// 도구가 하는 일의 그림. .q 가 붙은 조각이 차례로 켜진다(재생하지 않으면 모두 켜진 끝 상태). 글자는 MAP 과 tools.json 에 있는 낱말만
+const FIG = {
+  localsetup: { ms: 120, html: `<span class="f-steps">${rep(28, () => '<i class="q"></i>')}</span><span class="f-cap">28단계</span>` },
+  mig: { ms: 560, html: `<span class="f-mig"><span class="db"><b>MSSQL</b><u>${rep(6, () => '<i></i>')}</u></span><span class="way"><i class="doc"></i></span><span class="db to"><b>MariaDB</b><u>${rep(6, () => '<i class="q"></i>')}</u></span></span><span class="f-cap">약 270만 건</span>` },
+  verify: { ms: 800, html: `<span class="f-ver"><span class="hd"><b></b><b>원본</b><b></b><b>이관 결과</b><b></b></span>${['양식', '결재선', '건수'].map(t => `<span class="rw q"><b>${t}</b><i></i><em>=</em><i></i>${CK}</span>`).join('')}</span>` },
+  e2e: { ms: 800, html: `<span class="f-e2e"><span class="bar"><i></i><i></i><i></i></span>${['기안', '결재', '완료'].map(t => `<span class="rw q"><b>${t}</b><i></i>${CK}</span>`).join('')}<span class="rw q out"><b>결과서</b><i></i>${CK}</span></span>` },
+  seccare: { ms: 800, html: `<span class="f-sec">${[['안전', ''], ['패치', 'fix'], ['안전', ''], ['확인 필요', 'ask']].map(([t, c]) => `<span class="rw q ${c}"><i></i><b>${t}</b></span>`).join('')}</span>` }
+};
 
 window.views = window.views || {};
 window.views.toolsmap = async function (el, _data, ctx) {
@@ -66,64 +77,70 @@ window.views.toolsmap = async function (el, _data, ctx) {
   const named = new Map(T.items.map(x => [x.id, x]));
   const tools = MAP.map(x => ({ ...x, t: named.get(x.id)?.t || x.id }));
   const docs = ctx.visible(T.items).filter(x => x.k === '문서');
-
-  const track = x => STAGES.map((s, i) => {
-    const on = x.on.includes(i);
-    const l = on && x.on.includes(i - 1), r = on && x.on.includes(i + 1);
-    return `<span class="c${on ? ' on' : ''}${l ? ' l' : ''}${r ? ' r' : ''}">${on ? '<i></i>' : ''}${x.judge === i ? '<b class="dot"></b>' : ''}</span>`;
-  }).join('');
   const where = x => x.on.map(i => STAGES[i].t).join(', ');
+  const strip = x => `<span class="tg-st" aria-hidden="true">${STAGES.map((s, i) => `<i class="${x.on.includes(i) ? 'on' : ''}${x.judge === i ? ' me' : ''}"></i>`).join('')}</span>`;
 
   el.innerHTML = `<div class="tmw">
     <h1 class="ph">반복되는 일은 도구에 맡겼습니다</h1>
-    <p class="note">구축부터 보안까지, 어느 단계에 어떤 도구를 썼는지 한 장에 그렸습니다. 도구에 맡길 일과 직접 판단할 일은 제가 정합니다.</p>
-    <div class="tm-map">
-      <div class="tm-head" aria-hidden="true"><span class="tm-k">도구</span>${STAGES.map((s, i) => `<span class="c" data-i="${i}"><b>${e(s.t)}</b></span>`).join('')}</div>
-      <ul class="tm-rows">${tools.map(x => `<li><button type="button" class="tm-row" data-id="${e(x.id)}" aria-expanded="false" aria-controls="tm-detail">
-        <span class="tm-k"><b>${e(x.t)}</b><small>${e(x.short)}</small></span>
-        <span class="tm-track" aria-hidden="true">${track(x)}</span>
-        <span class="sr">쓴 단계: ${e(where(x))}. 제가 판단한 지점: ${e(STAGES[x.judge].t)}</span>
-      </button></li>`).join('')}</ul>
-      <p class="tm-key cap"><span class="k-bar" aria-hidden="true"></span>도구를 쓴 단계<span class="k-dot" aria-hidden="true"></span>제가 판단한 지점</p>
-    </div>
+    <p class="note">도구 다섯 개가 하는 일을 그림으로 그렸습니다. 도구를 누르면 도구가 한 일과 제가 판단한 것이 아래에 열립니다.</p>
+    <ul class="tg">${tools.map((x, i) => `<li><button type="button" class="tg-c" data-id="${e(x.id)}" aria-expanded="false" aria-controls="tm-detail">
+      <span class="tg-fig" aria-hidden="true">${FIG[x.id].html}</span>
+      <span class="tg-tx"><span class="tg-n">0${i + 1}</span><b>${e(x.t)}</b><small>${e(x.short)}</small>
+      <span class="tg-w">${strip(x)}<span>${e(where(x))}</span></span></span>
+      <span class="sr">쓴 단계: ${e(where(x))}. 제가 판단한 지점: ${e(STAGES[x.judge].t)}</span>
+    </button></li>`).join('')}</ul>
+    <p class="tm-key cap"><span class="tg-st" aria-hidden="true">${STAGES.map((s, i) => `<i class="${i === 1 ? 'on' : ''}"></i>`).join('')}</span>${STAGES.slice(0, -1).map(s => e(s.t)).join(' → ')}, ${e(STAGES.at(-1).t)} 가운데 도구를 쓴 단계<span class="k-dot" aria-hidden="true"></span>제가 판단한 지점</p>
+    <p class="cap">그림은 도구가 일하는 순서를 보여 주는 예시입니다.</p>
     <section class="tm-detail" id="tm-detail" aria-live="polite" tabindex="-1"></section>
     <h2 class="sec">${e(T.docs.title)}</h2><p class="note">${e(T.docs.note)}</p>
-    <ul class="files">${docs.map(x => `<li><b>${e(x.t)}</b><p>${e(x.d)}</p></li>`).join('')}</ul>
+    <ul class="docs">${docs.map(x => `<li><span class="pg" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div><b>${e(x.t)}</b><p>${e(x.d)}</p></div></li>`).join('')}</ul>
   </div>`;
 
-  const detail = el.querySelector('#tm-detail');
+  const detail = el.querySelector('#tm-detail'), cards = [...el.querySelectorAll('.tg-c')], calm = !!ctx.reduced?.matches;
   const render = x => {
-    detail.innerHTML = `<p class="cap">쓴 단계 · ${e(where(x))}${x.where ? ` · ${e(x.where)}` : ''}</p>
-      <h2 class="tm-t">${e(x.t)}</h2>
+    detail.innerHTML = `<div class="tm-hd"><h2 class="tm-t">${e(x.t)}</h2><p class="cap">쓴 단계 · ${e(where(x))}${x.where ? ` · ${e(x.where)}` : ''}</p></div>
       <ol class="tm-flow">${FLOW.map(([k, lab]) => `<li class="${k === 'judge_t' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p>${k === 'auto' && x.scope ? `<p class="scope">${e(x.scope)}</p>` : ''}</li>`).join('')}</ol>
-      ${x.more ? `<p class="cap">월별 실행 기록은 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : ''}`;
-    if (!ctx.reduced?.matches) { detail.classList.remove('tm-in'); void detail.offsetWidth; detail.classList.add('tm-in'); }
+      ${x.more ? `<p class="cap more">월별 실행 기록은 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : ''}`;
+    if (!calm) { detail.classList.remove('tm-in'); void detail.offsetWidth; detail.classList.add('tm-in'); }
   };
+  // 고른 카드 아래로 판의 꼭지가 따라간다
+  const notch = () => { const b = el.querySelector('.tg-c[aria-expanded="true"]'); if (!b || !detail.isConnected) return; const r = b.getBoundingClientRect(), o = detail.getBoundingClientRect(); detail.style.setProperty('--cx', (r.left + r.width / 2 - o.left).toFixed(1) + 'px'); };
 
-  const rows = [...el.querySelectorAll('.tm-row')];
+  // 그림 재생: 처음 한 바퀴만 한 점씩 차례로. 조각(.q)이 하나씩 켜지고 다 켜지면 다음 그림으로 넘어간다. 누르면 그 그림만 다시 돈다
+  let tm = 0, at = 0, alive = true;
+  const playFig = (b, done) => {
+    const f = FIG[b.dataset.id], qs = [...b.querySelectorAll('.q')], doc = b.querySelector('.doc');
+    qs.forEach(q => q.classList.remove('on')); b.classList.add('playing');
+    let k = 0;
+    const step = () => {
+      if (!alive || !b.isConnected) return;
+      if (k >= qs.length) { b.classList.remove('playing'); qs.forEach(q => q.classList.add('on')); tm = setTimeout(done, 1600); return; }
+      if (doc) doc.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(var(--way))', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)' });
+      const q = qs[k++]; tm = setTimeout(() => { q.classList.add('on'); step(); }, f.ms);
+    };
+    step();
+  };
+  const loop = () => { if (!alive || at >= cards.length) return; playFig(cards[at++], loop); };
   const pick = (id, user) => {
     const x = tools.find(t => t.id === id) || tools[0];
-    rows.forEach(b => b.setAttribute('aria-expanded', String(b.dataset.id === x.id)));
-    render(x);
+    cards.forEach(b => b.setAttribute('aria-expanded', String(b.dataset.id === x.id)));
+    render(x); notch();
     if (user) {
       try { if (ctx.base) history.replaceState(null, '', `${ctx.base}/${x.id}`); } catch {}
+      if (!calm) { clearTimeout(tm); cards.forEach(b => { b.classList.remove('playing'); b.querySelectorAll('.q').forEach(q => q.classList.add('on')); }); at = cards.length; playFig(cards[tools.indexOf(x)], () => {}); }
     }
   };
-  rows.forEach(b => b.addEventListener('click', () => pick(b.dataset.id, true)));
-  // 마우스를 올렸을 때의 반응: 도구 줄에 올리면 그 도구를 쓴 단계 이름이 짙어지고 다른 줄은 물러난다. 단계 이름에 올리면 그 단계에 붙는 도구만 남는다
-  const map = el.querySelector('.tm-map'), heads = [...el.querySelectorAll('.tm-head .c')];
-  const light = on => { map.classList.toggle('focus', !!on); heads.forEach((h, i) => h.classList.toggle('hl', !!on && on.stages.includes(i))); rows.forEach((b, i) => b.classList.toggle('lit', !!on && on.rows.includes(i))); };
-  const mark = () => { const x = tools.find(t => t.id === el.querySelector('.tm-row[aria-expanded="true"]')?.dataset.id); heads.forEach((h, i) => h.classList.toggle('sel', !!x && x.on.includes(i))); };
-  rows.forEach((b, i) => { const on = { stages: tools[i].on, rows: [i] }; b.addEventListener('mouseenter', () => light(on)); b.addEventListener('focus', () => light(on)); b.addEventListener('mouseleave', () => light()); b.addEventListener('blur', () => light()); b.addEventListener('click', mark); });
-  heads.forEach((h, i) => { const on = { stages: [i], rows: tools.map((t, j) => t.on.includes(i) ? j : -1).filter(j => j >= 0) }; h.addEventListener('mouseenter', () => light(on)); h.addEventListener('mouseleave', () => light()); });
-  el.querySelector('.tm-rows').addEventListener('keydown', ev => {
-    const i = rows.indexOf(document.activeElement);
-    if (i < 0 || !['ArrowDown', 'ArrowUp'].includes(ev.key)) return;
+  cards.forEach(b => { b.querySelectorAll('.q').forEach(q => q.classList.add('on')); b.addEventListener('click', () => pick(b.dataset.id, true)); });
+  el.querySelector('.tg').addEventListener('keydown', ev => {
+    const i = cards.indexOf(document.activeElement);
+    if (i < 0 || !['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(ev.key)) return;
     ev.preventDefault();
-    rows[(i + (ev.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length].focus();
+    cards[(i + (/Right|Down/.test(ev.key) ? 1 : -1) + cards.length) % cards.length].focus();
   });
-
-  pick(tools.some(t => t.id === ctx.sub) ? ctx.sub : 'mig', false); mark();
-  ctx.onLeave?.(() => { detail.innerHTML = ''; });
+  let rt; const onR = () => { clearTimeout(rt); rt = setTimeout(notch, 120); };
+  addEventListener('resize', onR);
+  pick(tools.some(t => t.id === ctx.sub) ? ctx.sub : 'mig', false); requestAnimationFrame(notch);
+  if (!calm) tm = setTimeout(loop, 800);
+  ctx.onLeave?.(() => { alive = false; clearTimeout(tm); removeEventListener('resize', onR); detail.innerHTML = ''; });
 };
 })();
