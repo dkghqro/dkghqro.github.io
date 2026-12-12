@@ -13,10 +13,9 @@
 .hm .m{font-size:var(--f-body);color:var(--sub)}
 .hm .intro .r b{font-weight:600}
 .hm .say{max-width:40em}
-.hm .intro .r{display:flex;justify-content:space-between;align-items:flex-start;gap:48px}
-.hm .ob{flex:none;width:160px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
-.hm .ob img{display:block;width:160px;height:90px;object-fit:cover;background:var(--paper);outline:1px solid transparent;transition:outline-color var(--t-hov)}
-.hm .ob span{display:block;margin-top:8px}.hm .ob b{display:block;color:var(--ink);font-weight:600}
+.hm .ob{display:inline-flex;align-items:center;gap:16px;margin-top:24px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.hm .ob img{display:block;width:96px;height:54px;object-fit:cover;outline:1px solid var(--line);transition:outline-color var(--t-hov)}
+.hm .ob span{display:block}.hm .ob b{display:block;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2)}
 .hm .ob:hover img,.hm .ob:focus-visible img{outline-color:var(--ink)}
 .hm .say p+p{margin-top:4px;color:var(--sub)}
 .hm .say p:first-child{font-weight:600;font-size:var(--f-h);margin-bottom:8px}
@@ -27,8 +26,7 @@
 @media (max-width:900px){
 .hm .intro{grid-template-columns:minmax(0,1fr);padding-top:32px}
 .hm .intro .r{margin-top:24px}
-.hm .intro .r{max-width:none;display:block}
-.hm .ob{display:flex;align-items:center;gap:12px;width:auto;margin-top:24px}.hm .ob img{width:96px;height:54px}.hm .ob span{margin-top:0}
+.hm .intro .r{max-width:none}
 }
 
 /* ── 홈 경력 간트(2026-12-11 시안 G, 12-12 디자인 평가 반영). 이름 충돌을 막으려고 .hm .gt 안에 가둔다 ──

@@ -64,7 +64,7 @@
         "body": [
           "무엇을, 얼마 동안, 어떤 순서로 움직일지 적습니다. 아래는 anime.js로 「AI와 일하는 방식」 그림의 선을 그리고, 선이 닿을 때 번호 원을 켜 본 코드입니다."
         ],
-        "code": "// at[i]: 선에서 그 원까지의 비율\nconst tl = anime.createTimeline({ playbackEase: anime.cubicBezier(.2, 0, 0, 1) })\n  .add(anime.svg.createDrawable(line), { draw: ['0 0', '0 1'], duration: 800 }, 0);\ndots.forEach((dot, i) =>\n  tl.add(dot, { scale: [.8, 1], duration: 120 }, at[i] * 800));"
+        "code": "// at[i]: 선에서 그 원까지의 비율\nconst tl = anime.createTimeline({\n  playbackEase: anime.cubicBezier(.2, 0, 0, 1)\n}).add(anime.svg.createDrawable(line),\n  { draw: ['0 0', '0 1'], duration: 800 }, 0);\ndots.forEach((dot, i) =>\n  tl.add(dot, { scale: [.8, 1], duration: 120 },\n    at[i] * 800));"
       },
       {
         "t": "확인",
@@ -81,7 +81,7 @@
         "body": [
           "파일 이름에 버전을 적어, 어느 버전을 쓰는지 폴더만 봐도 알게 합니다. 받은 파일이 바뀌지 않았는지 볼 수 있게 지문 값(SHA-256)도 적어 둡니다. 빼고 싶으면 불러오는 한 줄과 그 파일을 지우면 됩니다."
         ],
-        "code": "vendor/\n  anime-5.0.1.umd.min.js        131KB  MIT\n  auto-animate-0.11.0.min.mjs    11KB  MIT\n  licenses/                     각 라이브러리의 사용 조건 원문"
+        "code": "vendor/\n  anime-5.0.1.umd.min.js      131KB MIT\n  auto-animate-0.11.0.min.mjs  11KB MIT\n  licenses/\n    각 라이브러리의 사용 조건 원문"
       }
     ]
   },

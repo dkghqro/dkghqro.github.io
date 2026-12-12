@@ -63,10 +63,10 @@
       // E2E가 연 실제 화면 한 건(식별 정보는 가림): 대상, 제가 정한 것, 확인, 결과를 화면 옆에
       const sap = L.items.find(x => x.evidence?.length);
       const row = (t, v, cls) => v ? `<div${cls ? ` class="${cls}"` : ''}><dt>${t}</dt><dd>${e(v)}</dd></div>` : '';
-      if (sap) el.querySelector('#shot').innerHTML = `<img src="${e(sap.evidence[0].src)}" alt="${e(sap.evidence[0].cap)}" width="1550" height="1490" loading="lazy">
+      if (sap) el.querySelector('#shot').innerHTML = `<img src="${e(sap.evidence[0].src)}" alt="${e(sap.evidence[0].cap)}" width="1522" height="1490" loading="lazy">
         <figcaption><b>${e(sap.title)}</b><p class="src">${e(sap.evidence[0].cap)}</p>
         <dl>${row('대상', sap.symptom)}${row('제가 정한 것', sap.decision, 'me')}${row('확인', sap.check)}${row('결과', sap.result)}</dl></figcaption>
-        ${sap.report ? `<table class="rep"><caption>${e(sap.report.title)}</caption>${sap.report.rows.map(([no, t, r]) => `<tr${r === '실패' ? ' class="ng"' : ''}><th scope="row">${e(no)}</th><td>${e(t)}</td><td>${e(r)}</td></tr>`).join('')}</table>` : ''}`;
+        ${sap.report ? `<table class="rep"><caption>${e(sap.report.title)}</caption>${sap.report.rows.map(([no, t, r]) => `<tr${r === '실패' ? ' class="ng"' : ''}><th scope="row">${e(no)}</th><td>${e(t)}${r === '실패' ? ' <small>E2E가 잡아낸 오류</small>' : ''}</td><td>${e(r)}</td></tr>`).join('')}</table>` : ''}`;
     }
   });
 })();
