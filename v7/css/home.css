@@ -35,14 +35,15 @@
 .hm .mail button:hover{text-decoration-color:var(--ink)}
 @media (max-width:1300px){.hm .intro{grid-template-columns:328px minmax(0,1fr) 340px;column-gap:40px}}
 @media (max-width:1100px){.hm .intro{grid-template-columns:252px minmax(0,1fr)}
-/* 좁은 화면: 살아 있는 오브제 대신 그림과 입구만 소개 글 아래에 */
-.hm .live{grid-column:2;margin-top:24px}.hm .lv-stage,.hm .lv-t{display:none}.hm .lv-cap{border:0;padding:0}
-.hm .live .ob img{display:block}.hm .live .ob span{display:block}.hm .live .ob b{font-weight:600}}
+/* 좁은 화면: 살아 있는 오브제를 소개 글 아래에 */
+.hm .live{grid-column:2;margin-top:8px;max-width:420px}.hm .lv-stage{aspect-ratio:2/1}
+.hm .live .ob{margin-top:0}.hm .live .ob img{display:none}.hm .live .ob b{display:inline;margin-right:4px}.hm .live .ob b::after{display:none}}
 @media (max-width:900px){
 .hm .intro{grid-template-columns:minmax(0,1fr);padding-top:32px}
 .hm .intro .r{margin-top:24px}
 .hm .intro .r{max-width:none}
 .hm .live{grid-column:1}
+.hm .lv-cap{flex-wrap:wrap;gap:4px 16px}
 }
 
 /* ── 홈 경력 간트. 이름 충돌을 막으려고 .hm .gt 안에 가둔다 ──
@@ -119,7 +120,7 @@
 .row{height:48px}.names .row{line-height:28px;padding-right:0}.plab{display:none}
 .bar.co{top:30px}
 .bar.pj{top:33px}
-.names .co{padding-right:12px;align-items:flex-start}.names .co .tw{margin-top:9px}
+.names .co{padding-right:28px;align-items:flex-start}.names .co .tw{margin-top:9px}
 .track .row.hov,.names .row.hov{background:transparent}
 }
 @media (prefers-reduced-motion:reduce){.bar,.names .co .tw,.band,.plab,.now{transition:none}.pre .now{transform:none}.pre .bar{transform:none}.fade,.grp.in>.row{animation:none}}

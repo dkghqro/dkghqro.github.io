@@ -35,7 +35,9 @@ svg{cursor:grab}svg.turning{cursor:grabbing}
 .lab{pointer-events:none}
 .lab text{text-anchor:middle;font-size:13px;paint-order:stroke;stroke:#e3e3de;stroke-width:4px;stroke-linejoin:round}
 .lab .t{font-weight:600;fill:var(--ink)}.lab.on-top .t{stroke:var(--paper)}.lab.inv .t{fill:var(--paper);stroke:var(--ink)}.lab .b{font-weight:400;fill:var(--ink)}
-.tok .sh{fill:var(--ink)}
+.lab .b.s{fill:var(--sub)}.lab .sb{fill:var(--sub);stroke:var(--paper)}.lab.inv .sb{fill:#d6d6d0;stroke:var(--ink)}.lab .sb.st{fill:var(--ink);font-weight:600}.lab.inv .sb.st{fill:var(--paper)}.lab .b:not(.s){font-weight:600}
+.act{font-size:13px;text-anchor:middle;fill:var(--sub);paint-order:stroke;stroke:#e3e3de;stroke-width:4px;stroke-linejoin:round;pointer-events:none;transition:fill .2s}.act.on{fill:var(--ink);font-weight:600}
+.tok{pointer-events:none}.tok .sh{fill:var(--ink)}
 .tok.res .sh{fill:var(--paper);stroke:var(--ink);stroke-width:2}
 .tok.bad .sh{fill:var(--paper);stroke:var(--ink);stroke-width:2;stroke-dasharray:3 2}
 .tok path{stroke:var(--ink);stroke-width:2;fill:none;opacity:0}
@@ -55,5 +57,8 @@ svg{cursor:grab}svg.turning{cursor:grabbing}
 .o-mig .link:not(.dash){stroke-width:7;stroke:#f6f6f4}.o-mig .link.on:not(.dash){stroke:var(--g3)}
 .o-deploy .link:not(.dash){stroke-width:2}
 .key .turn{color:var(--sub)}.key .turn::before{content:"";display:inline-block;width:12px;height:6px;border:1.5px solid var(--g3);border-top:0;border-radius:0 0 8px 8px;margin-right:6px;vertical-align:1px}
+.key .sw{color:var(--ink)}.key .sw::before{content:"";display:inline-block;width:9px;height:9px;border:1.5px solid var(--ink);margin-right:6px;vertical-align:-1px}
 .mini .labels .b{display:none}
 @media (max-width:640px){#o{padding:12px 12px 12px;grid-template-rows:auto auto minmax(0,1fr) auto}.tabs{grid-row:1}.key{position:static;grid-row:2;flex-wrap:wrap;gap:2px 14px;margin-top:6px}svg{grid-row:3}.say{grid-row:4}}
+.has-sw #o{grid-template-rows:auto auto minmax(0,1fr) auto}.has-sw .tabs{grid-row:1}.has-sw .key{position:static;grid-row:2;flex-wrap:wrap;gap:2px 16px;margin-top:6px}.has-sw svg{grid-row:3}.has-sw .say{grid-row:4}
+.say.own{grid-template-columns:96px minmax(0,1fr)}

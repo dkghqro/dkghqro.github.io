@@ -42,6 +42,7 @@ button{appearance:none;border:0;background:none;margin:0;font:inherit;color:inhe
 .run i::after{content:"";position:absolute;left:7.5px;top:5.5px;border-left:6px solid #151515;border-top:4px solid transparent;border-bottom:4px solid transparent}
 .run:hover i{background:#151515;border-color:#151515}.run:hover i::after{border-left-color:#f1f1ef}
 button:focus-visible{outline:1px solid #151515;outline-offset:2px}
+.op,.run{white-space:nowrap}
 @media (max-width:599px){.ctl{flex-direction:column;gap:0}}
 @media (prefers-reduced-motion:reduce){.op,.op span::after,.run i,.run i::after{transition:none}}
 </style>
@@ -61,14 +62,14 @@ button:focus-visible{outline:1px solid #151515;outline-offset:2px}
       <div id="gFly"></div><i class="swp" id="sweep"></i>
       <i class="lt" id="lt"></i>
     </div>
-    <span class="lb" id="lbM">메모리</span><span class="lb" id="lbD">디스크 · 원본 테이블</span><span class="lb cnt" id="cnt" aria-hidden="true"></span>
+    <span class="lb" id="lbM">DB 메모리 · 위쪽 눈금은 인덱스</span><span class="lb" id="lbD">디스크 · 원본 테이블</span><span class="lb cnt" id="cnt" aria-live="polite"></span>
   </div>
   <div class="ctl">
-    <div class="grp"><span class="gl">적재</span>
-      <div class="seg" role="radiogroup" aria-label="적재"><button class="op" role="radio" aria-checked="true" data-g="load" data-v="0"><span>원본</span></button><span class="sl">/</span><button class="op" role="radio" aria-checked="false" data-g="load" data-v="1"><span>사용자별</span></button></div>
+    <div class="grp"><span class="gl">테이블</span>
+      <div class="seg" role="radiogroup" aria-label="테이블"><button class="op" role="radio" aria-checked="true" data-g="load" data-v="0"><span>원본</span></button><span class="sl">/</span><button class="op" role="radio" aria-checked="false" data-g="load" data-v="1"><span>사용자별로 모음</span></button></div>
     </div>
-    <div class="grp"><button class="run" id="run" type="button"><i aria-hidden="true"></i>찾기</button>
-      <div class="seg" role="radiogroup" aria-label="찾는 방식"><button class="op" role="radio" aria-checked="true" data-g="find" data-v="0"><span>사용자 문서 전체</span></button><span class="sl">/</span><button class="op" role="radio" aria-checked="false" data-g="find" data-v="1"><span>인덱스로 ID 먼저</span></button></div>
+    <div class="grp"><button class="run" id="run" type="button"><i aria-hidden="true"></i>처음부터 찾기</button>
+      <div class="seg" role="radiogroup" aria-label="찾는 방식"><button class="op" role="radio" aria-checked="true" data-g="find" data-v="0"><span>12건 모두 읽기</span></button><span class="sl">/</span><button class="op" role="radio" aria-checked="false" data-g="find" data-v="1"><span>인덱스로 3건만 읽기</span></button></div>
     </div>
   </div>
 </main>
@@ -243,7 +244,7 @@ function flush(){for(let i=0;i<NA;i++){const v=TA[i]|0;if(v!==CA[i]){CA[i]=v;AN[
 
 const cntNode=document.createTextNode('');$('cnt').appendChild(cntNode);
 /* 디스크에서 올린 블록 수. 다시 찾으면 「앞 → 지금」으로 보여 줌 (문자열은 미리 만듦) */
-const CSTR=[];for(let p=-1;p<=NB;p++)for(let i=0;i<=NB;i++)CSTR.push(p<0?'↑ '+i:'↑ '+p+'  →  '+i);
+const CSTR=[];for(let p=-1;p<=NB;p++)for(let i=0;i<=NB;i++)CSTR.push(p<0?'읽은 블록 '+i:'읽은 블록 '+p+' · 다시 찾으면 '+i);
 let prevReads=-1;
 
 /* ================= 메모리(캐시) 동작 ================= */
@@ -368,7 +369,7 @@ function step(){
   physics();
   const k=1-Math.exp(-16*dt), k6=1-Math.exp(-6*dt);
   S_[LX]+=(S_[LXT]-S_[LX])*k;S_[LY]+=(S_[LYT]-S_[LY])*k;S_[LO]+=(S_[LOT]-S_[LO])*k;
-  S_[IDX]+=(find-S_[IDX])*k6;
+  S_[IDX]+=(1-S_[IDX])*k6;
   if(ptr){S_[PTA]-=dt;if(S_[PTA]<=0)ptr=false}
 }
 function render(){
@@ -397,7 +398,7 @@ function settled(){
   for(let b=0;b<NB;b++){if(VX[b]>.6||VX[b]<-.6||VY[b]>.6||VY[b]<-.6||WR[b]>.3||WR[b]<-.3)return false;
     const dx=X[b]-TXa[b], dy=Y[b]-TYa[b];if(dx>.3||dx<-.3||dy>.6||dy<-.6)return false}
   for(let i=0;i<WN;i++)if(wh[i]>.03||wh[i]<-.03||wv[i]>.05||wv[i]<-.05)return false;
-  const dl=S_[LO]-S_[LOT], di=S_[IDX]-find;
+  const dl=S_[LO]-S_[LOT], di=S_[IDX]-1;
   return dl<.002&&dl>-.002&&di<.002&&di>-.002;
 }
 function frame(now){
@@ -415,7 +416,7 @@ function sleep(){if(raf){cancelAnimationFrame(raf);raf=0}}
 function wait(ms,a){sq=SQ_WAIT;S_[WAIT]=S_[CLK]+ms;after=a}
 for(let b=0;b<NB;b++){const im=new Image();im.src=bgUsr[b].slice(5,-2);if(im.decode)im.decode().catch(()=>{})}
 /* 디스크 이름표: 지금 보이는 것이 어느 테이블인지. 동기화는 원본을 옮기지 않고 사용자별 테이블로 복사함 */
-const lbD=$('lbD'), DNAME=['디스크 · 원본 테이블','디스크 · 사용자별 테이블','디스크 · 사용자별 테이블로 복사'];
+const lbD=$('lbD'), DNAME=['디스크 · 원본 테이블','디스크 · 사용자별 테이블','디스크 · 사용자별 테이블 만드는 중 (원본은 그대로)'];
 function showBars(){for(let b=0;b<NB;b++)blk[b].style.backgroundImage=load?bgUsr[b]:bgRaw[b];lbD.textContent=DNAME[load]}
 function doAfter(){
   const a=after;after=AF_NONE;sq=SQ_IDLE;
@@ -450,14 +451,14 @@ function onFind(){
 function onRun(){
   if(RM){finalRM();return}
   if(sq!==SQ_IDLE&&!(sq===SQ_WAIT&&after===AF_NONE))return;
-  searchN=1;plan();wake();
+  clearMarks();coldState();wait(700,AF_COLD);wake();
 }
 /* 움직임 줄이기: 첫 조회가 끝난 모습을 바로 보여 줌 */
 function snap(){for(let b=0;b<NB;b++){X[b]=TXa[b];Y[b]=TYa[b];VX[b]=0;VY[b]=0;R[b]=0;WR[b]=0}wh.fill(0);wv.fill(0)}
 function finalRM(){
   coldState();searchN=1;plan();
   while(sq===SQ_SEARCH){S_[CLK]+=50;runPlan()}
-  sq=SQ_IDLE;after=AF_NONE;S_[CLK]+=2000;S_[LO]=S_[LOT]=0;S_[IDX]=find;for(let j=0;j<PAGE;j++)pickT[j]=-1e9;
+  sq=SQ_IDLE;after=AF_NONE;S_[CLK]+=2000;S_[LO]=S_[LOT]=0;S_[IDX]=1;for(let j=0;j<PAGE;j++)pickT[j]=-1e9;
   snap();render();
 }
 
