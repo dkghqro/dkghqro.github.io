@@ -79,15 +79,15 @@
 .tm-flow .scope{font-size:var(--f-cap);line-height:20px;color:var(--sub);margin-top:8px}
 .tm-detail .more{margin-top:20px}
 
-/* 작성한 문서: 세 장 */
-.docs{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:16px 0 0;padding:0}
-.docs li{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:16px;align-items:start;border-top:1px solid var(--ink);padding-top:16px}
-.docs .pg{display:grid;align-content:start;gap:6px;height:64px;padding:10px 8px;background:var(--paper);border:1px solid var(--line2)}
-.docs .pg i{display:block;height:4px;background:var(--g2)}.docs .pg i:first-child{width:60%;background:var(--ink)}.docs .pg i:last-child{width:70%}
-.docs b{font-weight:600}
-.docs p{font-size:var(--f-cap);line-height:20px;color:var(--sub);margin-top:4px}
+/* 작성한 문서: 분류 네 묶음. 묶음 이름과 건수, 그 아래 제목들 */
+.docs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px;margin:16px 0 0;align-items:start}
+.docs h3{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding-bottom:8px;border-bottom:1px solid var(--ink);font-size:var(--f-h);line-height:24px}
+.docs h3 b{font-weight:600}.docs h3 small{font-weight:400;font-size:var(--f-cap);color:var(--sub);font-variant-numeric:tabular-nums}
+.docs ul{list-style:none;margin:0;padding:0}
+.docs li{padding:8px 0;border-bottom:1px solid var(--line);line-height:24px}
+.docs p{font-size:var(--f-cap);line-height:20px;color:var(--sub);margin-top:2px}
 
-@media (max-width:1100px){.tg{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:24px}.tm-flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}.tm-detail{padding:20px}.tm-detail::before{display:none}}
+@media (max-width:1100px){.tg{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:24px}.tm-flow,.docs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}.tm-detail{padding:20px}.tm-detail::before{display:none}}
 @media (max-width:700px){
   .tg{grid-template-columns:minmax(0,1fr);row-gap:20px}
   .tg-c{grid-template-rows:132px auto}

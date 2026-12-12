@@ -1,6 +1,6 @@
 // 업무 도구: 일에 쓴 도구 다섯(에이전트로 만든 도구 2, 이관·검증 도구 2, E2E)을 전시물 다섯 점처럼 늘어놓는다.
 // 도구마다 「이 도구가 하는 일」을 작은 움직이는 그림으로 보여 주고, 쓴 단계(구축 → 이관 → 검증 → 오픈 → 안정화 → 보안)를 띠로 찍는다.
-// 도구를 누르면 「문제 → 도구가 한 일 → 제가 판단한 것 → 남은 것」이 아래 판에 열립니다. 그 아래에는 작성한 문서.
+// 도구를 누르면 「문제 → 도구가 한 일 → 제가 판단한 것 → 남은 것」이 아래 판에 열립니다. 그 아래에는 작성한 문서 14건을 분류 네 묶음으로.
 // 도구·문서 이름은 data/tools.json. E2E 실행 횟수와 화면은 「AI와 일하는 방식」에만 둡니다.
 // 아래 MAP 의 문장과 수치는 사실 원본에 있는 것만 씁니다.
 (() => {
@@ -93,7 +93,7 @@ window.views.toolsmap = async function (el, _data, ctx) {
     <p class="cap">그림은 도구가 일하는 순서를 보여 주는 예시입니다.</p>
     <section class="tm-detail" id="tm-detail" aria-live="polite" tabindex="-1"></section>
     <h2 class="sec">${e(T.docs.title)}</h2><p class="note">${e(T.docs.note)}</p>
-    <ul class="docs">${docs.map(x => `<li><span class="pg" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div><b>${e(x.t)}</b><p>${e(x.d)}</p></div></li>`).join('')}</ul>
+    <div class="docs">${[...new Set(docs.map(x => x.g))].map(g => { const xs = docs.filter(x => x.g === g); return `<section><h3><b>${e(g)}</b><small>${xs.length}건</small></h3><ul>${xs.map(x => `<li>${e(x.t)}${x.d ? `<p>${e(x.d)}</p>` : ''}</li>`).join('')}</ul></section>`; }).join('')}</div>
   </div>`;
 
   const detail = el.querySelector('#tm-detail'), cards = [...el.querySelectorAll('.tg-c')], calm = !!ctx.reduced?.matches;

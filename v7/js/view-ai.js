@@ -1,40 +1,9 @@
 // AI와 일하는 방식: AI 에이전트로 문제를 해결하는 과정을 E2E 테스트까지 그림으로 보여 준다
-// 이 화면이 맡는 것: 요청 한 건이 AI와 나 사이를 오가는 판(단계마다 남는 것을 그 생김새로), E2E 실행 기록, E2E가 화면을 짚는 순서. 튜닝 사례는 노트 > RDB 성능 튜닝에만 둔다
+// 이 화면이 맡는 것: 요청 한 건이 AI와 나 사이를 오가는 판(단계마다 남는 것을 그 생김새로), AI 에이전트로 하는 일 네 칸, E2E 실행 기록, SAP 양식 한 건(양식 화면과 요청·응답). 튜닝 사례는 노트 > RDB 성능 튜닝에만 둔다
 // 문장과 숫자는 data/logs.json · data/timeline.json(runs) 에 있는 것만 쓴다. 조작하지 않아도 전부 보인다.
 (() => {
   const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const LOOP = '<span class="loop"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11.2 1.6v3h3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>E2E</span>';
-
-  // 여섯 단계 그림: 위 줄은 AI, 아래 줄은 나. 번호가 든 원이 그 단계를 먼저 맡는 쪽, 작은 원은 함께 하는 쪽
-  // 홈(compact)과 이 화면이 같은 그림을 쓴다
-  window.aiFigure = (L, compact) => {
-    const node = (s, i, k) => { const w = s.who.split(' · '); return w[0] === k ? `<i class="dot lead">${i + 1}</i>` : w.includes(k) ? '<i class="dot"></i>' : ''; };
-    return {
-      html: `<div class="fg${compact ? ' compact' : ''}" role="group" aria-label="요청 한 건을 처리하는 여섯 단계">
-        <div class="lab" aria-hidden="true"><span>AI<s> 에이전트</s></span><span class="me">나</span></div>
-        <ol class="sts">${L.steps.map((s, i) => `<li class="st${s.who.startsWith('나') ? ' me' : ''}"${compact ? '' : ' tabindex="0"'}>
-          <div class="c a">${node(s, i, 'AI')}${/E2E/.test(s.t + s.d) ? LOOP : ''}</div><div class="c m">${node(s, i, '나')}</div>
-          <div class="tx"><b>${e(s.t)}</b>${compact ? '' : `<p>${e(s.d)}</p><p class="out">${e(s.out)}</p>`}</div></li>`).join('')}</ol>
-        <svg class="wire" aria-hidden="true"><polyline fill="none" pathLength="1"/></svg>
-      </div>`,
-      // 일이 AI와 나 사이를 오가는 길: 번호 원을 순서대로 잇는다
-      wire(root) {
-        const fg = root.querySelector('.fg'), svg = fg.querySelector('.wire'), pl = svg.querySelector('polyline');
-        const draw = () => {
-          if (!fg.isConnected) { removeEventListener('resize', onR); return; }
-          const o = svg.getBoundingClientRect();
-          const leads = [...fg.querySelectorAll('.dot.lead')];
-          const pts = leads.map(d => { const r = d.getBoundingClientRect(); return [r.left + r.width / 2 - o.left, r.top + r.height / 2 - o.top]; });
-          pl.setAttribute('points', pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '));
-          // 원마다 「선 길이에서 이 원까지의 비율」을 넣는다. ai.css 가 이 값으로 선이 닿을 때 원을 켠다
-          let sum = 0; const len = pts.map((p, i) => i ? (sum += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1])) : 0);
-          leads.forEach((d, i) => d.style.setProperty('--at', sum ? (len[i] / sum).toFixed(4) : 0));
-        };
-        let rt; const onR = () => { clearTimeout(rt); rt = setTimeout(draw, 120); };
-        addEventListener('resize', onR); draw(); requestAnimationFrame(() => { draw(); fg.classList.add('in'); }); document.fonts?.ready.then(draw);
-      }
-    };
-  };
 
   // 요청 한 건의 판: 위 줄은 AI, 아래 줄은 나. 단계마다 남는 것을 그 생김새(목록, 분석, 지시, diff, 결과서, 화면)로 놓는다
   // 글자는 logs.json 의 단계 이름과 「남는 것」에서만 가져온다. 줄 모양은 뼈대일 뿐 실제 내용이 아니다
@@ -64,8 +33,28 @@
       const top = Math.max(...R.months.map(m => m.n));
       const sap = L.items.find(x => x.evidence?.length);
       const row = (t, v, cls) => v ? `<div${cls ? ` class="${cls}"` : ''}><dt>${t}</dt><dd>${e(v)}</dd></div>` : '';
-      // E2E가 캡처 위에서 짚는 자리(그림 크기에 대한 %): 결과서 항목 순서와 같다
-      const SPOT = [[2, 33.5, 96, 24.5], [30.5, 51.6, 8, 4.6], [2, 94, 96, 5.4], [0, 0, 100, 100]];
+      // AI 에이전트로 하는 일: 칸마다 AI에게 맡긴 것과 제가 정하고 확인한 것 두 줄. 근거가 사실 원본에 있는 것만
+      const JOBS = [
+        { t: '오류 원인 분석', fig: '<span class="g-src"><em>로그</em><em>쿼리</em><em>소스</em></span>', ai: '로그, 쿼리, 소스에서 원인을 찾습니다.', me: '분석 결과를 보고 수정 방향과 범위를 정합니다.' },
+        { t: '수정과 E2E 검증', fig: `<span class="g-chk">${CK}${CK}${CK}</span>`, ai: '개발 표준에 맞춰 고치고 E2E를 돌립니다.', me: '바뀐 코드와 결과서를 확인합니다.' },
+        { t: '조회 성능 개선', fig: '<span class="g-idx"><i></i><i></i><i class="on"></i><i></i><i></i><i></i></span>', ai: '느린 조회의 원인을 찾습니다.', me: '개선 방식을 정하고, 조회 결과가 개선 전과 같은지 확인합니다.', to: ['#/lab/tuning', 'RDB 성능 튜닝'] },
+        { t: '도구 제작', fig: `<span class="g-stp">${'<i></i>'.repeat(14)}</span>`, ai: '로컬세팅 마법사와 보안 점검 도구를 만듭니다.', me: '도구가 할 단계와 사람이 할 단계를 정합니다.', to: ['#/tools', '업무 도구'] }
+      ];
+      // SAP 양식 한 건: 왼쪽은 다시 그린 양식 화면, 오른쪽은 [조회]를 눌렀을 때의 요청과 응답. data-tc 는 그 자리를 보는 결과서 항목 번호
+      const WEEKS = ['12월 1주차', '12월 2주차', '12월 3주차', '12월 4주차', '12월 5주차'];
+      const FORM = `<div class="frm" data-tc="4" role="img" aria-label="다시 그린 양식 화면. 기준일을 넣고 조회를 누르면 주차별 입고수량 표가 채워집니다.">
+          <div class="fr-bar"><b>기안</b><span>결재선</span><span>임시저장</span></div>
+          <p class="fr-t">SAP 주간 업무 보고서</p>
+          <div class="fr-f" data-tc="1"><span>작성자</span><i></i><span>작성부서</span><i></i><span>작성일자</span><i></i></div>
+          <div class="fr-q" data-tc="1"><span>기준일</span><em>2026-12-01</em><b>조회</b></div>
+          <div class="fr-tb" data-tc="3"><p><span>주차</span><span>입고수량</span></p>${WEEKS.map((w, i) => `<p><span>${w}</span><span>${i ? '' : '8'}</span></p>`).join('')}<p class="sum"><span>합계</span><span>8</span></p></div>
+        </div>`;
+      const IO = `<ol class="io" aria-label="조회를 눌렀을 때의 요청과 응답 예시">
+          <li><b>화면 → 그룹웨어 서버</b><code>POST 조회 주소</code><code>기준일: "2026-12-01"</code></li>
+          <li data-tc="2"><b>그룹웨어 서버 → SAP</b><code>RFC 호출 (JCo)</code><code>IMPORT  기준일 = 20261201</code></li>
+          <li data-tc="2"><b>SAP → 그룹웨어 서버</b><code>EXPORT  메시지 타입 = S</code><code>TABLE   주차, 입고수량</code><code>        12월 1주차, 8</code></li>
+          <li data-tc="3"><b>그룹웨어 서버 → 화면</b><code>JSON  status: "SUCCESS"</code><code>      rows: [{ 주차: "12월 1주차", 입고수량: 8 }]</code><small>화면 스크립트가 받은 값을 표의 칸에 채웁니다.</small></li>
+        </ol>`;
       el.innerHTML = `<div class="aiw">
         <h1 class="ph">${e(L.title)}</h1>
         <p class="note">${e(L.note)}</p>
@@ -80,17 +69,21 @@
           <dl class="nums">${NUMS.map(([n, t]) => `<div><dt>${e(t)}</dt><dd>${e(n)}</dd></div>`).join('')}</dl>
           <div class="units" role="img" aria-label="월별 E2E 실행 횟수 비교. 11월이 가장 많습니다.">${R.months.map(m => `<div${m.n === top ? ' class="peak"' : ''}><span>${e(m.m)}</span><u>${'<i></i>'.repeat(m.n)}</u></div>`).join('')}</div>
         </div>
+        <h2 class="sec">AI 에이전트로 하는 일</h2>
+        <ul class="jobs">${JOBS.map(x => `<li><div class="jh"><b>${e(x.t)}</b>${x.fig}</div>
+          <p class="ja"><span>AI</span>${e(x.ai)}</p><p class="jm"><span>나</span>${e(x.me)}</p>
+          ${x.to ? `<a href="${x.to[0]}">${e(x.to[1])}</a>` : ''}</li>`).join('')}</ul>
+
         ${sap ? `<h2 class="sec">${e(sap.title)}</h2>
         <p class="note">${e(sap.evidence[0].cap)}</p>
         <figure class="shot" id="run">
+          <div class="duo">${FORM}${IO}</div>
           <div class="side">
             <div class="run-h"><b>${e(sap.report.title)}</b><button type="button" class="run-btn"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>다시 재생</button></div>
             <ol class="run-l">${sap.report.rows.map(([no, t, r], i) => `<li class="${r === '실패' ? 'ng' : 'ok'}"><i class="n" aria-hidden="true">${i + 1}</i><span class="no">${e(no)}</span><span class="t">${e(t)}${r === '실패' ? ' <small>E2E가 잡아낸 오류</small>' : ''}</span><span class="r"><i class="mk" aria-hidden="true"></i>${e(r)}</span></li>`).join('')}</ol>
             <p class="run-me"><i class="n" aria-hidden="true"></i><span class="no">나</span><span class="t">결과서 확인, 다음 수정 결정</span></p>
-            <dl class="about">${row('대상', sap.symptom)}${row('제가 정한 것', sap.decision, 'me')}${row('확인', sap.check)}${row('결과', sap.result)}</dl>
           </div>
-          <div class="pic"><img src="${e(sap.evidence[0].src)}" alt="${e(sap.evidence[0].cap)}" width="1522" height="1490" loading="lazy">
-            ${SPOT.map(([x, y, w, h], i) => `<i class="spot${sap.report.rows[i][2] === '실패' ? ' ng' : ''}${w === 100 ? ' all' : ''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" aria-hidden="true"><b>${i + 1}</b></i>`).join('')}</div>
+          <dl class="about">${row('대상', sap.symptom)}${row('제가 정한 것', sap.decision, 'me')}${row('확인', sap.check)}${row('결과', sap.result)}</dl>
         </figure>` : ''}
       </div>`;
 
@@ -106,23 +99,31 @@
       }
       sts.forEach((li, i) => { const go = () => { show(i); clearTimeout(tm); if (!ctx.reduced?.matches) tm = setTimeout(next, 4000); }; li.addEventListener('click', go); li.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } }); });
 
-      // E2E 한 건이 도는 모습: 결과서 항목이 차례로 실행되고, 캡처 위에서 그 항목이 보는 자리가 짚인다. 재생하지 않아도 끝난 상태가 그대로 보인다
+      // 월별 격자는 화면에 들어올 때 달 순서대로 채워진다
+      const un = el.querySelector('.units');
+      if (un && !ctx.reduced?.matches) {
+        un.classList.add('pre');
+        const iou = new IntersectionObserver(es => { if (es[0].isIntersecting) { iou.disconnect(); un.classList.remove('pre'); } }, { threshold: .4 });
+        iou.observe(un); ctx.onLeave(() => iou.disconnect());
+      }
+
+      // E2E 한 건이 도는 모습: 결과서 항목이 차례로 실행되고, 양식 화면과 요청·응답에서 그 항목이 보는 자리가 짚인다. 재생하지 않아도 끝난 상태가 그대로 보인다
       const run = el.querySelector('#run');
       if (run && !ctx.reduced?.matches) {
-        const lis = [...run.querySelectorAll('.run-l li')], me = run.querySelector('.run-me'), spots = [...run.querySelectorAll('.spot')];
+        const lis = [...run.querySelectorAll('.run-l li')], me = run.querySelector('.run-me'), hot = k => run.querySelectorAll('[data-tc]').forEach(x => x.classList.toggle('hot', x.dataset.tc === String(k)));
         const wait = ms => new Promise(r => setTimeout(r, ms));
         let tok = 0;
         const play = async () => {
           const my = ++tok, live = () => my === tok && run.isConnected;
-          lis.forEach(li => li.dataset.s = 'wait'); spots.forEach(s => s.dataset.s = 'wait'); me.dataset.s = 'wait';
+          lis.forEach(li => li.dataset.s = 'wait'); hot(0); me.dataset.s = 'wait';
           await wait(560);
           for (let i = 0; i < lis.length; i++) {
             if (!live()) return;
-            lis[i].dataset.s = 'run'; spots[i].dataset.s = 'run';
+            lis[i].dataset.s = 'run'; hot(i + 1);
             await wait(1200); if (!live()) return;
-            lis[i].dataset.s = 'done'; spots[i].dataset.s = 'done'; await wait(320);
+            lis[i].dataset.s = 'done'; await wait(320);
           }
-          if (live()) me.dataset.s = 'done';
+          if (live()) { hot(0); me.dataset.s = 'done'; }
         };
         run.querySelector('.run-btn').addEventListener('click', play);
         const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: .35 });

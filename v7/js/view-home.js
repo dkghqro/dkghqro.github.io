@@ -1,9 +1,8 @@
-// 소개(홈): 소개 문장 → 경력 간트 → AI와 일하는 방식 그림 → 기본 정보. 경력·프로젝트·기술·자격·학력은 이 화면에만 둔다
+// 소개(홈): 소개 문장(오브제·AI 화면으로 가는 링크 두 줄) → 경력 간트 → 기본 정보. 경력·프로젝트·기술·자격·학력은 이 화면에만 둔다
 // 경력 간트
 window.views = Object.assign(window.views || {}, {
   async home(el, _, ctx) {
-    const L = await ctx.load('logs'), P = await ctx.load('projects'), fig = aiFigure(L, true);
-    const OB = (await ctx.load('lab')).items.find(x => x.id === 'apv');
+    const P = await ctx.load('projects');
     const e = ctx.esc;
     el.innerHTML = `<div class="hm">
   <section class="in intro" aria-labelledby="who">
@@ -21,11 +20,7 @@ window.views = Object.assign(window.views || {}, {
         <p>고객사가 쓰던 결재 시스템을 분석해 결재 기능과 프로세스를 설계하고 개발합니다.</p>
         <p>기존 결재 문서는 새 그룹웨어로 이관합니다.</p>
       </div>
-    </div>
-    <div class="live">
-      <div class="lv-stage" id="lv"></div>
-      <p class="lv-cap"><span class="lv-t"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="2.5" fill="currentColor"/><path d="M6 6.5 2.5 10 6 13.5M14 6.5 17.5 10 14 13.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><b>${e(OB.t)}</b> ${e(OB.act)}</span>
-        <a class="ob" href="#/objects"><img src="media/thumbs/apv.webp" alt="" width="96" height="54"><span><b>오브제</b> 이 사이트를 위해 만든 다섯 점</span></a></p>
+      <p class="go"><a href="#/objects"><b>오브제</b> 이 사이트를 위해 만든 다섯 점</a><a href="#/ai"><b>AI와 일하는 방식</b> 요청 한 건을 처리하는 여섯 단계</a></p>
     </div>
   </section>
 
@@ -36,13 +31,6 @@ window.views = Object.assign(window.views || {}, {
       <div class="scroll" id="scroll"><div class="track" id="track"></div></div>
     </div>
     <div class="card" id="card" aria-live="polite"></div>
-  </section>
-
-  <section class="aih" aria-labelledby="aih">
-    <div class="head"><b id="aih">AI와 일하는 방식</b>
-      <a href="#/ai">자세히 보기</a></div>
-    ${fig.html}
-    <p class="e2e">E2E는 실제 사용자처럼 화면을 조작해 확인하는 자동 테스트입니다.</p>
   </section>
 
   <section class="pf" aria-labelledby="pfh">
@@ -61,9 +49,6 @@ window.views = Object.assign(window.views || {}, {
         catch { b.textContent = mail; }
       });
     });
-    // 소개 옆 전시물: 넓은 화면에서만 살아 있는 오브제를 띄운다(좁은 화면은 그림과 입구만)
-    const lv = el.querySelector('#lv');
-    if (lv.clientWidth) window.mountObject(lv, ctx, OB.id, '&mini=1', { onTouch: () => el.querySelector('.lv-t').classList.add('used') });
     // 경력 간트
 const CO = [
   { n: '파인드정보기술', r: '개발자', s: '2012.03', e: '2017.06', total: 23, note: '차트에는 대표 4건만 넣었습니다.', items: [
@@ -192,7 +177,7 @@ function wire() {
 }
 
 // 처음: 코비젼만 펼치고 지금 프로젝트를 고른 채, 막대가 왼쪽부터 자란다. 좁은 화면은 오른쪽 끝(지금)을 보여 준다
-build(); wire(); fig.wire(el);
+build(); wire();
 CO.forEach((_, i) => toggle(i, i === 3, i !== 3)); show(3, 5);
 // 등장이 끝나면 막대의 지연을 지운다(마우스를 올렸을 때의 반응이 늦지 않게)
 setTimeout(() => track.querySelectorAll('.bar').forEach(b => b.style.transitionDelay = ''), 1100);

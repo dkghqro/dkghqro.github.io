@@ -5,16 +5,7 @@
 .hm .nw{white-space:nowrap}
 @keyframes fd{from{opacity:.2}}
 .hm .in{padding:0 var(--m)}
-.hm .intro{display:grid;grid-template-columns:328px minmax(0,1fr) 400px;column-gap:48px;padding-top:40px;padding-bottom:32px}
-/* 소개 옆 전시물: 살아 있는 오브제 한 점과 오브제 입구 */
-.hm .live{margin-top:-16px}
-.hm .lv-stage{position:relative;aspect-ratio:8/5;overflow:hidden}
-.hm .lv-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .56s var(--ease)}.hm .lv-stage iframe.in{opacity:1}
-.hm .lv-cap{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--line2);padding-top:8px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
-.hm .lv-t{display:flex;align-items:center;gap:8px}.hm .lv-t b{color:var(--ink);font-weight:600}
-.hm .lv-t svg{color:var(--ink);animation:nudge .8s var(--ease) .8s 2 both;transition:opacity .32s}.hm .lv-t.used svg{opacity:.35}
-@media (min-width:1101px){.hm .live .ob{margin-top:0}.hm .live .ob img{display:none}.hm .live .ob b{display:inline;margin-right:4px}.hm .live .ob b::after{display:none}
-.hm .live .ob span::after{content:"→";display:inline-block;margin-left:6px;color:var(--ink);transition:transform var(--t-hov)}.hm .live .ob:hover span::after{transform:translateX(3px)}}
+.hm .intro{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;padding-top:40px;padding-bottom:32px}
 .hm h1{font-size:var(--f-h);line-height:24px;font-weight:600;}
 .hm .role{font-size:var(--f-cap);color:var(--sub);margin-top:8px;line-height:20px}
 .hm .intro .r{margin:0}
@@ -22,28 +13,22 @@
 .hm .m{font-size:var(--f-body);color:var(--sub)}
 .hm .intro .r b{font-weight:600}
 .hm .say{max-width:40em}
-.hm .ob{display:inline-flex;align-items:center;gap:16px;margin-top:24px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
-.hm .ob img{display:block;width:96px;height:54px;object-fit:cover;outline:1px solid var(--line);transition:outline-color var(--t-hov)}
-.hm .ob span{display:block}.hm .ob b{display:block;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2)}
-.hm .ob:hover img,.hm .ob:focus-visible img{outline-color:var(--ink)}
-.hm .ob b::after{content:"→";display:inline-block;margin-left:6px;font-weight:400;transition:transform var(--t-hov)}
-.hm .ob:hover b::after,.hm .ob:focus-visible b::after{transform:translateX(3px)}.hm .ob:hover b{text-decoration-color:var(--ink)}
+/* 소개 아래 링크 두 줄: 오브제, AI와 일하는 방식 */
+.hm .go{display:grid;justify-items:start;gap:4px;margin-top:24px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.hm .go a{padding:4px 0}
+.hm .go b{color:var(--ink);font-weight:600;margin-right:4px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
+.hm .go a::after{content:"→";display:inline-block;margin-left:6px;color:var(--ink);transition:transform var(--t-hov)}
+.hm .go a:hover::after,.hm .go a:focus-visible::after{transform:translateX(3px)}.hm .go a:hover b{text-decoration-color:var(--ink)}
 .hm .say p+p{margin-top:4px;color:var(--sub)}
 .hm .say p:first-child{font-weight:600;font-size:var(--f-h);margin-bottom:8px}
 .hm .mail{margin-top:12px;font-size:var(--f-body);display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
 .hm .mail button{min-height:44px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
 .hm .mail button:hover{text-decoration-color:var(--ink)}
-@media (max-width:1300px){.hm .intro{grid-template-columns:328px minmax(0,1fr) 340px;column-gap:40px}}
-@media (max-width:1100px){.hm .intro{grid-template-columns:252px minmax(0,1fr)}
-/* 좁은 화면: 살아 있는 오브제를 소개 글 아래에 */
-.hm .live{grid-column:2;margin-top:8px;max-width:420px}.hm .lv-stage{aspect-ratio:2/1}
-.hm .live .ob{margin-top:0}.hm .live .ob img{display:none}.hm .live .ob b{display:inline;margin-right:4px}.hm .live .ob b::after{display:none}}
+@media (max-width:1100px){.hm .intro{grid-template-columns:252px minmax(0,1fr)}}
 @media (max-width:900px){
 .hm .intro{grid-template-columns:minmax(0,1fr);padding-top:32px}
 .hm .intro .r{margin-top:24px}
 .hm .intro .r{max-width:none}
-.hm .live{grid-column:1}
-.hm .lv-cap{flex-wrap:wrap;gap:4px 16px}
 }
 
 /* ── 홈 경력 간트. 이름 충돌을 막으려고 .hm .gt 안에 가둔다 ──
@@ -125,13 +110,6 @@
 }
 @media (prefers-reduced-motion:reduce){.bar,.names .co .tw,.band,.plab,.now{transition:none}.pre .now{transform:none}.pre .bar{transform:none}.fade,.grp.in>.row{animation:none}}
 }
-
-/* 홈 아래: AI와 일하는 방식 그림(css/ai.css 의 .fg) */
-.hm .aih{margin-top:32px}
-.hm .aih .head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}.hm .aih .head b{font-weight:600;font-size:var(--f-h)}
-.hm .aih .head a{padding:10px 0;margin:-10px 0;color:var(--sub);font-size:var(--f-cap);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
-.hm .aih .head a:hover{text-decoration-color:var(--ink)}
-.hm .aih .e2e{color:var(--sub);font-size:var(--f-cap);margin-top:12px}
 
 /* 홈 맨 아래: 기본 정보. 왼쪽 기술, 오른쪽 자격·학력. 위아래를 먹색 선으로 닫는다 */
 .hm .pf{margin-top:48px}

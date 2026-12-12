@@ -11,7 +11,7 @@
         return `<div class="tm" role="img" aria-label="이전 ${a}초, 지금 ${b}초"><span>이전</span><i style="width:100%"></i><b>${a}초</b><span>지금</span><i class="now" style="width:${(b / a * 100).toFixed(2)}%"></i><b>${b}초</b></div>`; };
       const size = `<figure class="sz"><figcaption>${e(N.size.cap)}</figcaption>
         ${[N.size.a, N.size.b].map(([t, v, n], i) => `<div><span>${e(t)}</span><i${i ? ' class="mem"' : ''} style="width:${n / N.size.a[2] * 100}%"></i><b>${e(v)}</b></div>`).join('')}</figure>`;
-      const grid = on => `<div class="bl">${Array.from({ length: 96 }, (_, i) => `<i${on(i) ? ' class="on"' : ''}></i>`).join('')}</div>`;
+      const grid = on => `<div class="bl">${Array.from({ length: 96 }, (_, i) => (on(i) ? `<i class="on" style="--d:${i}"></i>` : '<i></i>')).join('')}</div>`;
       const blocks = `<figure class="bk"><figcaption>${e(N.blocks.cap)}</figcaption>
         <div><span>${e(N.blocks.before)}</span>${grid(i => i % 7 !== 3)}</div><div><span>${e(N.blocks.after)}</span>${grid(i => i > 40 && i < 45)}</div></figure>`;
       el.innerHTML = `<article class="nt">
@@ -24,6 +24,12 @@
               : `<div class="cols two"><dl>${A}</dl><div><dl>${B}</dl><div class="figs">${times(x)}</div></div></div>`; })()}</section>`; }).join('')}
         <p class="more"><a href="${e(N.object.href)}">${e(N.object.t)}</a><span>${e(N.object.d)}</span></p>
       </article>`;
+      // 그림은 화면에 들어올 때 한 번 채워진다. 움직임을 줄인 환경과 스크립트가 없을 때는 끝난 모습 그대로다
+      if (!ctx.reduced?.matches) {
+        const figs = [...el.querySelectorAll('.figs>*')];
+        const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { io.unobserve(x.target); x.target.classList.remove('pre'); } }), { threshold: .4 });
+        figs.forEach(f => { f.classList.add('pre'); io.observe(f); }); ctx.onLeave(() => io.disconnect());
+      }
     },
 
     async refs(el, _, ctx) {

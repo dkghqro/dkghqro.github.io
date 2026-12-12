@@ -2,7 +2,7 @@
 .main>.lb{max-width:1344px}
 .lb .sec{margin:56px 0 0}
 .lb .sec+.note{margin-top:4px}
-/* 넣는 순서 그림: 여섯 단계 그림(ai.css .fg)과 같은 문법 */
+/* 넣는 순서 그림: 위 줄과 아래 줄로 나눈 단계 그림 */
 .hw{--node:var(--g3);--lane:var(--tint);position:relative;display:grid;grid-template-columns:168px minmax(0,1fr);background:var(--paper);padding:8px 32px 24px;margin-top:24px}
 .hw .lab{display:grid;grid-template-rows:repeat(3,56px);align-items:center;color:var(--sub);font-size:var(--f-cap)}
 .hw .lab .me{color:var(--acc);font-weight:600}
