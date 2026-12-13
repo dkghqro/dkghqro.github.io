@@ -103,3 +103,6 @@ svg{cursor:grab}svg.turning{cursor:grabbing}
 .emb:not(.narrow) .key>.turn{display:none}
 /* 36바퀴: 무대 안 여백. 작품 둘레에 숨을 둔다(좁은 무대와 작은 미리보기는 그대로) */
 @media (min-width:641px){.emb:not(.narrow):not(.mini) #o,body:not(.emb):not(.mini) #o{padding:24px 32px 24px}.emb:not(.narrow):not(.mini) .key{right:32px;top:28px}}
+/* 39바퀴 18차: 이름표 글자의 바탕 외곽선을 줄여 가까운 이름표끼리 번져 보이지 않게, 길의 굵기를 한 단계 낮춘다 */
+.lab text,.act{stroke-width:3px}
+.o-apv .link{stroke-width:4}.o-apv .link.dash{stroke-width:1.5}.o-mig .link:not(.dash){stroke-width:5}

@@ -414,3 +414,6 @@
 .hm .gt .band{z-index:3;mix-blend-mode:multiply}
 /* 39바퀴 17차: 연도 세로선을 걷어 격자처럼 보이지 않게 한다(눈금 머리, 「지금」 선, 고른 기간의 띠가 남는다) */
 .hm .gt .yl{display:none}
+/* 39바퀴 18차: 두 줄 배치(900 이하)에서는 줄에 기간이 보이므로 상세의 기간을 뺀다. 학업 줄의 「회사 다니며 편입」은 좁은 폭에서도 글로 보인다(500 이하는 이름 아래 줄) */
+@media (max-width:900px){.hm .gt .det .mo{display:none}.hm .gt .names .row.edu small{display:inline}}
+@media (max-width:500px){.hm .gt .row.edu{height:52px}.hm .gt .names .row.edu{line-height:20px;padding-top:6px}.hm .gt .names .row.edu small{display:block;margin-left:0}.hm .gt .track .row.edu .elab{top:8px}}

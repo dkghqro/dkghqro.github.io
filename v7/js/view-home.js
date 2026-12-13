@@ -222,7 +222,9 @@ $('#tfb').addEventListener('click', ev => { const b = ev.target.closest('button'
 function wire() {
   names.querySelectorAll('.co').forEach(h => {
     const i = +h.dataset.c;
-    h.onclick = () => { const open = h.getAttribute('aria-expanded') !== 'true'; CO.forEach((_, j) => j !== i && toggle(j, false)); toggle(i, open); show(i); };
+    h.onclick = () => { const open = h.getAttribute('aria-expanded') !== 'true'; CO.forEach((_, j) => j !== i && toggle(j, false)); toggle(i, open);
+      // 접으면 업무 설명도 함께 접는다
+      if (open) show(i); else { el.querySelectorAll('.on').forEach(x => x.classList.remove('on')); chart.querySelectorAll('.det').forEach(d => d.remove()); sel = null; band.classList.remove('on'); } };
     h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.onclick(); } };
     h.onmouseenter = () => span(track.querySelector(`.bar.co[data-c="${i}"]`)); h.onmouseleave = () => span(sel);
   });

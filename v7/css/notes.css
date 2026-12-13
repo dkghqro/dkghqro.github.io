@@ -94,3 +94,4 @@
 @media (min-width:1101px){.nt .rf li{grid-template-columns:232px minmax(0,2fr) minmax(0,1fr)}}
 /* 머리의 용량 막대를 사례의 가는 선과 같은 문법으로 */
 .nt .sz i{height:6px}
+.nt .dr .pick img{border-color:var(--line2)}
