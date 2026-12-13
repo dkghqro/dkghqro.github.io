@@ -86,3 +86,6 @@
 .nt .tm{grid-template-columns:auto minmax(0,1fr) 64px}
 /* 39바퀴 15차: 바깥 링크 화살표가 이름 끝 낱말과 떨어져 혼자 다음 줄로 가지 않게 */
 .nt .rf a::after{content:"\00a0↗";display:inline;margin-left:0}
+/* 39바퀴 16차: 머리 요약은 글을 전체 폭 한 단으로, 그림 둘은 그 아래 나란히(왼쪽 아래가 비던 것) */
+@media (min-width:901px){.nt .cols.core{grid-template-columns:minmax(0,1fr);row-gap:8px}.nt .cols.core .figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;max-width:none;align-items:start}}
+@media (min-width:901px){.nt .cols.core .figs>.bk{border-top:0;padding-top:0;margin-top:0}}

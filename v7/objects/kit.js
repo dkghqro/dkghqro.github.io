@@ -21,6 +21,12 @@ root.innerHTML = `<div class="tabs" role="tablist" aria-label="장면">${plays.m
   <p class="key" aria-hidden="true">${(S.key || [['req', '요청'], ['res', '응답']]).map(([c, t]) => `<span><i class="${c}"></i>${esc(t)}</span>`).join('')}<b class="br"></b>${!mini && S.sw ? `<span class="sw">${esc(S.sw.hint)}</span>` : ''}${!mini && S.info ? '<span class="tip">밑줄 친 이름을 누르면 설명</span>' : ''}<span class="turn">끌어서 돌려 보기</span></p>`;
 const svg = root.querySelector('svg'), say = root.querySelector('.say'), sayN = say.querySelector('.n'), sayP = say.querySelector('p');
 const tabs = [...root.querySelectorAll('.tabs button')];
+// 장면 탭이 두 줄 이상으로 꺾일 때 마지막 줄에 하나만 떨어지지 않게 줄마다 수를 고르게 나눈다
+{ const box = root.querySelector('.tabs'); const even = () => { box.querySelectorAll('i.br').forEach(x => x.remove());
+    const rows = new Set(tabs.map(b => b.offsetTop)).size; if (rows < 2) return;
+    const per = Math.ceil(tabs.length / rows); tabs.forEach((b, i) => { if (i && i % per === 0) { const br = document.createElement('i'); br.className = 'br'; br.style.cssText = 'flex-basis:100%;height:0'; box.insertBefore(br, b); } });
+    if (new Set(tabs.map(b => b.offsetTop)).size > rows) box.querySelectorAll('i.br').forEach(x => x.remove()); };
+  even(); addEventListener('resize', even); document.fonts && document.fonts.ready.then(even); }
 svg.removeAttribute('viewBox');
 const gP = mk('g', {}, svg), gL = mk('g', {}, svg), gN = mk('g', {}, svg), gT = mk('g', {}, svg), gB = mk('g', { class: 'labels' }, svg);
 const N = Object.fromEntries(S.nodes.filter(n => !alt || alt.pos[n.id]).map(n => [n.id, { ...n, w: n.w || 132, ...(alt ? { x: alt.pos[n.id][0], y: alt.pos[n.id][1], w: (alt.ws && alt.ws[n.id]) || alt.w || 112 } : {}) }]));

@@ -408,4 +408,7 @@
   .hm .pfl>div:nth-child(4){padding-top:12px}
 }
 /* 39바퀴 13차: 펼친 회사의 「업무·프로젝트」 줄이 기간 띠와 막대 위를 지나므로 글 뒤에 바탕을 둔다 */
-@media (min-width:901px){.hm .gt .det .di dl{width:fit-content;background:var(--bg);padding-right:16px}}
+@media (min-width:901px){.hm .gt .det .di dl{width:fit-content}}
+.hm .gt .tk.pq.pr .pp{margin-left:0;width:auto}
+/* 39바퀴 16차: 기간 띠를 글자 위에 곱하기로 얹어, 기간 글자의 흰 바탕이 띠 안에서 조각으로 보이지 않게 한다 */
+.hm .gt .band{z-index:3;mix-blend-mode:multiply}

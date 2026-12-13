@@ -111,8 +111,10 @@ const NOW = '2026.12', O = M('2012.01'), END = M('2027.03');
 const END_S = '2027.03';
 const names = $('#names'), track = $('#track'), scroll = $('#scroll'), chart = $('#chart');
 let PX = 0; // 한 달 너비. 화면 폭에 맞추되 좁은 화면은 최소 9px로 두고 가로로 넘긴다
-const fit = () => { PX = scroll.clientWidth / (END - O); track.style.width = (END - O) * PX + 'px'; };
-const X = s => (M(s ?? NOW) - O) * PX;
+// PAD: 넓은 화면에서 차트 왼쪽에 두는 개발 환경·DB 두 칸의 너비. 어느 회사를 펼쳐도 이 두 칸은 같은 자리다
+let PAD = 0;
+const fit = () => { PAD = innerWidth > 900 ? (innerWidth > 1100 ? 256 : 208) : 0; PX = (scroll.clientWidth - PAD) / (END - O); track.style.width = PAD + (END - O) * PX + 'px'; };
+const X = s => PAD + (M(s ?? NOW) - O) * PX;
 const W = (s, e) => Math.max(12, X(e) - X(s));
 // 막대 옆 기간 글자: 왼쪽에 자리가 있으면 막대 앞에, 없으면 막대 뒤에
 const ym = (s, w = '재직 중') => s || w;
@@ -127,8 +129,9 @@ function build() {
   // 프로젝트 줄마다 개발 환경과 DB를 같은 자리에 적는다. 막대가 없는 쪽 빈자리를 쓴다(오른쪽이 좁으면 막대 왼쪽에 붙인다)
   const tk = (c, p) => {
     const t = `<i>${p[3]}</i>${p[4] ? `<i>${p[4]}</i>` : ''}`, pd = `<i class="pp">${p[1]} – ${ym(p[2], '안정화 중')}</i>`;
-    if (c.apv) return `<span class="tk" style="left:0">${t}</span><span class="tk r pq" style="right:calc(100% - ${X(p[1]) - 12}px)">${pd}</span>`;
-    return X(END_S) - X(c.e) > 330 ? `<span class="tk" style="left:${X(c.e) + 16}px">${pd}${t}</span>` : `<span class="tk r" style="right:calc(100% - ${X(c.s) - 12}px)">${t}${pd}</span>`;
+    // 기간 글자는 막대 바로 왼쪽에. 왼쪽이 두 칸과 겹치면 막대 오른쪽에 둔다
+    const left = X(p[1]) - PAD > 132;
+    return `<span class="tk" style="left:0">${t}</span>` + (left ? `<span class="tk r pq" style="right:calc(100% - ${X(p[1]) - 12}px)">${pd}</span>` : `<span class="tk pq pr" style="left:${X(p[2]) + 12}px">${pd}</span>`);
   };
   CO.forEach((c, ci) => {
     nh += `<div class="row co${c.dim ? ' dim' : ''}" role="button" tabindex="0" aria-expanded="false" data-c="${ci}"><span class="tw"></span>${c.n}<small>프로젝트 ${c.total ?? c.items.length}건</small><span class="pd">${ym(c.s)} – ${ym(c.e)}</span></div><div class="grp" data-g="${ci}">`;
