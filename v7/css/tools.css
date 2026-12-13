@@ -165,3 +165,5 @@
 @media (min-width:701px) and (max-width:1023px){.tg-c[aria-expanded="true"] .tg-fig{padding-top:23px}}
 @media (min-width:701px) and (max-width:1023px){.tg-c{align-content:start}}
 @media (min-width:1101px) and (max-width:1240px){.tg-fig .f-cap,.tg-fig .f-key{min-height:40px}}
+/* 39바퀴 15차: 다섯 칸(1024~1240)에서 설명이 세 줄인 카드가 있어도 「사용한 단계」 줄 높이가 같게 */
+@media (min-width:1024px) and (max-width:1240px){.tg>li{display:grid}.tg-c{grid-template-rows:auto 1fr;align-content:stretch}.tg-tx{grid-template-rows:auto 1fr auto}}

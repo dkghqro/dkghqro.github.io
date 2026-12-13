@@ -128,10 +128,10 @@ route();
 // 좁은 칸 줄바꿈: 괄호 풀이가 앞말이나 뒤 조사와 줄 사이에서 갈리지 않게 보이지 않는 붙임 문자(U+2060)를 넣는다. 글자는 바뀌지 않는다
 (() => {
   const host = document.getElementById('view'); if (!host || !('MutationObserver' in window)) return;
-  const A = /([가-힣A-Za-z0-9」])([(「])/g, B = /([)」])([가-힣])/g, C = /([가-힣])·([가-힣])/g;
+  const A = /([가-힣A-Za-z0-9」])(\((?=[^()]{1,14}\))|「)/g, B = /([)」])([가-힣])/g, C = /([가-힣])·([가-힣])/g;
   const glue = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const xs = [];
     while ((n = w.nextNode())) if (/[()「」·]/.test(n.data) && !n.parentElement.closest('code,pre,script,style,textarea')) xs.push(n);
-    xs.forEach(n => { const t = n.data.replace(A, '$1\u2060$2').replace(B, '$1\u2060$2').replace(C, '$1\u2060·\u2060$2'); if (t !== n.data) n.data = t; }); };
+    xs.forEach(n => { const t = n.data.replace(/\(([^()]{1,14})\)/g, (m, x) => '(' + x.replace(/ /g, '\u00a0') + ')').replace(/([A-Za-z]{2,}) ([A-Za-z]{2,})\(/g, '$1\u00a0$2(').replace(A, '$1\u2060$2').replace(B, '$1\u2060$2').replace(C, '$1\u2060·\u2060$2'); if (t !== n.data) n.data = t; }); };
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(x => x.nodeType === 1 ? glue(x) : x.nodeType === 3 && x.parentElement && glue(x.parentElement)))).observe(host, { childList: true, subtree: true });
   glue(host);
 })();
