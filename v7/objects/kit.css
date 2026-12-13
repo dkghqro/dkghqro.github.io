@@ -96,3 +96,5 @@ svg{cursor:grab}svg.turning{cursor:grabbing}
 .has-sw .key .br+span{margin-left:8px}
 @media (max-width:640px){.key .br+span{margin-left:0}}
 .key .sw::before{border-color:var(--g3)}
+
+.emb .say .core{display:none}

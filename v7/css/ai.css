@@ -196,3 +196,11 @@
 .aiw .fr-f i{display:flex;align-items:center;padding:0 8px}.aiw .fr-f i::before{content:"";width:56px;max-width:100%;height:10px;background:var(--line2)}
 @media (min-width:901px){.bst{grid-template-rows:268px 336px auto}.bd-lab{grid-template-rows:268px 336px}}
 @media (min-width:901px) and (max-width:1300px){.bst{grid-template-rows:348px 408px auto}.bd-lab{grid-template-rows:348px 408px}}
+/* 22바퀴: 핵심 개념은 업무 항목이 먼저·굵게, 정리 항목은 뒤에 옅게. 면을 걷어 열 길이가 달라도 빈 면이 안 보이게 */
+.aiw .cpt{background:none;padding:0;gap:0 48px}
+.aiw .cpt h3{border-bottom-color:var(--ink)}
+.aiw .cpt dt{font-weight:600}.aiw .cpt .st dt{font-weight:400;color:var(--sub)}
+@media (max-width:1100px){.aiw .cpt{padding:0}}
+/* 단계 판: 줄 높이를 카드에 맞춰 줄임 */
+@media (min-width:901px){.bst .ln{padding-top:24px}.bd-lab>*{padding-top:28px}.bd .loop{top:76px}.bst{grid-template-rows:248px 316px auto}.bd-lab{grid-template-rows:248px 316px}}
+@media (min-width:901px) and (max-width:1300px){.bst{grid-template-rows:336px 388px auto}.bd-lab{grid-template-rows:336px 388px}}

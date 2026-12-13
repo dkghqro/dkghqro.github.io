@@ -59,6 +59,7 @@ window.views = Object.assign(window.views || {}, {
     el.innerHTML = `<div class="gal">
       <div class="lab-h"><h1 class="ph">${e(d.title)}</h1>${d.note ? `<p class="note">${e(d.note)}</p>` : ''}</div>
       <div class="lab-stage" id="ls"><p class="lab-hint" id="lh" aria-hidden="true"></p></div>
+      <div class="lab-core" id="lk" aria-live="polite"></div>
       <div class="lab-cap"><div id="lc" aria-live="polite"></div>
         <p class="lab-nav"><button type="button" data-go="-1" aria-label="이전 오브제"><i></i></button><span id="ln"></span><button type="button" data-go="1" aria-label="다음 오브제"><i></i></button></p></div>
       <div class="lab-tabs" role="tablist" aria-label="오브제 목록" style="--n:${items.length}">${items.map((x, i) => `<button type="button" role="tab" data-id="${e(x.id)}"><img src="media/thumbs/${e(x.id)}.webp" alt="" width="160" height="90" loading="lazy"><span><i>${two(i + 1)}</i>${e(x.t)}</span></button>`).join('')}</div></div>`;
@@ -85,7 +86,18 @@ window.views = Object.assign(window.views || {}, {
       await Promise.race([r.ready, wait(1200)]);
       if (my === turn) box.classList.remove('out');
     };
-    ctx.onLeave(() => { turn++; leave && leave(); });
+    // 오브제가 장면마다 넘겨 주는 핵심 개념을 판 아래에 이름과 설명으로 보여 준다(누르지 않아도 읽힘)
+    const core = el.querySelector('#lk');
+    const mark = n => core.querySelectorAll('dl>div').forEach(d => d.classList.toggle('on', (d.dataset.at || '').split(',').includes(String(n))));
+    let stepNo = 0;
+    const onCore = ev => { const m = ev.data; if (ev.origin !== location.origin || !m) return;
+      if (m.type === 'obj-step') { stepNo = m.step; return mark(stepNo); }
+      if (m.type !== 'obj-core') return;
+      try { ev.source.document.documentElement.classList.add('emb'); } catch (x) {}
+      core.innerHTML = m.core.length ? `<p class="lk-h"><b>핵심 개념</b><span>${e(m.play)}</span></p><dl>${m.core.map(([k, d, at]) => `<div data-at="${at.join(',')}"><dt>${e(k)}</dt><dd>${e(d)}</dd></div>`).join('')}</dl>` : '';
+      mark(stepNo); };
+    addEventListener('message', onCore);
+    ctx.onLeave(() => { turn++; leave && leave(); removeEventListener('message', onCore); });
     const step = n => pick(items[(cur + n + items.length) % items.length].id);
     tabs.forEach(b => b.addEventListener('click', () => pick(b.dataset.id)));
     el.querySelectorAll('.lab-nav button').forEach(b => b.addEventListener('click', () => step(+b.dataset.go)));

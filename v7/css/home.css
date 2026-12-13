@@ -275,3 +275,6 @@
 .hm .cs img{aspect-ratio:5/3}
 .hm .gp.tm{margin-top:4px}
 .hm .gt .head b,.hm .cs .head b,.hm .pfs .head b{font-size:var(--f-d2s);line-height:1.35;letter-spacing:var(--tr-d2)}
+/* 22바퀴: 좁은 화면에서 강점도 다른 구역 제목과 같은 크기·윗선. 작업 그림은 한 줄에 한 장 */
+@media (max-width:900px){.hm .sg{margin-top:var(--gap-sec);border-top:1px solid var(--ink);padding-top:24px}.hm .sg .sh{font-size:var(--f-d2s);line-height:1.35;font-weight:700;color:var(--ink);letter-spacing:var(--tr-d2);margin-bottom:12px}.hm .sg li:first-child{border-top:0}.hm .intro{padding-bottom:0}}
+@media (max-width:700px){.hm .cs ul{grid-template-columns:minmax(0,1fr);row-gap:32px}}

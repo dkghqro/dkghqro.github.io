@@ -90,7 +90,7 @@
 
         <h2 class="sec" data-sec="concepts">AI 핵심 개념</h2>
         <p class="note"><span class="cp-w on">업무</span>는 일하면서 쓰는 것, <span class="cp-w">정리</span>는 공부하며 정리한 개념입니다.</p>
-        <div class="cpt">${CPT.map(([g, xs]) => `<section><h3>${e(g)}</h3><dl>${xs.map(([t, w, d, to]) => `<div><dt>${e(t)}<span class="cp-w${w ? ' on' : ''}">${w ? '업무' : '정리'}</span></dt><dd>${e(d)}${to ? ` <a href="${to[0]}">${e(to[1])}</a>` : ''}</dd></div>`).join('')}</dl></section>`).join('')}</div>
+        <div class="cpt">${CPT.map(([g, xs]) => `<section><h3>${e(g)}</h3><dl>${[...xs].sort((a, b) => b[1] - a[1]).map(([t, w, d, to]) => `<div${w ? '' : ' class="st"'}><dt>${e(t)}<span class="cp-w${w ? ' on' : ''}">${w ? '업무' : '정리'}</span></dt><dd>${e(d)}${to ? ` <a href="${to[0]}">${e(to[1])}</a>` : ''}</dd></div>`).join('')}</dl></section>`).join('')}</div>
       </div>`;
 
       // 판: 한 단계씩 넘어가는 재생. 재생하지 않아도 여섯 단계가 모두 보인다

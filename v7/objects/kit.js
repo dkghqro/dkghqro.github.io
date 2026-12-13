@@ -27,7 +27,7 @@ const N = Object.fromEntries(S.nodes.filter(n => !alt || alt.pos[n.id]).map(n =>
 // 요소는 무대 위에 놓인 입체 블록이다. 종류마다 크기가 다르다: box 상자, pill 낮은 판, db 원통, wall 벽, dot 낮은 원판
 Object.values(N).forEach(n => {
   const k = n.k = n.k || 'box';
-  if (k === 'db') { n.r = 44; n.bh = n.z || 58; n.bw = n.bd = 88; }
+  if (k === 'db') { n.r = (n.w || 88) / 2; n.bh = n.z || 58; n.bw = n.bd = n.r * 2; }
   else if (k === 'dot') { n.r = mini ? 20 : 26; n.bh = n.z || 12; n.bw = n.bd = n.r * 2; }
   else if (k === 'wall') { n.bw = alt ? 132 : 16; n.bd = alt ? 30 : (n.dp || 190); n.bh = alt ? 18 : (n.z || 84); }
   else { n.bw = n.w; n.bd = n.dp || (alt ? 54 : 84); n.bh = (n.z || (k === 'pill' ? 14 : 36)) * (alt ? .6 : 1); }
@@ -222,7 +222,8 @@ async function hop(a, b, kind, my, end) {
 const setState = set => { for (const id in set || {}) { const v = set[id], n = N[id]; const c = typeof v === 'string' ? v : v.c; n.g.setAttribute('class', n.kc + (c ?? n.base)); n.lab.classList.toggle('inv', n.lp === 'on' && /ok|done/.test(c ?? n.base)); const t = (!n.noB && typeof v === 'object' && v.n) || ''; if (alt && n.in) { n.sb.textContent = t || n.s; n.sb.classList.toggle('st', !!t); } else { n.b.textContent = t || sub(n); n.b.classList.toggle('s', !t); } } };
 const reset = () => { Object.values(N).forEach(n => { n.g.setAttribute('class', n.kc + n.base); n.lab.classList.remove('inv'); n.b.textContent = sub(n); n.b.classList.add('s'); if (n.in) { n.sb.textContent = n.s; n.sb.classList.remove('st'); } }); links.forEach(l => { l.el.classList.remove('on'); l.act && l.act.classList.remove('on'); }); gT.innerHTML = ''; toks.clear(); };
 let cur = { n: '', p: '' }, held = null;
-const paint = () => { const v = held || cur; sayN.textContent = v.n; sayP.textContent = v.p; say.classList.toggle('hold', !!held); };
+const emb = !mini && parent !== window, post = m => { try { parent.postMessage(m, location.origin); } catch (e) {} };
+const paint = () => { const v = held || cur; sayN.textContent = v.n; sayP.textContent = v.p; say.classList.toggle('hold', !!held); emb && post({ type: 'obj-step', step: parseInt(cur.n) || 0 }); };
 
 let curI = 0;
 // 직접 바꿔 보기: sw.nodes 의 요소를 누르면 켜고 끌 수 있고, 지금 꺼진 조합에 맞는 장면(sw.cases)이 돈다
@@ -235,6 +236,8 @@ async function play(i, own) {
   tabs.forEach((b, j) => b.setAttribute('aria-selected', !own && j === i));
   say.classList.toggle('own', !!own);
   { const c = say.querySelector('.core'), cs = plays[i].core; if (c) c.innerHTML = cs ? '<b>핵심 개념</b>' + cs.map(x => `<span>${esc(x)}</span>`).join('') : ''; }
+  // 사이트 안에 들어가 있을 때는 개념 이름과 설명을 바깥 화면에 넘긴다. 바깥이 판 아래에 목록으로 보여 준다
+  if (emb) { const D = S.defs || {}, I = S.info || {}, A = (S.at || {})[plays[i].t] || {}; post({ type: 'obj-core', play: plays[i].t, core: own ? [] : (plays[i].core || []).map(x => { const k = x.indexOf(': '), nm = !D[x] && !I[x] && k > 0 ? x.slice(0, k) : x; return [nm, D[nm] || (I[nm] && I[nm].d) || '', A[nm] || []]; }) }); }
   reset(); setState(p.start);
   for (let s = 0; s < p.steps.length; s++) {
     const st = p.steps[s];
