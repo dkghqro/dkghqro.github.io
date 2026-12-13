@@ -53,8 +53,7 @@ window.views = Object.assign(window.views || {}, {
 
   <section class="pfs" aria-labelledby="pfh">
     <div class="head"><b id="pfh">${e(P.profile.title)}</b></div>
-    <dl class="pfl">${P.profile.rows.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>
-    <p class="gp">다인그룹 EP 구축에서 웹 서버와 DB 설치는 인프라 담당이 맡았습니다. 저는 웹 서버 설정, 전자결재 모듈 배포, 쿼리 튜닝을 했습니다.</p>
+    <dl class="pfl">${P.profile.rows.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${k === '학력' ? e(v).replace(/\), /g, ')<br>') : e(v)}${k === '서버와 배포' ? '<p>다인그룹 EP 구축에서 웹 서버와 DB 설치는 인프라 담당이 맡았습니다. 저는 웹 서버 설정, 전자결재 모듈 배포, 쿼리 튜닝을 했습니다.</p>' : ''}</dd></div>`).join('')}</dl>
     <p class="gp tm">용어: PL(파트 리더), EP(기업 포털), MES(생산관리시스템), RDB(관계형 데이터베이스), SAP RFC(SAP 원격 호출)</p>
   </section>
 

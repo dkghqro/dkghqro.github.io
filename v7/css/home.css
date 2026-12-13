@@ -404,3 +404,8 @@
   .hm .stg li,.hm .stg li:first-child,.hm .stg li:last-child{grid-template-columns:364px max-content minmax(0,1fr)}
   .hm .stg li a{grid-column:3;grid-row:1;margin-top:0}
 }
+/* 36바퀴 6차: 기본 정보. 인프라 담당 문장은 「서버와 배포」 줄 아래, 용어 풀이는 구역 맨 아래에 띄워서 */
+.hm .pfl dd p{margin-top:6px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.hm .gp.tm{margin-top:24px}
+@media (min-width:1241px){.hm .pfl>div{grid-template-columns:96px 1fr}.hm .pfl{column-gap:40px}}
+@media (min-width:1400px){.hm .pfl>div{grid-template-columns:76px 1fr}.hm .pfl{column-gap:24px}}
