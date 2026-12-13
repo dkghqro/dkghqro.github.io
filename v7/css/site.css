@@ -8,9 +8,9 @@
   --gap-top:64px; --gap-sec:64px;
   --top:56px; --side:376px; --m:clamp(20px,3.4vw,56px); --max:1080px;
   /* 글자 크기는 여섯 단. 본문 15px/줄 24px, 이름표·날짜·캡션 13px/줄 20px 은 그대로 두고 그 위에 큰 단을 얹는다.
-     d1 홈 이름, d2 화면 제목·홈 직함 줄, d3 구역 제목, lead 홈 소개 문장. 크기와 자간은 이 변수로만 바꾼다.
+     d1 홈 이름, d2 화면 제목·홈 직함 줄, d2s 홈 강점 문장, d3 구역 제목, lead 홈 소개 문장. 크기와 자간은 이 변수로만 바꾼다.
      자간은 크기에 맞춘다: 큰 글자는 좁히고, 13px 이름표는 조금 넓힌다 */
-  --f-d1:clamp(48px,6vw,88px); --f-d2:clamp(22px,2.3vw,32px); --f-d3:20px; --f-lead:17px;
+  --f-d1:clamp(48px,6vw,88px); --f-d2:clamp(22px,2.3vw,32px); --f-d2s:clamp(19px,1.7vw,24px); --f-d3:20px; --f-lead:17px;
   --tr-d1:-.04em; --tr-d2:-.025em; --tr-d3:-.015em; --tr-cap:.01em;
   --f-h:15px; --f-body:15px; --f-cap:13px;
   /* 마우스를 올렸을 때의 반응은 색·바탕·밑줄 색만, 한 가지 값 */
@@ -64,7 +64,7 @@ img,video{display:block;max-width:100%}
 .page.home .main{padding-top:0}
 .foot{padding:24px var(--m) 40px;font-size:var(--f-cap);color:var(--mute);border-top:1px solid var(--line)}
 
-/* 화면 등장: 본문만 280ms (View Transition 은 오브제와 겹치면 끊겨 쓰지 않음) */
+/* 화면 등장: 본문만 320ms (View Transition 은 오브제와 겹치면 끊겨 쓰지 않음) */
 .main.enter>*{animation:enter var(--d-move) var(--ease-enter) both}
 @keyframes enter{from{opacity:.35;transform:translateY(6px)}}
 /* 스크롤 등장: 구역이 화면에 들어올 때 한 번. 숨김(.rv)은 스크립트가 스크롤 뒤에만 붙인다 */

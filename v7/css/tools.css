@@ -30,38 +30,10 @@
 .tg-fig .f-cap{font-size:var(--f-cap);line-height:20px;color:var(--sub)}
 .tg-fig .q:not(.on) svg{opacity:0}
 /* 01 로컬세팅 마법사: 28칸이 차례로 채워진다 */
-.f-steps{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.f-steps i{height:16px;background:var(--g1);transition:background-color .12s}
-.f-steps i.on{background:var(--ink)}
 /* 02 이관: 옛 DB의 문서가 새 DB로 넘어간다(원본은 그대로) */
-.f-mig{display:grid!important;grid-template-columns:auto minmax(24px,1fr) auto;align-items:end;column-gap:8px;--way:48px}
-.f-mig u{display:grid;grid-template-columns:repeat(3,14px);gap:4px;padding:6px;border:1px solid var(--line2);text-decoration:none}
-.f-mig u i{height:14px;background:var(--g2);transition:background-color var(--d-state)}
-.f-mig .to u i{background:var(--g1)}.f-mig .to u i.on{background:var(--ink)}
-.f-mig .way{position:relative;height:46px;border-bottom:1px solid var(--line2)}
-.f-mig .doc{position:absolute;left:0;bottom:16px;width:14px;height:14px;background:var(--ink);opacity:0}
 /* 03 검증: 원본과 이관 결과를 줄마다 맞대어 본다 */
-.f-ver .hd,.f-ver .rw{display:grid!important;grid-template-columns:44px minmax(0,1fr) 12px minmax(0,1fr) 12px;align-items:center;column-gap:6px;height:24px}
-.f-ver .hd{height:20px}
-.f-ver .rw i{height:8px;background:var(--g1);transition:background-color var(--d-state)}
-.f-ver .rw.on i{background:var(--g3)}
-.f-ver em{font-style:normal;font-size:var(--f-cap);color:var(--sub);text-align:center}
-.f-ver .rw.on b{color:var(--ink)}
 /* 04 E2E: 화면 단계가 차례로 확인되고 결과서가 남는다 */
-.f-e2e{border:1px solid var(--line2);padding:0 10px 4px}
-.f-e2e .bar{display:flex!important;gap:3px;height:12px;align-items:center;margin:0 -10px 2px;padding:0 6px;border-bottom:1px solid var(--line2)}
-.f-e2e .bar i{width:4px;height:4px;border-radius:50%;background:var(--g2)}
-.f-e2e .rw{display:grid!important;grid-template-columns:44px minmax(0,1fr) 12px;align-items:center;column-gap:6px;height:22px}
-.f-e2e .rw i{height:8px;background:var(--g1);transition:background-color var(--d-state)}
-.f-e2e .rw.on i{background:var(--g3)}.f-e2e .rw.on b{color:var(--ink)}
-.f-e2e .out{border-top:1px solid var(--line)}
 /* 05 보안 점검: 항목마다 판정 */
-.f-sec .rw{display:grid!important;grid-template-columns:minmax(0,1fr) 64px;align-items:center;column-gap:8px;height:24px}
-.f-sec .rw i{height:8px;background:var(--g1)}
-.f-sec .rw b{opacity:0;transition:opacity var(--d-state);color:var(--ink);text-align:left}
-.f-sec .rw.on b{opacity:1}
-.f-sec .fix.on i{background:var(--ink)}.f-sec .fix b{font-weight:600}
-.f-sec .ask b{font-weight:600}.f-sec .ask.on i{background:var(--g3)}
 
 /* 상세: 흰 판. 위 꼭지가 고른 카드 아래에 선다 */
 .tm-detail{position:relative;margin-top:24px;background:var(--paper);padding:24px 32px;outline:none}
@@ -100,3 +72,30 @@
 @media (prefers-reduced-motion:reduce){.tm-detail.tm-in>*{animation:none}.tm-detail::before,.tg-fig i,.tg-fig b,.tg-fig svg{transition:none}}
 
 .tm-one{max-width:60em}.tm-one a,.tmw .note a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2)}
+
+/* 19바퀴: 도구 그림은 등각 블록. 윗면 흰색, 옆면 회색 두 단. 켜진 조각은 검정 */
+.tg-fig{padding:16px 16px 12px;gap:8px;justify-content:flex-end}
+.tg-fig svg.fx{display:block;width:100%;height:auto;max-height:132px;overflow:visible}
+.fx .t{fill:#fff}.fx .l{fill:var(--g1)}.fx .r{fill:var(--g2)}
+.fx polygon,.fx path,.fx ellipse{transition:fill var(--d-state),stroke var(--d-state),opacity var(--d-state)}
+.fx .src .t{fill:var(--g1)}.fx .src .l{fill:var(--g2)}
+.fx .q.ink.on .t{fill:var(--ink)}.fx .q.ink.on .l{fill:#55554f}.fx .q.ink.on .r{fill:#3a3a36}
+.fx .way{fill:none;stroke:var(--g3);stroke-width:1.2;stroke-dasharray:3 3}
+.fx .doc{opacity:0}.fx .doc .t{fill:var(--ink)}.fx .doc .l{fill:#55554f}.fx .doc .r{fill:#3a3a36}
+.playing .fx .doc{opacity:1}
+.fx .m{fill:var(--g1)}.fx .q.ln.on .m{fill:var(--ink)}
+.fx .eq{fill:none;stroke:var(--ink);stroke-width:1.2;opacity:0}.fx .q.on .eq{opacity:1}
+.fx .nd ellipse{fill:#fff;stroke:var(--g3);stroke-width:1.2}.fx .nd.on ellipse{fill:var(--ink);stroke:var(--ink)}
+.fx .ask .t,.fx .ask .l,.fx .ask .r{stroke:transparent;stroke-width:1.2;stroke-dasharray:3 2}
+.fx .q.ask.on .t{fill:var(--paper);stroke:var(--ink)}.fx .q.ask.on .l,.fx .q.ask.on .r{fill:var(--g1);stroke:var(--ink)}
+.tg-fig .f-cap{letter-spacing:var(--tr-cap)}
+.tg-fig .f-key{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.tg-fig .f-key i{width:10px;height:10px;margin-left:8px;border:1px solid var(--g3);background:#fff}.tg-fig .f-key i:first-child{margin-left:0}
+.tg-fig .f-key i.ink{background:var(--ink);border-color:var(--ink)}.tg-fig .f-key i.ask{border-style:dashed;border-color:var(--ink);background:var(--paper)}
+@media (prefers-reduced-motion:reduce){.fx polygon,.fx path,.fx ellipse{transition:none}}
+.tg-fig .f-cap,.tg-fig .f-key{min-height:40px;align-content:flex-start}
+.tg-fig em{font-style:normal;display:inline-flex!important;align-items:center;gap:4px;white-space:nowrap;margin-right:8px}
+.tg-fig .f-key i{margin-left:0}
+.tg-fig svg.fx{max-height:150px}
+.tg-c{grid-template-rows:auto auto}
+@media (max-width:700px){.tg-c{grid-template-rows:auto auto}.tg-fig .f-cap,.tg-fig .f-key{min-height:20px}.tg-fig svg.fx{max-height:132px}}

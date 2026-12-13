@@ -22,9 +22,9 @@
 .nt .bl i{display:block;aspect-ratio:1;background:#e4e3df}.nt .bl i.on{background:var(--ink)}
 /* 등장: 큰 것부터 차례로 자란다. 다 읽는 쪽은 칸이 훑듯이 켜지고, 고친 쪽은 네 칸만 켜진다 */
 .nt .sz i,.nt .tm i{transform-origin:left;transition:transform var(--d-scene) cubic-bezier(.2,0,0,1)}
-.nt .sz>div+div i,.nt .tm i.now{transition-delay:.4s}
+.nt .sz>div+div i,.nt .tm i.now{transition-delay:var(--d-move)}
 .nt .pre.sz i,.nt .pre.tm i{transform:scaleX(0)}
-.nt .bl i.on{transition:background-color var(--d-state) calc(var(--d,0)*8ms)}
+.nt .bl i.on{transition:background-color var(--d-state) calc(var(--d,0)*.01s)}
 .nt .bk>div+div .bl i.on{transition-delay:var(--d-scene)}
 .nt .pre .bl i.on{background:#e4e3df}
 /* 이전·지금 */
@@ -51,3 +51,18 @@
 @media (max-width:560px){.nt .dr{grid-template-columns:minmax(0,1fr)}.nt dl>div{grid-template-columns:minmax(0,1fr);row-gap:2px}.nt dt small{display:inline;margin-left:8px}}
 
 @media (max-width:900px){.nt .cols.two{grid-template-columns:minmax(0,1fr)}}
+
+/* 20바퀴: 핵심(문제·원인·결정)을 맨 위에, 건마다 정한 것 한 문장을 먼저 */
+.nt .core{margin-top:32px;border-top:1px solid var(--ink)}
+.nt .core dl>div{padding:16px 0}.nt .core dd{font-size:var(--f-lead);line-height:28px}
+.nt .core .figs{grid-template-columns:minmax(0,1fr)}
+.nt .ld{font-size:var(--f-lead);line-height:28px;font-weight:600;letter-spacing:var(--tr-d3);padding:20px 0 8px}
+.nt .rn{color:var(--sub);font-size:var(--f-cap);line-height:20px;letter-spacing:var(--tr-cap)}
+.nt details{margin-top:4px}
+.nt summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--sub);font-size:var(--f-cap);list-style:none;transition:color var(--t-hov)}
+.nt summary::-webkit-details-marker{display:none}
+.nt summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(-45deg);transition:transform var(--d-state)}
+.nt details[open] summary::before{transform:translateY(-3px) rotate(45deg)}
+.nt summary:hover,.nt summary:focus-visible{color:var(--ink)}
+.nt details dl{border-top:1px solid var(--line)}
+@media print{.nt details>dl{display:grid}}

@@ -5,11 +5,12 @@ window.views = Object.assign(window.views || {}, {
     const P = await ctx.load('projects');
     const e = ctx.esc;
     // 강점: 이력서의 확정 문장 그대로. 사례: 다른 화면으로 가는 입구
-    const ST = [['분석·설계', '여러 산업의 업무 시스템을 구축하며 쌓은 분석·설계 역량'],
-      ['AI 에이전트 활용', 'AI 에이전트에 일을 맡기고 결과를 검증해 쓰는 능력'],
-      ['자동화', '반복되는 일을 찾아 자동화하는 능력'],
-      ['커뮤니케이션', '고객의 요구를 듣고 방안을 협의하는 커뮤니케이션 능력'],
-      ['문제 해결', '증상이 아닌 원인을 찾아내는 문제 해결 능력']];
+    // 강점 다섯 줄(사용자가 정한 문장 그대로)과 그 근거 한 줄, 근거가 있는 화면. 근거는 사실 원본에 있는 것만
+    const ST = [['여러 산업의 업무 시스템을 구축하며 쌓은 분석·설계 역량', 'MES와 제조 업무 시스템 8년, 그룹웨어 전자결재 프로젝트 6건'],
+      ['AI 에이전트에 일을 맡기고 결과를 검증해 쓰는 능력', '수정 방향은 직접 정하고, 에이전트가 고친 코드와 테스트 결과서를 확인함', '#/ai', 'AI와 일하는 방식'],
+      ['반복되는 일을 찾아 자동화하는 능력', '개발 환경 구성 도구와 PC 보안 점검 도구를 만듦', '#/bbs/tools', '업무 도구'],
+      ['고객의 요구를 듣고 방안을 협의하는 커뮤니케이션 능력', '전자결재 파트 PL로 고객사와 직접 소통하며 요구사항을 정리함'],
+      ['증상이 아닌 원인을 찾아내는 문제 해결 능력', '이관 문서함 첫 조회가 느린 원인을 찾아 조회 방식을 바꿈', '#/lab/tuning', 'RDB 성능 튜닝']];
     const CS = [['#/ai', 'ai', 'AI와 일하는 방식', '오류·수정 요청 한 건을 처리하는 여섯 단계'],
       ['#/bbs/tools', 'tools', '업무 도구', '업무에 쓴 도구와 작성한 문서'],
       ['#/lab/tuning', 'tuning', 'RDB 성능 튜닝', '조회가 느렸던 원인과 고친 방법'],
@@ -32,7 +33,9 @@ window.views = Object.assign(window.views || {}, {
         <p>고객사가 쓰던 결재 시스템을 분석해 결재 기능과 프로세스를 설계하고 개발합니다.</p>
         <p>기존 결재 문서는 새 그룹웨어로 이관합니다.</p>
       </div>
-      <dl class="pf" aria-label="${e(P.profile.title)}">${P.profile.rows.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>
+      <div class="sg" aria-labelledby="sth"><p class="sh" id="sth">강점</p>
+        <ol>${ST.map(([t, d, h, l]) => `<li><b>${t}</b><p>${d}${h ? ` <a href="${h}">${l}</a>` : ''}</p></li>`).join('')}</ol>
+      </div>
     </div>
   </section>
 
@@ -43,11 +46,13 @@ window.views = Object.assign(window.views || {}, {
       <div class="scroll" id="scroll"><div class="track" id="track"></div></div>
     </div>
     <div class="card" id="card" aria-live="polite"></div>
+    <p class="gp">비어 있는 기간(2017–2019, 2022)은 개인 사정으로 쉬었고, 2022년에 한국방송통신대학교 학위 과정을 마쳤습니다.</p>
   </section>
 
-  <section class="st" aria-labelledby="sth">
-    <div class="head"><b id="sth">강점</b></div>
-    <ol>${ST.map(([t, d]) => `<li>${d}</li>`).join('')}</ol>
+  <section class="pfs" aria-labelledby="pfh">
+    <div class="head"><b id="pfh">${e(P.profile.title)}</b></div>
+    <dl class="pfl">${P.profile.rows.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>
+    <p class="gp">다인그룹 EP 구축에서 웹서버와 DB 설치는 인프라 담당이 맡았고, 저는 웹서버 설정, 전자결재 모듈 배포, 쿼리 튜닝을 했습니다.</p>
   </section>
 
   <section class="cs" aria-labelledby="csh">
@@ -120,7 +125,7 @@ function build() {
     return X(END_S) - X(c.e) > 220 ? `<span class="tk" style="left:${X(c.e) + 16}px">${t}</span>` : `<span class="tk r" style="right:calc(100% - ${X(c.s) - 12}px)">${t}</span>`;
   };
   CO.forEach((c, ci) => {
-    nh += `<div class="row co${c.dim ? ' dim' : ''}" role="button" tabindex="0" aria-expanded="false" data-c="${ci}"><span class="tw"></span>${c.n}<small>${c.total ?? c.items.length}건</small><span class="pd">${ym(c.s)} – ${ym(c.e)}</span></div><div class="grp" data-g="${ci}">`;
+    nh += `<div class="row co${c.dim ? ' dim' : ''}" role="button" tabindex="0" aria-expanded="false" data-c="${ci}"><span class="tw"></span>${c.n}<small>프로젝트 ${c.total ?? c.items.length}건</small><span class="pd">${ym(c.s)} – ${ym(c.e)}</span></div><div class="grp" data-g="${ci}">`;
     th += `<div class="row${c.dim ? ' dim' : ''}" data-c="${ci}"><button type="button" tabindex="-1" class="bar co${c.apv ? ' apv' : ''}" data-c="${ci}" style="left:${X(c.s)}px;width:${W(c.s, c.e)}px;transition-delay:${RM ? 0 : ci * 80}ms" aria-label="${c.n} ${ym(c.s)} – ${ym(c.e)}"></button></div><div class="grp" data-g="${ci}">`;
     c.items.forEach((p, pi) => {
       const k = ci + '-' + pi, cls = c.apv ? (p[2] ? ' apv' : ' cur') : '';

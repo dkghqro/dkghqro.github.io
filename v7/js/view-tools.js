@@ -56,15 +56,53 @@ const MAP = [
 ];
 
 const FLOW = [['problem', '문제'], ['auto', '도구가 한 일'], ['judge_t', '제가 판단한 것'], ['result', '남은 것']];
-const CK = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.2l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
-const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
-// 도구가 하는 일의 그림. .q 가 붙은 조각이 차례로 켜진다(재생하지 않으면 모두 켜진 끝 상태). 글자는 MAP 과 tools.json 에 있는 낱말만
+// 도구가 하는 일의 그림. 오브제와 같은 등각 블록(윗면 흰색, 옆면 회색 두 단, 켜지면 검정). .q 가 붙은 조각이 차례로 켜진다(재생하지 않으면 모두 켜진 끝 상태).
+// 그림 아래 글자는 MAP 과 tools.json 에 있는 낱말만
+const ISO = (ox, oy) => {
+  const P = (x, y, z = 0) => [(ox + (x - y) * .866).toFixed(1), (oy + (x + y) * .5 - z).toFixed(1)].join(',');
+  const quad = (c, ...ps) => `<polygon class="${c}" points="${ps.join(' ')}"/>`;
+  // 상자: 윗면(t), 왼쪽 옆면(l), 오른쪽 옆면(r)
+  const cub = (x, y, z, w, d, h) => quad('l', P(x, y + d, z + h), P(x + w, y + d, z + h), P(x + w, y + d, z), P(x, y + d, z))
+    + quad('r', P(x + w, y, z + h), P(x + w, y + d, z + h), P(x + w, y + d, z), P(x + w, y, z))
+    + quad('t', P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h));
+  // 윗면에 놓는 얇은 줄(문서의 글줄)
+  const bar = (c, x, y, z, w, d) => quad(c, P(x, y, z), P(x + w, y, z), P(x + w, y + d, z), P(x, y + d, z));
+  // 원통의 한 층
+  const disk = (x, y, z, r, h) => { const [cx, cy] = P(x, y, z).split(',').map(Number), rx = r * 1.2247, ry = r * .7071;
+    return `<path class="l" d="M${cx - rx},${cy - h}V${cy}A${rx},${ry} 0 0 0 ${cx + rx},${cy}V${cy - h}Z"/><ellipse class="t" cx="${cx}" cy="${cy - h}" rx="${rx}" ry="${ry}"/>`; };
+  return { P, cub, bar, disk, quad };
+};
+const svg = (h, body) => `<svg class="fx" viewBox="30 2 180 ${h}" aria-hidden="true">${body}</svg>`;
+const g = (c, body) => `<g class="${c}">${body}</g>`;
 const FIG = {
-  localsetup: { ms: 120, html: `<span class="f-steps">${rep(28, () => '<i class="q"></i>')}</span><span class="f-cap">28단계</span>` },
-  mig: { ms: 560, html: `<span class="f-mig"><span class="db"><b>MSSQL</b><u>${rep(6, () => '<i></i>')}</u></span><span class="way"><i class="doc"></i></span><span class="db to"><b>MariaDB</b><u>${rep(6, () => '<i class="q"></i>')}</u></span></span><span class="f-cap">약 270만 건</span>` },
-  verify: { ms: 800, html: `<span class="f-ver"><span class="hd"><b></b><b>원본</b><b></b><b>이관 결과</b><b></b></span>${['양식', '결재선', '건수'].map(t => `<span class="rw q"><b>${t}</b><i></i><em>=</em><i></i>${CK}</span>`).join('')}</span>` },
-  e2e: { ms: 800, html: `<span class="f-e2e"><span class="bar"><i></i><i></i><i></i></span>${['기안', '결재', '완료'].map(t => `<span class="rw q"><b>${t}</b><i></i>${CK}</span>`).join('')}<span class="rw q out"><b>결과서</b><i></i>${CK}</span></span>` },
-  seccare: { ms: 800, html: `<span class="f-sec">${[['안전', ''], ['패치', 'fix'], ['안전', ''], ['확인 필요', 'ask']].map(([t, c]) => `<span class="rw q ${c}"><i></i><b>${t}</b></span>`).join('')}</span>` }
+  // 28단계: 타일 스물여덟 장이 한 장씩 켜진다
+  localsetup: { ms: 120, html: (() => { const o = ISO(99, 12); let b = '';
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 7; x++) b += g('q ink', o.cub(x * 16, y * 16, 0, 12, 12, 4));
+    return svg(108, b) + '<span class="f-cap">28단계</span>'; })() },
+  // 이관: 왼쪽 통(옛 DB)에서 오른쪽 통(새 DB)으로 문서가 건너가고 오른쪽 통이 층층이 찬다
+  mig: { ms: 560, html: (() => { const o = ISO(120, 46); let b = '';
+    for (let k = 0; k < 3; k++) b += g('src', o.disk(0, 60, k * 13, 17, 12));
+    b += '<path class="way" d="M94,68H142m-6,-5l6,5l-6,5"/>' + `<g class="doc">${ISO(92, 60).cub(0, 0, 0, 10, 10, 3)}</g>`;
+    for (let k = 0; k < 3; k++) b += g('q ink', o.disk(60, 0, k * 13, 17, 12));
+    return svg(108, b) + '<span class="f-cap"><em>MSSQL → MariaDB</em> <em>약 270만 건</em></span>'; })() },
+  // 검증: 원본과 이관 결과 두 장을 줄마다 맞대어 본다
+  verify: { ms: 800, html: (() => { const o = ISO(120, 22); let b = '';
+    const A = [-4, 40], B = [40, -4];
+    b += o.cub(A[0], A[1], 0, 44, 56, 3) + o.cub(B[0], B[1], 0, 44, 56, 3);
+    for (let k = 0; k < 3; k++) { const y = 10 + k * 15, [x1, y1] = o.P(A[0] + 38, A[1] + y + 2, 3).split(','), [x2] = o.P(B[0] + 6, B[1] + y + 2, 3).split(',');
+      b += g('q ln', o.bar('m', A[0] + 6, A[1] + y, 3, 32, 4) + o.bar('m', B[0] + 6, B[1] + y, 3, 32, 4) + `<path class="eq" d="M${+x1 + 4},${y1}H${+x2 - 4}"/>`); }
+    return svg(108, b) + '<span class="f-cap"><em>원본 = 이관 결과</em> <em>양식, 결재선, 건수</em></span>'; })() },
+  // E2E: 화면 위에서 기안, 결재, 완료를 차례로 지나고 결과서가 남는다
+  e2e: { ms: 800, html: (() => { const o = ISO(92, 26); let b = o.cub(0, 0, 0, 96, 60, 4);
+    const [ax, ay] = o.P(16, 30, 4).split(','), [bx, by] = o.P(80, 30, 4).split(',');
+    b += `<path class="way" d="M${ax},${ay}L${bx},${by}"/>`;
+    for (let k = 0; k < 3; k++) { const [cx, cy] = o.P(16 + k * 32, 30, 4).split(','); b += `<g class="q nd"><ellipse cx="${cx}" cy="${cy}" rx="8.6" ry="5"/></g>`; }
+    b += g('q ln', o.cub(108, 8, 0, 28, 40, 3) + o.bar('m', 113, 16, 3, 18, 4) + o.bar('m', 113, 26, 3, 18, 4) + o.bar('m', 113, 36, 3, 12, 4));
+    return svg(108, b) + '<span class="f-cap"><em>기안 → 결재 → 완료</em> <em>남는 것: 결과서</em></span>'; })() },
+  // 보안 점검: 네 항목 가운데 취약한 것은 패치(검정), 기준을 확인하지 못한 것은 「확인 필요」(점선)
+  seccare: { ms: 800, html: (() => { const o = ISO(62, 28); let b = '';
+    ['ok', 'ink', 'ok', 'ask'].forEach((c, k) => { b += g('q ' + c, o.cub(k * 36, 0, 0, 24, 24, 24)); });
+    return svg(108, b) + '<span class="f-key"><em><i class="ok"></i>안전</em><em><i class="ink"></i>패치</em><em><i class="ask"></i>확인 필요</em></span>'; })() }
 };
 
 window.views = window.views || {};

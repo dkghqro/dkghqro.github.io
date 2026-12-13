@@ -180,3 +180,19 @@
 .bd .bst>.tx b{display:flex;color:inherit;font-weight:600}
 @media (max-width:1300px){.bd-lab{grid-template-rows:316px 372px}.bst{grid-template-rows:316px 372px auto}}
 @media (max-width:900px){.bst{grid-template-rows:none}}
+/* 19바퀴: 사례 내용이 없는 카드도 다른 카드와 같은 틀(실선). 이름 한 줄 높이로 둔다 */
+.bd .card.sub{border-style:solid;padding:8px 12px}
+.bd .card:not(:has(.cl+*)){padding-bottom:8px}
+
+/* 20바퀴: 머리말 아래 핵심 두 줄(AI에 맡기는 것 / 제가 정하고 확인하는 것) */
+.aiw .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;margin:32px 0 8px}
+.aiw .split>div{border-top:1px solid var(--ink);padding:16px 0 0}
+.aiw .split dt{font-size:var(--f-cap);line-height:20px;color:var(--sub);letter-spacing:var(--tr-cap)}
+.aiw .split .me dt{color:var(--acc);font-weight:600}
+.aiw .split dd{margin:4px 0 0;font-size:var(--f-lead);line-height:28px;font-weight:600;letter-spacing:var(--tr-d3)}
+@media (max-width:700px){.aiw .split{grid-template-columns:minmax(0,1fr);row-gap:20px}}
+/* 20바퀴: 줄 안의 카드는 윗선을 맞춤(900px 넘는 폭). 가린 칸은 회색 막대로 표시 */
+@media (min-width:901px){.bst .ln{justify-content:flex-start;padding-top:36px}.bd-lab{align-items:start}.bd-lab>*{padding-top:40px}.bd .loop{top:88px}}
+.aiw .fr-f i{display:flex;align-items:center;padding:0 8px}.aiw .fr-f i::before{content:"";width:56px;max-width:100%;height:10px;background:var(--line2)}
+@media (min-width:901px){.bst{grid-template-rows:268px 336px auto}.bd-lab{grid-template-rows:268px 336px}}
+@media (min-width:901px) and (max-width:1300px){.bst{grid-template-rows:348px 408px auto}.bd-lab{grid-template-rows:348px 408px}}

@@ -3,7 +3,6 @@
 // 문장과 숫자는 data/logs.json 에 있는 것만 쓴다. 조작하지 않아도 전부 보인다.
 (() => {
   const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const LOOP = '<span class="loop"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11.2 1.6v3h3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>E2E</span>';
 
   // 요청 한 건의 판: 위 줄은 AI, 아래 줄은 나. 단계마다 남는 것을 그 생김새(목록, 분석, 지시, diff, 결과서, 화면)로 놓는다
   // 글자는 logs.json 의 단계 이름과 「남는 것」에서만 가져온다. 카드 안의 낱말은 logs.json 의 사례 한 건(이관 문서함 첫 조회)에서 가져온다. 근거가 없는 카드(커밋, 개발 서버 결과서)는 이름만 둔다
@@ -21,7 +20,7 @@
   const board = L => `<div class="bd" role="group" aria-label="요청 한 건을 처리하는 여섯 단계. 위 줄은 AI 에이전트, 아래 줄은 나">
       <div class="bd-lab" aria-hidden="true"><span>AI 에이전트</span><span class="me">나</span></div>
       <ol class="bd-sts">${L.steps.map((s, i) => { const A = ART[i], mine = s.who.startsWith('나'); return `<li class="bst${mine ? ' me' : ''}" tabindex="0" data-i="${i}">
-        <div class="ln a${/E2E/.test(s.d) ? ' e2e-on' : ''}">${card(A.a, !mine || !A.m, false)}${/E2E/.test(s.d) ? LOOP : ''}</div><div class="ln m">${card(A.m, mine || !A.a, true)}</div>
+        <div class="ln a${/E2E/.test(s.d) ? ' e2e-on' : ''}">${card(A.a, !mine || !A.m, false)}</div><div class="ln m">${card(A.m, mine || !A.a, true)}</div>
         <div class="tx"><b><i class="no">${i + 1}</i>${e(s.t)}</b><p>${e(s.d)}</p></div></li>`; }).join('')}</ol>
     </div>`;
 
@@ -71,6 +70,7 @@
       el.innerHTML = `<div class="aiw">
         <h1 class="ph">${e(L.title)}</h1>
         <p class="note">${e(L.note)}</p>
+        <dl class="split">${L.split.map(([k, v], i) => `<div${i ? ' class="me"' : ''}><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>
         ${board(L)}
         <dl class="facts"><div><dt>E2E</dt><dd>실제 사용자처럼 화면을 조작해 기안부터 완료까지 확인하는 자동 테스트입니다.</dd></div>
         <div><dt>검증</dt><dd>${e(L.verify.replace(/^검증은 /, ''))}</dd></div>
