@@ -14,7 +14,7 @@
 .bst .ln.a{border-bottom:1px solid var(--line)}
 .bst .ln.m{background:var(--tint)}
 .bst:first-child .ln.m{box-shadow:none}
-.bd .card{position:relative;background:var(--paper);border:1px solid var(--line2);padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;transition:border-color .2s,opacity .2s}
+.bd .card{position:relative;background:#fff;border:1px solid var(--line2);padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;transition:border-color .2s,opacity .2s}
 .bd .card.me{border-color:var(--acc)}
 .bd .card.sub{padding:6px 12px;gap:6px;border-style:dashed}
 .bd .cl{display:flex;align-items:center;gap:4px;font-size:var(--f-cap);line-height:20px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -37,7 +37,7 @@
 .bd .k-sheet svg,.bd .cl svg{flex:none;transition:opacity .2s}
 .bd .k-git{display:flex!important;align-items:center;height:16px;border-bottom:0;position:relative}
 .bd .k-git::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:var(--g1)}
-.bd .k-git i{position:relative;width:10px;height:10px;border-radius:50%;background:var(--paper);border:2px solid var(--g3);margin-right:24px}
+.bd .k-git i{position:relative;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--g3);margin-right:24px}
 .bd .k-git i.on{background:var(--acc);border-color:var(--acc)}
 .bd .k-win{border:1px solid var(--line2)}
 .bd .k-win>i{height:8px;background:var(--g1)}
@@ -45,7 +45,7 @@
 .bd .loop{position:absolute;z-index:1;right:28px;top:50%;margin-top:-52px;display:flex;align-items:center;gap:4px;color:var(--sub);font-size:var(--f-cap);line-height:20px;white-space:nowrap}
 .bd .tx{padding:16px 16px 0 0}
 .bd .tx b{display:flex;align-items:center;gap:8px;font-weight:600}
-.bd .no{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--paper);font-style:normal;font-size:var(--f-cap);font-variant-numeric:tabular-nums;transition:background-color .2s,color .2s}
+.bd .no{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:var(--f-cap);font-variant-numeric:tabular-nums;transition:background-color .2s,color .2s}
 .bst.me .no{background:var(--acc)}.bst.me .tx b{color:var(--acc)}
 .bd .tx p{color:var(--sub);font-size:var(--f-cap);line-height:20px;margin-top:4px;transition:color .2s}
 /* 재생: 지금 단계의 카드는 테두리가 짙어지고 줄이 그려진다. 아직 오지 않은 단계는 옅게 */
@@ -54,7 +54,7 @@
 .bst[data-s=now] .tx p{color:var(--ink)}
 .bst[data-s=wait] .card{border-color:var(--line)}
 .bst[data-s=wait] .cl,.bst[data-s=wait] .card b{color:var(--g3)}
-.bst[data-s=wait] .k-diff .add i{background:var(--g1)}.bst[data-s=wait] .k-git i.on{background:var(--paper);border-color:var(--g3)}
+.bst[data-s=wait] .k-diff .add i{background:var(--g1)}.bst[data-s=wait] .k-git i.on{background:#fff;border-color:var(--g3)}
 .bst[data-s=wait] .card svg{opacity:0}
 .bst[data-s=now] .card u>i{animation:bd-draw .56s cubic-bezier(.05,.7,.1,1) both}
 @keyframes bd-draw{from{transform:scaleX(0)}}
@@ -103,7 +103,7 @@
 /* 다시 그린 양식 화면 */
 .aiw .frm{border:1px solid var(--line2);padding:0 16px 16px;font-size:var(--f-cap);line-height:20px;outline:2px solid transparent;transition:outline-color .2s}
 .aiw .fr-bar{display:flex;gap:4px;margin:0 -16px;padding:8px 16px;border-bottom:1px solid var(--line)}
-.aiw .fr-bar b,.aiw .fr-bar span{padding:2px 10px;border:1px solid var(--line2);font-weight:400;color:var(--sub)}.aiw .fr-bar b{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.aiw .fr-bar b,.aiw .fr-bar span{padding:2px 10px;border:1px solid var(--line2);font-weight:400;color:var(--sub)}.aiw .fr-bar b{background:var(--ink);border-color:var(--ink);color:#fff}
 .aiw .fr-t{margin:16px 0;text-align:center;font-size:var(--f-body);font-weight:600}
 .aiw .fr-f{display:grid;grid-template-columns:repeat(3,72px minmax(0,1fr));border:1px solid var(--line);border-bottom:0}
 .aiw .fr-f span,.aiw .fr-q span{padding:6px 8px;background:var(--bg);color:var(--sub)}
@@ -119,7 +119,7 @@
 .aiw .io{list-style:none;margin:0;padding:0;counter-reset:io}
 .aiw .io li{counter-increment:io;position:relative;padding:10px 12px 10px 40px;border-bottom:1px solid var(--line);transition:background-color .2s}
 .aiw .io li:first-child{border-top:1px solid var(--ink)}
-.aiw .io li::before{content:counter(io);position:absolute;left:8px;top:12px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:var(--f-cap);font-weight:600}
+.aiw .io li::before{content:counter(io);position:absolute;left:8px;top:12px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:var(--f-cap);font-weight:600}
 .aiw .io b{display:block;font-weight:600;font-size:var(--f-cap);line-height:20px}
 .aiw .io code{display:block;font-family:inherit;font-variant-numeric:tabular-nums;font-size:var(--f-cap);line-height:20px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
 .aiw .io small{display:block;margin-top:4px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
@@ -131,7 +131,7 @@
 .aiw .run-btn:hover{color:var(--ink)}
 .aiw .run-l{list-style:none;margin:0;padding:0}
 .aiw .run-l li,.aiw .run-me{display:grid;grid-template-columns:20px 44px minmax(0,1fr) auto;column-gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line);margin:0;font-size:var(--f-cap);line-height:20px;transition:background-color .2s}
-.aiw .shot .n{display:grid;place-items:center;width:20px;height:20px;background:var(--ink);color:var(--paper);font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;transition:background-color .2s,color .2s}
+.aiw .shot .n{display:grid;place-items:center;width:20px;height:20px;background:var(--ink);color:#fff;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;transition:background-color .2s,color .2s}
 .aiw .shot .no{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
 .aiw .shot .t{font-size:var(--f-body);line-height:20px;transition:color .2s}
 .aiw .shot small{display:block;font-size:var(--f-cap);color:var(--sub)}
@@ -139,13 +139,13 @@
 .aiw .shot .ng .t,.aiw .shot .ng .r{font-weight:600}.aiw .shot .ng small{font-weight:400}
 /* 표시: 통과는 채운 원에 체크, 실패는 가위표 */
 .aiw .shot .mk{position:relative;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink);background:var(--ink)}
-.aiw .shot .mk::after{content:"";position:absolute;left:4.5px;top:2px;width:4px;height:7px;border-right:1.5px solid var(--paper);border-bottom:1.5px solid var(--paper);transform:rotate(45deg)}
-.aiw .shot .ng .mk{background:var(--paper)}
+.aiw .shot .mk::after{content:"";position:absolute;left:4.5px;top:2px;width:4px;height:7px;border-right:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(45deg)}
+.aiw .shot .ng .mk{background:#fff}
 .aiw .shot .ng .mk::after{left:2px;top:5.5px;width:9px;height:0;border-right:0;border-bottom:1.5px solid var(--ink);transform:rotate(45deg)}
 .aiw .shot .ng .mk::before{content:"";position:absolute;left:2px;top:5.5px;width:9px;border-bottom:1.5px solid var(--ink);transform:rotate(-45deg)}
 .aiw .run-me{border-bottom:0}
 .aiw .run-me .n{background:var(--acc);border-radius:50%}
-.aiw .run-me .n::after{content:"";width:4px;height:7px;margin-top:-2px;border-right:1.5px solid var(--paper);border-bottom:1.5px solid var(--paper);transform:rotate(45deg)}
+.aiw .run-me .n::after{content:"";width:4px;height:7px;margin-top:-2px;border-right:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(45deg)}
 .aiw .run-me .no,.aiw .run-me .t{color:var(--acc);font-weight:600}
 .aiw .shot [data-s=wait] .n{background:var(--g1);color:var(--sub)}
 .aiw .shot [data-s=run] .n{background:var(--acc)}

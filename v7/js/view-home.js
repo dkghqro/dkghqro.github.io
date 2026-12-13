@@ -4,6 +4,18 @@ window.views = Object.assign(window.views || {}, {
   async home(el, _, ctx) {
     const P = await ctx.load('projects');
     const e = ctx.esc;
+    // 강점: 이력서의 확정 문장 그대로. 사례: 다른 화면으로 가는 입구
+    const ST = [['분석·설계', '여러 산업의 업무 시스템을 구축하며 쌓은 분석·설계 역량'],
+      ['AI 에이전트 활용', 'AI 에이전트에 일을 맡기고 결과를 검증해 쓰는 능력'],
+      ['자동화', '반복되는 일을 찾아 자동화하는 능력'],
+      ['커뮤니케이션', '고객의 요구를 듣고 방안을 협의하는 커뮤니케이션 능력'],
+      ['문제 해결', '증상이 아닌 원인을 찾아내는 문제 해결 능력']];
+    const CS = [['#/ai', 'ai', 'AI와 일하는 방식', '오류·수정 요청 한 건을 처리하는 여섯 단계'],
+      ['#/bbs/tools', 'tools', '업무 도구', '업무에 쓴 도구와 작성한 문서'],
+      ['#/lab/tuning', 'tuning', 'RDB 성능 튜닝', '조회가 느렸던 원인과 고친 방법'],
+      ['#/objects', 'objects', '오브제', '업무에서 다루는 구조를 움직이는 그림으로 만든 여섯 점']];
+    // 경력 차트 맨 위 줄: 시기마다 만든 시스템
+    const ERA = [['2012.03', '2017.06', '자동차 부품사 MES'], ['2019.03', '2022.01', '제조 업무 시스템'], ['2023.01', null, '그룹웨어 전자결재', 1]];
     el.innerHTML = `<div class="hm">
   <section class="in intro" aria-labelledby="who">
     <div class="l">
@@ -20,7 +32,6 @@ window.views = Object.assign(window.views || {}, {
         <p>고객사가 쓰던 결재 시스템을 분석해 결재 기능과 프로세스를 설계하고 개발합니다.</p>
         <p>기존 결재 문서는 새 그룹웨어로 이관합니다.</p>
       </div>
-      <p class="go"><a href="#/objects"><b>오브제</b> 이 사이트를 위해 만든 여섯 점</a><a href="#/ai"><b>AI와 일하는 방식</b> 요청 한 건을 처리하는 여섯 단계</a></p>
     </div>
   </section>
 
@@ -31,6 +42,16 @@ window.views = Object.assign(window.views || {}, {
       <div class="scroll" id="scroll"><div class="track" id="track"></div></div>
     </div>
     <div class="card" id="card" aria-live="polite"></div>
+  </section>
+
+  <section class="st" aria-labelledby="sth">
+    <div class="head"><b id="sth">강점</b></div>
+    <ol>${ST.map(([t, d]) => `<li>${d}</li>`).join('')}</ol>
+  </section>
+
+  <section class="cs" aria-labelledby="csh">
+    <div class="head"><b id="csh">작업</b></div>
+    <ul>${CS.map(([h, m, t, d]) => `<li><a href="${h}"><img src="media/home/${m}.webp" width="640" height="400" alt="" loading="lazy"><b>${t}</b><p>${d}</p></a></li>`).join('')}</ul>
   </section>
 
   <section class="pf" aria-labelledby="pfh">
@@ -90,10 +111,10 @@ const ym = (s, w = '재직 중') => s || w;
 
 function build() {
   fit();
-  let nh = '<div class="yh"></div>', th = '<div class="years">';
+  let nh = '<div class="yh"></div><div class="eh">만든 시스템</div>', th = '<div class="years">';
   for (let y = 2012; y <= 2026; y++) if ((PX * 12 > 96 || (PX * 24 > 54 ? y % 2 === 0 : (y - 2012) % 4 === 0)) && X(NOW) - X(y + '.01') > 96) th += `<span style="left:${X(y + '.01')}px">${y}</span>`;
   th += `<span class="nowl" style="left:${X(NOW)}px">지금</span>`;
-  th += '</div>';
+  th += '</div><div class="eras">' + ERA.map(([s, e2, t, a]) => `<span class="${a ? 'apv' : ''}" style="left:${X(s)}px;width:${W(s, e2)}px">${t}</span>`).join('') + '</div>';
   CO.forEach((c, ci) => {
     nh += `<div class="row co${c.dim ? ' dim' : ''}" role="button" tabindex="0" aria-expanded="false" data-c="${ci}"><span class="tw"></span>${c.n}<small>${c.total ?? c.items.length}건</small><span class="pd">${ym(c.s)} – ${ym(c.e)}</span></div><div class="grp" data-g="${ci}">`;
     th += `<div class="row${c.dim ? ' dim' : ''}" data-c="${ci}"><button type="button" tabindex="-1" class="bar co${c.apv ? ' apv' : ''}" data-c="${ci}" style="left:${X(c.s)}px;width:${W(c.s, c.e)}px;transition-delay:${RM ? 0 : ci * 80}ms" aria-label="${c.n} ${ym(c.s)} – ${ym(c.e)}"></button></div><div class="grp" data-g="${ci}">`;

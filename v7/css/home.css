@@ -5,7 +5,7 @@
 .hm .nw{white-space:nowrap}
 @keyframes fd{from{opacity:.2}}
 .hm .in{padding:0 var(--m)}
-.hm .intro{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;padding-top:40px;padding-bottom:32px}
+.hm .intro{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;padding-top:28px;padding-bottom:24px}
 .hm h1{font-size:var(--f-h);line-height:24px;font-weight:600;}
 .hm .role{font-size:var(--f-cap);color:var(--sub);margin-top:8px;line-height:20px}
 .hm .intro .r{margin:0}
@@ -120,3 +120,49 @@
 .hm .pf dt{color:var(--sub);font-size:var(--f-cap);padding-top:1px}.hm .pf dd{margin:0}
 @media (max-width:1100px){.hm .pf dl>div{grid-template-columns:252px minmax(0,1fr)}}
 @media (max-width:900px){.hm .pf dl>div{grid-template-columns:minmax(0,1fr);row-gap:2px}}
+
+/* 경력 차트 맨 위 줄: 시기마다 만든 시스템. 막대와 같은 가로 자리에 놓는다 */
+.hm .gt .eras,.hm .gt .names .eh{height:32px;position:relative}
+.hm .gt .names .eh{line-height:28px;color:var(--sub);font-size:var(--f-cap);padding-left:16px}
+.hm .gt .eras span{position:absolute;top:0;height:24px;line-height:23px;padding-left:6px;border-left:1px solid var(--ink);border-top:1px solid var(--ink);font-size:var(--f-cap);font-weight:600;white-space:nowrap}
+.hm .gt .eras span.apv{color:var(--green,var(--ink))}
+
+/* 강점·사례: 소개와 같은 격자(왼쪽 제목 칸 328px, 오른쪽 내용). 위 선은 구역 전체 폭 */
+.hm .st,.hm .cs{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;border-top:1px solid var(--ink);padding-top:16px}
+.hm .st{margin-top:32px}.hm .cs{margin-top:40px}
+.hm .st .head b,.hm .cs .head b{font-weight:600;font-size:var(--f-h)}
+.hm .st li{padding:6px 0;border-bottom:1px solid var(--line)}
+.hm .st li:first-child{padding-top:0}.hm .st li:last-child{border-bottom:0}
+.hm .cs ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px;row-gap:16px}
+.hm .cs a{display:block;min-height:44px}
+.hm .cs img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border:1px solid var(--line);margin-bottom:12px;background:var(--paper)}
+.hm .cs a b{font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
+.hm .cs a b::after{content:"→";display:inline-block;margin-left:6px;transition:transform var(--t-hov)}
+.hm .cs a:hover b,.hm .cs a:focus-visible b{text-decoration-color:var(--ink)}.hm .cs a:hover b::after,.hm .cs a:focus-visible b::after{transform:translateX(3px)}
+.hm .cs p{color:var(--sub);font-size:var(--f-cap);line-height:20px;margin-top:4px}
+@media (max-width:1100px){.hm .st,.hm .cs{grid-template-columns:252px minmax(0,1fr)}.hm .cs ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.hm .st,.hm .cs{grid-template-columns:minmax(0,1fr);row-gap:12px}}
+@media (max-width:700px){.hm .gt .eras,.hm .gt .names .eh{display:none}}
+
+/* 17바퀴 1단계: 머리 구역을 첫 화면의 중심으로, 구역마다 호흡을 다르게. 글자 크기는 그대로 두고 여백·굵기·선으로만 */
+.hm .intro{padding-top:64px;padding-bottom:56px}
+.hm h1{font-weight:700}
+.hm .role{color:var(--ink);margin-top:6px}
+.hm .say p+p{margin-top:6px}
+.hm .say p:first-child{margin-bottom:14px}
+/* 강조색은 지금 맡은 프로젝트 하나에만 */
+.hm .gt .bar.pj.cur,.hm .gt .bar.pj.cur:hover,.hm .gt .bar.pj.cur.on,.hm .gt .row.hov .bar.pj.cur{background:var(--acc)}
+.hm .gt .years span{color:var(--g3)}.hm .gt .years .nowl{color:var(--acc);font-weight:600}
+.hm .gt .card{margin-bottom:8px}
+/* 강점: 한 줄씩 띄운 굵은 문장 */
+.hm .st{margin-top:64px;padding-top:24px;padding-bottom:8px}
+.hm .st li{padding:14px 0;font-weight:600;border-bottom-color:var(--line)}
+.hm .st li:first-child{padding-top:0}
+/* 작업: 큰 그림 두 줄 */
+.hm .cs{margin-top:64px;padding-top:24px}
+.hm .cs ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:32px}
+.hm .cs img{border-color:var(--line);transition:border-color var(--t-hov)}
+.hm .cs a:hover img,.hm .cs a:focus-visible img{border-color:var(--ink)}
+.hm .pf{margin-top:64px}
+@media (max-width:900px){.hm .intro{padding-top:40px;padding-bottom:40px}.hm .st,.hm .cs,.hm .pf{margin-top:48px}}
+@media (max-width:700px){.hm .cs ul{column-gap:16px;row-gap:24px}}

@@ -1,5 +1,5 @@
 /* 오브제 공통: 요소(상자)와 길(선), 그 위를 지나가는 요청 한 건, 아래에 지금 일어나는 일 한 줄. 평면 단색 */
-:root{--bg:#f1f1ef;--paper:#fff;--ink:#151515;--sub:#5c5c58;--line:#dededa;--line2:#c6c6c1;--g2:#b4b3ad;--g3:#8f8e88;--acc:#0a6b45;--tint:#eef4f0}
+:root{--bg:#fff;--paper:#fff;--ink:#151515;--sub:#5c5c58;--line:#dededa;--line2:#c6c6c1;--g2:#b4b3ad;--g3:#8f8e88;--acc:#0a6b45;--tint:#eef4f0}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.6 "Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;overflow:hidden}
