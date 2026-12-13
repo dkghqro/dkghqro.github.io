@@ -351,3 +351,27 @@
 .hm .gt .track .row.edu{position:relative}.hm .gt .elab{position:absolute;top:0;white-space:nowrap;font-size:var(--f-cap);color:var(--sub)}
 @media (max-width:700px){.hm .gt .names .row.edu small{display:none}}
 .main>.hm{max-width:none}
+/* 36바퀴: 첫 화면. 빈 면은 가장자리에 한 덩어리로(왼쪽 단), 검정 선은 화면 끝에서 끝까지, 같은 줄 짜임을 되풀이한다(레퍼런스 조사 2차 2-3의 1·4·5) */
+.hm .intro{padding-bottom:64px}
+@media (min-width:901px){
+  .hm .intro{grid-template-columns:328px minmax(0,1fr);row-gap:24px}
+  .hm .role{grid-column:2}.hm .say{grid-column:2;grid-row:2}
+}
+@media (min-width:901px) and (max-width:1100px){.hm .intro{grid-template-columns:252px minmax(0,1fr)}}
+.hm .stg{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;border-top:1px solid var(--ink);padding-top:24px}
+.hm .stg .head b{font-size:var(--f-d2s);line-height:1.35;font-weight:700;letter-spacing:var(--tr-d2)}
+.hm .stg ol{list-style:none;margin:0;padding:0}
+.hm .stg li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+.hm .stg li:first-child{padding-top:2px}.hm .stg li:last-child{border-bottom:0;padding-bottom:0}
+.hm .stg li b{font-size:var(--f-lead);line-height:28px;font-weight:600;letter-spacing:var(--tr-d3)}
+.hm .stg li p{font-size:var(--f-body);line-height:24px;color:var(--sub)}
+.hm .stg li a{color:var(--ink);white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
+.hm .stg li a::after{content:" →"}.hm .stg li a:hover,.hm .stg li a:focus-visible{text-decoration-color:var(--ink)}
+.hm .gt{margin-top:var(--gap-sec)}
+@media (max-width:1100px){.hm .stg{grid-template-columns:252px minmax(0,1fr)}}
+@media (max-width:900px){.hm .stg{grid-template-columns:minmax(0,1fr);row-gap:12px}.hm .stg li{grid-template-columns:minmax(0,1fr);row-gap:2px}}
+/* 36바퀴: 경력. 기간 글자는 안내선 위에 흰 바탕으로, 상세 줄은 숨을 두고, 시스템 구간은 윗선 하나로 */
+.hm .gt .tk .pp{background:var(--bg);padding:0 6px;box-sizing:content-box}
+.hm .gt .tk.r .pp{margin-left:10px}.hm .gt .tk.pq .pp{margin-left:-6px}
+.hm .gt .det .di{padding:8px 0 24px 24px}.hm .gt .det dl{gap:4px 40px}
+.hm .gt .eras span{border-left:0;padding-left:0;line-height:26px}

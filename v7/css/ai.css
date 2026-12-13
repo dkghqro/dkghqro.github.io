@@ -272,3 +272,11 @@
 .aiw .cs dt u{text-decoration:none;margin:0 2px;color:var(--sub)}
 .aiw .cs dl>div.hot{background:none}.aiw .cs dl>div.hot dt{color:var(--ink);font-weight:600}
 .main>.aiw{max-width:none}
+/* 36바퀴: 초록은 글자와 윗선에만(면 없음). 「검증」은 판의 셋째 줄처럼 이름 칸에 맞춘다 */
+.bst .ln.m{background:none}
+@media (min-width:901px){
+  .aiw .facts{max-width:none;padding-top:0;border-top:1px solid var(--line)}
+  .aiw .facts>div{display:grid;grid-template-columns:108px minmax(0,var(--measure));align-items:baseline;padding-top:16px}
+  .aiw .facts dt{font-weight:400;color:var(--sub)}.aiw .facts dd{margin:0}
+}
+@media (min-width:901px) and (max-width:1100px){.aiw .facts>div{grid-template-columns:84px minmax(0,1fr)}}

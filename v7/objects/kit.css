@@ -101,3 +101,5 @@ svg{cursor:grab}svg.turning{cursor:grabbing}
 .emb .say{min-height:58px}.emb.narrow .say{min-height:112px}
 /* 28바퀴: 사이트 안 넓은 화면에서는 판 오른쪽 위 안내가 같은 말을 하므로 범례 줄의 것은 숨긴다 */
 .emb:not(.narrow) .key>.turn{display:none}
+/* 36바퀴: 무대 안 여백. 작품 둘레에 숨을 둔다(좁은 무대와 작은 미리보기는 그대로) */
+@media (min-width:641px){.emb:not(.narrow):not(.mini) #o,body:not(.emb):not(.mini) #o{padding:24px 32px 24px}.emb:not(.narrow):not(.mini) .key{right:32px;top:28px}}

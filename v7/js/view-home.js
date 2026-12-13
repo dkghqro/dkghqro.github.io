@@ -33,10 +33,12 @@ window.views = Object.assign(window.views || {}, {
         <p>고객사가 쓰던 결재 시스템을 분석해 결재 기능과 프로세스를 설계하고 개발합니다.</p>
         <p>기존 결재 문서는 새 그룹웨어로 이관합니다.</p>
       </div>
-      <div class="sg" aria-labelledby="sth"><p class="sh" id="sth">강점</p>
-        <ol>${ST.map(([t, d, h, l]) => `<li><b>${t}</b><p>${d}${h ? ` <a href="${h}">${l}</a>` : ''}</p></li>`).join('')}</ol>
-      </div>
     </div>
+  </section>
+
+  <section class="stg" aria-labelledby="sth">
+    <div class="head"><b id="sth">강점</b></div>
+    <ol>${ST.map(([t, d, h, l]) => `<li><b>${t}</b><p>${d}${h ? ` <a href="${h}">${l}</a>` : ''}</p></li>`).join('')}</ol>
   </section>
 
   <section class="gt" aria-labelledby="gth">
@@ -58,7 +60,7 @@ window.views = Object.assign(window.views || {}, {
 
   <section class="cs" aria-labelledby="csh">
     <div class="head"><b id="csh">더 보기</b></div>
-    <ul>${CS.map(([h, m, t, d]) => `<li><a href="${h}"><img src="media/home/${m}.webp" width="640" height="400" alt="" loading="lazy"><b>${t}</b><p>${d}</p></a></li>`).join('')}</ul>
+    <ul>${CS.map(([h, m, t, d]) => `<li><a href="${h}"><img src="media/home/${m}.webp" width="640" height="400" alt=""><b>${t}</b><p>${d}</p></a></li>`).join('')}</ul>
   </section>
 
 
