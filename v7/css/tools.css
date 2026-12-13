@@ -169,3 +169,5 @@
 @media (min-width:1024px) and (max-width:1240px){.tg>li{display:grid}.tg-c{grid-template-rows:auto 1fr;align-content:stretch}.tg-tx{grid-template-rows:auto 1fr auto}}
 /* 39바퀴 18차: 다섯 그림의 윤곽선을 1px 하나로 */
 .fx .way,.fx .eq,.fx .nd ellipse,.fx .ask .t,.fx .ask .l,.fx .ask .r{stroke-width:1}
+/* 39바퀴 19차: 넓은 폭에서도 그림 아래 설명 칸을 두 줄 높이로 맞춰, 설명이 한 줄인 카드와 두 줄인 카드의 이름 줄이 같은 높이에서 시작하고 그림 아래 간격이 같아 보이게 */
+@media (min-width:1241px){.tg-fig .f-cap,.tg-fig .f-key{min-height:40px}}

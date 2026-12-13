@@ -91,3 +91,5 @@
 @media (max-width:900px){.hw .tx p{display:none}}
 /* 39바퀴 18차: 순서 그림의 번호 원을 다른 화면의 번호 원(20px)과 같은 크기로 */
 .hw .dot.lead{width:20px;height:20px;font-size:var(--f-cap);line-height:20px}.hw .why{left:calc(50% + 14px)}
+/* 39바퀴 19차: 코드 상자의 한글 주석은 본문 글꼴로(고정폭에서 자간이 벌어져 보이던 것) */
+.lb .steps pre .cm{font-family:var(--sans);color:var(--sub)}
