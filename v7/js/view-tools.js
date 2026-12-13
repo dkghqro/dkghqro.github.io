@@ -135,7 +135,7 @@ window.views.toolsmap = async function (el, _data, ctx) {
     const step = () => {
       if (!alive || !b.isConnected) return;
       if (k >= qs.length) { b.classList.remove('playing'); qs.forEach(q => q.classList.add('on')); tm = setTimeout(done, 1600); return; }
-      if (doc) doc.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(var(--way))', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)' });
+      if (doc) doc.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(48px)', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)' });
       const q = qs[k++]; tm = setTimeout(() => { q.classList.add('on'); step(); }, f.ms);
     };
     step();

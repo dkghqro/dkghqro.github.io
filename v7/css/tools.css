@@ -145,4 +145,4 @@
 .tg-tx{align-content:start}
 @media (max-width:700px){.tg li>.tm-detail{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding-bottom:16px;margin-bottom:8px}}
 /* 39바퀴 5차: 701~1023폭은 카드 다섯 칸이 좁아 글이 서로 붙는다. 세 칸+두 칸 두 줄로 */
-@media (min-width:701px) and (max-width:1023px){.tg{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}.tg-c{grid-template-rows:180px auto}}
+@media (min-width:701px) and (max-width:1023px){.tg{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}.tg-c{grid-template-rows:auto auto}.tg-fig{padding-top:24px}}

@@ -20,10 +20,7 @@
   --ease:cubic-bezier(.2,0,0,1); --ease-enter:cubic-bezier(.05,.7,.1,1);
   --sans:"Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   /* 업무 도구(tools.css)가 쓰는 이름 */
-  --approve:var(--acc); --sheet:var(--paper); --line-2:var(--line2);
-  --fs-cap:var(--f-cap); --fs-small:var(--f-body); --fs-body:var(--f-body);
-  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px;
-}
+      }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--top) + 16px)}
 body{background:var(--bg);color:var(--ink);font:400 var(--f-body)/1.6 var(--sans);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}

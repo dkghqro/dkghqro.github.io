@@ -1,7 +1,7 @@
 /* 홈 본문은 상단 메뉴 오른쪽 끝까지 쓴다(넓은 화면에서 오른쪽이 비지 않게) */
 .main>.hm{max-width:1344px}
 /* 홈: 소개 + 경력 간트. 글자 15px 하나, 굵기 400·600 */
-.hm{--e-s:cubic-bezier(.23,1,.32,1);--m:0px;font-size:var(--f-body);line-height:1.6}
+.hm{--m:0px;font-size:var(--f-body);line-height:1.6}
 .hm .nw{white-space:nowrap}
 @keyframes fd{from{opacity:.2}}
 .hm .in{padding:0 var(--m)}
@@ -425,3 +425,10 @@
 /* 39바퀴 8차: 용어 줄은 한 줄로(폭 제한 풂). 「서버와 배포」 보조 문단은 이름표 칸까지 써서 두 줄로 */
 @media (min-width:1241px){.hm .gt .gp.tmh{max-width:none}.hm .pfl dd p{margin-left:-92px;word-break:keep-all;text-wrap:balance}}
 @media (min-width:1241px) and (max-width:1399px){.hm .pfl dd p{margin-left:-112px}}
+/* 39바퀴 10차: 901~1240폭은 기본 정보 값 칸이 140px로 좁아 일곱 줄까지 꺾였다. 한 묶음(이름표+값)으로 */
+@media (min-width:901px) and (max-width:1240px){
+  .hm .pfl{display:block;columns:auto}
+  .hm .pfl>div{grid-template-columns:120px minmax(0,1fr)}
+  .hm .pfl>div:nth-child(3){border-bottom:1px solid var(--line)}
+  .hm .pfl>div:nth-child(4){padding-top:12px}
+}
