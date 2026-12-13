@@ -22,13 +22,13 @@ const MAP = [
     problem: '그룹웨어 개발 환경 구성은 반복되는 일입니다.',
     auto: '개발 환경 구성을 28단계로 자동 진행합니다.',
     judge_t: 'STS(개발 도구) 화면 조작처럼 자동으로 못 하는 단계는 사람이 하고, 도구는 확인만 하게 했습니다.',
-    result: '2시간이면 개발 환경 구성이 끝납니다.'
+    result: '2시간이면 끝납니다.'
   },
   {
     id: 'mig', on: [1, 4], judge: 1, short: '결재 문서 · 개인 서명 · 개인문서함',
     where: '다인그룹 EP 구축(2026)',
     problem: '옛 그룹웨어(MSSQL)의 결재 문서를 새 그룹웨어로 옮겨야 했습니다.',
-    auto: '결재 문서, 개인 서명, 개인문서함 문서를 옮겼습니다. 오픈 뒤에는 증분 이관 기능으로 이어서 옮겼습니다.',
+    auto: '결재 문서를 옮기고, 오픈 뒤에는 증분 이관 기능으로 이어서 옮겼습니다.',
     judge_t: '운영 DB에 쓰는 SQL은 개발 DB에서 시험한 뒤 제가 직접 실행합니다.',
     result: '결재 문서 약 270만 건을 새 그룹웨어로 옮겼습니다.',
     scope: '함께 옮긴 것: 개인 서명 1,362건, 개인문서함 문서 22,564건, 자동 참조·합의 설정 54개 양식(364명분)'
@@ -37,7 +37,7 @@ const MAP = [
     id: 'verify', on: [2], judge: 2, short: '양식 · 결재선 · 건수',
     where: '다인그룹 EP 구축(2026)',
     problem: '옮긴 문서가 원본과 같은지 확인해야 했습니다.',
-    auto: '원본과 이관 결과를 양식, 결재선, 건수로 비교합니다. 결과 화면은 5초마다 새로 고칩니다.',
+    auto: '원본과 이관 결과를 양식, 결재선, 건수로 비교합니다.',
     judge_t: '「실패」나 「확인 필요」로 나온 건은 제가 직접 봅니다.',
     result: '양식별 비교 결과가 한 화면에 남습니다.'
   },
@@ -49,7 +49,7 @@ const MAP = [
   {
     id: 'seccare', on: [5], judge: 5, short: 'KISA 보안공지 기준',
     problem: 'KISA 보안공지에 나온 취약한 버전이 PC에 남아 있는지 확인해야 했습니다.',
-    auto: 'KISA 보안공지를 기준으로 PC의 취약한 버전을 찾아 일괄 패치합니다.',
+    auto: '취약한 버전을 찾아 일괄 패치합니다.',
     judge_t: '기준을 확인하지 못한 항목은 「안전」이 아니라 「확인 필요」로 표시하게 했습니다.',
     result: '바꾸기 전에 원본을 백업해 둡니다. [되돌리기]로 원래대로 돌릴 수 있습니다.'
   }
@@ -78,7 +78,6 @@ window.views.toolsmap = async function (el, _data, ctx) {
 
   el.innerHTML = `<div class="tmw">
     <h1 class="ph">반복되는 일은 도구에 맡겼습니다</h1>
-    <p class="note">업무에 쓴 도구 다섯 개와 작성한 문서입니다. 일하는 순서는 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>
     <ul class="tg">${tools.map((x, i) => `<li><button type="button" class="tg-c" data-id="${e(x.id)}" aria-expanded="false" aria-controls="tm-detail">
       <span class="tg-fig" aria-hidden="true">${FIG[x.id].html}</span>
       <span class="tg-tx"><span class="tg-n">0${i + 1}</span><b>${e(x.t)}</b><small>${e(x.short)}</small>

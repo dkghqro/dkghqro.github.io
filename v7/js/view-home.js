@@ -147,8 +147,7 @@ function show(ci, pi) {
   if (pi == null) {
     names.querySelector(`.co[data-c="${ci}"]`).classList.add('on'); track.querySelector(`.bar.co[data-c="${ci}"]`).classList.add('on'); span(sel = track.querySelector(`.bar.co[data-c="${ci}"]`));
     card.innerHTML = `<div class="fade"><p class="t">${c.n}</p><p class="p">${ym(c.s)} – ${ym(c.e)}</p></div>
-      <div class="fade"><dl>${WORK[c.s] && c.items.length > 1 ? `<div><dt>업무</dt><dd>${e(WORK[c.s])}</dd></div>` : ''}<div><dt>프로젝트</dt><dd>${c.total ?? c.items.length}건${c.note ? ` · ${c.note}` : ''}</dd></div></dl>
-      <p class="hint">프로젝트를 누르면 기간과 개발 환경이 나옵니다.</p></div>`;
+      <div class="fade"><dl>${WORK[c.s] && c.items.length > 1 ? `<div><dt>업무</dt><dd>${e(WORK[c.s])}</dd></div>` : ''}<div><dt>프로젝트</dt><dd>${c.total ?? c.items.length}건${c.note ? ` · ${c.note}` : ''}</dd></div></dl></div>`;
     return;
   }
   const p = c.items[pi], k = ci + '-' + pi;

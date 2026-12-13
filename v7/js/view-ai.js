@@ -81,9 +81,9 @@
         <h1 class="ph">${e(L.title)}</h1>
         <p class="note">${e(L.note)}</p>
         ${board(L)}
-        <dl class="facts"><div><dt>E2E</dt><dd>실제 사용자처럼 화면을 조작해 기안부터 완료까지 확인하는 자동 테스트입니다. 에이전트가 실행하고, 결과서는 제가 봅니다.</dd></div>
+        <dl class="facts"><div><dt>E2E</dt><dd>실제 사용자처럼 화면을 조작해 기안부터 완료까지 확인하는 자동 테스트입니다.</dd></div>
         <div><dt>검증</dt><dd>${e(L.verify.replace(/^검증은 /, ''))}</dd></div>
-        <div><dt>사례</dt><dd>조회 시간을 줄인 일은 <a href="#/lab/tuning">RDB 성능 튜닝</a> 글에 적었습니다.</dd></div></dl>
+        <div><dt>사례</dt><dd><a href="#/lab/tuning">RDB 성능 튜닝</a></dd></div></dl>
 
         <h2 class="sec">${e(R.title)}</h2>
         <p class="note">${e(R.note)}</p>
