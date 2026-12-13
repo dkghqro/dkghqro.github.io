@@ -79,7 +79,7 @@ window.views = Object.assign(window.views || {}, {
       const r = await mountObject(stage, { ...ctx, onLeave: f => local.push(f) }, x.id, '', { min: x.tall ? 0 : 700, delay: first ? undefined : 0, demo: DEMO[x.id], onTouch: () => hint.classList.add('used') });
       if (my !== turn) { off(); return; }
       leave = off;
-      cap.innerHTML = `<b>${e(x.t)}</b><p>${e(x.d)}</p>${x.work ? `<p class="wk">${e(x.work)}</p>` : ''}<dl><div><dt>제작</dt><dd>${e(x.mat)}</dd></div></dl>`;
+      cap.innerHTML = `<b>${e(x.t)}</b>${x.work ? `<p class="wk">${e(x.work)}</p>` : ''}<p>${e(x.d)}</p><dl><div><dt>제작</dt><dd>${e(x.mat)}</dd></div></dl>`;
       hint.innerHTML = `<svg viewBox="0 0 20 20" width="20" height="20"><circle cx="10" cy="10" r="2.5" fill="currentColor"/><path d="M6 6.5 2.5 10 6 13.5M14 6.5 17.5 10 14 13.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>${e(x.act)}`;
       no.textContent = `${two(cur + 1)} / ${two(items.length)}`;
       await Promise.race([r.ready, wait(1200)]);

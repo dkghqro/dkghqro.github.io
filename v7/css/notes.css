@@ -24,7 +24,7 @@
 .nt .sz i,.nt .tm i{transform-origin:left;transition:transform var(--d-scene) cubic-bezier(.2,0,0,1)}
 .nt .sz>div+div i,.nt .tm i.now{transition-delay:var(--d-move)}
 .nt .pre.sz i,.nt .pre.tm i{transform:scaleX(0)}
-.nt .bl i.on{transition:background-color var(--d-state) calc(var(--d,0)*.01s)}
+.nt .bl i.on{transition:background-color var(--d-state) calc(var(--d,0)*var(--d-state)/20)}
 .nt .bk>div+div .bl i.on{transition-delay:var(--d-scene)}
 .nt .pre .bl i.on{background:#e4e3df}
 /* 이전·지금 */

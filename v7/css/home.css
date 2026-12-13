@@ -272,3 +272,6 @@
 .hm .gp{grid-column:2;margin-top:16px;color:var(--sub);font-size:var(--f-cap);line-height:20px;letter-spacing:var(--tr-cap)}
 .hm .gt .gp{margin-left:0}
 @media (max-width:900px){.hm .gp{grid-column:1}}
+.hm .cs img{aspect-ratio:5/3}
+.hm .gp.tm{margin-top:4px}
+.hm .gt .head b,.hm .cs .head b,.hm .pfs .head b{font-size:var(--f-d2s);line-height:1.35;letter-spacing:var(--tr-d2)}
