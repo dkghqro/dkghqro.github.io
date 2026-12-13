@@ -250,9 +250,8 @@ h2.sec+.note{margin-top:-8px}
   .lab-core{grid-row:4;margin-top:48px}
 }
 /* 36바퀴 4차: 오브제 넘김. 다음 작품이 12px 아래에서 제자리로 올라오며 나타나고(무대는 그대로), 설명 글이 뒤따른다. 안내 칸은 면 없이, 개념 목록은 두 단 */
-.lab-stage iframe{translate:0 12px;transition:opacity var(--d-move) var(--ease),translate var(--d-move) var(--ease-enter)}
-.lab-stage iframe.in{translate:0 0}
-.gal.out .lab-stage iframe{translate:0 0}
+.lab-stage iframe{translate:0 0;transition:opacity var(--d-move) var(--ease),translate var(--d-move) var(--ease-enter)}
+.gal.out .lab-stage iframe{translate:0 12px}
 .lab-cap>div{transition:opacity var(--d-move) var(--ease)}
 .gal.out .lab-cap>div{opacity:0}
 .lab-tabs span{transition:color var(--d-state) var(--ease),border-color var(--d-state) var(--ease)}
@@ -261,3 +260,6 @@ h2.sec+.note{margin-top:-8px}
 @media (min-width:1101px){
   .lk-f{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
 }
+/* 36바퀴 5차: 오브제 제목은 앞에서부터 채워 꺾음(「처리 순서」가 갈라지지 않게), 두 단 개념 목록은 아랫선 없이 */
+.lab-h .ph{text-wrap:wrap}
+@media (min-width:1101px){.lk-f{border-bottom:0}}
