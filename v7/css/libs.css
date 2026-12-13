@@ -78,3 +78,11 @@
 @media (max-width:1100px){.hw{padding:8px 0 20px}}
 @media (max-width:900px){.hw{padding:8px 0}}
 .main>.lb{max-width:none}
+/* 39바퀴 2차: 살펴본 목록은 접어 둔다(제목과 건수만). 여섯 단계 그림이 이 화면의 본문 */
+.lb .lsf{margin-top:12px;border-top:1px solid var(--line)}
+.lb .lsf>summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--ink);list-style:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2)}
+.lb .lsf>summary::-webkit-details-marker{display:none}
+.lb .lsf>summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(-45deg)}
+.lb .lsf[open]>summary::before{transform:translateY(-3px) rotate(45deg)}
+.lb .lsf>summary:hover,.lb .lsf>summary:focus-visible{text-decoration-color:var(--ink)}
+.lb .lsf .grp:first-of-type{margin-top:16px}

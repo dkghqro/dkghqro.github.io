@@ -121,7 +121,6 @@ window.views.toolsmap = async function (el, _data, ctx) {
   const render = x => {
     detail.innerHTML = `<div class="tm-hd"><h2 class="tm-t">${e(x.t)}</h2>${x.where ? `<p class="cap">${e(x.where)}</p>` : ''}</div>
       ${x.more ? `<p class="tm-one">수정할 때마다 화면에서 기안부터 완료까지 확인하는 자동 테스트입니다. 실행 순서와 결과서는 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : `<ol class="tm-flow">${FLOW.filter(([k]) => x[k]).map(([k, lab]) => `<li class="${k === 'judge_t' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p>${k === 'auto' && x.scope ? `<p class="scope">${e(x.scope)}</p>` : ''}</li>`).join('')}</ol>`}`;
-    { const src = cards.find(c => c.dataset.id === x.id)?.querySelector('.tg-fig'); if (src) { const f = src.cloneNode(true); f.className = 'tm-fig tg-fig'; f.setAttribute('aria-hidden', 'true'); f.querySelectorAll('.q').forEach(q => q.classList.add('on')); detail.appendChild(f); } }
     if (!calm) { detail.classList.remove('tm-in'); void detail.offsetWidth; detail.classList.add('tm-in'); }
   };
   // 고른 카드 아래로 판의 꼭지가 따라간다

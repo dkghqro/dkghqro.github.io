@@ -27,9 +27,9 @@
           ${s.rows ? `<dl>${s.rows.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}
           ${s.code ? `<pre>${e(s.code).replace(/\//g, '/<wbr>')}</pre>` : ''}</div></section>`).join('')}</div>
         <h2 class="sec">${e(L.title)}</h2><p class="note">${e(L.note)}</p>
-        ${L.groups.map(g => `<h3 class="grp">${e(g)}</h3><ul class="ls">${L.rows.filter(r => r.k === g).map(r => `<li>
+        <details class="lsf"><summary>${L.rows.length}가지 모두 보기</summary>${L.groups.map(g => `<h3 class="grp">${e(g)}</h3><ul class="ls">${L.rows.filter(r => r.k === g).map(r => `<li>
           <a href="${e(r.u)}" target="_blank" rel="noopener noreferrer">${e(r.n)}</a><span class="t${r.tried ? ' y' : ''}">${r.tried ? '써 봄' : '읽음'}</span>
-          <span>${e(r.use)}</span><span class="h">${e(r.here)}</span></li>`).join('')}</ul>`).join('')}
+          <span>${e(r.use)}</span><span class="h">${e(r.here)}</span></li>`).join('')}</ul>`).join('')}</details>
         ${D.demos ? `<p class="more"><a href="${e(D.demos.href)}" target="_blank" rel="noopener">${e(D.demos.t)}</a><span>${e(D.demos.d)}</span></p>` : ''}
       </div>`;
 
