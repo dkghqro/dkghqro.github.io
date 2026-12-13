@@ -142,3 +142,4 @@
 @media (min-width:701px) and (max-width:1100px){.tg-c{grid-template-rows:236px auto}}
 /* 39바퀴 2차: 상세 판은 내용 높이만큼만, 「작성한 문서」가 바로 이어지게 */
 @media (min-width:1241px){.tm-detail{padding-bottom:0}.tm-detail .tm-hd{margin-bottom:0}.tmw>.tm-detail+h2.sec{margin-top:40px}}
+.tg-tx{align-content:start}
