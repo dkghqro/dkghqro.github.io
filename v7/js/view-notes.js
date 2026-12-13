@@ -19,11 +19,11 @@
         <h1 class="ph">${e(N.title)}</h1><p class="note">${e(N.note)}</p>
         <div class="cols core"><dl>${N.core.map(([k, v]) => row(e(k), e(v), k === '제가 정한 것' ? 'me' : '')).join('')}</dl><div class="figs">${size}${blocks}</div></div>
         ${N.order.map((id, n) => { const x = L.items.find(v => v.id === id), sk = N.skip[id] || '', rest = x.decision.replace(sk, '').trim();
-          const more = (N.full.includes(id) ? row('제가 정한 것', e(rest)) : '') + row('안전장치', e(x.safety)) + row('확인', e(x.check));
+          const more = (N.full.includes(id) ? row('제가 정한 것', e(rest)) : '') + row('확인', e(x.check));
           return `<section>
           <h2 class="sec"><span>${n + 1}</span>${e(N.names[id])}</h2>
           <div class="cols"><div><p class="ld">${e(N.lead[id])}</p>
-            <dl>${row('증상', e(x.symptom))}${n ? row('원인(AI 분석)', e(x.cause)) : ''}${row('쓰지 않은 방법', e(sk))}</dl>
+            <dl>${row('증상', e(x.symptom))}${n ? row('원인(AI 분석)', e(x.cause)) : ''}${row('쓰지 않은 방법', e(sk))}${row('안전장치', e(x.safety))}</dl>
             ${more ? `<details><summary>${e(N.fold)}</summary><dl>${more}</dl></details>` : ''}</div>
             <div class="figs">${times(x)}${x.resultNote ? `<p class="rn">${e(x.resultNote)}</p>` : ''}</div></div></section>`; }).join('')}
         <p class="more"><a href="${e(N.object.href)}">${e(N.object.t)}</a><span>${e(N.object.d)}</span></p>

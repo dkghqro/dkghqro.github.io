@@ -288,3 +288,5 @@
   .aiw>.cs,.aiw>.cpt{grid-column:2;margin-top:8px}
   .aiw>.cs-more{grid-column:2}
 }
+/* 39바퀴: 판의 빈 칸에도 옅은 윗선을 같은 자리에(격자가 끝까지 이어지게) */
+@media (min-width:901px){.bd .nil{border-top:1px solid var(--line)}}
