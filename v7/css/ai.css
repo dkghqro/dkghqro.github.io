@@ -280,3 +280,11 @@
   .aiw .facts dt{font-weight:400;color:var(--sub)}.aiw .facts dd{margin:0}
 }
 @media (min-width:901px) and (max-width:1100px){.aiw .facts>div{grid-template-columns:84px minmax(0,1fr)}}
+/* 36바퀴 3차(다2): 넓은 화면에서 구역 설명은 왼쪽 단(49), 내용은 둘째 기준선(425)에서 시작. 홈 「강점」 구역과 같은 짜임 */
+@media (min-width:1241px){
+  .aiw{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px}
+  .aiw>*{grid-column:1/-1;min-width:0}
+  .aiw>h2.sec+.note{grid-column:1;margin-top:8px}
+  .aiw>.cs,.aiw>.cpt{grid-column:2;margin-top:8px}
+  .aiw>.cs-more{grid-column:2}
+}

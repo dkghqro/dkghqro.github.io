@@ -384,3 +384,15 @@
 @media (max-width:900px){.hm .stg li{grid-template-columns:minmax(0,1fr);min-height:0}.hm .stg li:first-child,.hm .stg li:last-child{min-height:0}.hm .stg li a{justify-self:start}}
 @media (min-width:901px){.hm .role{position:relative;top:5px}.hm .intro{padding-top:calc(var(--gap-top) - 4px);padding-bottom:calc(64px + 6px)}}
 @media (min-width:901px){.hm .stg li{padding:12px 0;min-height:74px}.hm .stg li:first-child{padding-top:2px;min-height:64px}.hm .stg li:last-child{min-height:62px}}
+/* 36바퀴 3차: 넓은 화면의 강점 줄. 근거는 한 줄, 링크는 왼쪽 단의 같은 줄(여백 칸의 곁주) */
+@media (min-width:1241px){
+  .hm .stg{position:relative}
+  .hm .stg .head{grid-column:1;grid-row:1}
+  .hm .stg ol{grid-column:1/-1;grid-row:1}
+  .hm .stg li,.hm .stg li:first-child,.hm .stg li:last-child{grid-template-columns:364px minmax(0,1fr);column-gap:24px;margin-left:376px;position:relative;min-height:0;padding:14px 0;align-items:baseline}
+  .hm .stg li:first-child{padding-top:2px}.hm .stg li:last-child{padding-bottom:0}
+  .hm .stg li p{padding-top:0;white-space:nowrap}
+  .hm .stg li a{position:absolute;left:-376px;top:14px;padding-top:2px;justify-self:auto;color:var(--sub);text-decoration-color:var(--line)}
+  .hm .stg li a:hover,.hm .stg li a:focus-visible{color:var(--ink)}
+}
+@media (min-width:1241px) and (max-width:1399px){.hm .stg li p{white-space:normal}}

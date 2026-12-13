@@ -241,3 +241,11 @@ h2.sec+.note{margin-top:-8px}
 /* 33바퀴(묶음 다3): 넓은 화면은 틀 전체를 1560px 안에서 가운데로. 모든 화면이 같은 왼쪽·오른쪽 끝을 쓴다 */
 .main>*,.main>.gal{max-width:none}
 @media (min-width:1672px){:root{--m:calc((100vw - 1560px)/2)}}
+/* 36바퀴 3차: 오브제 화면. 무대 바로 아래에 여섯 점 목록을 한 줄로(작품과 전시 목록이 첫 화면에), 설명은 그 아래. 근거: 미술관 색인의 「큰 그림 하나 + 글자 크기 이름표」(tate, whitney) */
+@media (min-width:1101px){
+  .lab-tabs{grid-row:3;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 16px;margin-top:16px}
+  .lab-tabs span{font-size:var(--f-cap);line-height:20px;margin-top:8px;padding-top:8px;color:var(--sub)}
+  .lab-tabs span i{display:inline;margin-right:6px}
+  .lab-tabs button[aria-current] span{color:var(--ink);font-weight:600}
+  .lab-core{grid-row:4;margin-top:48px}
+}

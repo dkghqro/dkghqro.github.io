@@ -126,3 +126,17 @@
 .main>.tmw{max-width:none}
 @media (max-width:1100px){.tg-fig .f-key{flex-wrap:wrap;white-space:normal}.tg-c{grid-template-rows:auto auto}}
 @media (min-width:701px) and (max-width:1100px){.tg-fig{height:100%}.tg-fig .f-cap,.tg-fig .f-key{min-height:40px}}
+/* 36바퀴 3차(다2): 넓은 화면에서 상세 판과 문서 목록도 「왼쪽 단 이름 + 425에서 내용」 짜임 */
+@media (min-width:1241px){
+  .tmw{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px}
+  .tmw>*{grid-column:1/-1;min-width:0}
+  .tmw>h2.sec+.note{grid-column:1;margin-top:8px}
+  .tmw>.docs{grid-column:2;margin-top:8px}
+  .tmw>h2.sec{margin-bottom:0}
+  .tm-detail{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;align-items:start}
+  .tm-detail .tm-hd{grid-column:1;display:block}
+  .tm-detail .tm-hd .cap{margin:4px 0 0}
+  .tm-detail .tm-flow,.tm-detail .tm-one{grid-column:2;margin-top:0}
+}
+@media (min-width:1241px){.tmw>.docs ul{grid-template-columns:repeat(2,minmax(0,1fr))}.tmw>.docs section{grid-template-columns:128px minmax(0,1fr)}}
+@media (min-width:701px) and (max-width:1100px){.tg-c{grid-template-rows:236px auto}}
