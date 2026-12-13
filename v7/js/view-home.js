@@ -38,7 +38,7 @@ window.views = Object.assign(window.views || {}, {
 
   <section class="stg" aria-labelledby="sth">
     <div class="head"><b id="sth">강점</b></div>
-    <ol>${ST.map(([t, d, h, l]) => `<li><b>${t}</b><p>${d}${h ? ` <a href="${h}">${l}</a>` : ''}</p></li>`).join('')}</ol>
+    <ol>${ST.map(([t, d, h, l]) => `<li><b>${t}</b><p>${d}</p>${h ? `<a href="${h}">${l}</a>` : ''}</li>`).join('')}</ol>
   </section>
 
   <section class="gt" aria-labelledby="gth">

@@ -375,3 +375,12 @@
 .hm .gt .tk.r .pp{margin-left:10px}.hm .gt .tk.pq .pp{margin-left:-6px}
 .hm .gt .det .di{padding:8px 0 24px 24px}.hm .gt .det dl{gap:4px 40px}
 .hm .gt .eras span{border-left:0;padding-left:0;line-height:26px}
+/* 36바퀴 2차: 첫 화면 손질. 강점 줄은 「강점 | 근거 | 링크」 세 칸, 줄 높이 하나 */
+.hm .stg li{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 128px;min-height:84px;align-items:start;padding:14px 0}
+.hm .stg li:first-child{padding-top:2px;min-height:72px}.hm .stg li:last-child{min-height:70px}
+.hm .stg li p{padding-top:2px}
+.hm .stg li a{justify-self:end;font-size:var(--f-body);line-height:24px;padding-top:2px}
+.hm .mail .copy{display:none}.hm .mail{font-size:var(--f-body);line-height:24px}
+@media (max-width:900px){.hm .stg li{grid-template-columns:minmax(0,1fr);min-height:0}.hm .stg li:first-child,.hm .stg li:last-child{min-height:0}.hm .stg li a{justify-self:start}}
+@media (min-width:901px){.hm .role{position:relative;top:5px}.hm .intro{padding-top:calc(var(--gap-top) - 4px);padding-bottom:calc(64px + 6px)}}
+@media (min-width:901px){.hm .stg li{padding:12px 0;min-height:74px}.hm .stg li:first-child{padding-top:2px;min-height:64px}.hm .stg li:last-child{min-height:62px}}

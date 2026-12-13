@@ -56,7 +56,7 @@ const listScroll = {};
 let prev = { key: '', sub: '' }, firstPaint = true;
 
 // 화면에서 쓰는 데이터를 한가할 때 미리 받아 둔다(화면을 옮길 때 본문이 비는 순간이 없게)
-const warm = () => ['logs', 'projects', 'timeline', 'tools', 'lab', 'notes', 'making', 'libs', 'systems'].forEach(n => load(n).catch(() => {}));
+const warm = () => ['logs', 'projects', 'tools', 'lab', 'notes', 'making', 'libs'].forEach(n => load(n).catch(() => {}));
 'requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 1500 }) : setTimeout(warm, 600);
 // 스크롤 등장. 화면을 열었을 때는 아무것도 숨기지 않는다(스크립트가 멈추거나 전체 캡처·인쇄를 해도 내용이 다 보인다).
 // 처음 스크롤하는 순간 화면 아래에 있는 구역만 숨겼다가, 화면에 들어올 때 한 번 올린다. 다시 지나가도 반복하지 않는다

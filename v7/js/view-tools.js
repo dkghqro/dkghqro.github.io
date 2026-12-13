@@ -19,26 +19,20 @@ const STAGES = [
 const MAP = [
   {
     id: 'localsetup', on: [0], judge: 0, short: '개발 환경 구성 자동 진행',
-    problem: '그룹웨어 개발 환경 구성은 반복되는 일입니다.',
     auto: '그룹웨어 개발 환경 구성을 28단계로 나눠 자동으로 진행합니다.',
-    judge_t: '자동으로 못 하는 단계는 사람이 하고, 도구는 확인만 하게 했습니다.',
-    result: '개발 환경 구성이 2시간이면 끝납니다.'
+    judge_t: '자동으로 못 하는 단계는 사람이 하고, 도구는 확인만 하게 했습니다.'
   },
   {
     id: 'mig', on: [1, 4], judge: 1, short: '결재 문서 · 개인 서명 · 개인문서함',
     where: '다인그룹 EP 구축, 2026',
-    problem: '옛 그룹웨어(MSSQL)의 결재 문서를 새 그룹웨어로 옮겨야 했습니다.',
     auto: '옛 그룹웨어(MSSQL)의 결재 문서를 새 그룹웨어로 옮깁니다.',
-    judge_t: '운영 DB의 데이터를 바꾸는 SQL은 개발 DB에서 시험한 뒤 제가 직접 실행하기로 했습니다.',
-    result: '결재 문서 약 270만 건을 새 그룹웨어로 옮겼습니다.'
+    judge_t: '운영 DB의 데이터를 바꾸는 SQL은 개발 DB에서 시험한 뒤 제가 직접 실행하기로 했습니다.'
   },
   {
     id: 'verify', on: [2], judge: 2, short: '양식 · 결재선 · 건수',
     where: '다인그룹 EP 구축, 2026',
-    problem: '옮긴 문서가 원본과 같은지 확인해야 했습니다.',
     auto: '원본과 이관 결과를 비교해 정상, 확인 필요, 실패로 표시합니다.',
-    judge_t: '「실패」나 「확인 필요」로 나온 건은 제가 직접 보기로 했습니다.',
-    result: '양식별 비교 결과가 한 화면에 남습니다.'
+    judge_t: '「실패」나 「확인 필요」로 나온 건은 제가 직접 보기로 했습니다.'
   },
   {
     id: 'e2e', on: [2, 3, 4], judge: 3, short: '기안부터 완료까지 화면 확인',
@@ -47,7 +41,6 @@ const MAP = [
   },
   {
     id: 'seccare', on: [5], judge: 5, short: 'KISA 보안공지 기준',
-    problem: 'KISA(한국인터넷진흥원) 보안공지를 기준으로, PC에 취약점이 될 수 있는 것이 남아 있는지 확인해야 했습니다.',
     auto: 'KISA(한국인터넷진흥원) 보안공지를 기준으로 PC에서 취약한 버전을 찾아 한꺼번에 업데이트합니다.',
     judge_t: '기준을 확인하지 못한 항목은 「안전」이 아니라 「확인 필요」로 표시하게 했습니다.'
   }
@@ -110,7 +103,6 @@ window.views.toolsmap = async function (el, _data, ctx) {
   const tools = MAP.map(x => ({ ...x, t: named.get(x.id)?.t || x.id }));
   const docs = ctx.visible(T.items).filter(x => x.k === '문서');
   const where = x => x.on.map(i => STAGES[i].t).join(', ');
-  const strip = x => `<span class="tg-st" aria-hidden="true">${STAGES.map((s, i) => `<i class="${x.on.includes(i) ? 'on' : ''}${x.judge === i ? ' me' : ''}"></i>`).join('')}</span>`;
 
   el.innerHTML = `<div class="tmw">
     <h1 class="ph">반복되는 일은 도구에 맡겼습니다</h1>
