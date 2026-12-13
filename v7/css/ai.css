@@ -1,23 +1,22 @@
 /* AI와 일하는 방식(이 메뉴와 홈). 평면, 초록은 「제가 판단하고 확인하는 단계」에만. 간격은 4px 배수 */
-.main>.aiw{max-width:1344px}
+
 .aiw .sec{margin-top:var(--gap-sec)}
-.aiw .cap{color:var(--sub);font-size:var(--f-body);line-height:1.6;margin:8px 0 0;max-width:44em}
+.aiw .cap{color:var(--sub);font-size:var(--f-body);line-height:1.6;margin:8px 0 0;}
 .aiw .cap a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}.aiw .cap a:hover{text-decoration-color:var(--ink)}
 /* 요청 한 건의 판: 흰 판 하나. 위 줄은 AI, 아래 줄(옅은 초록)은 나. 단계마다 남는 것이 카드로 놓이고 선이 순서를 잇는다 */
 .bd{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);background:var(--paper);padding:16px 32px 24px;margin-top:24px}
-.bd-lab{display:grid;grid-template-rows:204px 164px;align-items:center;color:var(--sub);font-size:var(--f-cap)}
+.bd-lab{display:grid;align-items:center;color:var(--sub);font-size:var(--f-cap)}
 .bd-lab .me{color:var(--acc);font-weight:600}
 .bd-sts{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0;padding:0}
-.bst{display:grid;grid-template-rows:204px 164px auto;outline:none;cursor:pointer;min-width:0}
+.bst{display:grid;outline:none;cursor:pointer;min-width:0}
 .bst:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .bst .ln{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:8px 16px 8px 0;min-width:0}
 .bst .ln.a{border-bottom:1px solid var(--line)}
-.bst .ln.m{background:var(--tint)}
 .bst:first-child .ln.m{box-shadow:none}
-.bd .card{position:relative;background:#fff;border:1px solid var(--line2);padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;transition:border-color var(--d-state),opacity var(--d-state)}
+.bd .card{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;transition:border-color var(--d-state),opacity var(--d-state)}
 .bd .card.me{border-color:var(--acc)}
-.bd .card.sub{padding:6px 12px;gap:6px;border-style:dashed}
-.bd .cl{display:flex;align-items:center;gap:4px;font-size:var(--f-cap);line-height:20px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd .card.sub{gap:6px;}
+.bd .cl{display:flex;gap:4px;color:var(--ink);text-overflow:ellipsis}
 .bd .card.me .cl{color:var(--acc);font-weight:600}
 .bd .card span,.bd .card u{display:block;text-decoration:none}
 .bd .card i{display:block;height:6px;background:var(--g1);font-style:normal;transform-origin:left;transition:transform var(--d-move) cubic-bezier(.05,.7,.1,1),background-color var(--d-state)}
@@ -26,7 +25,7 @@
 .bd .k-list u{grid-template-columns:6px minmax(0,1fr)}.bd .k-list b{width:6px;height:6px;background:var(--g3)}
 .bd .k-kv u{grid-template-columns:56px minmax(0,1fr);height:20px}
 .bd .tx u{display:block;height:auto;font-size:var(--f-cap);line-height:18px}.bd .tx u+u{margin-top:4px}
-.bd .tx em{display:inline;font-style:normal;color:var(--ink)}.bd .tx b{display:inline;margin-right:6px;white-space:normal}.bd .tx svg{display:inline;vertical-align:-1px;margin-right:4px}
+.bd .tx em{display:inline;font-style:normal;color:var(--ink)}.bd .tx b{margin-right:6px;white-space:normal}.bd .tx svg{display:inline;vertical-align:-1px;margin-right:4px}
 .bd .k-list.tx u{display:grid;grid-template-columns:6px minmax(0,1fr);column-gap:8px;align-items:start}.bd .k-list.tx b{margin:6px 0 0}.bd .k-list.tx em{color:var(--sub)}.bd .k-list.tx .on em{color:var(--ink);font-weight:600}.bd .k-list.tx .on b{background:var(--ink)}
 .bd .k-src{display:flex!important;gap:4px;flex-wrap:wrap}
 .bd .k-src em{font-style:normal;font-size:var(--f-cap);line-height:20px;padding:0 6px;border:1px solid var(--line2);color:var(--sub)}
@@ -42,28 +41,25 @@
 .bd .k-win{border:1px solid var(--line2)}
 .bd .k-win>i{height:8px;background:var(--g1)}
 .bd .k-win u{display:grid;gap:6px;padding:8px}
-.bd .loop{position:absolute;z-index:1;right:28px;top:50%;margin-top:-52px;display:flex;align-items:center;gap:4px;color:var(--sub);font-size:var(--f-cap);line-height:20px;white-space:nowrap}
+.bd .loop{position:absolute;z-index:1;top:50%;margin-top:-52px;display:flex;align-items:center;color:var(--sub);line-height:20px;white-space:nowrap}
 .bd .tx{padding:16px 16px 0 0}
-.bd .tx b{display:flex;align-items:center;gap:8px;font-weight:600}
+.bd .tx b{align-items:center;gap:8px;}
 .bd .no{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:var(--f-cap);font-variant-numeric:tabular-nums;transition:background-color var(--d-state),color var(--d-state)}
 .bst.me .no{background:var(--acc)}.bst.me .tx b{color:var(--acc)}
 .bd .tx p{color:var(--sub);font-size:var(--f-cap);line-height:20px;margin-top:4px;transition:color var(--d-state)}
 /* 재생: 지금 단계의 카드는 테두리가 짙어지고 줄이 그려진다. 아직 오지 않은 단계는 옅게 */
-.bst[data-s=now] .card.lead{border-color:var(--ink);outline:1px solid var(--ink)}
-.bst.me[data-s=now] .card.lead{border-color:var(--acc);outline-color:var(--acc)}
+
+.bst.me[data-s=now] .card.lead{outline-color:var(--acc)}
 .bst[data-s=now] .tx p{color:var(--ink)}
 .bst[data-s=wait] .card{border-color:var(--line)}
-.bst[data-s=wait] .cl,.bst[data-s=wait] .card b{color:var(--g3)}
 .bst[data-s=wait] .k-diff .add i{background:var(--g1)}.bst[data-s=wait] .k-git i.on{background:#fff;border-color:var(--g3)}
 .bst[data-s=wait] .card svg{opacity:0}
 .bst[data-s=now] .card u>i{animation:bd-draw var(--d-move) cubic-bezier(.05,.7,.1,1) both}
 @keyframes bd-draw{from{transform:scaleX(0)}}
-.bst:hover .card.lead{border-color:var(--ink)}.bst.me:hover .card.lead{border-color:var(--acc)}
 /* 판 아래 세 줄: 이름표 96px + 문장 */
-.aiw .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:48px;margin:0;padding-top:16px}
-.aiw .facts>div{border-top:1px solid var(--line2);padding-top:12px}
+.aiw .facts{display:grid;column-gap:48px;margin:0;padding-top:16px}
 .aiw .facts dt{font-size:var(--f-cap);line-height:20px;font-weight:600}
-.aiw .facts dd{margin:4px 0 0;color:var(--sub);font-size:var(--f-cap);line-height:20px}
+.aiw .facts dd{margin:4px 0 0;color:var(--sub);}
 .aiw .facts a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}.aiw .facts a:hover{text-decoration-color:var(--ink)}
 /* AI 에이전트로 하는 일: 네 칸. 칸마다 위 줄 AI, 아래 줄(옅은 초록) 나 */
 .aiw .jobs{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:16px 0 0;padding:0}
@@ -82,12 +78,12 @@
 .aiw .g-stp{display:grid!important;grid-template-columns:repeat(7,8px);gap:2px!important}.aiw .g-stp i{background:var(--ink)}
 /* E2E 실행 기록: 네모 하나가 한 번. 달마다 한 덩이 */
 /* E2E 한 건: 왼쪽은 결과서(항목이 차례로 실행됨)와 그 건의 설명, 오른쪽은 E2E가 연 화면. 번호가 같은 자리를 가리킨다 */
-.aiw .shot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;row-gap:32px;align-items:start;margin:24px 0 0;padding:24px 32px;background:var(--paper)}
+.aiw .shot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;row-gap:32px;align-items:start;margin:24px 0 0;}
 .aiw .duo{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:start}
 /* 다시 그린 양식 화면 */
 .aiw .frm{border:1px solid var(--line2);padding:0 16px 16px;font-size:var(--f-cap);line-height:20px;outline:2px solid transparent;transition:outline-color var(--d-state)}
 .aiw .fr-bar{display:flex;gap:4px;margin:0 -16px;padding:8px 16px;border-bottom:1px solid var(--line)}
-.aiw .fr-bar b,.aiw .fr-bar span{padding:2px 10px;border:1px solid var(--line2);font-weight:400;color:var(--sub)}.aiw .fr-bar b{background:var(--ink);border-color:var(--ink);color:#fff}
+.aiw .fr-bar b,.aiw .fr-bar span{font-weight:400;}.aiw .fr-bar b{border-color:var(--ink);}
 .aiw .fr-t{margin:16px 0;text-align:center;font-size:var(--f-body);font-weight:600}
 .aiw .fr-f{display:grid;grid-template-columns:repeat(3,72px minmax(0,1fr));border:1px solid var(--line);border-bottom:0}
 .aiw .fr-f span,.aiw .fr-q span{padding:6px 8px;background:var(--bg);color:var(--sub)}
@@ -115,7 +111,7 @@
 .aiw .run-btn:hover{color:var(--ink)}
 .aiw .run-l{list-style:none;margin:0;padding:0}
 .aiw .run-l li,.aiw .run-me{display:grid;grid-template-columns:20px 44px minmax(0,1fr) auto;column-gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line);margin:0;font-size:var(--f-cap);line-height:20px;transition:background-color var(--d-state)}
-.aiw .shot .n{display:grid;place-items:center;width:20px;height:20px;background:var(--ink);color:#fff;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;transition:background-color var(--d-state),color var(--d-state)}
+.aiw .shot .n{display:grid;place-items:center;height:20px;font-style:normal;font-variant-numeric:tabular-nums;transition:background-color var(--d-state),color var(--d-state)}
 .aiw .shot .no{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
 .aiw .shot .t{font-size:var(--f-body);line-height:20px;transition:color var(--d-state)}
 .aiw .shot small{display:block;font-size:var(--f-cap);color:var(--sub)}
@@ -132,10 +128,7 @@
 .aiw .run-me .n::after{content:"";width:4px;height:7px;margin-top:-2px;border-right:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(45deg)}
 .aiw .run-me .no,.aiw .run-me .t{color:var(--acc);font-weight:600}
 .aiw .shot [data-s=wait] .n{background:var(--g1);color:var(--sub)}
-.aiw .shot [data-s=run] .n{background:var(--acc)}
 .aiw .shot [data-s=wait] .r,.aiw .shot [data-s=run] .r,.aiw .shot [data-s=wait] small,.aiw .shot [data-s=run] small{opacity:0}
-.aiw .shot [data-s=wait] .t,.aiw .shot [data-s=wait] .no{color:var(--g3)}
-.aiw .shot li[data-s=run]{background:var(--tint)}
 .aiw .shot .about{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;margin:0}
 .aiw .shot .about>div{padding:12px 0;border-top:1px solid var(--line)}
 .aiw .shot .about dt{color:var(--sub);font-size:var(--f-cap);line-height:20px}
@@ -147,12 +140,12 @@
 /* 좁은 화면: 단계를 세로로. 왼쪽에 그 단계의 카드(나의 카드는 초록 테두리), 오른쪽에 설명 */
 .bd{grid-template-columns:minmax(0,1fr);padding:4px 16px 8px}
 .bd-lab,.bd .loop{display:none}
-.bd .ln.a .cl::after,.bd .ln.m .cl::after{content:"AI";margin-left:auto;padding-left:8px;font-weight:400;color:var(--sub)}.bd .ln.m .cl::after{content:"제가";color:var(--acc);font-weight:600}
+.bd .ln.a .cl::after,.bd .ln.m .cl::after{margin-left:auto;padding-left:8px;font-weight:400;color:var(--sub)}.bd .ln.m .cl::after{color:var(--acc);font-weight:600}
 .bd-sts{grid-template-columns:minmax(0,1fr)}
-.bst{grid-template-rows:none;grid-template-columns:136px minmax(0,1fr);grid-template-areas:"a t" "m t";column-gap:16px;padding:12px 0;border-top:1px solid var(--line);align-content:start}
+.bst{column-gap:16px;padding:12px 0;border-top:1px solid var(--line);align-content:start}
 .bst:first-child{border-top:0}
 .bst .ln{padding:0;justify-content:flex-start}.bst .ln.a{grid-area:a;border-bottom:0}.bst .ln.m{grid-area:m;background:none}
-.bst .ln:empty{display:none}.bst .ln.a:not(:empty)+.ln.m:not(:empty){margin-top:8px}
+.bst .ln:empty{display:none}
 .bd .tx{grid-area:t;padding:0}
 .aiw .facts,.aiw .e2e,.aiw .shot{grid-template-columns:minmax(0,1fr);row-gap:16px}
 .aiw .e2e,.aiw .shot{padding:16px}.aiw .duo,.aiw .jobs{grid-template-columns:minmax(0,1fr);row-gap:16px}
@@ -163,15 +156,15 @@
 .bd .loop{font-size:0;gap:0;right:26px}
 
 /* AI 핵심 개념: 세 묶음을 한 판에. 낱말 옆 표시는 업무에서 쓴 것과 정리한 개념의 구분 */
-.aiw .cpt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:16px;padding:24px 32px;background:var(--paper)}
+.aiw .cpt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;}
 .aiw .cpt h3{font-size:var(--f-body);line-height:24px;font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--line2)}
 .aiw .cpt dl{margin:0}.aiw .cpt dl>div{padding:12px 0;border-bottom:1px solid var(--line)}.aiw .cpt dl>div:last-child{border-bottom:0}
 .aiw .cpt dt{display:flex;align-items:center;gap:8px;font-size:var(--f-body);line-height:24px}
-.aiw .cpt dd{margin:2px 0 0;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.aiw .cpt dd{margin:2px 0 0;color:var(--sub)}
 .aiw .cpt a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2)}.aiw .cpt a::after{content:" →"}
 .aiw .cp-w{flex:none;font-size:var(--f-cap);line-height:18px;padding:0 6px;border:1px solid var(--line2);color:var(--sub);white-space:nowrap}
 .aiw .cp-w.on{border-color:var(--acc);color:var(--acc)}
-@media (max-width:1100px){.aiw .cpt{grid-template-columns:minmax(0,1fr);row-gap:24px;padding:16px}}
+@media (max-width:1100px){.aiw .cpt{grid-template-columns:minmax(0,1fr);row-gap:24px;}}
 
 /* 18바퀴: 카드에 실제 한 건의 내용을 적는다. 카드 이름은 잘리지 않게 줄을 바꾸고, 글이 들어가는 만큼 두 줄의 높이를 키운다 */
 .bd .cl{white-space:normal;overflow:visible;align-items:flex-start}.bd .cl svg{margin-top:4px}
@@ -182,7 +175,6 @@
 @media (max-width:900px){.bst{grid-template-rows:none}}
 /* 19바퀴: 사례 내용이 없는 카드도 다른 카드와 같은 틀(실선). 이름 한 줄 높이로 둔다 */
 .bd .card.sub{border-style:solid;padding:8px 12px}
-.bd .card:not(:has(.cl+*)){padding-bottom:8px}
 
 /* 20바퀴: 머리말 아래 핵심 두 줄(AI에 맡기는 것 / 제가 정하고 확인하는 것) */
 .aiw .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;margin:32px 0 8px}
@@ -192,37 +184,35 @@
 .aiw .split dd{margin:4px 0 0;font-size:var(--f-lead);line-height:28px;font-weight:600;letter-spacing:var(--tr-d3)}
 @media (max-width:700px){.aiw .split{grid-template-columns:minmax(0,1fr);row-gap:20px}}
 /* 20바퀴: 줄 안의 카드는 윗선을 맞춤(900px 넘는 폭). 가린 칸은 회색 막대로 표시 */
-@media (min-width:901px){.bst .ln{justify-content:flex-start;padding-top:36px}.bd-lab{align-items:start}.bd-lab>*{padding-top:40px}.bd .loop{top:88px}}
+@media (min-width:901px){.bst .ln{justify-content:flex-start;}.bd-lab{align-items:start}}
 .aiw .fr-f i{display:flex;align-items:center;padding:0 8px}.aiw .fr-f i::before{content:"";width:56px;max-width:100%;height:10px;background:var(--line2)}
-@media (min-width:901px){.bst{grid-template-rows:268px 336px auto}.bd-lab{grid-template-rows:268px 336px}}
-@media (min-width:901px) and (max-width:1300px){.bst{grid-template-rows:348px 408px auto}.bd-lab{grid-template-rows:348px 408px}}
+@media (min-width:901px){.bst{}}
+@media (min-width:901px) and (max-width:1300px){.bst{}}
 /* 22바퀴: 핵심 개념은 업무 항목이 먼저·굵게, 정리 항목은 뒤에 옅게. 면을 걷어 열 길이가 달라도 빈 면이 안 보이게 */
 .aiw .cpt{background:none;padding:0;gap:0 48px}
 .aiw .cpt h3{border-bottom-color:var(--ink)}
 .aiw .cpt dt{font-weight:600}.aiw .cpt .st dt{font-weight:400;color:var(--sub)}
 @media (max-width:1100px){.aiw .cpt{padding:0}}
 /* 단계 판: 줄 높이를 카드에 맞춰 줄임 */
-@media (min-width:901px){.bst .ln{padding-top:24px}.bd-lab>*{padding-top:28px}.bd .loop{top:76px}.bst{grid-template-rows:248px 316px auto}.bd-lab{grid-template-rows:248px 316px}}
-@media (min-width:901px) and (max-width:1300px){.bst{grid-template-rows:336px 388px auto}.bd-lab{grid-template-rows:336px 388px}}
+@media (min-width:901px){.bst .ln{}.bd .loop{top:76px}}
+@media (min-width:901px) and (max-width:1300px){.bst{}}
 .aiw .run-me .no{display:none}.aiw .run-me .t{grid-column:2/4}
 .aiw .io-n{font-size:var(--f-cap);line-height:20px;margin-top:16px}
-@media (min-width:901px){.bst{grid-template-rows:304px 260px auto}.bd-lab{grid-template-rows:304px 260px}}
-@media (min-width:901px) and (max-width:1300px){.bst{grid-template-rows:420px 316px auto}.bd-lab{grid-template-rows:420px 316px}}
+@media (min-width:901px){.bst{}}
+@media (min-width:901px) and (max-width:1300px){.bst{}}
 
 /* 26바퀴: 카드가 없는 칸에는 누가 하는지 한마디. 좁은 화면(단계가 세로로 놓일 때)에서는 숨긴다 */
-.bd .nil{margin:0;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.bd .nil{font-size:var(--f-cap);line-height:20px;color:var(--sub)}
 @media (max-width:900px){.bst .ln:has(>.nil){display:none}}
 @media (max-width:1100px){.bd .card.sub{padding-left:8px;padding-right:8px}}
 /* 27바퀴: 카드 글을 줄인 만큼 두 줄 높이도 줄인다 */
-@media (min-width:901px){.bst{grid-template-rows:216px 216px auto}.bd-lab{grid-template-rows:216px 216px}}
-@media (min-width:901px) and (max-width:1300px){.bst{grid-template-rows:252px 236px auto}.bd-lab{grid-template-rows:252px 236px}}
+@media (min-width:901px){.bst{}}
+@media (min-width:901px) and (max-width:1300px){.bst{}}
 /* 28바퀴: 빈 칸은 글 대신 가로선 하나(일이 옆 칸으로 넘어감). 제목만 있는 카드는 두 줄 높이로 맞춘다 */
 .bd .nil{position:relative;height:38px;margin:0}
 .bd .nil::before{content:"";position:absolute;left:0;right:0;top:18px;border-top:1px dashed var(--line2)}
-.bd .card:not(:has(.cl+*)){min-height:58px}
 /* 29바퀴: 판은 일하는 방식만(칸마다 한 문장), 사례는 아래 세 열 */
-.bd .cl{font-size:var(--f-cap);line-height:20px;font-weight:400}
-.bd .card{padding:10px 12px}.bd .card:not(:has(.cl+*)){min-height:0;padding-bottom:10px}
+.bd .cl{font-size:var(--f-cap);line-height:20px;font-weight:400}.bd .card:not(:has(.cl+*)){min-height:0;padding-bottom:10px}
 .bst .tx{order:-1;padding:0 16px 12px 0}
 @media (min-width:901px){.bst{grid-template-rows:auto 128px 108px}.bd-lab{grid-template-rows:128px 108px;padding-top:36px}.bst .ln{padding-top:16px}.bd-lab>*{padding-top:20px}.bd .nil{height:42px}.bd .nil::before{top:20px}}
 @media (min-width:901px) and (max-width:1300px){.bst{grid-template-rows:auto 168px 128px}.bd-lab{grid-template-rows:168px 128px}}
@@ -233,15 +223,14 @@
 .aiw .cs-t{margin:0 0 12px;color:var(--sub);font-size:var(--f-cap);line-height:20px}
 .aiw .cs dl{margin:0}.aiw .cs dl>div{border-top:1px solid var(--line);padding:10px 0;transition:background-color var(--d-state)}
 .aiw .cs dt{display:flex;align-items:center;gap:6px;color:var(--sub);font-size:var(--f-cap);line-height:20px}
-.aiw .cs dt i{font-style:normal;min-width:20px;padding:0 5px;border:1px solid var(--line2);text-align:center;line-height:18px}
+.aiw .cs dt i{font-style:normal;min-width:20px;padding:0 5px;text-align:center;}
 .aiw .cs .me dt{color:var(--acc);font-weight:600}
-.aiw .cs dd{margin:2px 0 0;font-size:var(--f-body);line-height:24px}
-.aiw .cs dl>div.hot{background:var(--tint)}.aiw .cs dl>div.hot dt i{border-color:var(--ink);color:var(--ink)}
+.aiw .cs dd{margin:2px 0 0;font-size:var(--f-body);line-height:24px}.aiw .cs dl>div.hot dt i{border-color:var(--ink);}
 .aiw .cs-a{margin:12px 0 0;font-size:var(--f-cap);line-height:20px}.aiw .cs-a a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2)}.aiw .cs-a a:hover{text-decoration-color:var(--ink)}.aiw .cs-a a::after{content:" →"}
 .aiw .cs-more{margin-top:24px;border-top:1px solid var(--line)}.aiw .cs-more>summary{padding:12px 0;cursor:pointer;font-size:var(--f-cap);line-height:20px}
 @media (max-width:1100px){.aiw .cs{column-gap:24px}}
 @media (max-width:900px){.aiw .cs{grid-template-columns:minmax(0,1fr);row-gap:32px}}
-@media (max-width:900px){.bst.me{grid-template-areas:"t" "m" "a"}.bst .ln.a:not(:empty)+.ln.m:not(:empty){margin-top:0}}
+@media (max-width:900px){.bst.me{}.bst .ln.a:not(:empty)+.ln.m:not(:empty){margin-top:0}}
 /* 31바퀴(진단 나1·나11·가2): 단계 판은 한 겹. 판의 면·카드 테두리·빈 칸 점선을 걷고 윗선 하나, 「제가 하는 일」 줄만 초록 면 */
 .aiw .cap{max-width:var(--measure)}
 .aiw .bd{background:none;padding:0;margin-top:48px}
@@ -300,3 +289,8 @@
 }
 @media (max-width:900px){.bst:has(.ln.a>.nil){grid-template-areas:"t" "m"}.bst:has(.ln.m>.nil){grid-template-areas:"t" "a"}}
 @media (max-width:900px){.bst[data-i="4"]{grid-template-areas:"t" "m" "a"}}
+/* 39바퀴 13차: 단계 표의 칸 글은 이 화면의 본론이라 본문 크기로. 요청·응답 네 줄과 결과서 줄의 앞 번호는 위 여섯 단계 번호로 읽혀 뺀다 */
+.bd .cl{font-size:var(--f-body);line-height:24px}
+.aiw .io{counter-reset:none}.aiw .io li{padding-left:0}.aiw .io li::before{content:none}
+.aiw .run-l li,.aiw .run-me{grid-template-columns:44px minmax(0,1fr) auto}
+.aiw .run-l li .n{display:none}.aiw .run-me .n{width:20px}.aiw .run-me .t{grid-column:2/-1}

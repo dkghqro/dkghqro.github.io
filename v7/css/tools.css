@@ -1,20 +1,19 @@
 /* 업무 도구(view-tools.js) 전용. 색·간격·글자 크기는 site.css :root 변수만 씁니다.
    초록(--acc)은 「제가 판단한 지점」에만 씁니다. 평면 단색, 간격은 4px 배수 */
-.main>.tmw{max-width:1344px}
+
 .tmw h2.sec{margin-bottom:0}
 .tm-detail a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}.tm-detail a:hover{text-decoration-color:var(--ink)}
 
 /* 도구 다섯 점: 흰 판 위 그림 + 이름 + 쓴 단계 띠 */
 .tg{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:24px 0 0;padding:0}
-.tg-c{display:grid;grid-template-rows:148px auto;width:100%;height:100%;text-align:left;color:var(--ink)}
-.tg-fig{display:flex;flex-direction:column;justify-content:center;gap:12px;background:var(--paper);padding:16px 20px;border-top:2px solid transparent;transition:border-color var(--t-hov)}
-.tg-c:hover .tg-fig{border-top-color:var(--g2)}
+.tg-c{display:grid;width:100%;height:100%;text-align:left;color:var(--ink)}
+.tg-fig{display:flex;flex-direction:column;transition:border-color var(--t-hov)}
 .tg-c[aria-expanded="true"] .tg-fig{border-top-color:var(--ink)}
-.tg-tx{display:grid;grid-template-columns:28px minmax(0,1fr);padding:12px 0 0}
+.tg-tx{display:grid;padding:12px 0 0}
 .tg-n{grid-row:1/span 3;font-size:var(--f-cap);line-height:24px;color:var(--sub);font-variant-numeric:tabular-nums}
 .tg-tx b{font-weight:400;line-height:24px;transition:color var(--t-hov)}
 .tg-c[aria-expanded="true"] .tg-tx b{font-weight:600}
-.tg-tx small{font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.tg-tx small{color:var(--sub)}
 .tg-w{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
 .tg-st{display:inline-grid;grid-template-columns:repeat(6,10px);gap:2px;flex:none}
 .tg-st i{height:6px;background:var(--g1)}
@@ -36,7 +35,7 @@
 /* 05 보안 점검: 항목마다 판정 */
 
 /* 상세: 흰 판. 위 꼭지가 고른 카드 아래에 선다 */
-.tm-detail{position:relative;margin-top:24px;background:var(--paper);padding:24px 32px;outline:none}
+.tm-detail{position:relative;margin-top:24px;outline:none}
 .tm-detail::before{content:"";position:absolute;top:-8px;left:-8px;width:16px;height:16px;background:var(--paper);transform:translateX(var(--cx,200px)) rotate(45deg);transition:transform var(--d-move) cubic-bezier(.2,0,0,1)}
 .tm-detail.tm-in>*{animation:tm-in var(--d-state) var(--ease-enter) both}
 @keyframes tm-in{from{opacity:0}}
@@ -52,22 +51,21 @@
 .tm-detail .more{margin-top:20px}
 
 /* 작성한 문서: 분류 네 묶음. 묶음 이름과 건수, 그 아래 제목들 */
-.docs{margin:16px 0 0;border-top:1px solid var(--line2)}
+.docs{margin:16px 0 0;}
 .docs section{display:grid;grid-template-columns:160px minmax(0,1fr);column-gap:32px;padding:12px 0;border-bottom:1px solid var(--line)}
 .docs h3{margin:0;font-size:var(--f-h);font-weight:600;line-height:24px}
 .docs ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 32px}
 .docs li{line-height:24px}
-.docs p{font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.docs p{color:var(--sub)}
 
-@media (max-width:1100px){.tg{gap:8px}.tm-flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}.docs ul{grid-template-columns:repeat(2,minmax(0,1fr))}.tm-detail{padding:20px}}
+@media (max-width:1100px){.tg{gap:8px}.tm-flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}.docs ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){.tm-detail::before{display:none}.tg li>.tm-detail{margin-top:8px}}
 @media (max-width:700px){
   .tg{grid-template-columns:minmax(0,1fr);row-gap:20px}
-  .tg-c{grid-template-rows:132px auto;height:auto}
+  .tg-c{height:auto}
   .tg-fig{padding:12px 16px}
   .tg-tx{padding-top:8px}
   .tm-flow,.docs ul,.docs section{grid-template-columns:minmax(0,1fr)}.docs section{row-gap:6px}
-  .tm-detail{padding:16px}
 }
 @media (prefers-reduced-motion:reduce){.tm-detail.tm-in>*{animation:none}.tm-detail::before,.tg-fig i,.tg-fig b,.tg-fig svg{transition:none}}
 
@@ -75,7 +73,7 @@
 
 /* 19바퀴: 도구 그림은 등각 블록. 윗면 흰색, 옆면 회색 두 단. 켜진 조각은 검정 */
 .tg-fig{padding:16px 16px 12px;gap:8px;justify-content:flex-end}
-.tg-fig svg.fx{display:block;width:100%;height:auto;max-height:132px;overflow:visible}
+.tg-fig svg.fx{display:block;width:100%;height:auto;overflow:visible}
 .fx .t{fill:#fff}.fx .l{fill:var(--g1)}.fx .r{fill:var(--g2)}
 .fx polygon,.fx path,.fx ellipse{transition:fill var(--d-state),stroke var(--d-state),opacity var(--d-state)}
 .fx .src .t{fill:var(--g1)}.fx .src .l{fill:var(--g2)}
@@ -87,14 +85,14 @@
 .fx .eq{fill:none;stroke:var(--ink);stroke-width:1.2;opacity:0}.fx .q.on .eq{opacity:1}
 .fx .nd ellipse{fill:#fff;stroke:var(--g3);stroke-width:1.2}.fx .nd.on ellipse{fill:var(--ink);stroke:var(--ink)}
 .fx .ask .t,.fx .ask .l,.fx .ask .r{stroke:transparent;stroke-width:1.2;stroke-dasharray:3 2}
-.fx .q.ask.on .t{fill:var(--paper);stroke:var(--ink)}.fx .q.ask.on .l,.fx .q.ask.on .r{fill:var(--g1);stroke:var(--ink)}
+.fx .q.ask.on .t{stroke:var(--ink)}.fx .q.ask.on .l,.fx .q.ask.on .r{fill:var(--g1);stroke:var(--ink)}
 .tg-fig .f-cap{letter-spacing:var(--tr-cap)}
-.tg-fig .f-key{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
-.tg-fig .f-key i{width:10px;height:10px;margin-left:8px;border:1px solid var(--g3);background:#fff}.tg-fig .f-key i:first-child{margin-left:0}
-.tg-fig .f-key i.ink{background:var(--ink);border-color:var(--ink)}.tg-fig .f-key i.ask{border-style:dashed;border-color:var(--ink);background:var(--paper)}
+.tg-fig .f-key{display:flex;align-items:center;gap:0 4px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.tg-fig .f-key i{width:10px;height:10px;border:1px solid var(--g3);background:#fff}.tg-fig .f-key i:first-child{margin-left:0}
+.tg-fig .f-key i.ink{background:var(--ink);border-color:var(--ink)}.tg-fig .f-key i.ask{border-style:dashed;border-color:var(--ink);}
 @media (prefers-reduced-motion:reduce){.fx polygon,.fx path,.fx ellipse{transition:none}}
 .tg-fig .f-cap,.tg-fig .f-key{min-height:40px;align-content:flex-start}
-.tg-fig em{font-style:normal;display:inline-flex!important;align-items:center;gap:4px;white-space:nowrap;margin-right:8px}
+.tg-fig em{font-style:normal;display:inline-flex!important;align-items:center;white-space:nowrap;}
 .tg-fig .f-key i{margin-left:0}
 .tg-fig svg.fx{max-height:150px}
 .tg-c{grid-template-rows:auto auto}
@@ -106,7 +104,7 @@
 /* 31바퀴(묶음 가) */
 .tg{margin-top:48px}
 .docs{border-top:0}.docs section:last-child{border-bottom:0}
-.tg-fig .f-key{column-gap:0}.tg-fig em{margin-right:6px}
+.tg-fig .f-key{column-gap:0}
 /* 32바퀴(진단 묶음 나): 상세 판의 면과 꼭지 걷기, 그림은 흰 바탕에 윤곽선, 가리키지 않는 번호 빼기 */
 .tg-fig .f-key{flex-wrap:nowrap;white-space:nowrap}.tg-fig em{margin-right:4px;gap:3px}
 .tm-detail{background:none;padding:24px 0 0;border-top:1px solid var(--ink)}.tm-detail::before{display:none}
@@ -149,10 +147,10 @@
 /* 39바퀴 11차: 좁은 화면(700 이하)은 카드 다섯 개의 「하는 일 / 제가 정한 것」을 누르지 않아도 다 보이게. 넓은 화면은 고른 카드 하나만 */
 .tm-st{display:none}
 @media (max-width:700px){
-  .tm-st{display:block;margin-top:12px;padding:16px 0;border-top:1px solid var(--line)}
+  .tm-st{display:block;margin-top:12px;padding:16px 0;}
   .tg li>.tm-detail{display:none}
   .tmw>.ph+.note{display:none}
-  .tm-st{border-bottom:1px solid var(--ink);margin-bottom:4px}
+  .tm-st{padding-bottom:8px;border-top:0;padding-top:0}.tmw .tg>li .tg-c .tg-fig{border-top-width:0}.tg>li+li{border-top:1px solid var(--ink);padding-top:4px}
 }
 /* 카드 설명 줄은 읽어야 뜻이 통하는 글이라 본문 크기로 */
 .tg-tx small{font-size:var(--f-body);line-height:24px}

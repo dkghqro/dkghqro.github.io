@@ -57,7 +57,6 @@ img,video{display:block;max-width:100%}
 .lnb a[aria-current]{color:var(--ink);font-weight:600}
 .main{padding:var(--gap-top) var(--m) 96px;outline:none;min-width:0}
 .page:not(.wide) .main{padding-left:0}
-.main>*{max-width:var(--max)}
 .page.home .main{padding-top:0}
 .foot{padding:24px var(--m) 40px;font-size:var(--f-cap);color:var(--mute);border-top:1px solid var(--line)}
 
@@ -73,15 +72,15 @@ img,video{display:block;max-width:100%}
 
 /* ── 글자 ── */
 .ph{font-size:var(--f-d2);line-height:1.3;font-weight:700;letter-spacing:var(--tr-d2)}
-.note{font-size:var(--f-body);color:var(--sub);margin-top:12px;max-width:44em}
+.note{font-size:var(--f-body);color:var(--sub);margin-top:12px;}
 /* 구역은 검정 선으로 시작하고 그 아래에 제목을 둔다. 제목 아래 표·목록의 윗선은 옅은 선 */
-h2.sec{font-size:var(--f-d3);line-height:28px;font-weight:700;letter-spacing:var(--tr-d3);margin:var(--gap-sec) 0 16px;border-top:1px solid var(--ink);padding-top:16px}
+h2.sec{font-weight:700;margin:var(--gap-sec) 0 16px;border-top:1px solid var(--ink);}
 
 figure{margin-top:24px}
 figure img,figure video{border:1px solid var(--line)}
 figcaption{letter-spacing:var(--tr-cap);font-size:var(--f-cap);color:var(--sub);margin-top:8px}
 /* ── 업무 도구 아래 문서 목록 ── */
-.files{border-top:1px solid var(--line2)}
+
 .files li{display:grid;grid-template-columns:var(--side) minmax(0,1fr);padding:10px 0}
 @media (max-width:900px){.files li{display:block}}
 .files b{font-weight:600}
@@ -89,20 +88,19 @@ figcaption{letter-spacing:var(--tr-cap);font-size:var(--f-cap);color:var(--sub);
 
 /* ── 오브제, 노트의 만드는 과정 ── */
 /* 오브제 화면: 왼쪽 328px 이름표, 오른쪽 무대(액자 선 하나), 무대 아래 일곱 점 목록 */
-.main>.gal{max-width:1344px}
+
 .gal{display:grid;grid-template-columns:328px minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:48px;align-items:start}
 .lab-h{grid-column:1;grid-row:1}
 .lab-stage{grid-column:2;grid-row:1/3;position:relative;aspect-ratio:16/10;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
-.lab-stage iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;opacity:0;transform-origin:0 0;transition:opacity var(--d-move) var(--ease)}
+.lab-stage iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;opacity:0;transform-origin:0 0;}
 .lab-stage iframe.in{opacity:1}
-.lab-cap{grid-column:1;grid-row:2/4;margin-top:32px;border-top:1px solid var(--ink);padding-top:12px}
+.lab-cap{grid-column:1;margin-top:32px;border-top:1px solid var(--ink);padding-top:12px}
 .lab-cap b{display:block;font-weight:600}
-.lab-cap p{color:var(--sub);margin-top:4px}.lab-cap .wk{color:var(--ink);margin-top:12px}
+.lab-cap p{color:var(--sub);margin-top:4px}.lab-cap .wk{color:var(--ink);}
 .lab-cap dl{margin-top:16px;border-top:1px solid var(--line)}
 .lab-cap dl>div{display:grid;grid-template-columns:56px minmax(0,1fr);padding:8px 0;border-bottom:1px solid var(--line);font-size:var(--f-cap);line-height:20px}
 .lab-cap dt{color:var(--sub)}.lab-cap dd{margin:0}
-.lab-stage,.lab-cap>div{transition:opacity var(--d-state) var(--ease)}
-.lab-stage{transition:none}.gal.out .lab-stage iframe{opacity:0;transition-duration:.12s}.gal.out .lab-cap>div{opacity:.35;transition-duration:.12s}
+.lab-stage{transition:none}.gal.out .lab-stage iframe{opacity:0;transition-duration:.12s}.gal.out .lab-cap>div{transition-duration:.12s}
 /* 이전·다음 */
 .lab-nav{display:flex;align-items:center;gap:4px;margin-top:8px;margin-left:-14px;color:var(--sub);font-size:var(--f-cap)}
 .lab-nav span{min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
@@ -111,12 +109,12 @@ figcaption{letter-spacing:var(--tr-cap);font-size:var(--f-cap);color:var(--sub);
 .lab-nav button:first-child i{transform:rotate(135deg)}
 .lab-nav button:hover i{translate:2px 0}.lab-nav button:first-child:hover i{translate:-2px 0}
 /* 무대 위 조작 단서: 보는 사람이 오브제를 만지면 사라진다 */
-.lab-hint{position:absolute;z-index:2;right:16px;bottom:12px;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;background:var(--paper);color:var(--ink);font-size:var(--f-cap);line-height:20px;pointer-events:none;transition:opacity var(--d-move) var(--ease)}
+.lab-hint{position:absolute;z-index:2;right:16px;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;font-size:var(--f-cap);line-height:20px;pointer-events:none;transition:opacity var(--d-move) var(--ease)}
 .lab-hint svg{animation:nudge var(--d-scene) var(--ease) var(--d-scene) 2 both}
 .lab-hint.used{opacity:0}
 @keyframes nudge{0%,100%{transform:none}30%{transform:translateX(-4px)}70%{transform:translateX(4px)}}
 /* 일곱 점 목록: 그림은 회색 한 벌, 고른 것만 먹색 선 */
-.lab-tabs{grid-column:2;grid-row:3;align-items:start;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:16px;margin-top:16px}
+.lab-tabs{grid-column:2;align-items:start;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:16px;margin-top:16px}
 .lab-tabs button{display:block;text-align:left;font-size:var(--f-cap);line-height:20px;color:var(--sub);transition:color var(--t-hov)}
 .lab-tabs img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--paper);filter:grayscale(1) contrast(1.12);outline:1px solid var(--line);outline-offset:-1px;transition:outline-color var(--t-hov)}
 .lab-tabs span{display:flex;gap:8px;margin-top:8px}
@@ -124,12 +122,12 @@ figcaption{letter-spacing:var(--tr-cap);font-size:var(--f-cap);color:var(--sub);
 .lab-tabs button:hover{color:var(--ink)}.lab-tabs button:hover img{outline-color:var(--g3)}
 .lab-tabs button[aria-current]{color:var(--ink);font-weight:600}.lab-tabs button[aria-current] img{outline-color:var(--ink)}
 .lab-tabs button[aria-current] span i{color:var(--ink);font-weight:400}
-.ver{border-top:1px solid var(--line2);margin-top:24px}
+.ver{margin-top:24px}
 .ver li{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:var(--f-body)}
 .ver b{font-weight:600}
-.rules{border-top:1px solid var(--line2);margin-top:24px;counter-reset:r}
-.rules li{counter-increment:r;display:grid;grid-template-columns:32px minmax(0,1fr);padding:12px 0;border-bottom:1px solid var(--line)}
-.rules li::before{content:counter(r);color:var(--mute);font-size:var(--f-cap);padding-top:2px}
+.rules{margin-top:24px;counter-reset:r}
+.rules li{counter-increment:r;display:grid;padding:12px 0;border-bottom:1px solid var(--line)}
+.rules li::before{color:var(--mute);font-size:var(--f-cap);padding-top:2px}
 
 /* ── 반응형 ── */
 @media (max-width:1100px){:root{--side:300px}.gal{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.lab-h,.lab-stage,.lab-cap,.lab-tabs{grid-column:1;grid-row:auto}.lab-stage{margin-top:16px}.lab-cap{margin-top:16px}.lab-tabs{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}}
@@ -161,34 +159,33 @@ figcaption{letter-spacing:var(--tr-cap);font-size:var(--f-cap);color:var(--sub);
 
 .foot .copy{padding:10px 0;margin:-10px 0}
 .lab-stage iframe:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-@media (max-width:640px){.lab-tabs span{font-size:0}.lab-tabs span i{font-size:var(--f-cap)}}
+@media (max-width:640px){.lab-tabs span{}.lab-tabs span i{font-size:var(--f-cap)}}
 
 @media (max-width:900px){:root{--gap-top:40px;--gap-sec:48px}}
 .lab-cap .wk{margin-top:8px}.lab-cap .wk+p{margin-top:12px}
 /* 21바퀴 ⓐ: 화면 아래까지 위계를 잇는다. 구역 제목은 큰 글자 둘째 단계, 화면 제목 아래 첫 줄은 17px */
 h2.sec{font-size:var(--f-d2s);line-height:1.35;letter-spacing:var(--tr-d2);padding-top:20px;margin-bottom:20px}
-.ph+.note{font-size:var(--f-lead);line-height:1.75;margin-top:16px}
+.ph+.note{font-size:var(--f-lead);margin-top:16px}
 h2.sec+.note{margin-top:-8px}
 /* 21바퀴 ⓒ: 오브제 목록은 흰 벽에 작품과 이름표. 테두리 상자를 걷고, 작품 아래에 번호와 제목을 이름표처럼 둔다. 지금 보는 작품은 이름표 윗선이 검정 */
 @media (min-width:1101px){
-.lab-tabs{gap:32px;margin-top:40px}
-.lab-tabs img{background:#fff;outline:0;aspect-ratio:3/2;object-fit:contain;transition:opacity var(--t-hov);opacity:.72}
-.lab-tabs span{display:block;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:var(--f-body);line-height:24px;color:var(--ink);transition:border-color var(--t-hov)}
-.lab-tabs span i{display:block;font-size:var(--f-cap);line-height:20px;letter-spacing:var(--tr-cap)}
+
+.lab-tabs img{background:#fff;outline:0;aspect-ratio:3/2;object-fit:contain;transition:opacity var(--t-hov);}
+.lab-tabs span{display:block;border-top:1px solid var(--line);transition:border-color var(--t-hov)}
+.lab-tabs span i{font-size:var(--f-cap);line-height:20px;letter-spacing:var(--tr-cap)}
 .lab-tabs button:hover img,.lab-tabs button[aria-current] img{opacity:1}
 .lab-tabs button:hover span{border-top-color:var(--g3)}
 .lab-tabs button[aria-current] span{border-top-color:var(--ink)}
 }
 /* 22바퀴: 오브제 목록은 세 장씩 두 줄로 크게 */
-@media (min-width:1101px){.lab-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 32px;margin-top:32px}.lab-tabs img{opacity:1;filter:grayscale(1)}.lab-tabs button:not([aria-current]):not(:hover) img{opacity:.8}}
+@media (min-width:1101px){.lab-tabs{}.lab-tabs img{opacity:1;filter:grayscale(1)}}
 /* 23바퀴: 핵심 개념은 판 아래에 이름과 설명으로 */
 .lab-core{grid-column:2;grid-row:3;margin-top:24px}
 .lab-tabs{grid-row:4}.lab-cap{grid-row:2/5}
 .lab-core:empty{display:none}
-.lk-h{display:flex;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--ink)}
-.lk-h b{font-size:var(--f-lead);line-height:28px;font-weight:700;letter-spacing:var(--tr-d3)}.lk-h span{color:var(--sub);font-size:var(--f-cap)}
+.lk-h{display:flex;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--ink)}.lk-h span{color:var(--sub);font-size:var(--f-cap)}
 .lab-core dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
-.lab-core dl>div{padding:12px 0;border-bottom:1px solid var(--line)}
+.lab-core dl>div{padding:12px 0;}
 .lab-core dt{font-weight:600}.lab-core dd{margin:2px 0 0;color:var(--sub);font-size:var(--f-cap);line-height:20px}
 @media (max-width:1100px){.lab-core{grid-column:1;grid-row:auto}.lab-tabs,.lab-cap{grid-row:auto}}
 @media (max-width:700px){.lab-core dl{grid-template-columns:minmax(0,1fr)}}
@@ -204,14 +201,14 @@ h2.sec+.note{margin-top:-8px}
 
 /* 오브제 설명: 질문 하나, 요지, 한 줄기로 이어지는 개념, 나머지는 접어 둔다 */
 .lab-cap .lq{color:var(--ink);font-size:var(--f-lead);line-height:28px;font-weight:600;margin-top:8px}
-.lk-g{margin-top:16px;max-width:44em;line-height:26px}
-.lk-f{list-style:none;margin:20px 0 0;padding:0;max-width:44em;border-bottom:1px solid var(--line)}
+.lk-g{margin-top:16px;line-height:26px}
+.lk-f{list-style:none;margin:20px 0 0;padding:0;border-bottom:1px solid var(--line)}
 .lk-f>li{display:grid;grid-template-columns:14px minmax(0,1fr);padding:12px 0;border-top:1px solid var(--line)}
 .lk-f>li::before{content:"";width:6px;height:6px;margin-top:9px;background:var(--line2);transition:background-color var(--d-state)}
 .lk-f>li.on::before{background:var(--acc)}
 .lk-f b{grid-column:2;font-weight:600}.lk-f p{grid-column:2;margin:2px 0 0;color:var(--sub);transition:color var(--d-state)}.lk-f .on p{color:var(--ink)}
-.lk-w{margin-top:16px;max-width:44em}.lk-w b{display:block;font-size:var(--f-cap);font-weight:400;color:var(--sub)}
-.lab-core details{margin-top:8px;max-width:44em}
+.lk-w{margin-top:16px;}.lk-w b{display:block;font-size:var(--f-cap);font-weight:400;color:var(--sub)}
+.lab-core details{margin-top:8px;}
 .lab-core summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--sub);font-size:var(--f-cap);list-style:none}
 .lab-core summary::-webkit-details-marker{display:none}
 .lab-core summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(-45deg)}

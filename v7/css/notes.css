@@ -1,6 +1,6 @@
 /* 노트: RDB 성능 튜닝 글, 레이아웃 레퍼런스. 평면, 간격 4px 배수 */
-.main>.nt{max-width:1344px}
-.nt .sec{display:flex;gap:12px;margin:var(--gap-sec) 0 0;padding-bottom:12px;border-bottom:1px solid var(--line2)}
+
+.nt .sec{display:flex;gap:12px;margin:var(--gap-sec) 0 0;}
 .nt .sec span{color:var(--sub);font-weight:400;font-variant-numeric:tabular-nums}
 .nt .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,376px);column-gap:48px;align-items:start}
 .nt .cols.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -9,7 +9,7 @@
 .nt dt small{display:block;font-size:var(--f-cap);color:var(--ink)}
 .nt .me dt{color:var(--acc);font-weight:600}
 .nt .figs{display:grid;row-gap:16px;padding-top:16px}
-.nt figure{margin:0;background:var(--paper);padding:24px 32px}
+.nt figure{margin:0;}
 .nt figcaption{font-weight:600;margin-bottom:12px}
 /* 크기 비교: 막대 길이는 실제 용량 비율 */
 .nt .sz>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:4px;margin-top:12px}
@@ -19,16 +19,15 @@
 /* 읽는 범위: 칸 하나가 디스크 블록(개념 그림) */
 .nt .bk>div{margin-top:12px}.nt .bk span{display:block;color:var(--sub);font-size:var(--f-cap);margin-bottom:8px}
 .nt .bl{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px}
-.nt .bl i{display:block;aspect-ratio:1;background:#e4e3df}.nt .bl i.on{background:var(--ink)}
+.nt .bl i{display:block;aspect-ratio:1;}.nt .bl i.on{background:var(--ink)}
 /* 등장: 큰 것부터 차례로 자란다. 다 읽는 쪽은 칸이 훑듯이 켜지고, 고친 쪽은 네 칸만 켜진다 */
 .nt .sz i,.nt .tm i{transform-origin:left;transition:transform var(--d-scene) cubic-bezier(.2,0,0,1)}
 .nt .sz>div+div i,.nt .tm i.now{transition-delay:var(--d-move)}
 .nt .pre.sz i,.nt .pre.tm i{transform:scaleX(0)}
 .nt .bl i.on{transition:background-color var(--d-state) calc(var(--d,0)*var(--d-state)/20)}
 .nt .bk>div+div .bl i.on{transition-delay:var(--d-scene)}
-.nt .pre .bl i.on{background:#e4e3df}
 /* 이전·지금 */
-.nt .tm{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:8px;padding:16px 24px;background:var(--paper)}
+.nt .tm{display:grid;align-items:center;column-gap:12px;row-gap:8px;}
 .nt .tm span{color:var(--sub);font-size:var(--f-cap)}.nt .tm i{display:block;height:4px;background:var(--g2);min-width:2px}.nt .tm i.now{background:var(--acc)}
 .nt .tm b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
 .nt .more{margin-top:40px;display:flex;gap:16px;flex-wrap:wrap}
@@ -53,11 +52,11 @@
 @media (max-width:900px){.nt .cols.two{grid-template-columns:minmax(0,1fr)}}
 
 /* 20바퀴: 핵심(문제·원인·결정)을 맨 위에, 건마다 정한 것 한 문장을 먼저 */
-.nt .core{margin-top:32px;border-top:1px solid var(--ink)}
+.nt .core{border-top:1px solid var(--ink)}
 .nt .core dl>div{padding:16px 0}.nt .core dd{font-size:var(--f-lead);line-height:28px}
 .nt .core .figs{grid-template-columns:minmax(0,1fr)}
 .nt .ld{font-size:var(--f-lead);line-height:28px;font-weight:600;letter-spacing:var(--tr-d3);padding:20px 0 8px}
-.nt .rn{color:var(--sub);font-size:var(--f-cap);line-height:20px;letter-spacing:var(--tr-cap)}
+.nt .rn{color:var(--sub);}
 .nt details{margin-top:4px}
 .nt summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--sub);font-size:var(--f-cap);list-style:none;transition:color var(--t-hov)}
 .nt summary::-webkit-details-marker{display:none}
@@ -67,7 +66,7 @@
 .nt details dl{border-top:1px solid var(--line)}
 @media print{.nt details>dl{display:grid}}
 /* 31바퀴(묶음 가): 제목 아래 선, 수치 상자와 도표의 베이지 면 걷기 */
-.nt .sec{border-bottom:0;padding-bottom:0}.nt .sec+*{margin-top:24px}
+.nt .sec{border-bottom:0;padding-bottom:0}
 .nt .core{margin-top:48px}
 .nt .tm{background:none;padding:12px 0;border-top:1px solid var(--line)}
 .nt figure{background:none;padding:0 0 24px}

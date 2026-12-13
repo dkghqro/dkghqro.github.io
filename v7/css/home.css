@@ -1,33 +1,27 @@
 /* 홈 본문은 상단 메뉴 오른쪽 끝까지 쓴다(넓은 화면에서 오른쪽이 비지 않게) */
-.main>.hm{max-width:1344px}
+
 /* 홈: 소개 + 경력 간트. 글자 15px 하나, 굵기 400·600 */
 .hm{--m:0px;font-size:var(--f-body);line-height:1.6}
 .hm .nw{white-space:nowrap}
 @keyframes fd{from{opacity:.2}}
 .hm .in{padding:0 var(--m)}
-.hm .intro{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;padding-top:28px;padding-bottom:24px}
-.hm h1{font-size:var(--f-h);line-height:24px;font-weight:600;}
-.hm .role{font-size:var(--f-cap);color:var(--sub);margin-top:8px;line-height:20px}
+.hm .intro{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;}
 .hm .intro .r{margin:0}
 .hm .intro .r p+p{margin-top:8px}
 .hm .m{font-size:var(--f-body);color:var(--sub)}
 .hm .intro .r b{font-weight:600}
-.hm .say{max-width:40em}
 /* 소개 아래 링크 두 줄: 오브제, AI와 일하는 방식 */
 .hm .go{display:grid;justify-items:start;gap:4px;margin-top:24px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
 .hm .go a{padding:4px 0}
 .hm .go b{color:var(--ink);font-weight:600;margin-right:4px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
 .hm .go a::after{content:"→";display:inline-block;margin-left:6px;color:var(--ink);transition:transform var(--t-hov)}
 .hm .go a:hover::after,.hm .go a:focus-visible::after{transform:translateX(2px)}.hm .go a:hover b{text-decoration-color:var(--ink)}
-.hm .say p+p{margin-top:4px;color:var(--sub)}
-.hm .say p:first-child{font-weight:600;font-size:var(--f-h);margin-bottom:8px}
-.hm .mail{margin-top:12px;font-size:var(--f-body);display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
-.hm .mail button{min-height:44px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
+.hm .mail{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
+.hm .mail button{min-height:44px;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);}
 .hm .mail button:hover{text-decoration-color:var(--ink)}
 @media (max-width:1100px){.hm .intro{grid-template-columns:252px minmax(0,1fr)}}
 @media (max-width:900px){
-.hm .intro{grid-template-columns:minmax(0,1fr);padding-top:32px}
-.hm .intro .r{margin-top:24px}
+.hm .intro{grid-template-columns:minmax(0,1fr);}
 .hm .intro .r{max-width:none}
 }
 
@@ -112,7 +106,7 @@
 }
 
 /* 홈 맨 아래: 기본 정보. 왼쪽 기술, 오른쪽 자격·학력. 위아래를 먹색 선으로 닫는다 */
-.hm .pf{margin-top:48px}
+
 .hm .pf .head{margin-bottom:16px}.hm .pf .head b{font-weight:600;font-size:var(--f-h)}
 .hm .pf .cols{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
 .hm .pf dl>div{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;padding:8px 0}
@@ -124,79 +118,67 @@
 /* 경력 차트 맨 위 줄: 시기마다 만든 시스템. 막대와 같은 가로 자리에 놓는다 */
 .hm .gt .eras,.hm .gt .names .eh{height:32px;position:relative}
 .hm .gt .names .eh{line-height:28px;color:var(--sub);font-size:var(--f-cap);padding-left:16px}
-.hm .gt .eras span{position:absolute;top:0;height:24px;line-height:23px;padding-left:6px;border-left:1px solid var(--ink);border-top:1px solid var(--ink);font-size:var(--f-cap);font-weight:600;white-space:nowrap}
+.hm .gt .eras span{position:absolute;top:0;height:24px;border-top:1px solid var(--ink);font-size:var(--f-cap);font-weight:600;white-space:nowrap}
 .hm .gt .eras span.apv{color:var(--green,var(--ink))}
 
 /* 강점·사례: 소개와 같은 격자(왼쪽 제목 칸 328px, 오른쪽 내용). 위 선은 구역 전체 폭 */
-.hm .st,.hm .cs{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;border-top:1px solid var(--ink);padding-top:16px}
-.hm .st{margin-top:32px}.hm .cs{margin-top:40px}
-.hm .st .head b,.hm .cs .head b{font-weight:600;font-size:var(--f-h)}
-.hm .st li{padding:12px 0;border-bottom:1px solid var(--line)}
-.hm .st li:first-child{padding-top:0}.hm .st li:last-child{border-bottom:0}
-.hm .cs ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px;row-gap:16px}
+.hm .st,.hm .cs{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;border-top:1px solid var(--ink);}
+.hm .st li{border-bottom:1px solid var(--line)}.hm .st li:last-child{border-bottom:0}
+.hm .cs ul{display:grid;}
 .hm .cs a{display:block;min-height:44px}
-.hm .cs img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border:1px solid var(--line);margin-bottom:12px;background:var(--paper)}
+.hm .cs img{display:block;width:100%;height:auto;}
 .hm .cs a b{font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
 .hm .cs a b::after{content:"→";display:inline-block;margin-left:6px;transition:transform var(--t-hov)}
 .hm .cs a:hover b,.hm .cs a:focus-visible b{text-decoration-color:var(--ink)}.hm .cs a:hover b::after,.hm .cs a:focus-visible b::after{transform:translateX(2px)}
-.hm .cs p{color:var(--sub);font-size:var(--f-cap);line-height:20px;margin-top:4px}
+.hm .cs p{color:var(--sub);}
 @media (max-width:1100px){.hm .st,.hm .cs{grid-template-columns:252px minmax(0,1fr)}.hm .cs ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){.hm .st,.hm .cs{grid-template-columns:minmax(0,1fr);row-gap:12px}}
 @media (max-width:700px){.hm .gt .eras,.hm .gt .names .eh{display:none}}
 
 /* 17바퀴 1단계: 머리 구역을 첫 화면의 중심으로, 구역마다 호흡을 다르게. 글자 크기는 그대로 두고 여백·굵기·선으로만 */
-.hm .intro{padding-top:var(--gap-top);padding-bottom:56px}
-.hm h1{font-weight:700}
-.hm .role{color:var(--ink);margin-top:6px}
-.hm .say p+p{margin-top:6px}
-.hm .say p:first-child{margin-bottom:14px}
+.hm .intro{padding-top:var(--gap-top);}
+.hm .role{margin-top:6px}
 /* 강조색은 지금 맡은 프로젝트 하나에만 */
-.hm .gt .bar.pj.cur,.hm .gt .bar.pj.cur:hover,.hm .gt .bar.pj.cur.on,.hm .gt .row.hov .bar.pj.cur{background:var(--acc)}
-.hm .gt .years span{color:var(--g3)}.hm .gt .years .nowl{color:var(--acc);font-weight:600}
+.hm .gt .bar.pj.cur,.hm .gt .bar.pj.cur:hover,.hm .gt .bar.pj.cur.on,.hm .gt .row.hov .bar.pj.cur{background:var(--acc)}.hm .gt .years .nowl{color:var(--acc);font-weight:600}
 .hm .gt .card{margin-bottom:8px}
 /* 강점: 한 줄씩 띄운 굵은 문장 */
-.hm .st{margin-top:var(--gap-sec);padding-top:24px;padding-bottom:8px}
-.hm .st li{padding:14px 0;font-weight:600;border-bottom-color:var(--line)}
-.hm .st li:first-child{padding-top:0}
+.hm .st{margin-top:var(--gap-sec);padding-top:24px;}
+.hm .st li{border-bottom-color:var(--line)}
 /* 작업: 큰 그림 두 줄 */
 .hm .cs{margin-top:var(--gap-sec);padding-top:24px}
 .hm .cs ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:32px}
-.hm .cs img{border-color:var(--line);transition:border-color var(--t-hov)}
-.hm .cs a:hover img,.hm .cs a:focus-visible img{border-color:var(--ink)}
+.hm .cs img{border-color:var(--line);}
 .hm .pf{margin-top:64px}
-@media (max-width:900px){.hm .intro{padding-top:var(--gap-top);padding-bottom:40px}}
-@media (max-width:700px){.hm .cs ul{column-gap:16px;row-gap:24px}}
+@media (max-width:900px){.hm .intro{padding-top:var(--gap-top);}}
+@media (max-width:700px){.hm .cs ul{column-gap:16px;}}
 
 /* 머리 구역 오른쪽 단: 기본 정보(이름표 13px, 값 15px). 소개 문장과 나란히 놓는다 */
-.hm .intro .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:start}
-.hm .intro .pf{margin:0;display:grid;row-gap:10px}
+
+.hm .intro .pf{margin:0;display:grid;}
 .hm .intro .pf>div{display:grid;grid-template-columns:120px minmax(0,1fr);column-gap:16px;padding:0}
-.hm .intro .pf dt{color:var(--sub);font-size:var(--f-cap);line-height:24px;padding:0}
+.hm .intro .pf dt{color:var(--sub);font-size:var(--f-cap);padding:0}
 .hm .intro .pf dd{margin:0}
-@media (max-width:1240px){.hm .intro .r{grid-template-columns:minmax(0,1fr);row-gap:32px}}
-@media (max-width:700px){.hm .intro .pf>div{grid-template-columns:minmax(0,1fr);row-gap:0}.hm .intro .pf dt{line-height:20px}}
+@media (max-width:1240px){.hm .intro .r{row-gap:32px}}
+@media (max-width:700px){.hm .intro .pf>div{grid-template-columns:minmax(0,1fr);row-gap:0}}
 
 /* 경력도 다른 구역처럼 검정 선으로 시작한다 */
 .hm .gt{border-top:1px solid var(--ink);padding-top:24px}
-.hm .intro{padding-bottom:48px}
 
 /* 18바퀴: 머리 구역을 큰 글자로. 왼쪽에 이름, 오른쪽에 직함 줄(큰 글자)과 소개·기본 정보 */
-.hm .intro{align-items:start;padding-bottom:64px}
+.hm .intro{align-items:start;}
 .hm h1{font-size:var(--f-d1);line-height:1;font-weight:700;letter-spacing:var(--tr-d1);margin-left:-.04em}
 .hm .intro .l{display:flex;flex-direction:column;align-items:flex-start}
-.hm .mail{margin-top:20px;font-size:var(--f-cap);color:var(--sub);letter-spacing:var(--tr-cap)}
-.hm .mail button{color:var(--ink)}
+.hm .mail{margin-top:20px;color:var(--sub);letter-spacing:var(--tr-cap)}
 .hm .intro .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;row-gap:28px;align-items:start}
-.hm .role{grid-column:1/-1;margin:0;font-size:var(--f-d2);line-height:1.3;font-weight:700;letter-spacing:var(--tr-d2);color:var(--ink);min-height:var(--f-d1);display:flex;flex-wrap:wrap;align-items:flex-end;padding-bottom:.28em}
+.hm .role{grid-column:1/-1;margin:0;font-size:var(--f-d2);line-height:1.3;font-weight:700;letter-spacing:var(--tr-d2);color:var(--ink);min-height:var(--f-d1);display:flex;flex-wrap:wrap;align-items:flex-end;}
 .hm .role .nw{margin-right:.3em}
-.hm .say{max-width:34em;font-size:var(--f-lead);line-height:1.75}
-.hm .say p:first-child{font-size:inherit;font-weight:600;margin-bottom:0}
-.hm .say p+p{margin-top:2px;color:var(--sub)}
-.hm .intro .pf{row-gap:8px;padding-top:3px}
+.hm .say{font-size:var(--f-lead);}
+.hm .say p:first-child{font-size:inherit;font-weight:600;}
+.hm .say p+p{margin-top:2px;}
+.hm .intro .pf{padding-top:3px}
 .hm .intro .pf dt{letter-spacing:var(--tr-cap)}
 /* 구역 제목은 화면 공통 구역 제목과 같은 단 */
 .hm .gt .head b,.hm .st .head b,.hm .cs .head b{font-size:var(--f-d3);line-height:28px;font-weight:700;letter-spacing:var(--tr-d3)}
-.hm .st li{font-size:var(--f-lead);line-height:28px}
 @media (max-width:1240px){.hm .intro .r{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){
   .hm .intro .r{margin-top:0}
@@ -208,72 +190,66 @@
 .hm .say p+p{display:inline;margin:0}
 
 /* 프로젝트 줄의 개발 환경·DB. 여섯 건이 같은 자리에 두 칸으로 선다 */
-.hm .gt .tk{position:absolute;top:0;height:36px;line-height:36px;display:flex;white-space:nowrap;font-size:var(--f-cap);color:var(--sub);letter-spacing:var(--tr-cap);pointer-events:none}
-.hm .gt .tk i{font-style:normal;width:104px}.hm .gt .tk i:last-child{width:auto}
+.hm .gt .tk{position:absolute;top:0;display:flex;white-space:nowrap;pointer-events:none}
+.hm .gt .tk i{font-style:normal;}.hm .gt .tk i:last-child{width:auto}
 .hm .gt .tk.r i{width:auto}.hm .gt .tk.r i+i{margin-left:12px}
 .hm .gt .row.hov .tk,.hm .gt .row:has(.bar.on) .tk{color:var(--ink)}
-@media (max-width:700px){.hm .gt .tk{top:26px;height:20px;line-height:20px}.hm .gt .tk i{width:88px}}
-@media (max-width:700px){.hm .gt .tk:not(.r){margin-left:16px}}
+@media (max-width:700px){.hm .gt .tk{}}
+@media (max-width:700px){.hm .gt .tk:not(.r){}}
 
 /* 19바퀴: 머리 구역은 두 줄 격자. 첫 줄은 이름과 직함, 둘째 줄은 메일·소개·기본 정보. 줄마다 글자 아랫선을 맞춘다 */
 @media (min-width:901px){
-  .hm .intro{grid-template-columns:328px minmax(0,1fr) minmax(0,1fr);row-gap:28px;align-items:baseline}
+  .hm .intro{align-items:baseline}
   .hm .intro .l,.hm .intro .r{display:contents}
   .hm h1{grid-column:1;grid-row:1}
-  .hm .role{grid-column:2/-1;grid-row:1;display:block;min-height:0;padding:0;line-height:1.3}
+  .hm .role{grid-row:1;display:block;min-height:0;padding:0;line-height:1.3}
   .hm .mail{grid-column:1;grid-row:2;margin:0}
   .hm .mail button{min-height:0}
-  .hm .say{grid-column:2;grid-row:2}
   .hm .intro .pf{grid-column:3;grid-row:2;padding-top:0}
 }
 @media (min-width:901px) and (max-width:1240px){.hm .say{grid-column:2/-1}.hm .intro .pf{grid-column:2/-1;grid-row:3}}
-@media (min-width:901px) and (max-width:1100px){.hm .intro{grid-template-columns:252px minmax(0,1fr) minmax(0,1fr)}}
+@media (min-width:901px) and (max-width:1100px){.hm .intro{}}
 /* 기본 정보의 줄 높이를 소개 문단과 같게 */
 .hm .intro .pf{row-gap:6px}
-.hm .intro .pf dt,.hm .intro .pf dd{line-height:calc(var(--f-lead)*1.75)}
 @media (max-width:700px){.hm .intro .pf dt{line-height:20px}.hm .intro .pf dd{line-height:24px}}
 
 /* 19바퀴 B: 강점은 큰 문장 다섯 줄, 작업 그림은 옅은 면 위에 올린 틀 */
 .hm .st li{font-size:var(--f-d2s);line-height:1.4;letter-spacing:var(--tr-d3);font-weight:600;padding:20px 0}
 .hm .st li:first-child{padding-top:0}.hm .st li:last-child{padding-bottom:0}
 .hm .st{padding-bottom:0}
-.hm .cs img{box-sizing:border-box;border:0;background:var(--paper);padding:32px 32px 0;object-fit:cover;object-position:left top;aspect-ratio:16/10;margin-bottom:16px;transition:background-color var(--t-hov)}
-.hm .cs a:hover img,.hm .cs a:focus-visible img{background:var(--hover)}
+.hm .cs img{box-sizing:border-box;object-fit:cover;object-position:left top;margin-bottom:16px;}
 .hm .cs a b{font-size:var(--f-lead)}
 .hm .cs p{margin-top:6px}
-@media (max-width:700px){.hm .cs img{padding:16px 16px 0;margin-bottom:12px}.hm .st li{padding:14px 0}}
+@media (max-width:700px){.hm .cs img{margin-bottom:12px}.hm .st li{padding:14px 0}}
 /* 메일 주소 복사는 상단 메뉴와 같은 글자 버튼(밑줄 없이 글자색만 바뀜) */
 .hm .mail button{text-decoration:none;color:var(--sub);transition:color var(--t-hov)}
 .hm .mail button:hover,.hm .mail button:focus-visible{color:var(--ink)}
 .hm .mail .nw{color:var(--ink)}
 
 /* 20바퀴: 강점을 머리 구역 안으로(소개 오른쪽). 강점 문장 아래에 근거 한 줄. 기본 정보는 경력 아래 구역으로 */
-.hm .sg .sh{font-size:var(--f-cap);line-height:calc(var(--f-lead)*1.75);color:var(--sub);letter-spacing:var(--tr-cap)}
+.hm .sg .sh{font-size:var(--f-cap);color:var(--sub);letter-spacing:var(--tr-cap)}
 .hm .sg li{padding:10px 0;border-top:1px solid var(--line)}
 .hm .sg li:first-child{border-top:1px solid var(--ink)}
 .hm .sg b{display:block;font-size:var(--f-lead);line-height:28px;font-weight:600;letter-spacing:var(--tr-d3)}
-.hm .sg p{font-size:var(--f-cap);line-height:20px;color:var(--sub);letter-spacing:var(--tr-cap)}
+.hm .sg p{color:var(--sub);letter-spacing:var(--tr-cap)}
 .hm .sg a{color:var(--ink);white-space:nowrap;margin-left:4px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
 .hm .sg a::after{content:"→";display:inline-block;margin-left:4px;transition:transform var(--t-hov)}
 .hm .sg a:hover,.hm .sg a:focus-visible{text-decoration-color:var(--ink)}.hm .sg a:hover::after{transform:translateX(2px)}
 @media (min-width:901px){.hm .sg{grid-column:3;grid-row:2}}
 @media (min-width:901px) and (max-width:1240px){.hm .sg{grid-column:2/-1;grid-row:3}}
-@media (max-width:900px){.hm .sg{margin-top:28px}}
-.hm .intro{padding-bottom:56px}
+@media (max-width:900px){.hm .sg{}}
 /* 기본 정보 구역: 다른 구역과 같은 격자 */
 .hm .pfs{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;border-top:1px solid var(--ink);padding-top:24px;margin-top:var(--gap-sec)}
-.hm .pfs .head b{font-size:var(--f-d3);line-height:28px;font-weight:700;letter-spacing:var(--tr-d3)}
+.hm .pfs .head b{font-weight:700;}
 .hm .pfl>div{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
 .hm .pfl>div:first-child{padding-top:2px}.hm .pfl>div:last-child{border-bottom:0}
 .hm .pfl dt{color:var(--sub);font-size:var(--f-cap);line-height:24px;letter-spacing:var(--tr-cap)}.hm .pfl dd{margin:0}
 @media (max-width:1100px){.hm .pfs{grid-template-columns:252px minmax(0,1fr)}}
 @media (max-width:900px){.hm .pfs{grid-template-columns:minmax(0,1fr);row-gap:12px}}
 @media (max-width:700px){.hm .pfl>div{grid-template-columns:minmax(0,1fr);padding:8px 0}.hm .pfl dt{line-height:20px}}
-.hm .gp{grid-column:2;margin-top:16px;color:var(--sub);font-size:var(--f-cap);line-height:20px;letter-spacing:var(--tr-cap)}
-.hm .gt .gp{margin-left:0}
+.hm .gp{grid-column:2;margin-top:16px;color:var(--sub);}
 @media (max-width:900px){.hm .gp{grid-column:1}}
 .hm .cs img{aspect-ratio:5/3}
-.hm .gp.tm{margin-top:4px}
 .hm .gt .head b,.hm .cs .head b,.hm .pfs .head b{font-size:var(--f-d2s);line-height:1.35;letter-spacing:var(--tr-d2)}
 /* 22바퀴: 좁은 화면에서 강점도 다른 구역 제목과 같은 크기·윗선. 작업 그림은 한 줄에 한 장 */
 @media (max-width:900px){.hm .sg{margin-top:var(--gap-sec);border-top:1px solid var(--ink);padding-top:24px}.hm .sg .sh{font-size:var(--f-d2s);line-height:1.35;font-weight:700;color:var(--ink);letter-spacing:var(--tr-d2);margin-bottom:12px}.hm .sg li:first-child{border-top:0}.hm .intro{padding-bottom:0}}
@@ -289,7 +265,7 @@
 .hm .gt .grp{overflow:visible}
 .hm .gt .tk{height:40px;line-height:40px;font-size:var(--f-body);color:var(--ink);letter-spacing:0}
 .hm .gt .tk i{width:128px}.hm .gt .tk .pp{width:auto;font-size:var(--f-cap);color:var(--sub);font-variant-numeric:tabular-nums}
-.hm .gt .tk:not(.r) .pp{width:168px}.hm .gt .tk.r .pp{margin-left:16px}.hm .gt .tk.pq .pp{margin-left:0}
+.hm .gt .tk:not(.r) .pp{width:168px}
 .hm .gt .yl{position:absolute;z-index:-2;top:26px;bottom:0;width:1px;background:var(--line);pointer-events:none}
 .hm .gt .yx{position:absolute;z-index:0;left:0;top:0;bottom:0;width:1px;background:var(--ink);opacity:0;pointer-events:none;transition:opacity var(--d-state)}
 .hm .gt .yx.on{opacity:1}
@@ -297,8 +273,8 @@
 .hm .gt .row{transition:opacity var(--d-state)}
 .hm .gt .chart.hv .row[data-k]:not(.hov),.hm .gt .row.off,.hm .gt .row.yoff{opacity:.32}
 .hm .gt .det{position:relative}
-.hm .gt .det .di{position:absolute;left:0;top:0;padding:2px 0 14px 24px;box-sizing:border-box}
-.hm .gt .det dl{display:flex;flex-wrap:wrap;gap:2px 40px;margin:0}
+.hm .gt .det .di{position:absolute;left:0;top:0;box-sizing:border-box}
+.hm .gt .det dl{display:flex;flex-wrap:wrap;margin:0}
 .hm .gt .det dl>div{display:flex;gap:10px;align-items:baseline}
 .hm .gt .det dt{color:var(--sub);font-size:var(--f-cap);white-space:nowrap}.hm .gt .det dd{margin:0}
 .hm .gt .det .mo{display:none}
@@ -310,12 +286,12 @@
 .hm .gt .tfb button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .hm .gt .tfn{color:var(--ink)}
 @media (max-width:1100px){.hm .gt .chart{grid-template-columns:300px minmax(0,1fr)}.hm .gt .tk i{width:104px}.hm .gt .tk:not(.r) .pp{width:150px}}
-@media (max-width:700px){.hm .gt .chart{grid-template-columns:1fr}.hm .gt .row{height:52px}.hm .gt .names .row{line-height:28px}.hm .gt .names .co,.hm .gt .track .cor{height:56px;line-height:28px;padding-top:6px}
+@media (max-width:700px){.hm .gt .chart{}.hm .gt .row{height:52px}.hm .gt .names .row{line-height:28px}.hm .gt .names .co,.hm .gt .track .cor{height:56px;line-height:28px;padding-top:6px}
 .hm .gt .bar.co,.hm .gt .track .cor .bar.co{top:38px}.hm .gt .bar.pj{top:39px}
 .hm .gt .tk{top:26px;height:22px;line-height:22px;font-size:var(--f-cap)}.hm .gt .tk i{width:88px}.hm .gt .tk .pp{display:none}.hm .gt .tk:not(.r){margin-left:24px}
 .hm .gt .det .mo{display:flex}.hm .gt .det .di{padding-top:6px}.hm .gt .yl{display:none}}
 @media (prefers-reduced-motion:reduce){.hm .gt .row,.hm .gt .yx{transition:none}}
-@media (max-width:700px){.hm .gt .tk.r{right:auto!important;left:0;margin-left:24px}.hm .gt .tk.r i{width:88px}.hm .gt .tk.r i+i{margin-left:0}.hm .gt .tk.pq{display:none}}
+@media (max-width:700px){.hm .gt .tk.r{right:auto!important;left:0;margin-left:24px}.hm .gt .tk.r i{width:88px}.hm .gt .tk.r i+i{margin-left:0}}
 @media (min-width:701px) and (max-width:1100px){.hm .gt .chart{grid-template-columns:348px minmax(0,1fr)}.hm .gt .names .co{padding-right:12px}.hm .gt .names .co .pd{padding-left:8px}}
 @media (max-width:900px){.hm .gt .tk .pp{display:none}.hm .gt .det .mo{display:flex}.hm .gt .chart{grid-template-columns:320px minmax(0,1fr)}}
 @media (max-width:700px){.hm .gt .chart{grid-template-columns:1fr}}
@@ -338,9 +314,9 @@
 /* 32바퀴(묶음 나): 문장은 15px, 기본 정보는 두 칸 */
 .hm .sg p,.hm .cs p{font-size:var(--f-body);line-height:24px}
 @media (min-width:901px){
-  .hm .pfl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-content:start}
+  .hm .pfl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start}
   .hm .pfl>div{grid-column:1;grid-template-columns:120px minmax(0,1fr)}
-  .hm .pfl>div:nth-child(n+4){grid-column:2}.hm .pfl>div:nth-child(4){grid-row:1;padding-top:2px}.hm .pfl>div:nth-child(5){grid-row:2}
+  .hm .pfl>div:nth-child(n+4){grid-column:2}.hm .pfl>div:nth-child(4){grid-row:1;}.hm .pfl>div:nth-child(5){grid-row:2}
   .hm .pfl>div:nth-child(3){border-bottom:0}
 }
 @media (min-width:901px){
@@ -361,15 +337,14 @@
 .hm .stg{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;border-top:1px solid var(--ink);padding-top:24px}
 .hm .stg .head b{font-size:var(--f-d2s);line-height:1.35;font-weight:700;letter-spacing:var(--tr-d2)}
 .hm .stg ol{list-style:none;margin:0;padding:0}
-.hm .stg li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
-.hm .stg li:first-child{padding-top:2px}.hm .stg li:last-child{border-bottom:0;padding-bottom:0}
+.hm .stg li{display:grid;column-gap:48px;border-bottom:1px solid var(--line)}.hm .stg li:last-child{border-bottom:0;padding-bottom:0}
 .hm .stg li b{font-size:var(--f-lead);line-height:28px;font-weight:600;letter-spacing:var(--tr-d3)}
 .hm .stg li p{font-size:var(--f-body);line-height:24px;color:var(--sub)}
 .hm .stg li a{color:var(--ink);white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
 .hm .stg li a::after{content:" →"}.hm .stg li a:hover,.hm .stg li a:focus-visible{text-decoration-color:var(--ink)}
 .hm .gt{margin-top:var(--gap-sec)}
 @media (max-width:1100px){.hm .stg{grid-template-columns:252px minmax(0,1fr)}}
-@media (max-width:900px){.hm .stg{grid-template-columns:minmax(0,1fr);row-gap:12px}.hm .stg li{grid-template-columns:minmax(0,1fr);row-gap:2px}}
+@media (max-width:900px){.hm .stg{grid-template-columns:minmax(0,1fr);row-gap:12px}.hm .stg li{row-gap:2px}}
 /* 36바퀴: 경력. 기간 글자는 안내선 위에 흰 바탕으로, 상세 줄은 숨을 두고, 시스템 구간은 윗선 하나로 */
 .hm .gt .tk .pp{background:var(--bg);padding:0 6px;box-sizing:content-box}
 .hm .gt .tk.r .pp{margin-left:10px}.hm .gt .tk.pq .pp{margin-left:-6px}
@@ -392,7 +367,7 @@
   .hm .stg li,.hm .stg li:first-child,.hm .stg li:last-child{grid-template-columns:364px minmax(0,1fr);column-gap:24px;margin-left:376px;position:relative;min-height:0;padding:14px 0;align-items:baseline}
   .hm .stg li:first-child{padding-top:2px}.hm .stg li:last-child{padding-bottom:0}
   .hm .stg li p{padding-top:0;white-space:nowrap}
-  .hm .stg li a{position:absolute;left:-376px;top:14px;padding-top:2px;justify-self:auto;color:var(--sub);text-decoration-color:var(--line)}
+  .hm .stg li a{left:-376px;top:14px;color:var(--sub);text-decoration-color:var(--line)}
   .hm .stg li a:hover,.hm .stg li a:focus-visible{color:var(--ink)}
 }
 @media (min-width:1241px) and (max-width:1399px){.hm .stg li p{white-space:normal}}
@@ -405,7 +380,7 @@
   .hm .stg li a{grid-column:3;grid-row:1;margin-top:0}
 }
 /* 36바퀴 6차: 기본 정보. 인프라 담당 문장은 「서버와 배포」 줄 아래, 용어 풀이는 구역 맨 아래에 띄워서 */
-.hm .pfl dd p{margin-top:6px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.hm .pfl dd p{margin-top:6px;color:var(--sub)}
 .hm .gp.tm{margin-top:24px}
 @media (min-width:1241px){.hm .pfl>div{grid-template-columns:96px 1fr}.hm .pfl{column-gap:40px}}
 @media (min-width:1400px){.hm .pfl>div{grid-template-columns:76px 1fr}.hm .pfl{column-gap:24px}}

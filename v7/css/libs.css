@@ -1,9 +1,9 @@
 /* 노트 > 라이브러리(view-libs.js). 평면, 간격 4px 배수, 초록은 「이 사이트가 고른 길」과 「써 봄」에만 */
-.main>.lb{max-width:1344px}
+
 .lb .sec{margin:var(--gap-sec) 0 0}
 .lb .sec+.note{margin-top:4px}
 /* 넣는 순서 그림: 위 줄과 아래 줄로 나눈 단계 그림 */
-.hw{--node:var(--g3);--lane:var(--tint);position:relative;display:grid;grid-template-columns:168px minmax(0,1fr);background:var(--paper);padding:8px 32px 24px;margin-top:24px}
+.hw{--node:var(--g3);--lane:var(--tint);position:relative;display:grid;grid-template-columns:168px minmax(0,1fr);margin-top:24px}
 .hw .lab{display:grid;grid-template-rows:repeat(3,56px);align-items:center;color:var(--sub);font-size:var(--f-cap)}
 .hw .lab .me{color:var(--acc);font-weight:600}
 .hw .sts{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0;padding:0}
@@ -40,7 +40,7 @@
 .lb .steps h3 span{color:var(--sub);font-weight:400;font-variant-numeric:tabular-nums}
 .lb .steps .r>p{max-width:46em}.lb .steps .r>p+p{margin-top:8px}
 .lb .steps pre{margin-top:12px;background:var(--paper);padding:12px 16px;font:400 var(--f-cap)/20px ui-monospace,"Cascadia Mono",Consolas,"D2Coding",monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
-.lb .steps dl{margin-top:12px;border-top:1px solid var(--line)}.lb .steps dl>div:first-child{padding-top:0}.lb .steps dl{border-top:0}
+.lb .steps dl{margin-top:12px;}.lb .steps dl>div:first-child{padding-top:0}.lb .steps dl{border-top:0}
 .lb .steps dl>div{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
 .lb .steps dt{color:var(--sub);font-size:var(--f-cap)}.lb .steps dd{margin:0}
 /* 목록 */
@@ -52,11 +52,11 @@
 .lb .ls .t{color:var(--sub);font-size:var(--f-cap);line-height:24px;white-space:nowrap}.lb .ls .t.y{color:var(--acc);font-weight:600}
 .lb .ls .h{color:var(--sub)}
 .lb .more{margin-top:40px;display:flex;gap:16px;flex-wrap:wrap}.lb .more span{color:var(--sub)}
-@media (max-width:1100px){.hw{grid-template-columns:136px minmax(0,1fr);padding:8px 20px 20px}.lb .steps section{grid-template-columns:136px minmax(0,1fr)}.lb .steps .r{grid-template-columns:minmax(0,1fr)}.lb .steps .r>pre,.lb .steps .r>dl{grid-column:1;grid-row:auto;margin-top:12px}.lb .ls li{grid-template-columns:200px 48px minmax(0,1fr) minmax(0,1.4fr)}}
+@media (max-width:1100px){.hw{grid-template-columns:136px minmax(0,1fr);}.lb .steps section{grid-template-columns:136px minmax(0,1fr)}.lb .steps .r{grid-template-columns:minmax(0,1fr)}.lb .steps .r>pre,.lb .steps .r>dl{grid-column:1;grid-row:auto;margin-top:12px}.lb .ls li{grid-template-columns:200px 48px minmax(0,1fr) minmax(0,1.4fr)}}
 /* 넓은 화면의 그림에는 단계 이름만 둔다. 풀이는 바로 아래 단계별 설명에 있다 */
 @media (min-width:901px){.hw .tx p{display:none}.hw{padding-bottom:20px}}
 @media (max-width:900px){
-  .hw{grid-template-columns:minmax(0,1fr);padding:8px 16px}
+  .hw{grid-template-columns:minmax(0,1fr);}
   .hw .lab,.hw .why,.hw .wire .side{display:none}
   .hw .sts{grid-template-columns:minmax(0,1fr)}
   .hw .st{grid-template-rows:none;grid-template-columns:48px minmax(0,1fr);border-top:1px solid var(--line)}
