@@ -169,6 +169,7 @@ function solve() {
     const add = (x, y) => { const q = P(x, y); cs.push({ rs: [rect(q[0], q[1] + 4, w)], m: [x, y, 0] }); };
     if (z.lp) add(z.lp[0], z.lp[1]);
     [.5, .25, .75, .1, .9].forEach(f => add(z.x + z.w * f, z.y + z.h - 13)); [.5, .25, .75, .1, .9].forEach(f => add(z.x + z.w * f, z.y + 13)); [.5, .6, .4, .3, .7, .2, .8, .1, .9].forEach(g => [.5, .2, .8, .35, .65, .08, .92].forEach(f => add(z.x + z.w * f, z.y + z.h * g)));
+    [.5, .25, .75, .1, .9].forEach(f => { add(z.x + z.w * f, z.y + z.h + 15); add(z.x + z.w * f, z.y - 15); });   // 안에 빈 자리가 없으면 테두리 바로 바깥
     const c = pick(cs, 0, o, 'pz'); o.L = c.m; o.tx.classList.toggle('no', c.h > 0); });
   cam.yaw = yaw;
 }

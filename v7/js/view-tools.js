@@ -44,10 +44,6 @@ const MAP = [
   {
     id: 'e2e', on: [2, 3, 4], judge: 3, short: '기안부터 완료까지 화면 확인',
     where: '다인그룹 EP 구축(2026)',
-    problem: '수정할 때마다 기안부터 완료까지 화면이 제대로 동작하는지 확인해야 했습니다.',
-    auto: '에이전트가 실제 사용자처럼 화면을 조작해 기안부터 완료까지 확인하고 결과서를 남깁니다.',
-    judge_t: '결과서는 제가 보고 다음 수정을 정합니다.',
-    result: '2026년 8~12월에 결과서 508건이 남았습니다.',
     more: true
   },
   {
@@ -82,7 +78,7 @@ window.views.toolsmap = async function (el, _data, ctx) {
 
   el.innerHTML = `<div class="tmw">
     <h1 class="ph">반복되는 일은 도구에 맡겼습니다</h1>
-    <p class="note">도구 다섯 개가 하는 일을 그림으로 그렸습니다. 도구를 누르면 도구가 한 일과 제가 판단한 것이 아래에 열립니다.</p>
+    <p class="note">업무에 쓴 도구 다섯 개와 작성한 문서입니다. 일하는 순서는 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>
     <ul class="tg">${tools.map((x, i) => `<li><button type="button" class="tg-c" data-id="${e(x.id)}" aria-expanded="false" aria-controls="tm-detail">
       <span class="tg-fig" aria-hidden="true">${FIG[x.id].html}</span>
       <span class="tg-tx"><span class="tg-n">0${i + 1}</span><b>${e(x.t)}</b><small>${e(x.short)}</small>
@@ -99,8 +95,7 @@ window.views.toolsmap = async function (el, _data, ctx) {
   const detail = el.querySelector('#tm-detail'), cards = [...el.querySelectorAll('.tg-c')], calm = !!ctx.reduced?.matches;
   const render = x => {
     detail.innerHTML = `<div class="tm-hd"><h2 class="tm-t">${e(x.t)}</h2><p class="cap">쓴 단계 · ${e(where(x))}${x.where ? ` · ${e(x.where)}` : ''}</p></div>
-      <ol class="tm-flow">${FLOW.map(([k, lab]) => `<li class="${k === 'judge_t' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p>${k === 'auto' && x.scope ? `<p class="scope">${e(x.scope)}</p>` : ''}</li>`).join('')}</ol>
-      ${x.more ? `<p class="cap more">월별 실행 기록은 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : ''}`;
+      ${x.more ? `<p class="tm-one">수정할 때마다 화면에서 기안부터 완료까지 확인하는 자동 테스트입니다. 실행 기록과 결과서는 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : `<ol class="tm-flow">${FLOW.map(([k, lab]) => `<li class="${k === 'judge_t' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p>${k === 'auto' && x.scope ? `<p class="scope">${e(x.scope)}</p>` : ''}</li>`).join('')}</ol>`}`;
     if (!calm) { detail.classList.remove('tm-in'); void detail.offsetWidth; detail.classList.add('tm-in'); }
   };
   // 고른 카드 아래로 판의 꼭지가 따라간다

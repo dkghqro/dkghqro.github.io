@@ -66,7 +66,7 @@
 .aiw .facts dd{margin:4px 0 0;color:var(--sub);font-size:var(--f-cap);line-height:20px}
 .aiw .facts a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}.aiw .facts a:hover{text-decoration-color:var(--ink)}
 /* AI 에이전트로 하는 일: 네 칸. 칸마다 위 줄 AI, 아래 줄(옅은 초록) 나 */
-.aiw .jobs{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:16px 0 0;padding:0}
+.aiw .jobs{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:16px 0 0;padding:0}
 .aiw .jobs li{display:flex;flex-direction:column;background:var(--paper);font-size:var(--f-cap);line-height:20px}
 .aiw .jh{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .aiw .jh b{font-size:var(--f-body);font-weight:600}
@@ -178,3 +178,14 @@
 .bd .ln.e2e-on .card.sub~.loop{margin-top:-24px}
 /* 판에서는 E2E 표시를 고리 기호만(카드 이름표와 겹치지 않게). 이름은 카드의 「결과서」가 말한다 */
 .bd .loop{font-size:0;gap:0;right:26px}
+
+/* AI 핵심 개념: 세 묶음을 한 판에. 낱말 옆 표시는 업무에서 쓴 것과 정리한 개념의 구분 */
+.aiw .cpt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:16px;padding:20px 24px;background:var(--paper)}
+.aiw .cpt h3{font-size:var(--f-body);line-height:24px;font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.aiw .cpt dl{margin:0}.aiw .cpt dl>div{padding:10px 0;border-bottom:1px solid var(--line)}.aiw .cpt dl>div:last-child{border-bottom:0}
+.aiw .cpt dt{display:flex;align-items:center;gap:8px;font-size:var(--f-body);line-height:24px}
+.aiw .cpt dd{margin:2px 0 0;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.aiw .cpt a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2)}.aiw .cpt a::after{content:" →"}
+.aiw .cp-w{flex:none;font-size:var(--f-cap);line-height:18px;padding:0 6px;border:1px solid var(--line2);color:var(--sub);white-space:nowrap}
+.aiw .cp-w.on{border-color:var(--acc);color:var(--acc)}
+@media (max-width:1100px){.aiw .cpt{grid-template-columns:minmax(0,1fr);row-gap:24px;padding:16px}}
