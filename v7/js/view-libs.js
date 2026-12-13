@@ -49,20 +49,17 @@
       addEventListener('resize', onR); draw(); document.fonts?.ready.then(draw);
       if (!ctx.reduced?.matches) requestAnimationFrame(() => { draw(); hw.classList.add('run'); });
 
-      // 목록 등장: anime.js(MIT). 이 화면에 들어올 때만 내려받는다. 못 받거나 움직임을 줄인 환경에서는 목록이 처음부터 그대로 보인다
+      // 목록 등장: anime.js(MIT). 이 화면에 들어올 때만 내려받는다. 못 받거나 움직임을 줄인 환경에서는 움직임 없이 펼쳐진다
       if (!ctx.reduced?.matches) {
         const got = window.anime ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/anime-5.0.1.umd.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
         got.then(() => {
           if (!el.isConnected) return;
-          const io = new IntersectionObserver(es => es.forEach(x => {
-            if (!x.isIntersecting) return; io.unobserve(x.target);
-            window.anime.animate(x.target.children, { opacity: [0, 1], y: [8, 0], duration: 320, delay: window.anime.stagger(40), ease: window.anime.cubicBezier(.2, 0, 0, 1) });
-          }), { threshold: .15 });
-          // 화면을 열었을 때는 아무것도 숨기지 않는다. 처음 스크롤한 뒤에만, 아직 화면 아래에 있는 목록을 숨겼다가 들어올 때 올린다
-          const arm = () => el.querySelectorAll('.ls').forEach(u => { if (u.getBoundingClientRect().top < innerHeight) return; [...u.children].forEach(li => li.style.opacity = 0); io.observe(u); });
-          const show = () => { io.disconnect(); el.querySelectorAll('.ls > *').forEach(li => li.style.opacity = ''); };
-          addEventListener('scroll', arm, { once: true, passive: true }); addEventListener('beforeprint', show);
-          ctx.onLeave(() => { io.disconnect(); removeEventListener('scroll', arm); removeEventListener('beforeprint', show); });
+          // 목록은 접혀 있다. 펼칠 때 한 줄씩 올린다. 인쇄할 때는 펼쳐서 다 보이게 한다
+          const fold = el.querySelector('.lsf'); if (!fold) return;
+          const play = () => { if (fold.open) window.anime.animate(fold.querySelectorAll('.ls > li'), { opacity: [0, 1], y: [8, 0], duration: 320, delay: window.anime.stagger(24), ease: window.anime.cubicBezier(.2, 0, 0, 1) }); };
+          const show = () => { fold.open = true; };
+          fold.addEventListener('toggle', play); addEventListener('beforeprint', show);
+          ctx.onLeave(() => { fold.removeEventListener('toggle', play); removeEventListener('beforeprint', show); });
         }).catch(() => {});
       }
     }

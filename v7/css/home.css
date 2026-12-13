@@ -423,7 +423,7 @@
 .hm .gp,.hm .pfl dd p{font-size:var(--f-body);line-height:24px;letter-spacing:0}
 .hm .gt .gp.tmh{margin-top:4px}
 /* 39바퀴 8차: 용어 줄은 한 줄로(폭 제한 풂). 「서버와 배포」 보조 문단은 이름표 칸까지 써서 두 줄로 */
-@media (min-width:1241px){.hm .gt .gp.tmh{max-width:none}.hm .pfl dd p{margin-left:-92px;word-break:keep-all;text-wrap:balance}}
+@media (min-width:901px){.hm .gt .gp.tmh{max-width:none}}@media (min-width:1241px){.hm .pfl dd p{margin-left:-92px;word-break:keep-all;text-wrap:balance}}
 @media (min-width:1241px) and (max-width:1399px){.hm .pfl dd p{margin-left:-112px}}
 /* 39바퀴 10차: 901~1240폭은 기본 정보 값 칸이 140px로 좁아 일곱 줄까지 꺾였다. 한 묶음(이름표+값)으로 */
 @media (min-width:901px) and (max-width:1240px){
