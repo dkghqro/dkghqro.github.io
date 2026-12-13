@@ -419,3 +419,6 @@
 }
 /* 39바퀴 6차: 「더 보기」 네 장을 제목 아래 전체 폭 한 줄로(1241 이상). 2×2일 때 왼쪽 단이 770px 높이로 비던 것 */
 @media (min-width:1241px){.hm .cs ul{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px;margin-top:24px}}
+/* 39바퀴 7차: 읽어야 뜻이 통하는 보조 글은 본문 크기로(13px는 이름표에만) */
+.hm .gp,.hm .pfl dd p{font-size:var(--f-body);line-height:24px;letter-spacing:0}
+.hm .gt .gp.tmh{margin-top:4px}
