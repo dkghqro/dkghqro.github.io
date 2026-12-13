@@ -1,6 +1,6 @@
 /* 노트 > 라이브러리(view-libs.js). 평면, 간격 4px 배수, 초록은 「이 사이트가 고른 길」과 「써 봄」에만 */
 .main>.lb{max-width:1344px}
-.lb .sec{margin:56px 0 0}
+.lb .sec{margin:var(--gap-sec) 0 0}
 .lb .sec+.note{margin-top:4px}
 /* 넣는 순서 그림: 위 줄과 아래 줄로 나눈 단계 그림 */
 .hw{--node:var(--g3);--lane:var(--tint);position:relative;display:grid;grid-template-columns:168px minmax(0,1fr);background:var(--paper);padding:8px 32px 24px;margin-top:24px}

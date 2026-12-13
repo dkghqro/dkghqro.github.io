@@ -145,7 +145,7 @@
 @media (max-width:700px){.hm .gt .eras,.hm .gt .names .eh{display:none}}
 
 /* 17바퀴 1단계: 머리 구역을 첫 화면의 중심으로, 구역마다 호흡을 다르게. 글자 크기는 그대로 두고 여백·굵기·선으로만 */
-.hm .intro{padding-top:64px;padding-bottom:56px}
+.hm .intro{padding-top:var(--gap-top);padding-bottom:56px}
 .hm h1{font-weight:700}
 .hm .role{color:var(--ink);margin-top:6px}
 .hm .say p+p{margin-top:6px}
@@ -155,14 +155,23 @@
 .hm .gt .years span{color:var(--g3)}.hm .gt .years .nowl{color:var(--acc);font-weight:600}
 .hm .gt .card{margin-bottom:8px}
 /* 강점: 한 줄씩 띄운 굵은 문장 */
-.hm .st{margin-top:64px;padding-top:24px;padding-bottom:8px}
+.hm .st{margin-top:var(--gap-sec);padding-top:24px;padding-bottom:8px}
 .hm .st li{padding:14px 0;font-weight:600;border-bottom-color:var(--line)}
 .hm .st li:first-child{padding-top:0}
 /* 작업: 큰 그림 두 줄 */
-.hm .cs{margin-top:64px;padding-top:24px}
+.hm .cs{margin-top:var(--gap-sec);padding-top:24px}
 .hm .cs ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:32px}
 .hm .cs img{border-color:var(--line);transition:border-color var(--t-hov)}
 .hm .cs a:hover img,.hm .cs a:focus-visible img{border-color:var(--ink)}
 .hm .pf{margin-top:64px}
-@media (max-width:900px){.hm .intro{padding-top:40px;padding-bottom:40px}.hm .st,.hm .cs,.hm .pf{margin-top:48px}}
+@media (max-width:900px){.hm .intro{padding-top:var(--gap-top);padding-bottom:40px}}
 @media (max-width:700px){.hm .cs ul{column-gap:16px;row-gap:24px}}
+
+/* 머리 구역 오른쪽 단: 기본 정보(이름표 13px, 값 15px). 소개 문장과 나란히 놓는다 */
+.hm .intro .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:start}
+.hm .intro .pf{margin:0;display:grid;row-gap:10px}
+.hm .intro .pf>div{display:grid;grid-template-columns:120px minmax(0,1fr);column-gap:16px;padding:0}
+.hm .intro .pf dt{color:var(--sub);font-size:var(--f-cap);line-height:24px;padding:0}
+.hm .intro .pf dd{margin:0}
+@media (max-width:1240px){.hm .intro .r{grid-template-columns:minmax(0,1fr);row-gap:32px}}
+@media (max-width:700px){.hm .intro .pf>div{grid-template-columns:minmax(0,1fr);row-gap:0}.hm .intro .pf dt{line-height:20px}}

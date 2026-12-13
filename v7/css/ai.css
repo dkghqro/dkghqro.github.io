@@ -1,6 +1,6 @@
 /* AI와 일하는 방식(이 메뉴와 홈). 평면, 초록은 「제가 판단하고 확인하는 단계」에만. 간격은 4px 배수 */
 .main>.aiw{max-width:1344px}
-.aiw .sec{margin-top:56px}
+.aiw .sec{margin-top:var(--gap-sec)}
 .aiw .cap{color:var(--sub);font-size:var(--f-body);line-height:1.6;margin:8px 0 0;max-width:44em}
 .aiw .cap a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}.aiw .cap a:hover{text-decoration-color:var(--ink)}
 /* 요청 한 건의 판: 흰 판 하나. 위 줄은 AI, 아래 줄(옅은 초록)은 나. 단계마다 남는 것이 카드로 놓이고 선이 순서를 잇는다 */

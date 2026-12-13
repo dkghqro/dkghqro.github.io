@@ -4,6 +4,8 @@
   --acc:#0a6b45;
   /* 도표의 회색 세 단(옅음·기본·짙음)과 「제가 판단한 것」 줄의 옅은 초록 바탕 */
   --g1:#d6d5d0; --g2:#b4b3ad; --g3:#8f8e88; --tint:#eef4f0;
+  /* 화면 첫 줄 위 여백과 구역 사이 간격은 모든 화면이 같은 값을 쓴다 */
+  --gap-top:64px; --gap-sec:64px;
   --top:56px; --side:376px; --m:clamp(20px,3.4vw,56px); --max:1080px;
   /* 글자 크기는 두 단(이웃 단은 2px 이상 차이).
      문장·제목 15px/줄 24px(제목은 굵기 600), 이름표·날짜·수량·캡션 13px/줄 20px. 크기는 이 변수로만 바꾼다 */
@@ -49,7 +51,7 @@ img,video{display:block;max-width:100%}
 .lnb a{display:flex;justify-content:space-between;align-items:center;height:40px;padding-right:24px;font-size:var(--f-body);color:var(--sub);transition:color var(--t-hov)}
 .lnb a:hover{color:var(--ink)}
 .lnb a[aria-current]{color:var(--ink);font-weight:600}
-.main{padding:40px var(--m) 96px;outline:none;min-width:0}
+.main{padding:var(--gap-top) var(--m) 96px;outline:none;min-width:0}
 .page:not(.wide) .main{padding-left:0}
 .main>*{max-width:var(--max)}
 .page.home .main{padding-top:0}
@@ -62,7 +64,7 @@ img,video{display:block;max-width:100%}
 /* ── 글자 ── */
 .ph{font-size:var(--f-h);line-height:1.4;letter-spacing:0}
 .note{font-size:var(--f-body);color:var(--sub);margin-top:8px;max-width:44em}
-h2.sec{font-size:var(--f-h);margin:56px 0 12px}
+h2.sec{font-size:var(--f-h);margin:var(--gap-sec) 0 12px}
 
 figure{margin-top:24px}
 figure img,figure video{border:1px solid var(--line)}
@@ -149,3 +151,5 @@ figcaption{font-size:var(--f-cap);color:var(--sub);margin-top:8px}
 .foot .copy{padding:10px 0;margin:-10px 0}
 .lab-stage iframe:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 @media (max-width:640px){.lab-tabs span{font-size:0}.lab-tabs span i{font-size:var(--f-cap)}}
+
+@media (max-width:900px){:root{--gap-top:40px;--gap-sec:48px}}

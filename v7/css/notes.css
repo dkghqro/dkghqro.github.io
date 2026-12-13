@@ -1,6 +1,6 @@
 /* 노트: RDB 성능 튜닝 글, 레이아웃 레퍼런스. 평면, 간격 4px 배수 */
 .main>.nt{max-width:1344px}
-.nt .sec{display:flex;gap:12px;margin:56px 0 0;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+.nt .sec{display:flex;gap:12px;margin:var(--gap-sec) 0 0;padding-bottom:12px;border-bottom:1px solid var(--ink)}
 .nt .sec span{color:var(--sub);font-weight:400;font-variant-numeric:tabular-nums}
 .nt .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,376px);column-gap:48px;align-items:start}
 .nt .cols.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}

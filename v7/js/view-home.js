@@ -32,6 +32,7 @@ window.views = Object.assign(window.views || {}, {
         <p>고객사가 쓰던 결재 시스템을 분석해 결재 기능과 프로세스를 설계하고 개발합니다.</p>
         <p>기존 결재 문서는 새 그룹웨어로 이관합니다.</p>
       </div>
+      <dl class="pf" aria-label="${e(P.profile.title)}">${P.profile.rows.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>
     </div>
   </section>
 
@@ -54,10 +55,6 @@ window.views = Object.assign(window.views || {}, {
     <ul>${CS.map(([h, m, t, d]) => `<li><a href="${h}"><img src="media/home/${m}.webp" width="640" height="400" alt="" loading="lazy"><b>${t}</b><p>${d}</p></a></li>`).join('')}</ul>
   </section>
 
-  <section class="pf" aria-labelledby="pfh">
-    <div class="head"><b id="pfh">${e(P.profile.title)}</b></div>
-    <div class="cols">${[P.profile.rows.slice(0, 3), P.profile.rows.slice(3)].map(g => `<dl>${g.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`).join('')}</div>
-  </section>
 
 </div>`;
     const mail = ['bsg0014', 'naver.com'].join('@');
