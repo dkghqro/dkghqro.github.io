@@ -131,7 +131,7 @@
 .hm .st,.hm .cs{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;border-top:1px solid var(--ink);padding-top:16px}
 .hm .st{margin-top:32px}.hm .cs{margin-top:40px}
 .hm .st .head b,.hm .cs .head b{font-weight:600;font-size:var(--f-h)}
-.hm .st li{padding:6px 0;border-bottom:1px solid var(--line)}
+.hm .st li{padding:12px 0;border-bottom:1px solid var(--line)}
 .hm .st li:first-child{padding-top:0}.hm .st li:last-child{border-bottom:0}
 .hm .cs ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px;row-gap:16px}
 .hm .cs a{display:block;min-height:44px}

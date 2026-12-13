@@ -38,6 +38,8 @@ img,video{display:block;max-width:100%}
 .gnb a{display:flex;align-items:center;padding:0 16px;font-size:var(--f-body);color:var(--sub);white-space:nowrap;transition:color var(--t-hov)}
 .gnb a:hover{color:var(--ink)}
 .gnb a[aria-current]{color:var(--ink);font-weight:600}
+/* 현재 메뉴는 굵기와 아래 2px 선으로 표시한다 */
+.gnb a{border-bottom:2px solid transparent;border-top:2px solid transparent}.gnb a[aria-current]{border-bottom-color:var(--ink)}
 .gnb .div{width:1px;background:var(--line);margin:16px 8px;flex:none}
 .util{margin-left:auto;padding-left:16px;font-size:var(--f-cap);color:var(--sub);flex:none}
 .util button{min-height:44px;transition:color var(--t-hov)}.util button:hover{color:var(--ink)}
@@ -115,10 +117,10 @@ figcaption{font-size:var(--f-cap);color:var(--sub);margin-top:8px}
 .lab-tabs button[aria-current]{color:var(--ink);font-weight:600}.lab-tabs button[aria-current] img{outline-color:var(--ink)}
 .lab-tabs button[aria-current] span i{color:var(--ink);font-weight:400}
 .ver{border-top:1px solid var(--line2);margin-top:24px}
-.ver li{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:16px;padding:14px 8px;border-bottom:1px solid var(--line);font-size:var(--f-body)}
+.ver li{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:var(--f-body)}
 .ver b{font-weight:600}
 .rules{border-top:1px solid var(--line2);margin-top:24px;counter-reset:r}
-.rules li{counter-increment:r;display:grid;grid-template-columns:32px minmax(0,1fr);padding:14px 8px;border-bottom:1px solid var(--line)}
+.rules li{counter-increment:r;display:grid;grid-template-columns:32px minmax(0,1fr);padding:12px 0;border-bottom:1px solid var(--line)}
 .rules li::before{content:counter(r);color:var(--mute);font-size:var(--f-cap);padding-top:2px}
 
 /* ── 반응형 ── */

@@ -64,7 +64,7 @@
 .f-sec .ask b{font-weight:600}.f-sec .ask.on i{background:var(--g3)}
 
 /* 상세: 흰 판. 위 꼭지가 고른 카드 아래에 선다 */
-.tm-detail{position:relative;margin-top:24px;background:var(--paper);padding:24px 32px 28px;outline:none}
+.tm-detail{position:relative;margin-top:24px;background:var(--paper);padding:24px 32px;outline:none}
 .tm-detail::before{content:"";position:absolute;top:-8px;left:-8px;width:16px;height:16px;background:var(--paper);transform:translateX(var(--cx,200px)) rotate(45deg);transition:transform .32s cubic-bezier(.2,0,0,1)}
 .tm-detail.tm-in>*{animation:tm-in .2s var(--ease-enter) both}
 @keyframes tm-in{from{opacity:0}}

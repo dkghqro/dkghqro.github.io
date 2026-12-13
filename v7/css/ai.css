@@ -85,7 +85,7 @@
 .aiw .nums>div{display:flex;justify-content:space-between;align-items:center;height:32px;border-bottom:1px solid var(--line)}
 .aiw .nums>div:first-child{border-top:1px solid var(--ink)}
 .aiw .nums dt{color:var(--sub);font-size:var(--f-cap)}.aiw .nums dd{font-weight:600;margin:0;font-variant-numeric:tabular-nums}
-.aiw .units>div{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:start;column-gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.aiw .units>div{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:start;column-gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .aiw .units>div:first-child{border-top:1px solid var(--ink)}
 .aiw .units span{font-size:var(--f-cap);line-height:20px;color:var(--sub);white-space:nowrap}
 .aiw .units u{display:flex;flex-wrap:wrap;gap:2px;padding:6px 0;text-decoration:none}
@@ -130,7 +130,7 @@
 .aiw .run-btn{display:flex;align-items:center;gap:6px;min-height:32px;color:var(--sub);font-size:var(--f-cap);white-space:nowrap;transition:color var(--t-hov)}
 .aiw .run-btn:hover{color:var(--ink)}
 .aiw .run-l{list-style:none;margin:0;padding:0}
-.aiw .run-l li,.aiw .run-me{display:grid;grid-template-columns:20px 44px minmax(0,1fr) auto;column-gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line);margin:0;font-size:var(--f-cap);line-height:20px;transition:background-color .2s}
+.aiw .run-l li,.aiw .run-me{display:grid;grid-template-columns:20px 44px minmax(0,1fr) auto;column-gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line);margin:0;font-size:var(--f-cap);line-height:20px;transition:background-color .2s}
 .aiw .shot .n{display:grid;place-items:center;width:20px;height:20px;background:var(--ink);color:#fff;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;transition:background-color .2s,color .2s}
 .aiw .shot .no{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
 .aiw .shot .t{font-size:var(--f-body);line-height:20px;transition:color .2s}
@@ -180,9 +180,9 @@
 .bd .loop{font-size:0;gap:0;right:26px}
 
 /* AI 핵심 개념: 세 묶음을 한 판에. 낱말 옆 표시는 업무에서 쓴 것과 정리한 개념의 구분 */
-.aiw .cpt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:16px;padding:20px 24px;background:var(--paper)}
-.aiw .cpt h3{font-size:var(--f-body);line-height:24px;font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--ink)}
-.aiw .cpt dl{margin:0}.aiw .cpt dl>div{padding:10px 0;border-bottom:1px solid var(--line)}.aiw .cpt dl>div:last-child{border-bottom:0}
+.aiw .cpt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:16px;padding:24px 32px;background:var(--paper)}
+.aiw .cpt h3{font-size:var(--f-body);line-height:24px;font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--line2)}
+.aiw .cpt dl{margin:0}.aiw .cpt dl>div{padding:12px 0;border-bottom:1px solid var(--line)}.aiw .cpt dl>div:last-child{border-bottom:0}
 .aiw .cpt dt{display:flex;align-items:center;gap:8px;font-size:var(--f-body);line-height:24px}
 .aiw .cpt dd{margin:2px 0 0;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
 .aiw .cpt a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2)}.aiw .cpt a::after{content:" →"}

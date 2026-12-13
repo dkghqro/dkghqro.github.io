@@ -9,7 +9,7 @@
 .nt dt small{display:block;font-size:var(--f-cap);color:var(--ink)}
 .nt .me dt{color:var(--acc);font-weight:600}
 .nt .figs{display:grid;row-gap:16px;padding-top:16px}
-.nt figure{margin:0;background:var(--paper);padding:16px 24px 24px}
+.nt figure{margin:0;background:var(--paper);padding:24px 32px}
 .nt figcaption{font-weight:600;margin-bottom:12px}
 /* 크기 비교: 막대 길이는 실제 용량 비율 */
 .nt .sz>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:4px;margin-top:12px}
