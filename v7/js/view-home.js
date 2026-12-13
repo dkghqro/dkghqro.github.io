@@ -129,8 +129,8 @@ function build() {
   // 프로젝트 줄마다 개발 환경과 DB를 같은 자리에 적는다. 막대가 없는 쪽 빈자리를 쓴다(오른쪽이 좁으면 막대 왼쪽에 붙인다)
   const tk = (c, p) => {
     const t = `<i>${p[3]}</i>${p[4] ? `<i>${p[4]}</i>` : ''}`, pd = `<i class="pp">${p[1]} – ${ym(p[2], '안정화 중')}</i>`;
-    // 기간 글자는 막대 바로 왼쪽에. 왼쪽이 두 칸과 겹치면 막대 오른쪽에 둔다
-    const left = X(p[1]) - PAD > 132;
+    // 기간 글자는 막대 바로 왼쪽에. 한 회사 안에서 한 줄이라도 두 칸과 겹치면 그 회사는 모두 막대 오른쪽에 둔다
+    const left = c.items.every(q => X(q[1]) - PAD > 132);
     return `<span class="tk" style="left:0">${t}</span>` + (left ? `<span class="tk r pq" style="right:calc(100% - ${X(p[1]) - 12}px)">${pd}</span>` : `<span class="tk pq pr" style="left:${X(p[2]) + 12}px">${pd}</span>`);
   };
   CO.forEach((c, ci) => {

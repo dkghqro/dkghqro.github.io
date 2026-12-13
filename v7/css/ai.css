@@ -299,3 +299,5 @@
 .aiw .io-n{font-size:var(--f-body);line-height:24px}
 @media (max-width:1100px){.aiw .cpt section+section{border-top:1px solid var(--ink);padding-top:24px}.aiw .cpt{row-gap:32px}}
 @media (min-width:901px){.bd .bst .tx b{display:flex;align-items:flex-start;gap:8px}.bd .bst .tx .no{margin-top:2px}}
+/* 39바퀴 17차: 사례 카드 끝의 글 링크를 홈 강점의 같은 링크와 같은 크기로 */
+.aiw .cs-a,.aiw .cs-a a{font-size:var(--f-body);line-height:24px}

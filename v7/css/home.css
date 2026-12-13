@@ -93,7 +93,7 @@
 @media (max-width:1100px){.names .co{padding-right:16px}.chart{grid-template-columns:300px minmax(0,1fr)}.card{grid-template-columns:252px minmax(0,1fr)}}
 @media (max-width:900px){.card{grid-template-columns:1fr;row-gap:16px}}
 /* 좁은 화면: 이름을 막대 위 한 줄로 올려 잘리지 않게 하고, 전체 기간을 가로 넘김 없이 한 화면에 */
-@media (max-width:700px){
+@media (max-width:900px){
 .chart{grid-template-columns:1fr;position:relative}
 .names{position:absolute;left:0;top:0;width:100%;background:transparent}
 .row{height:48px}.names .row{line-height:28px;padding-right:0}.plab{display:none}
@@ -133,7 +133,7 @@
 .hm .cs p{color:var(--sub);}
 @media (max-width:1100px){.hm .st,.hm .cs{grid-template-columns:252px minmax(0,1fr)}.hm .cs ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){.hm .st,.hm .cs{grid-template-columns:minmax(0,1fr);row-gap:12px}}
-@media (max-width:700px){.hm .gt .eras,.hm .gt .names .eh{display:none}}
+@media (max-width:900px){.hm .gt .eras,.hm .gt .names .eh{display:none}}
 
 /* 17바퀴 1단계: 머리 구역을 첫 화면의 중심으로, 구역마다 호흡을 다르게. 글자 크기는 그대로 두고 여백·굵기·선으로만 */
 .hm .intro{padding-top:var(--gap-top);}
@@ -194,8 +194,8 @@
 .hm .gt .tk i{font-style:normal;}.hm .gt .tk i:last-child{width:auto}
 .hm .gt .tk.r i{width:auto}.hm .gt .tk.r i+i{margin-left:12px}
 .hm .gt .row.hov .tk,.hm .gt .row:has(.bar.on) .tk{color:var(--ink)}
-@media (max-width:700px){.hm .gt .tk{}}
-@media (max-width:700px){.hm .gt .tk:not(.r){}}
+@media (max-width:900px){.hm .gt .tk{}}
+@media (max-width:900px){.hm .gt .tk:not(.r){}}
 
 /* 19바퀴: 머리 구역은 두 줄 격자. 첫 줄은 이름과 직함, 둘째 줄은 메일·소개·기본 정보. 줄마다 글자 아랫선을 맞춘다 */
 @media (min-width:901px){
@@ -286,15 +286,15 @@
 .hm .gt .tfb button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .hm .gt .tfn{color:var(--ink)}
 @media (max-width:1100px){.hm .gt .chart{grid-template-columns:300px minmax(0,1fr)}.hm .gt .tk i{width:104px}.hm .gt .tk:not(.r) .pp{width:150px}}
-@media (max-width:700px){.hm .gt .chart{}.hm .gt .row{height:52px}.hm .gt .names .row{line-height:28px}.hm .gt .names .co,.hm .gt .track .cor{height:56px;line-height:28px;padding-top:6px}
+@media (max-width:900px){.hm .gt .chart{}.hm .gt .row{height:52px}.hm .gt .names .row{line-height:28px}.hm .gt .names .co,.hm .gt .track .cor{height:56px;line-height:28px;padding-top:6px}
 .hm .gt .bar.co,.hm .gt .track .cor .bar.co{top:38px}.hm .gt .bar.pj{top:39px}
 .hm .gt .tk{top:26px;height:22px;line-height:22px;font-size:var(--f-cap)}.hm .gt .tk i{width:88px}.hm .gt .tk .pp{display:none}.hm .gt .tk:not(.r){margin-left:24px}
 .hm .gt .det .mo{display:flex}.hm .gt .det .di{padding-top:6px}.hm .gt .yl{display:none}}
 @media (prefers-reduced-motion:reduce){.hm .gt .row,.hm .gt .yx{transition:none}}
-@media (max-width:700px){.hm .gt .tk.r{right:auto!important;left:0;margin-left:24px}.hm .gt .tk.r i{width:88px}.hm .gt .tk.r i+i{margin-left:0}}
-@media (min-width:701px) and (max-width:1100px){.hm .gt .chart{grid-template-columns:348px minmax(0,1fr)}.hm .gt .names .co{padding-right:12px}.hm .gt .names .co .pd{padding-left:8px}}
+@media (max-width:900px){.hm .gt .tk.r{right:auto!important;left:0;margin-left:24px}.hm .gt .tk.r i{width:88px}.hm .gt .tk.r i+i{margin-left:0}}
+@media (min-width:901px) and (max-width:1100px){.hm .gt .chart{grid-template-columns:348px minmax(0,1fr)}.hm .gt .names .co{padding-right:12px}.hm .gt .names .co .pd{padding-left:8px}}
 @media (max-width:900px){.hm .gt .tk .pp{display:none}.hm .gt .det .mo{display:flex}.hm .gt .chart{grid-template-columns:320px minmax(0,1fr)}}
-@media (max-width:700px){.hm .gt .chart{grid-template-columns:1fr}}
+@media (max-width:900px){.hm .gt .chart{grid-template-columns:1fr}}
 /* 31바퀴(묶음 가) */
 .hm .gt{--dim:var(--sub)}
 .hm .gt .years span{color:var(--sub)}
@@ -325,7 +325,7 @@
 }
 .hm .gp{max-width:var(--measure)}
 .hm .gt .track .row.edu{position:relative}.hm .gt .elab{position:absolute;top:0;white-space:nowrap;font-size:var(--f-cap);color:var(--sub)}
-@media (max-width:700px){.hm .gt .names .row.edu small{display:none}}
+@media (max-width:900px){.hm .gt .names .row.edu small{display:none}}
 .main>.hm{max-width:none}
 /* 36바퀴: 첫 화면. 빈 면은 가장자리에 한 덩어리로(왼쪽 단), 검정 선은 화면 끝에서 끝까지, 같은 줄 짜임을 되풀이한다(레퍼런스 조사 2차 2-3의 1·4·5) */
 .hm .intro{padding-bottom:64px}
@@ -385,7 +385,7 @@
 @media (min-width:1241px){.hm .pfl>div{grid-template-columns:96px 1fr}.hm .pfl{column-gap:40px}}
 @media (min-width:1400px){.hm .pfl>div{grid-template-columns:76px 1fr}.hm .pfl{column-gap:24px}}
 /* 39바퀴 4차(390폭): 프로젝트 줄은 짧은 막대 대신 기간 글자를 환경·DB 줄 오른쪽에. 학업 줄은 선 없이 이름과 졸업 연월만 */
-@media (max-width:700px){
+@media (max-width:900px){
   .hm .gt .row:has(.tk.pq) .bar.pj{display:none}
   .hm .gt .tk.pq{display:flex;left:auto!important;right:20px!important}
   .hm .gt .tk.pq .pp{display:block;width:auto;margin:0;padding:0;background:none;white-space:nowrap}
@@ -412,3 +412,5 @@
 .hm .gt .tk.pq.pr .pp{margin-left:0;width:auto}
 /* 39바퀴 16차: 기간 띠를 글자 위에 곱하기로 얹어, 기간 글자의 흰 바탕이 띠 안에서 조각으로 보이지 않게 한다 */
 .hm .gt .band{z-index:3;mix-blend-mode:multiply}
+/* 39바퀴 17차: 연도 세로선을 걷어 격자처럼 보이지 않게 한다(눈금 머리, 「지금」 선, 고른 기간의 띠가 남는다) */
+.hm .gt .yl{display:none}

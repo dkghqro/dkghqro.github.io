@@ -268,3 +268,6 @@ h2.sec+.note{margin-top:-8px}
 .rules li{grid-template-columns:minmax(0,1fr)}.rules li::before{content:none}
 /* 39바퀴 13차: 601~900폭에서는 판이 가로로 놓이므로 무대를 세로로 길게 잡지 않는다(위아래 빈 곳) */
 @media (min-width:601px) and (max-width:900px){.lab-stage.tall{height:auto;aspect-ratio:4/3}}
+/* 39바퀴 17차: 버전 기록의 「지적」「고친 것」은 문장이라 본문 크기로, 「고친 것」은 「지적」 아래 같은 열에 */
+.ver li .cap{font-size:var(--f-body);line-height:24px;letter-spacing:0}
+@media (min-width:701px){.ver li{grid-template-columns:56px minmax(0,1fr)}.ver li>:last-child{grid-column:2;margin-top:-8px}}
