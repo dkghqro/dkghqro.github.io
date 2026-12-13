@@ -58,6 +58,25 @@ let prev = { key: '', sub: '' }, firstPaint = true;
 // 화면에서 쓰는 데이터를 한가할 때 미리 받아 둔다(화면을 옮길 때 본문이 비는 순간이 없게)
 const warm = () => ['logs', 'projects', 'timeline', 'tools', 'lab', 'notes', 'making', 'libs', 'systems'].forEach(n => load(n).catch(() => {}));
 'requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 1500 }) : setTimeout(warm, 600);
+// 스크롤 등장. 화면을 열었을 때는 아무것도 숨기지 않는다(스크립트가 멈추거나 전체 캡처·인쇄를 해도 내용이 다 보인다).
+// 처음 스크롤하는 순간 화면 아래에 있는 구역만 숨겼다가, 화면에 들어올 때 한 번 올린다. 다시 지나가도 반복하지 않는다
+let rvIO = null;
+function reveal() {
+  rvIO?.disconnect(); rvIO = null;
+  if (reduced.matches || !('IntersectionObserver' in window)) return;
+  const arm = () => {
+    const els = [...view.querySelectorAll('.hm>section, h2.sec, h2.sec+*')].filter(x => x.getBoundingClientRect().top > innerHeight);
+    if (!els.length) return;
+    rvIO = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      en.target.classList.replace('rv', 'rv-in'); rvIO.unobserve(en.target);
+    }), { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(x => { x.classList.add('rv'); rvIO.observe(x); });
+  };
+  addEventListener('scroll', arm, { once: true, passive: true });
+  cleanups.push(() => removeEventListener('scroll', arm));
+}
+addEventListener('beforeprint', () => { rvIO?.disconnect(); view.querySelectorAll('.rv').forEach(x => x.classList.remove('rv')); });
 async function route() {
   const path = location.hash.replace(/^#\/?/, '');
   const to = forward(path);
@@ -87,6 +106,7 @@ async function route() {
   } catch (e) {
     view.innerHTML = `<h1 class="ph">화면을 불러오지 못했습니다</h1><p class="note">${esc(e.message)}</p>`;
   }
+  clearTimeout(reveal.t); reveal.t = setTimeout(reveal, 300);
   if (!firstPaint && !reduced.matches) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); clearTimeout(route.t); route.t = setTimeout(() => view.classList.remove('enter'), 400); }
   if (!firstPaint) {
     if (back) {

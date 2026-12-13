@@ -1,22 +1,21 @@
 // AI와 일하는 방식: AI 에이전트로 문제를 해결하는 과정을 E2E 테스트까지 그림으로 보여 준다
-// 이 화면이 맡는 것: 요청 한 건이 AI와 나 사이를 오가는 판(단계마다 남는 것을 그 생김새로), AI 에이전트로 하는 일 네 칸, E2E 실행 기록, SAP 양식 한 건(양식 화면과 요청·응답). 튜닝 사례는 노트 > RDB 성능 튜닝에만 둔다
-// 문장과 숫자는 data/logs.json · data/timeline.json(runs) 에 있는 것만 쓴다. 조작하지 않아도 전부 보인다.
+// 이 화면이 맡는 것: 요청 한 건이 AI와 나 사이를 오가는 판(단계마다 남는 것을 그 생김새로), SAP 양식 한 건의 E2E(양식 화면과 요청·응답). 튜닝 사례는 노트 > RDB 성능 튜닝에만 둔다
+// 문장과 숫자는 data/logs.json 에 있는 것만 쓴다. 조작하지 않아도 전부 보인다.
 (() => {
   const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const LOOP = '<span class="loop"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11.2 1.6v3h3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>E2E</span>';
 
   // 요청 한 건의 판: 위 줄은 AI, 아래 줄은 나. 단계마다 남는 것을 그 생김새(목록, 분석, 지시, diff, 결과서, 화면)로 놓는다
-  // 글자는 logs.json 의 단계 이름과 「남는 것」에서만 가져온다. 카드 안의 낱말은 logs.json 의 사례 한 건(이관 문서함 첫 조회)에서 가져온다. 근거가 없는 카드(diff, 커밋, 화면)는 줄 모양만 둔다
-  const bars = (...w) => w.map(x => `<i style="width:${x}%"></i>`).join('');
+  // 글자는 logs.json 의 단계 이름과 「남는 것」에서만 가져온다. 카드 안의 낱말은 logs.json 의 사례 한 건(이관 문서함 첫 조회)에서 가져온다. 근거가 없는 카드(커밋, 개발 서버 결과서)는 이름만 둔다
   const CK = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.2l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
-  const sheet = n => `<span class="k-sheet">${Array.from({ length: n }, () => `<u>${CK}<i></i></u>`).join('')}</span>`;
+  const kv = (...r) => `<span class="k-kv tx">${r.map(([k, v]) => `<u><b>${k}</b><em>${v}</em></u>`).join('')}</span>`;
   const ART = [
-    { a: ['종류별로 묶은 요청 목록', `<span class="k-list tx">${['이관 문서함 첫 조회', '이관 문서 제목 검색', '통합검색 수집 뷰 조회'].map((t, k) => `<u${k ? '' : ' class="on"'}><b></b><em>${t}</em></u>`).join('')}</span>`] },
-    { a: ['원인과 수정 방안', `<span class="k-src"><em>로그</em><em>쿼리</em><em>소스</em></span><span class="k-kv tx"><u><b>원인</b><em>테이블이 DB 메모리보다 큼</em></u></span><span class="k-kv"><u><b>수정 방안</b><i></i></u></span>`] },
-    { m: ['수정 지시', `<span class="k-kv tx"><u><b>방향</b><em>인덱스 추가, 문서 ID 먼저 고름</em></u><u><b>조건</b><em>운영 테이블을 잠그지 않음</em></u></span>`] },
-    { a: ['바뀐 코드, 로컬 E2E 결과서', `<span class="k-diff"><u class="del"><b>−</b>${bars(58)}</u><u class="add"><b>+</b>${bars(72)}</u><u class="add"><b>+</b>${bars(44)}</u></span><span class="k-kv tx"><u>${CK}<em>개선 전후 목록 결과 같음</em></u></span>`], m: ['바뀐 코드 확인', '', 1] },
-    { m: ['커밋 확인, 개발 배포', `<span class="k-git"><i></i><i></i><i class="on"></i></span>`], a: ['개발 서버 E2E 결과서', sheet(3), 1] },
-    { m: ['운영에 반영된 화면', `<span class="k-win"><i></i><u>${bars(64, 40)}</u></span>`] }
+    { a: ['종류별로 묶은 요청 목록', `<span class="k-list tx">${['이관 문서함 첫 조회', '이관 문서 제목 검색', '통합검색 수집 뷰 조회'].map((t, k) => `<u${k ? '' : ' class="on"'}><b></b><em>${t}</em></u>`).join('')}</span>${kv(['증상', '처음 조회만 느리고 다시 조회하면 빠름'])}`] },
+    { a: ['원인과 수정 방안', `<span class="k-src"><em>로그</em><em>쿼리</em><em>소스</em></span>${kv(['원인', '이관 테이블이 DB 메모리보다 커서 처음 조회 때 디스크에서 읽음'])}`] },
+    { m: ['수정 지시', kv(['방향', '인덱스를 추가해 현재 페이지의 문서 ID만 먼저 고름'], ['제외', '건수 캐시는 효과가 없어 쓰지 않음'], ['조건', '운영 테이블을 잠그지 않음. 새 방식이 실패하면 기존 조회로 돌아감'])] },
+    { a: ['바뀐 코드, 로컬 E2E 결과서', `${kv(['바꾼 것', '목록 조회 방식. 먼저 고른 문서 ID로만 읽게 함'])}<span class="k-kv tx"><u>${CK}<em>개선 전후 목록 결과 같음</em></u></span>`], m: ['바뀐 코드 확인', '', 1] },
+    { m: ['커밋 확인, 개발 배포', ''], a: ['개발 서버 E2E 결과서', '', 1] },
+    { m: ['운영에 반영된 화면', kv(['운영 측정', '첫 조회 71초 → 1.5초 (전후 측정 사용자 다름)'], ['공유', '사내 위키'])] }
   ];
   const card = (x, lead, me) => x ? `<div class="card${lead ? ' lead' : ' sub'}${me ? ' me' : ''}"><span class="cl">${me && !lead ? CK : ''}${e(x[0])}</span>${x[1]}</div>` : '';
   const board = L => `<div class="bd" role="group" aria-label="요청 한 건을 처리하는 여섯 단계. 위 줄은 AI 에이전트, 아래 줄은 나">
@@ -28,17 +27,9 @@
 
   window.views = Object.assign(window.views || {}, {
     async flow(el, sub, ctx) {
-      const L = await ctx.load('logs'), R = (await ctx.load('timeline')).runs;
-      const NUMS = [[R.total + '회', 'E2E 실행'], ['8,295', '확인한 항목'], ['100', '테스트한 화면·기능 묶음']];
-      const top = Math.max(...R.months.map(m => m.n));
+      const L = await ctx.load('logs');
       const sap = L.items.find(x => x.evidence?.length);
       const row = (t, v, cls) => v ? `<div${cls ? ` class="${cls}"` : ''}><dt>${t}</dt><dd>${e(v)}</dd></div>` : '';
-      // AI 에이전트로 하는 일: 칸마다 AI에게 맡긴 것과 제가 정하고 확인한 것 두 줄. 근거가 사실 원본에 있는 것만
-      const JOBS = [
-        { t: '오류 원인 분석', fig: '<span class="g-src"><em>로그</em><em>쿼리</em><em>소스</em></span>', ai: '로그, 쿼리, 소스에서 원인을 찾습니다.', me: '분석 결과를 보고 수정 방향과 범위를 정합니다.' },
-        { t: '수정과 E2E 검증', fig: `<span class="g-chk">${CK}${CK}${CK}</span>`, ai: '개발 표준에 맞춰 고치고 E2E를 돌립니다.', me: '바뀐 코드와 결과서를 확인합니다.' },
-        { t: '조회 성능 개선', fig: '<span class="g-idx"><i></i><i></i><i class="on"></i><i></i><i></i><i></i></span>', ai: '느린 조회의 원인을 찾습니다.', me: '개선 방식을 정하고, 조회 결과가 개선 전과 같은지 확인합니다.', to: ['#/lab/tuning', 'RDB 성능 튜닝'] }
-      ];
       // AI 핵심 개념: 개념 / 엔지니어링 기법 / 잘 쓰는 법. w: 1 = 업무에서 쓴 것(사실 원본에 근거가 있는 것만), 0 = 공부하며 정리한 개념
       const CPT = [
         ['핵심 개념', [
@@ -85,21 +76,6 @@
         <div><dt>검증</dt><dd>${e(L.verify.replace(/^검증은 /, ''))}</dd></div>
         <div><dt>사례</dt><dd><a href="#/lab/tuning">RDB 성능 튜닝</a></dd></div></dl>
 
-        <h2 class="sec">${e(R.title)}</h2>
-        <p class="note">${e(R.note)}</p>
-        <div class="e2e">
-          <dl class="nums">${NUMS.map(([n, t]) => `<div><dt>${e(t)}</dt><dd>${e(n)}</dd></div>`).join('')}</dl>
-          <div class="units" role="img" aria-label="월별 E2E 실행 횟수 비교. 11월이 가장 많습니다.">${R.months.map(m => `<div${m.n === top ? ' class="peak"' : ''}><span>${e(m.m)}</span><u>${'<i></i>'.repeat(m.n)}</u></div>`).join('')}</div>
-        </div>
-        <h2 class="sec">AI 에이전트로 하는 일</h2>
-        <ul class="jobs">${JOBS.map(x => `<li><div class="jh"><b>${e(x.t)}</b>${x.fig}</div>
-          <p class="ja"><span>AI</span>${e(x.ai)}</p><p class="jm"><span>나</span>${e(x.me)}</p>
-          ${x.to ? `<a href="${x.to[0]}">${e(x.to[1])}</a>` : ''}</li>`).join('')}</ul>
-
-        <h2 class="sec" data-sec="concepts">AI 핵심 개념</h2>
-        <p class="note"><span class="cp-w on">업무</span>는 일하면서 쓰는 것, <span class="cp-w">정리</span>는 공부하며 정리한 개념입니다.</p>
-        <div class="cpt">${CPT.map(([g, xs]) => `<section><h3>${e(g)}</h3><dl>${xs.map(([t, w, d, to]) => `<div><dt>${e(t)}<span class="cp-w${w ? ' on' : ''}">${w ? '업무' : '정리'}</span></dt><dd>${e(d)}${to ? ` <a href="${to[0]}">${e(to[1])}</a>` : ''}</dd></div>`).join('')}</dl></section>`).join('')}</div>
-
         ${sap ? `<h2 class="sec">${e(sap.title)}</h2>
         <p class="note">${e(sap.evidence[0].cap)}</p>
         <figure class="shot" id="run">
@@ -111,6 +87,10 @@
           </div>
           <dl class="about">${row('대상', sap.symptom)}${row('제가 정한 것', sap.decision, 'me')}${row('확인', sap.check)}${row('결과', sap.result)}</dl>
         </figure>` : ''}
+
+        <h2 class="sec" data-sec="concepts">AI 핵심 개념</h2>
+        <p class="note"><span class="cp-w on">업무</span>는 일하면서 쓰는 것, <span class="cp-w">정리</span>는 공부하며 정리한 개념입니다.</p>
+        <div class="cpt">${CPT.map(([g, xs]) => `<section><h3>${e(g)}</h3><dl>${xs.map(([t, w, d, to]) => `<div><dt>${e(t)}<span class="cp-w${w ? ' on' : ''}">${w ? '업무' : '정리'}</span></dt><dd>${e(d)}${to ? ` <a href="${to[0]}">${e(to[1])}</a>` : ''}</dd></div>`).join('')}</dl></section>`).join('')}</div>
       </div>`;
 
       // 판: 한 단계씩 넘어가는 재생. 재생하지 않아도 여섯 단계가 모두 보인다
@@ -124,14 +104,6 @@
         bd.addEventListener('pointerenter', () => hold = true); bd.addEventListener('pointerleave', () => hold = false);
       }
       sts.forEach((li, i) => { const go = () => { show(i); clearTimeout(tm); if (!ctx.reduced?.matches) tm = setTimeout(next, 4000); }; li.addEventListener('click', go); li.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } }); });
-
-      // 월별 격자는 화면에 들어올 때 달 순서대로 채워진다
-      const un = el.querySelector('.units');
-      if (un && !ctx.reduced?.matches) {
-        un.classList.add('pre');
-        const iou = new IntersectionObserver(es => { if (es[0].isIntersecting) { iou.disconnect(); un.classList.remove('pre'); } }, { threshold: .4 });
-        iou.observe(un); ctx.onLeave(() => iou.disconnect());
-      }
 
       // E2E 한 건이 도는 모습: 결과서 항목이 차례로 실행되고, 양식 화면과 요청·응답에서 그 항목이 보는 자리가 짚인다. 재생하지 않아도 끝난 상태가 그대로 보인다
       const run = el.querySelector('#run');

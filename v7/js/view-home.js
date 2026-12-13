@@ -20,12 +20,12 @@ window.views = Object.assign(window.views || {}, {
   <section class="in intro" aria-labelledby="who">
     <div class="l">
       <h1 id="who" tabindex="-1">이민주</h1>
-      <p class="role">경력 12년 개발자 · 그룹웨어 전자결재 파트 PL</p>
 
       <p class="mail"><span class="nw" id="mailtxt"></span><button class="copy" type="button">복사</button></p>
 
     </div>
     <div class="r">
+      <p class="role"><span class="nw">경력 12년 개발자 ·</span><span class="nw">그룹웨어 전자결재 파트 PL</span></p>
       <div class="say">
         <p>그룹웨어 솔루션 구축 프로젝트에서 전자결재 파트를 담당합니다.</p>
         <p>프로젝트 기간 동안 고객사의 요구사항에 따라 시스템을 커스터마이징합니다.</p>
@@ -67,7 +67,7 @@ window.views = Object.assign(window.views || {}, {
         catch { b.textContent = mail; }
       });
     });
-    // 경력 간트
+    // 경력 간트. 프로젝트 한 줄: [이름, 시작, 끝, 개발 환경, DB, 연동, 서버, 사용자 수]. 뒤의 네 칸은 값이 있을 때만 적는다
 const CO = [
   { n: '파인드정보기술', r: '개발자', s: '2012.03', e: '2017.06', total: 23, note: '차트에는 대표 4건만 넣었습니다.', items: [
     ['S&T모티브 FCM MES 구축', '2012.07', '2012.12', 'C#', 'MS-SQL', 'PLC'],
@@ -98,6 +98,7 @@ const $ = s => el.querySelector(s);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const M = s => { const [y, m] = s.split('.').map(Number); return y * 12 + m - 1; };
 const NOW = '2026.12', O = M('2012.01'), END = M('2027.03');
+const END_S = '2027.03';
 const names = $('#names'), track = $('#track'), scroll = $('#scroll'), card = $('#card'), chart = $('#chart');
 let PX = 0; // 한 달 너비. 화면 폭에 맞추되 좁은 화면은 최소 9px로 두고 가로로 넘긴다
 const fit = () => { PX = scroll.clientWidth / (END - O); track.style.width = (END - O) * PX + 'px'; };
@@ -112,13 +113,19 @@ function build() {
   for (let y = 2012; y <= 2026; y++) if ((PX * 12 > 96 || (PX * 24 > 54 ? y % 2 === 0 : (y - 2012) % 4 === 0)) && X(NOW) - X(y + '.01') > 96) th += `<span style="left:${X(y + '.01')}px">${y}</span>`;
   th += `<span class="nowl" style="left:${X(NOW)}px">지금</span>`;
   th += '</div><div class="eras">' + ERA.map(([s, e2, t, a]) => `<span class="${a ? 'apv' : ''}" style="left:${X(s)}px;width:${W(s, e2)}px">${t}</span>`).join('') + '</div>';
+  // 프로젝트 줄마다 개발 환경과 DB를 같은 자리에 적는다. 막대가 없는 쪽 빈자리를 쓴다(오른쪽이 좁으면 막대 왼쪽에 붙인다)
+  const tk = (c, p) => {
+    const t = `<i>${p[3]}</i>${p[4] ? `<i>${p[4]}</i>` : ''}`;
+    if (c.apv) return `<span class="tk" style="left:0">${t}</span>`;
+    return X(END_S) - X(c.e) > 220 ? `<span class="tk" style="left:${X(c.e) + 16}px">${t}</span>` : `<span class="tk r" style="right:calc(100% - ${X(c.s) - 12}px)">${t}</span>`;
+  };
   CO.forEach((c, ci) => {
     nh += `<div class="row co${c.dim ? ' dim' : ''}" role="button" tabindex="0" aria-expanded="false" data-c="${ci}"><span class="tw"></span>${c.n}<small>${c.total ?? c.items.length}건</small><span class="pd">${ym(c.s)} – ${ym(c.e)}</span></div><div class="grp" data-g="${ci}">`;
     th += `<div class="row${c.dim ? ' dim' : ''}" data-c="${ci}"><button type="button" tabindex="-1" class="bar co${c.apv ? ' apv' : ''}" data-c="${ci}" style="left:${X(c.s)}px;width:${W(c.s, c.e)}px;transition-delay:${RM ? 0 : ci * 80}ms" aria-label="${c.n} ${ym(c.s)} – ${ym(c.e)}"></button></div><div class="grp" data-g="${ci}">`;
     c.items.forEach((p, pi) => {
       const k = ci + '-' + pi, cls = c.apv ? (p[2] ? ' apv' : ' cur') : '';
       nh += `<div class="row pj${c.dim ? ' dim' : ''}" role="button" tabindex="0" data-k="${k}">${p[0]}</div>`;
-      th += `<div class="row${c.dim ? ' dim' : ''}" data-k="${k}"><button type="button" class="bar pj${cls}" data-k="${k}" data-s="${M(p[1])}" data-e="${M(p[2] ?? NOW)}" style="left:${X(p[1])}px;width:${W(p[1], p[2])}px;transition-delay:${RM ? 0 : 160 + Math.min(180, pi * 30)}ms" aria-label="${p[0]} ${ym(p[1])} – ${ym(p[2], '안정화 중')}"></button></div>`;
+      th += `<div class="row${c.dim ? ' dim' : ''}" data-k="${k}">${tk(c, p)}<button type="button" class="bar pj${cls}" data-k="${k}" data-s="${M(p[1])}" data-e="${M(p[2] ?? NOW)}" style="left:${X(p[1])}px;width:${W(p[1], p[2])}px;transition-delay:${RM ? 0 : 160 + Math.min(180, pi * 30)}ms" aria-label="${p[0]} ${ym(p[1])} – ${ym(p[2], '안정화 중')}"></button></div>`;
     });
     nh += '</div>'; th += '</div>';
   });
@@ -171,7 +178,7 @@ function show(ci, pi) {
   const p = c.items[pi], k = ci + '-' + pi;
   track.querySelector(`.bar[data-k="${k}"]`).classList.add('on'); names.querySelector(`.pj[data-k="${k}"]`).classList.add('on'); span(sel = track.querySelector(`.bar[data-k="${k}"]`));
   card.innerHTML = `<div class="fade"><p class="t">${p[0]}</p><p class="p">${c.n} · ${ym(p[1])} – ${ym(p[2], '안정화 중')}</p></div>
-    <div class="fade"><dl><div><dt>역할</dt><dd>${c.r}</dd></div><div><dt>개발 환경</dt><dd>${p[3]}</dd></div>${p[4] ? `<div><dt>DB</dt><dd>${p[4]}</dd></div>` : ''}${p[6] ? `<div><dt>서버</dt><dd>${p[6]}</dd></div>` : ''}${p[5] ? `<div><dt>연동</dt><dd>${p[5]}</dd></div>` : ''}</dl></div>`;
+    <div class="fade"><dl><div><dt>역할</dt><dd>${c.r}</dd></div><div><dt>개발 환경</dt><dd>${p[3]}</dd></div>${p[4] ? `<div><dt>DB</dt><dd>${p[4]}</dd></div>` : ''}${p[6] ? `<div><dt>서버</dt><dd>${p[6]}</dd></div>` : ''}${p[5] ? `<div><dt>연동</dt><dd>${p[5]}</dd></div>` : ''}${p[7] ? `<div><dt>사용자 수</dt><dd>${p[7]}</dd></div>` : ''}</dl></div>`;
 }
 
 function wire() {

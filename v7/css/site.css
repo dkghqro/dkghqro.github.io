@@ -7,8 +7,11 @@
   /* 화면 첫 줄 위 여백과 구역 사이 간격은 모든 화면이 같은 값을 쓴다 */
   --gap-top:64px; --gap-sec:64px;
   --top:56px; --side:376px; --m:clamp(20px,3.4vw,56px); --max:1080px;
-  /* 글자 크기는 두 단(이웃 단은 2px 이상 차이).
-     문장·제목 15px/줄 24px(제목은 굵기 600), 이름표·날짜·수량·캡션 13px/줄 20px. 크기는 이 변수로만 바꾼다 */
+  /* 글자 크기는 여섯 단. 본문 15px/줄 24px, 이름표·날짜·캡션 13px/줄 20px 은 그대로 두고 그 위에 큰 단을 얹는다.
+     d1 홈 이름, d2 화면 제목·홈 직함 줄, d3 구역 제목, lead 홈 소개 문장. 크기와 자간은 이 변수로만 바꾼다.
+     자간은 크기에 맞춘다: 큰 글자는 좁히고, 13px 이름표는 조금 넓힌다 */
+  --f-d1:clamp(48px,6vw,88px); --f-d2:clamp(22px,2.3vw,32px); --f-d3:20px; --f-lead:17px;
+  --tr-d1:-.04em; --tr-d2:-.025em; --tr-d3:-.015em; --tr-cap:.01em;
   --f-h:15px; --f-body:15px; --f-cap:13px;
   /* 마우스를 올렸을 때의 반응은 색·바탕·밑줄 색만, 한 가지 값 */
   /* 움직임 시간은 네 단: 가리킴 120ms, 상태 전환 200ms, 자리 이동·등장 320ms, 장면 800ms */
@@ -29,7 +32,7 @@ ul,ol{list-style:none} h1,h2,h3{font-weight:600;text-wrap:balance} p{text-wrap:p
 img,video{display:block;max-width:100%}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:60;background:var(--paper);padding:8px 12px}
-.cap{font-size:var(--f-cap);color:var(--sub);line-height:20px}
+.cap{font-size:var(--f-cap);color:var(--sub);line-height:20px;letter-spacing:var(--tr-cap)}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .nw{white-space:nowrap}
 
@@ -64,16 +67,22 @@ img,video{display:block;max-width:100%}
 /* 화면 등장: 본문만 280ms (View Transition 은 오브제와 겹치면 끊겨 쓰지 않음) */
 .main.enter>*{animation:enter var(--d-move) var(--ease-enter) both}
 @keyframes enter{from{opacity:.35;transform:translateY(6px)}}
+/* 스크롤 등장: 구역이 화면에 들어올 때 한 번. 숨김(.rv)은 스크립트가 스크롤 뒤에만 붙인다 */
+.rv{opacity:0}
+.rv-in{animation:rise var(--d-move) var(--ease-enter) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1}.rv-in{animation:none}}
+@media print{.rv{opacity:1}}
 
 /* ── 글자 ── */
-.ph{font-size:var(--f-h);line-height:1.4;letter-spacing:0}
-.note{font-size:var(--f-body);color:var(--sub);margin-top:8px;max-width:44em}
+.ph{font-size:var(--f-d2);line-height:1.3;font-weight:700;letter-spacing:var(--tr-d2)}
+.note{font-size:var(--f-body);color:var(--sub);margin-top:12px;max-width:44em}
 /* 구역은 검정 선으로 시작하고 그 아래에 제목을 둔다. 제목 아래 표·목록의 윗선은 옅은 선 */
-h2.sec{font-size:var(--f-h);margin:var(--gap-sec) 0 16px;border-top:1px solid var(--ink);padding-top:16px}
+h2.sec{font-size:var(--f-d3);line-height:28px;font-weight:700;letter-spacing:var(--tr-d3);margin:var(--gap-sec) 0 16px;border-top:1px solid var(--ink);padding-top:16px}
 
 figure{margin-top:24px}
 figure img,figure video{border:1px solid var(--line)}
-figcaption{font-size:var(--f-cap);color:var(--sub);margin-top:8px}
+figcaption{letter-spacing:var(--tr-cap);font-size:var(--f-cap);color:var(--sub);margin-top:8px}
 /* ── 업무 도구 아래 문서 목록 ── */
 .files{border-top:1px solid var(--line2)}
 .files li{display:grid;grid-template-columns:var(--side) minmax(0,1fr);padding:10px 0}
