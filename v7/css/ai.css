@@ -299,3 +299,4 @@
   .bd .ln.m .cl::before{content:"제가";font-size:var(--f-cap);font-weight:600;color:var(--acc)}
 }
 @media (max-width:900px){.bst:has(.ln.a>.nil){grid-template-areas:"t" "m"}.bst:has(.ln.m>.nil){grid-template-areas:"t" "a"}}
+@media (max-width:900px){.bst[data-i="4"]{grid-template-areas:"t" "m" "a"}}

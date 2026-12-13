@@ -264,7 +264,7 @@ h2.sec+.note{margin-top:-8px}
 .lab-h .ph{text-wrap:wrap}
 @media (min-width:1101px){.lk-f{border-bottom:0}}
 /* 39바퀴 4차(좁은 화면): 「01 / 06」 넘김을 무대 바로 아래로. 다른 오브제가 있다는 것이 요지보다 먼저 보이게 */
-@media (max-width:700px){
+@media (max-width:1100px){
   .gal .lab-cap{display:contents}
   .gal .lab-nav{order:1;justify-content:center;margin-top:8px}
   .gal .lab-core{order:2}

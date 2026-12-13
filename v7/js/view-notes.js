@@ -14,7 +14,7 @@
       const grid = on => `<div class="bl">${Array.from({ length: 96 }, (_, i) => (on(i) ? `<i class="on" style="--d:${i}"></i>` : '<i></i>')).join('')}</div>`;
       const blocks = `<figure class="bk"><figcaption>${e(N.blocks.cap)}</figcaption>
         <div><span>${e(N.blocks.before)}</span>${grid(i => i % 7 !== 3)}</div><div><span>${e(N.blocks.after)}</span>${grid(i => i > 40 && i < 45)}</div></figure>`;
-      // 맨 위에 문제·원인·결정을 세우고, 건마다 정한 것 한 문장을 먼저 둔다. 안전 장치와 확인은 접어 둔다
+      // 맨 위에 문제·원인·결정을 세우고, 건마다 정한 것 한 문장을 먼저 둔다. 안전장치와 확인까지 접지 않고 다 보인다
       el.innerHTML = `<article class="nt">
         <h1 class="ph">${e(N.title)}</h1><p class="note">${e(N.note)}</p>
         <div class="cols core"><dl>${N.core.map(([k, v]) => row(e(k), e(v), k === '제가 정한 것' ? 'me' : '')).join('')}</dl><div class="figs">${size}${blocks}</div></div>
@@ -23,8 +23,7 @@
           return `<section>
           <h2 class="sec"><span>${n + 1}</span>${e(N.names[id])}</h2>
           <div class="cols"><div><p class="ld">${e(N.lead[id])}</p>
-            <dl>${row('증상', e(x.symptom))}${n ? row('원인(AI 분석)', e(x.cause)) : ''}${row('쓰지 않은 방법', e(sk))}${row('안전장치', e(x.safety))}</dl>
-            ${more ? `<details><summary>${e(N.fold)}</summary><dl>${more}</dl></details>` : ''}</div>
+            <dl>${row('증상', e(x.symptom))}${n ? row('원인(AI 분석)', e(x.cause)) : ''}${row('쓰지 않은 방법', e(sk))}${row('안전장치', e(x.safety))}${more}</dl></div>
             <div class="figs">${times(x)}${x.resultNote ? `<p class="rn">${e(x.resultNote)}</p>` : ''}</div></div></section>`; }).join('')}
         <p class="more"><a href="${e(N.object.href)}">${e(N.object.t)}</a><span>${e(N.object.d)}</span></p>
       </article>`;
