@@ -294,3 +294,4 @@
 .aiw .io{counter-reset:none}.aiw .io li{padding-left:0}.aiw .io li::before{content:none}
 .aiw .run-l li,.aiw .run-me{grid-template-columns:44px minmax(0,1fr) auto}
 .aiw .run-l li .n{display:none}.aiw .run-me .n{width:20px}.aiw .run-me .t{grid-column:2/-1}
+.bd .cl{text-wrap:balance}

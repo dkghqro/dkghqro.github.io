@@ -16,7 +16,9 @@
     { m: ['커밋을 확인하고 개발 서버에 배포합니다'], a: ['배포가 끝나면 개발 서버에서 E2E를 실행합니다'] },
     { na: '운영 서버 배포는 제가 합니다', m: ['운영 서버에 배포하고 실제 화면을 확인합니다'] }
   ];
-  const card = (x, lead, me) => x ? `<div class="card${lead ? ' lead' : ' sub'}${me ? ' me' : ''}"><span class="cl">${e(x[0])}</span></div>` : '';
+  // 좁은 칸에서 낱말 묶음이 줄 사이에서 갈리지 않게: 「개발 서버」 같은 두 낱말은 붙이고, 괄호 풀이는 앞말·조사와 붙인다(글자는 그대로)
+  const nb = t => e(t).replace(/(개발|운영) (서버|DB)/g, '$1\u00a0$2').replace(/제 PC/g, '제\u00a0PC').replace(/([가-힣])\(/g, '$1\u2060(').replace(/\)([가-힣])/g, ')\u2060$1');
+  const card = (x, lead, me) => x ? `<div class="card${lead ? ' lead' : ' sub'}${me ? ' me' : ''}"><span class="cl">${nb(x[0])}</span></div>` : '';
   const nil = t => t ? `<p class="nil"><span class="sr">${e(t)}</span></p>` : '';
   const board = L => `<div class="bd" role="group" aria-label="요청을 처리하는 여섯 단계. 위 줄은 AI가 하는 일, 아래 줄은 제가 하는 일">
       <div class="bd-lab" aria-hidden="true"><span>AI가 하는 일</span><span class="me">제가 하는 일</span></div>
