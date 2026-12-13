@@ -39,7 +39,7 @@
 &{padding:0 var(--m)}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .head b{font-weight:600;font-size:var(--f-h)}.head span{color:var(--sub);font-size:var(--f-cap)}
-.chart{display:grid;grid-template-columns:376px minmax(0,1fr);border-top:1px solid var(--ink)}
+.chart{display:grid;grid-template-columns:376px minmax(0,1fr);border-top:1px solid var(--line2)}
 .names{position:relative;z-index:2;background:var(--bg)}
 .scroll{overflow:hidden}
 .track{position:relative;min-width:100%;overflow:hidden;isolation:isolate}
@@ -175,3 +175,7 @@
 .hm .intro .pf dd{margin:0}
 @media (max-width:1240px){.hm .intro .r{grid-template-columns:minmax(0,1fr);row-gap:32px}}
 @media (max-width:700px){.hm .intro .pf>div{grid-template-columns:minmax(0,1fr);row-gap:0}.hm .intro .pf dt{line-height:20px}}
+
+/* 경력도 다른 구역처럼 검정 선으로 시작한다 */
+.hm .gt{border-top:1px solid var(--ink);padding-top:24px}
+.hm .intro{padding-bottom:48px}

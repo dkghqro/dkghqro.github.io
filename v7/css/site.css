@@ -64,13 +64,14 @@ img,video{display:block;max-width:100%}
 /* ── 글자 ── */
 .ph{font-size:var(--f-h);line-height:1.4;letter-spacing:0}
 .note{font-size:var(--f-body);color:var(--sub);margin-top:8px;max-width:44em}
-h2.sec{font-size:var(--f-h);margin:var(--gap-sec) 0 12px}
+/* 구역은 검정 선으로 시작하고 그 아래에 제목을 둔다. 제목 아래 표·목록의 윗선은 옅은 선 */
+h2.sec{font-size:var(--f-h);margin:var(--gap-sec) 0 16px;border-top:1px solid var(--ink);padding-top:16px}
 
 figure{margin-top:24px}
 figure img,figure video{border:1px solid var(--line)}
 figcaption{font-size:var(--f-cap);color:var(--sub);margin-top:8px}
 /* ── 업무 도구 아래 문서 목록 ── */
-.files{border-top:1px solid var(--ink)}
+.files{border-top:1px solid var(--line2)}
 .files li{display:grid;grid-template-columns:var(--side) minmax(0,1fr);padding:10px 0}
 @media (max-width:900px){.files li{display:block}}
 .files b{font-weight:600}
@@ -113,10 +114,10 @@ figcaption{font-size:var(--f-cap);color:var(--sub);margin-top:8px}
 .lab-tabs button:hover{color:var(--ink)}.lab-tabs button:hover img{outline-color:var(--g3)}
 .lab-tabs button[aria-current]{color:var(--ink);font-weight:600}.lab-tabs button[aria-current] img{outline-color:var(--ink)}
 .lab-tabs button[aria-current] span i{color:var(--ink);font-weight:400}
-.ver{border-top:1px solid var(--ink);margin-top:24px}
+.ver{border-top:1px solid var(--line2);margin-top:24px}
 .ver li{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:16px;padding:14px 8px;border-bottom:1px solid var(--line);font-size:var(--f-body)}
 .ver b{font-weight:600}
-.rules{border-top:1px solid var(--ink);margin-top:24px;counter-reset:r}
+.rules{border-top:1px solid var(--line2);margin-top:24px;counter-reset:r}
 .rules li{counter-increment:r;display:grid;grid-template-columns:32px minmax(0,1fr);padding:14px 8px;border-bottom:1px solid var(--line)}
 .rules li::before{content:counter(r);color:var(--mute);font-size:var(--f-cap);padding-top:2px}
 
@@ -132,7 +133,7 @@ figcaption{font-size:var(--f-cap);color:var(--sub);margin-top:8px}
   .page:not(.wide) .main{padding-left:var(--m)}
   .lnb{position:static;height:auto;border-bottom:1px solid var(--line);padding:0 var(--m);display:flex;flex-wrap:wrap;gap:0 16px;padding-block:4px}
   .lnb a{height:40px;padding:0;white-space:nowrap;gap:6px}
-  .main{padding-top:28px}
+  .main{padding-top:var(--gap-top)}
   .ver li{grid-template-columns:44px minmax(0,1fr)}.ver li>:last-child{grid-column:2}
   .gal{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
   .lab-h,.lab-stage,.lab-cap,.lab-tabs{grid-column:1;grid-row:auto}

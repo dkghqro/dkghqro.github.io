@@ -80,7 +80,7 @@
 .tm-detail .more{margin-top:20px}
 
 /* 작성한 문서: 분류 네 묶음. 묶음 이름과 건수, 그 아래 제목들 */
-.docs{margin:16px 0 0;border-top:1px solid var(--ink)}
+.docs{margin:16px 0 0;border-top:1px solid var(--line2)}
 .docs section{display:grid;grid-template-columns:160px minmax(0,1fr);column-gap:32px;padding:12px 0;border-bottom:1px solid var(--line)}
 .docs h3{margin:0;font-size:var(--f-h);font-weight:600;line-height:24px}
 .docs ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 32px}
