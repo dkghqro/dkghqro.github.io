@@ -104,6 +104,8 @@ window.views.toolsmap = async function (el, _data, ctx) {
   const docs = ctx.visible(T.items).filter(x => x.k === '문서');
   const where = x => x.on.map(i => STAGES[i].t).join(', ');
 
+  // 상세 판의 알맹이. 넓은 화면은 고른 카드 하나만, 좁은 화면(700 이하)은 카드마다 처음부터 펼쳐 둔다
+  const body = x => `${x.more ? `<p class="tm-one">수정할 때마다 화면에서 기안부터 완료까지 확인하는 자동 테스트입니다. 실행 순서와 결과서는 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : `<ol class="tm-flow">${FLOW.filter(([k]) => x[k]).map(([k, lab]) => `<li class="${k === 'judge_t' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p>${k === 'auto' && x.scope ? `<p class="scope">${e(x.scope)}</p>` : ''}</li>`).join('')}</ol>`}`;
   el.innerHTML = `<div class="tmw">
     <h1 class="ph">업무에 사용한 도구 다섯 가지입니다</h1>
     <p class="note">카드를 누르면 도구가 하는 일과 제가 정한 것이 나옵니다.</p>
@@ -111,7 +113,7 @@ window.views.toolsmap = async function (el, _data, ctx) {
       <span class="tg-fig" aria-hidden="true">${FIG[x.id].html}</span>
       <span class="tg-tx"><span class="tg-n">0${i + 1}</span><b>${e(x.t)}</b><small>${e(x.short)}</small>
       ${x.on[0] === STAGES.length - 1 ? '' : `<span class="tg-w"><span>사용한 단계: ${e(where(x))}</span></span>`}</span>
-    </button></li>`).join('')}</ul>
+    </button><div class="tm-st">${body(x)}</div></li>`).join('')}</ul>
     <section class="tm-detail" id="tm-detail" aria-live="polite" tabindex="-1"></section>
     <h2 class="sec">${e(T.docs.title)}</h2><p class="note">${e(T.docs.note)}</p>
     <div class="docs">${[...new Set(docs.map(x => x.g))].map(g => { const xs = docs.filter(x => x.g === g); return `<section><h3>${e(g)}</h3><ul>${xs.map(x => `<li>${e(x.t)}${x.d ? `<p>${e(x.d)}</p>` : ''}</li>`).join('')}</ul></section>`; }).join('')}</div>
@@ -120,7 +122,7 @@ window.views.toolsmap = async function (el, _data, ctx) {
   const detail = el.querySelector('#tm-detail'), cards = [...el.querySelectorAll('.tg-c')], calm = !!ctx.reduced?.matches;
   const render = x => {
     detail.innerHTML = `<div class="tm-hd"><h2 class="tm-t">${e(x.t)}</h2>${x.where ? `<p class="cap">${e(x.where)}</p>` : ''}</div>
-      ${x.more ? `<p class="tm-one">수정할 때마다 화면에서 기안부터 완료까지 확인하는 자동 테스트입니다. 실행 순서와 결과서는 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : `<ol class="tm-flow">${FLOW.filter(([k]) => x[k]).map(([k, lab]) => `<li class="${k === 'judge_t' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p>${k === 'auto' && x.scope ? `<p class="scope">${e(x.scope)}</p>` : ''}</li>`).join('')}</ol>`}`;
+      ${body(x)}`;
     if (!calm) { detail.classList.remove('tm-in'); void detail.offsetWidth; detail.classList.add('tm-in'); }
   };
   // 고른 카드 아래로 판의 꼭지가 따라간다

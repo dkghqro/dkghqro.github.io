@@ -146,3 +146,18 @@
 @media (max-width:700px){.tg li>.tm-detail{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding-bottom:16px;margin-bottom:8px}}
 /* 39바퀴 5차: 701~1023폭은 카드 다섯 칸이 좁아 글이 서로 붙는다. 세 칸+두 칸 두 줄로 */
 @media (min-width:701px) and (max-width:1023px){.tg{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}.tg-c{grid-template-rows:auto auto}.tg-fig{padding-top:24px}}
+/* 39바퀴 11차: 좁은 화면(700 이하)은 카드 다섯 개의 「하는 일 / 제가 정한 것」을 누르지 않아도 다 보이게. 넓은 화면은 고른 카드 하나만 */
+.tm-st{display:none}
+@media (max-width:700px){
+  .tm-st{display:block;margin-top:12px;padding:16px 0;border-top:1px solid var(--line)}
+  .tg li>.tm-detail{display:none}
+  .tmw>.ph+.note{display:none}
+  .tm-st{border-bottom:1px solid var(--ink);margin-bottom:4px}
+}
+/* 카드 설명 줄은 읽어야 뜻이 통하는 글이라 본문 크기로 */
+.tg-tx small{font-size:var(--f-body);line-height:24px}
+/* 마법사 그림: 28칸이 다 켜진 끝 모습이 검은 덩어리가 되지 않게, 끝난 칸은 회색으로 둔다(진행 중에는 검정) */
+.tg-c[data-id="localsetup"]:not(.playing) .fx .q.ink.on .t{fill:var(--g2)}
+.tg-c[data-id="localsetup"]:not(.playing) .fx .q.ink.on .l{fill:#8f8e88}
+.tg-c[data-id="localsetup"]:not(.playing) .fx .q.ink.on .r{fill:#7b7a75}
+.tg-c[data-id="localsetup"]:not(.playing) .fx .q.ink.on .t,.tg-c[data-id="localsetup"]:not(.playing) .fx .q.ink.on .l,.tg-c[data-id="localsetup"]:not(.playing) .fx .q.ink.on .r{stroke:#6e6e69}

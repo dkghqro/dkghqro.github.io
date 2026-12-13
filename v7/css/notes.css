@@ -84,3 +84,4 @@
 .nt .rn{font-size:var(--f-body);line-height:24px;letter-spacing:0}
 /* 39바퀴 10차: 901~1100폭은 글 칸이 170px로 좁았다. 그림을 글 아래로 내려 한 단으로(900 이하와 같은 배치) */
 @media (min-width:901px) and (max-width:1100px){.nt .cols,.nt .cols.two{grid-template-columns:minmax(0,1fr);row-gap:16px}.nt .cols .figs{max-width:480px}}
+.nt .tm{grid-template-columns:auto minmax(0,1fr) 64px}

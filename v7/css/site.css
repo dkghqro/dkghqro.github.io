@@ -268,3 +268,4 @@ h2.sec+.note{margin-top:-8px}
   .gal #lc{order:3;margin-top:16px}
   .gal .lab-tabs{order:4}
 }
+.rules li{grid-template-columns:minmax(0,1fr)}.rules li::before{content:none}
