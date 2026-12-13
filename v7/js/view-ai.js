@@ -84,7 +84,7 @@
             <div class="run-h"><b>${e(sap.report.title)}</b><button type="button" class="run-btn"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>다시 보기</button></div>
             <ol class="run-l">${sap.report.rows.map(([no, t, r], i) => `<li class="${r === '실패' ? 'ng' : 'ok'}"><i class="n" aria-hidden="true">${i + 1}</i><span class="no">${e(no)}</span><span class="t">${e(t)}${r === '실패' ? ' <small>E2E가 잡아낸 오류</small>' : ''}</span><span class="r"><i class="mk" aria-hidden="true"></i>${e(r)}</span></li>`).join('')}</ol>
             <p class="run-me"><i class="n" aria-hidden="true"></i><span class="no"></span><span class="t">제가 결과서를 보고 다음 수정을 정합니다</span></p>
-            <p class="cap io-n">RFC는 SAP의 기능을 다른 시스템에서 부르는 방식(SAP 원격 호출)이고, TC는 결과서의 확인 항목 번호입니다.</p>
+            <p class="cap io-n">RFC는 SAP의 기능을 다른 시스템에서 부르는 방식(SAP 원격 호출)이고, TC는 결과서의 확인 항목 번호입니다. 표에는 다섯 항목 중 네 항목만 실었고, 싣지 않은 한 항목은 통과입니다.</p>
           </div>
         </figure></details>` : ''}
 

@@ -159,3 +159,9 @@
 .tg-c[data-id="localsetup"]:not(.playing) .fx .q.ink.on .l{fill:#8f8e88}
 .tg-c[data-id="localsetup"]:not(.playing) .fx .q.ink.on .r{fill:#7b7a75}
 .tg-c[data-id="localsetup"]:not(.playing) .fx .q.ink.on .t,.tg-c[data-id="localsetup"]:not(.playing) .fx .q.ink.on .l,.tg-c[data-id="localsetup"]:not(.playing) .fx .q.ink.on .r{stroke:#6e6e69}
+/* 39바퀴 13차: 다섯 칸으로 좁아진 폭(1024~1240)에서 그림 칸이 내용보다 높아 선과 그림 사이가 비던 것. 칸 높이를 내용에 맞춘다 */
+@media (min-width:1024px) and (max-width:1240px){.tg-c{grid-template-rows:auto auto;align-content:start}.tg-fig{height:auto}}
+/* 세 칸(701~1023): 고른 카드의 굵은 윗선만큼 안쪽 여백을 줄여 옆 카드와 그림·글 높이를 맞춘다 */
+@media (min-width:701px) and (max-width:1023px){.tg-c[aria-expanded="true"] .tg-fig{padding-top:23px}}
+@media (min-width:701px) and (max-width:1023px){.tg-c{align-content:start}}
+@media (min-width:1101px) and (max-width:1240px){.tg-fig .f-cap,.tg-fig .f-key{min-height:40px}}

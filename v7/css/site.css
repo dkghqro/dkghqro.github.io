@@ -266,3 +266,5 @@ h2.sec+.note{margin-top:-8px}
   .gal .lab-tabs{order:4}
 }
 .rules li{grid-template-columns:minmax(0,1fr)}.rules li::before{content:none}
+/* 39바퀴 13차: 601~900폭에서는 판이 가로로 놓이므로 무대를 세로로 길게 잡지 않는다(위아래 빈 곳) */
+@media (min-width:601px) and (max-width:900px){.lab-stage.tall{height:auto;aspect-ratio:4/3}}

@@ -373,7 +373,7 @@
 @media (min-width:1241px) and (max-width:1399px){.hm .stg li p{white-space:normal}}
 /* 36바퀴 4차: 강점 → 근거 → 링크 순서. 링크는 근거 아래 줄(1520 이상은 근거 뒤에 이어서) */
 @media (min-width:1241px){
-  .hm .stg li a{position:static;grid-column:2;grid-row:2;justify-self:start;padding-top:0;margin-top:4px;font-size:var(--f-cap);line-height:20px}
+  .hm .stg li a{position:static;grid-column:2;grid-row:2;justify-self:start;padding-top:0;margin-top:4px;font-size:var(--f-body);line-height:24px}
 }
 @media (min-width:1520px){
   .hm .stg li,.hm .stg li:first-child,.hm .stg li:last-child{grid-template-columns:364px max-content minmax(0,1fr)}
@@ -407,3 +407,5 @@
   .hm .pfl>div:nth-child(3){border-bottom:1px solid var(--line)}
   .hm .pfl>div:nth-child(4){padding-top:12px}
 }
+/* 39바퀴 13차: 펼친 회사의 「업무·프로젝트」 줄이 기간 띠와 막대 위를 지나므로 글 뒤에 바탕을 둔다 */
+@media (min-width:901px){.hm .gt .det .di dl{width:fit-content;background:var(--bg);padding-right:16px}}
