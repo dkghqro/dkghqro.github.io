@@ -396,3 +396,11 @@
   .hm .stg li a:hover,.hm .stg li a:focus-visible{color:var(--ink)}
 }
 @media (min-width:1241px) and (max-width:1399px){.hm .stg li p{white-space:normal}}
+/* 36바퀴 4차: 강점 → 근거 → 링크 순서. 링크는 근거 아래 줄(1520 이상은 근거 뒤에 이어서) */
+@media (min-width:1241px){
+  .hm .stg li a{position:static;grid-column:2;grid-row:2;justify-self:start;padding-top:0;margin-top:4px;font-size:var(--f-cap);line-height:20px}
+}
+@media (min-width:1520px){
+  .hm .stg li,.hm .stg li:first-child,.hm .stg li:last-child{grid-template-columns:364px max-content minmax(0,1fr)}
+  .hm .stg li a{grid-column:3;grid-row:1;margin-top:0}
+}
