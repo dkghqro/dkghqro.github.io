@@ -103,3 +103,26 @@
 
 /* 27바퀴: 판은 「하는 일」과 「제가 정한 것」 두 칸 */
 @media (min-width:1101px){.tm-flow{grid-template-columns:repeat(2,minmax(0,1fr));max-width:880px}}
+/* 31바퀴(묶음 가) */
+.tg{margin-top:48px}
+.docs{border-top:0}.docs section:last-child{border-bottom:0}
+.tg-fig .f-key{column-gap:0}.tg-fig em{margin-right:6px}
+/* 32바퀴(진단 묶음 나): 상세 판의 면과 꼭지 걷기, 그림은 흰 바탕에 윤곽선, 가리키지 않는 번호 빼기 */
+.tg-fig .f-key{flex-wrap:nowrap;white-space:nowrap}.tg-fig em{margin-right:4px;gap:3px}
+.tm-detail{background:none;padding:24px 0 0;border-top:1px solid var(--ink)}.tm-detail::before{display:none}
+.tm-flow li{border-top-color:var(--line)}
+.tg-fig{background:none;border-top:1px solid var(--line);padding-top:17px}
+.tg-c:hover .tg-fig{border-top-color:var(--g3)}
+.tg-c[aria-expanded="true"] .tg-fig{border-top:2px solid var(--ink);padding-top:16px}
+.fx .t,.fx .l,.fx .r{stroke:var(--g3);stroke-width:1;stroke-linejoin:round}
+.fx .q.ink.on .t,.fx .q.ink.on .l,.fx .q.ink.on .r,.fx .doc .t,.fx .doc .l,.fx .doc .r{stroke:var(--ink)}
+.fx .q.ask.on .t{fill:var(--bg)}
+.tg-fig .f-key i.ask{background:var(--bg)}
+.tg-n{display:none}.tg-tx{grid-template-columns:minmax(0,1fr)}
+.docs p{font-size:var(--f-body);line-height:24px}
+@media (max-width:1100px){.tm-detail{padding:20px 0 0}}
+@media (max-width:700px){.tm-detail{padding:16px 0 0}.tg li>.tm-detail{border-top-color:var(--line)}}
+@media (min-width:701px){.tg-c{grid-template-rows:212px auto}.tg-fig .f-key{min-height:20px}}
+.main>.tmw{max-width:none}
+@media (max-width:1100px){.tg-fig .f-key{flex-wrap:wrap;white-space:normal}.tg-c{grid-template-rows:auto auto}}
+@media (min-width:701px) and (max-width:1100px){.tg-fig{height:100%}.tg-fig .f-cap,.tg-fig .f-key{min-height:40px}}

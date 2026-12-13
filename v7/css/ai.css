@@ -216,3 +216,59 @@
 /* 27바퀴: 카드 글을 줄인 만큼 두 줄 높이도 줄인다 */
 @media (min-width:901px){.bst{grid-template-rows:216px 216px auto}.bd-lab{grid-template-rows:216px 216px}}
 @media (min-width:901px) and (max-width:1300px){.bst{grid-template-rows:252px 236px auto}.bd-lab{grid-template-rows:252px 236px}}
+/* 28바퀴: 빈 칸은 글 대신 가로선 하나(일이 옆 칸으로 넘어감). 제목만 있는 카드는 두 줄 높이로 맞춘다 */
+.bd .nil{position:relative;height:38px;margin:0}
+.bd .nil::before{content:"";position:absolute;left:0;right:0;top:18px;border-top:1px dashed var(--line2)}
+.bd .card:not(:has(.cl+*)){min-height:58px}
+/* 29바퀴: 판은 일하는 방식만(칸마다 한 문장), 사례는 아래 세 열 */
+.bd .cl{font-size:var(--f-cap);line-height:20px;font-weight:400}
+.bd .card{padding:10px 12px}.bd .card:not(:has(.cl+*)){min-height:0;padding-bottom:10px}
+.bst .tx{order:-1;padding:0 16px 12px 0}
+@media (min-width:901px){.bst{grid-template-rows:auto 128px 108px}.bd-lab{grid-template-rows:128px 108px;padding-top:36px}.bst .ln{padding-top:16px}.bd-lab>*{padding-top:20px}.bd .nil{height:42px}.bd .nil::before{top:20px}}
+@media (min-width:901px) and (max-width:1300px){.bst{grid-template-rows:auto 168px 128px}.bd-lab{grid-template-rows:168px 128px}}
+@media (max-width:900px){.bst{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "a" "m";row-gap:8px}.bst .tx{grid-area:t;padding:0}.bd .ln.a .cl::after,.bd .ln.m .cl::after{flex:none}}
+.aiw .cs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:48px;margin-top:24px}
+.aiw .cs>section{border-top:1px solid var(--ink);padding-top:16px;min-width:0}
+.aiw .cs h3{margin:0;font-size:var(--f-lead);line-height:28px;font-weight:600}
+.aiw .cs-t{margin:0 0 12px;color:var(--sub);font-size:var(--f-cap);line-height:20px}
+.aiw .cs dl{margin:0}.aiw .cs dl>div{border-top:1px solid var(--line);padding:10px 0;transition:background-color var(--d-state)}
+.aiw .cs dt{display:flex;align-items:center;gap:6px;color:var(--sub);font-size:var(--f-cap);line-height:20px}
+.aiw .cs dt i{font-style:normal;min-width:20px;padding:0 5px;border:1px solid var(--line2);text-align:center;line-height:18px}
+.aiw .cs .me dt{color:var(--acc);font-weight:600}
+.aiw .cs dd{margin:2px 0 0;font-size:var(--f-body);line-height:24px}
+.aiw .cs dl>div.hot{background:var(--tint)}.aiw .cs dl>div.hot dt i{border-color:var(--ink);color:var(--ink)}
+.aiw .cs-a{margin:12px 0 0;font-size:var(--f-cap);line-height:20px}.aiw .cs-a a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2)}.aiw .cs-a a:hover{text-decoration-color:var(--ink)}.aiw .cs-a a::after{content:" →"}
+.aiw .cs-more{margin-top:24px;border-top:1px solid var(--line)}.aiw .cs-more>summary{padding:12px 0;cursor:pointer;font-size:var(--f-cap);line-height:20px}
+@media (max-width:1100px){.aiw .cs{column-gap:24px}}
+@media (max-width:900px){.aiw .cs{grid-template-columns:minmax(0,1fr);row-gap:32px}}
+@media (max-width:900px){.bst.me{grid-template-areas:"t" "m" "a"}.bst .ln.a:not(:empty)+.ln.m:not(:empty){margin-top:0}}
+/* 31바퀴(진단 나1·나11·가2): 단계 판은 한 겹. 판의 면·카드 테두리·빈 칸 점선을 걷고 윗선 하나, 「제가 하는 일」 줄만 초록 면 */
+.aiw .cap{max-width:var(--measure)}
+.aiw .bd{background:none;padding:0;margin-top:48px}
+.bd .card,.bd .card:not(:has(.cl+*)){border:0;border-top:1px solid var(--line);background:none;padding:12px 16px 12px 0;outline:0}
+.bd .card.me{border-top-color:var(--acc)}
+.bd .nil::before{display:none}
+.bst[data-s=now] .card.lead,.bst:hover .card.lead{outline:0;border-color:var(--ink);border-top-width:2px;padding-top:11px}
+.bst.me[data-s=now] .card.lead,.bst.me:hover .card.lead{border-color:var(--acc)}
+.bst[data-s=wait] .cl,.bst[data-s=wait] .card b{color:var(--sub)}
+.aiw .shot [data-s=wait] .t,.aiw .shot [data-s=wait] .no{color:var(--sub)}
+.bst .ln,.bst .tx{padding-left:12px}
+@media (min-width:901px){.bd-lab>*{padding-left:0}}
+@media (max-width:900px){.bd .card,.bd .card:not(:has(.cl+*)){border-top:0;padding:0}.bst .ln,.bst .tx{padding-left:0}.bst[data-s=now] .card.lead,.bst:hover .card.lead{border-top-width:0;padding-top:0}}
+.aiw .cs>section,.aiw .cpt h3{border-color:var(--line)}
+.aiw .facts{grid-template-columns:minmax(0,1fr);max-width:var(--measure)}.aiw .facts>div{border-top:0;padding-top:0}
+/* 32바퀴(묶음 나·다6): 펼침 판의 면 걷기, 단계 번호는 채운 원 하나로, 실행 중은 검정 */
+.aiw .shot{background:none;padding:24px 0 0}
+.aiw .frm{border-color:var(--line)}
+.aiw .fr-bar b,.aiw .fr-bar span{border:0;padding:2px 8px 2px 0;background:none;color:var(--sub)}.aiw .fr-bar b{color:var(--ink);font-weight:600}
+.aiw .fr-tb{border-top-color:var(--line)}
+.aiw .shot .n{background:none;color:var(--sub);font-weight:400;width:auto;justify-content:start}
+.aiw .shot [data-s=run] .n{background:none;color:var(--ink);font-weight:700}
+.aiw .shot li[data-s=run]{background:none}.aiw .shot li[data-s=run] .t{font-weight:600}
+.aiw .shot .frm .hot{outline-color:var(--ink)}
+.aiw .cs dt i,.aiw .cs dl>div.hot dt i{display:inline-grid;place-items:center;width:20px;height:20px;border:0;border-radius:50%;background:var(--ink);color:#fff;font-size:var(--f-cap);font-weight:600;line-height:1}
+.aiw .cs .me dt i,.aiw .cs dl>div.me.hot dt i{background:var(--acc)}
+.aiw .facts dd,.aiw .cpt dd{font-size:var(--f-body);line-height:24px}
+.aiw .cs dt u{text-decoration:none;margin:0 2px;color:var(--sub)}
+.aiw .cs dl>div.hot{background:none}.aiw .cs dl>div.hot dt{color:var(--ink);font-weight:600}
+.main>.aiw{max-width:none}

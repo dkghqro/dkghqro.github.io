@@ -71,3 +71,10 @@
   .lb .ls li{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.lb .ls li>span:nth-child(n+3){grid-column:1/-1}
 }
 @media (prefers-reduced-motion:reduce){.hw.run{animation:none}}
+/* 31바퀴(묶음 가) */
+.lb .grp{border-bottom-color:var(--line)}
+/* 32바퀴(묶음 나): 그림 판의 면 걷기. 「제가 하는 일」 줄의 초록 면만 남긴다 */
+.hw{--paper:var(--bg);background:none;padding:8px 0 24px}
+@media (max-width:1100px){.hw{padding:8px 0 20px}}
+@media (max-width:900px){.hw{padding:8px 0}}
+.main>.lb{max-width:none}

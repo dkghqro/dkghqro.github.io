@@ -99,3 +99,5 @@ svg{cursor:grab}svg.turning{cursor:grabbing}
 
 .emb .say .core{display:none}
 .emb .say{min-height:58px}.emb.narrow .say{min-height:112px}
+/* 28바퀴: 사이트 안 넓은 화면에서는 판 오른쪽 위 안내가 같은 말을 하므로 범례 줄의 것은 숨긴다 */
+.emb:not(.narrow) .key>.turn{display:none}

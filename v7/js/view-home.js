@@ -14,7 +14,7 @@ window.views = Object.assign(window.views || {}, {
     const CS = [['#/ai', 'ai', 'AI와 일하는 방식', '오류·수정 요청 한 건을 처리하는 여섯 단계'],
       ['#/bbs/tools', 'tools', '업무 도구', '업무에 사용한 도구와 작성한 문서'],
       ['#/lab/tuning', 'tuning', 'RDB 성능 튜닝', '조회가 느렸던 원인과 고친 방법'],
-      ['#/objects', 'objects', '오브제', '문서 이관, 배포처럼 업무에서 다루는 내용을 그린 움직이는 그림 여섯 개']];
+      ['#/objects', 'objects', '오브제', '결재선, 문서 이관, 배포 같은 구조와 순서를 움직이는 그림으로 옮긴 것 여섯 개']];
     // 경력 차트 맨 위 줄: 시기마다 만든 시스템
     const ERA = [['2012.03', '2017.06', '자동차 부품사 MES'], ['2019.03', '2022.01', '제조 업무 시스템'], ['2023.01', null, '그룹웨어 전자결재', 1]];
     el.innerHTML = `<div class="hm">
@@ -41,18 +41,18 @@ window.views = Object.assign(window.views || {}, {
 
   <section class="gt" aria-labelledby="gth">
     <div class="head"><b id="gth">경력</b></div>
+    <p class="tf" id="tf"><span class="tfl">기술로 보기</span><span class="tfb" id="tfb"></span><span class="tfn" id="tfn" aria-live="polite"></span></p>
     <div class="chart pre" id="chart">
       <div class="names" id="names"></div>
       <div class="scroll" id="scroll"><div class="track" id="track"></div></div>
     </div>
-    <div class="card" id="card" aria-live="polite"></div>
-    <p class="gp">비어 있는 기간(2017–2019, 2022)은 개인 사정으로 쉬었고, 2022년에 한국방송통신대학교 학위 과정을 마쳤습니다.</p>
+    <p class="gp">비어 있는 기간(2017–2019, 2022)은 개인 사정으로 쉬었습니다.</p>
   </section>
 
   <section class="pfs" aria-labelledby="pfh">
     <div class="head"><b id="pfh">${e(P.profile.title)}</b></div>
     <dl class="pfl">${P.profile.rows.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>
-    <p class="gp">서버와 배포에서 제가 맡은 범위입니다. 다인그룹 EP 구축에서 웹 서버와 DB 설치는 인프라 담당이 맡았고, 제가 한 일은 웹 서버 설정, 전자결재 모듈 배포, 쿼리 튜닝입니다.</p>
+    <p class="gp">다인그룹 EP 구축에서 웹 서버와 DB 설치는 인프라 담당이 맡았습니다. 저는 웹 서버 설정, 전자결재 모듈 배포, 쿼리 튜닝을 했습니다.</p>
     <p class="gp tm">용어: PL(파트 리더), EP(기업 포털), MES(생산관리시스템), RDB(관계형 데이터베이스), SAP RFC(SAP 원격 호출)</p>
   </section>
 
@@ -98,6 +98,9 @@ const CO = [
     ['이화다이아몬드공업 그룹웨어 구축', '2025.12', '2026.05', 'Java · Spring', 'Oracle'],
     ['다인그룹(한국야금) 전사 EP 구축', '2026.06', null, 'Java · Spring', 'MariaDB', 'SAP RFC(JCo) · SAP 클라우드 OData API', 'Linux · Apache · Tomcat']] }];
 
+// 학업 한 줄: 시작 연월(s)부터 졸업 연월(e)까지 가는 선으로 잇는다
+const EDU = { n: '한국방송통신대학교 컴퓨터과학과', d: '회사 다니며 편입', s: '2020.03', e: '2022.02', t: '2022.02 졸업' };
+
 // 회사에서 한 업무 한 줄은 data/projects.json(현재 회사, 이전 경력)에서 시작 연월로 찾는다
 const WORK = Object.fromEntries([P.current, ...P.archive.items].map(x => [x.s, (x.short || x.body).replace(/, \d+건$/, '')]));
 const $ = s => el.querySelector(s);
@@ -105,7 +108,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const M = s => { const [y, m] = s.split('.').map(Number); return y * 12 + m - 1; };
 const NOW = '2026.12', O = M('2012.01'), END = M('2027.03');
 const END_S = '2027.03';
-const names = $('#names'), track = $('#track'), scroll = $('#scroll'), card = $('#card'), chart = $('#chart');
+const names = $('#names'), track = $('#track'), scroll = $('#scroll'), chart = $('#chart');
 let PX = 0; // 한 달 너비. 화면 폭에 맞추되 좁은 화면은 최소 9px로 두고 가로로 넘긴다
 const fit = () => { PX = scroll.clientWidth / (END - O); track.style.width = (END - O) * PX + 'px'; };
 const X = s => (M(s ?? NOW) - O) * PX;
@@ -118,16 +121,17 @@ function build() {
   let nh = '<div class="yh"></div><div class="eh">만든 시스템</div>', th = '<div class="years">';
   for (let y = 2012; y <= 2026; y++) if ((PX * 12 > 96 || (PX * 24 > 54 ? y % 2 === 0 : (y - 2012) % 4 === 0)) && X(NOW) - X(y + '.01') > 96) th += `<span style="left:${X(y + '.01')}px">${y}</span>`;
   th += `<span class="nowl" style="left:${X(NOW)}px">지금</span>`;
+  let gl = ''; for (let y = 2014; y <= 2026; y += 2) gl += `<i class="yl" style="left:${X(y + '.01')}px"></i>`;
   th += '</div><div class="eras">' + ERA.map(([s, e2, t, a]) => `<span class="${a ? 'apv' : ''}" style="left:${X(s)}px;width:${W(s, e2)}px">${t}</span>`).join('') + '</div>';
   // 프로젝트 줄마다 개발 환경과 DB를 같은 자리에 적는다. 막대가 없는 쪽 빈자리를 쓴다(오른쪽이 좁으면 막대 왼쪽에 붙인다)
   const tk = (c, p) => {
-    const t = `<i>${p[3]}</i>${p[4] ? `<i>${p[4]}</i>` : ''}`;
-    if (c.apv) return `<span class="tk" style="left:0">${t}</span>`;
-    return X(END_S) - X(c.e) > 220 ? `<span class="tk" style="left:${X(c.e) + 16}px">${t}</span>` : `<span class="tk r" style="right:calc(100% - ${X(c.s) - 12}px)">${t}</span>`;
+    const t = `<i>${p[3]}</i>${p[4] ? `<i>${p[4]}</i>` : ''}`, pd = `<i class="pp">${p[1]} – ${ym(p[2], '안정화 중')}</i>`;
+    if (c.apv) return `<span class="tk" style="left:0">${t}</span><span class="tk r pq" style="right:calc(100% - ${X(p[1]) - 12}px)">${pd}</span>`;
+    return X(END_S) - X(c.e) > 330 ? `<span class="tk" style="left:${X(c.e) + 16}px">${pd}${t}</span>` : `<span class="tk r" style="right:calc(100% - ${X(c.s) - 12}px)">${t}${pd}</span>`;
   };
   CO.forEach((c, ci) => {
     nh += `<div class="row co${c.dim ? ' dim' : ''}" role="button" tabindex="0" aria-expanded="false" data-c="${ci}"><span class="tw"></span>${c.n}<small>프로젝트 ${c.total ?? c.items.length}건</small><span class="pd">${ym(c.s)} – ${ym(c.e)}</span></div><div class="grp" data-g="${ci}">`;
-    th += `<div class="row${c.dim ? ' dim' : ''}" data-c="${ci}"><button type="button" tabindex="-1" class="bar co${c.apv ? ' apv' : ''}" data-c="${ci}" style="left:${X(c.s)}px;width:${W(c.s, c.e)}px;transition-delay:${RM ? 0 : ci * 80}ms" aria-label="${c.n} ${ym(c.s)} – ${ym(c.e)}"></button></div><div class="grp" data-g="${ci}">`;
+    th += `<div class="row cor${c.dim ? ' dim' : ''}" data-c="${ci}"><button type="button" tabindex="-1" class="bar co${c.apv ? ' apv' : ''}" data-c="${ci}" style="left:${X(c.s)}px;width:${W(c.s, c.e)}px;transition-delay:${RM ? 0 : ci * 80}ms" aria-label="${c.n} ${ym(c.s)} – ${ym(c.e)}"></button></div><div class="grp" data-g="${ci}">`;
     c.items.forEach((p, pi) => {
       const k = ci + '-' + pi, cls = c.apv ? (p[2] ? ' apv' : ' cur') : '';
       nh += `<div class="row pj${c.dim ? ' dim' : ''}" role="button" tabindex="0" data-k="${k}">${p[0]}</div>`;
@@ -135,8 +139,12 @@ function build() {
     });
     nh += '</div>'; th += '</div>';
   });
+  // 학업: 회사에 다니며 한 편입 과정. 경력 막대보다 가늘고 옅게, 맨 아래 한 줄. 시작·끝 연월을 받으면 그려진다
+  if (EDU) { const a = X(EDU.s), b = X(EDU.e);
+    nh += `<div class="row edu">${EDU.n}<small>${EDU.d}</small></div>`;
+    th += `<div class="row edu"><i class="ebar" style="left:${a}px;width:${b - a}px"></i><span class="elab" style="left:${b + 8}px">${EDU.t}</span></div>`; }
   // 지금 선, 고른 막대의 기간을 세로로 비추는 띠와 기간 글자
-  th += `<div class="now" style="left:${X(NOW)}px"></div><div class="band" id="band"></div><span class="plab" id="plab"></span>`;
+  th += `${gl}<i class="yx" id="yx"></i><div class="now" style="left:${X(NOW)}px"></div><div class="band" id="band"></div>`;
   names.innerHTML = nh; track.innerHTML = th;
 }
 
@@ -158,34 +166,54 @@ function toggle(i, open, instant) {
 // 기간 띠: 올리거나 고른 막대의 시작~끝을 연도 축까지 세로로 비춘다. 프로젝트면 막대 옆에 기간을 적는다
 let sel = null;
 function span(bar) {
-  const band = track.querySelector('#band'), lab = track.querySelector('#plab');
-  if (!bar || !bar.offsetParent) { band.classList.remove('on'); lab.classList.remove('on'); return; }
+  const band = track.querySelector('#band');
+  if (!bar || !bar.offsetParent) { band.classList.remove('on'); return; }
   const x = parseFloat(bar.style.left), w = parseFloat(bar.style.width);
   band.style.transform = `translateX(${x}px) scaleX(${w})`; band.classList.add('on');
-  const pj = bar.classList.contains('pj');
-  lab.classList.toggle('on', pj);
-  if (pj) { const [ci, pi] = bar.dataset.k.split('-').map(Number), p = CO[ci].items[pi], row = bar.parentElement;
-    lab.textContent = `${p[1]} – ${ym(p[2], '안정화 중')}`;
-    const left = x > track.clientWidth / 2;
-    lab.style.top = row.offsetTop + 'px'; lab.classList.toggle('lft', left);
-    lab.style.transform = left ? `translateX(${x - 12}px) translateX(-100%)` : `translateX(${x + w + 12}px)`; }
 }
 
 // 설명표
 function show(ci, pi) {
   el.querySelectorAll('.on').forEach(e => e.classList.remove('on'));
-  const c = CO[ci];
+  chart.querySelectorAll('.det').forEach(d => d.remove());
+  const c = CO[ci], dd = (k, v, cls) => v ? `<div${cls ? ` class="${cls}"` : ''}><dt>${k}</dt><dd>${v}</dd></div>` : '';
+  let nr, tr, html;
   if (pi == null) {
-    names.querySelector(`.co[data-c="${ci}"]`).classList.add('on'); track.querySelector(`.bar.co[data-c="${ci}"]`).classList.add('on'); span(sel = track.querySelector(`.bar.co[data-c="${ci}"]`));
-    card.innerHTML = `<div class="fade"><p class="t">${c.n}</p><p class="p">${ym(c.s)} – ${ym(c.e)}</p></div>
-      <div class="fade"><dl>${WORK[c.s] && c.items.length > 1 ? `<div><dt>업무</dt><dd>${e(WORK[c.s])}</dd></div>` : ''}<div><dt>프로젝트</dt><dd>${c.total ?? c.items.length}건${c.note ? ` · ${c.note}` : ''}</dd></div></dl></div>`;
-    return;
+    nr = names.querySelector(`.co[data-c="${ci}"]`); tr = track.querySelector(`.cor[data-c="${ci}"]`);
+    nr.classList.add('on'); track.querySelector(`.bar.co[data-c="${ci}"]`).classList.add('on'); span(sel = track.querySelector(`.bar.co[data-c="${ci}"]`));
+    html = (WORK[c.s] && c.items.length > 1 ? dd('업무', e(WORK[c.s])) : '') + dd('프로젝트', `${c.total ?? c.items.length}건${c.note ? ` · ${c.note}` : ''}`);
+  } else {
+    const p = c.items[pi], k = ci + '-' + pi;
+    nr = names.querySelector(`.pj[data-k="${k}"]`); tr = track.querySelector(`.row[data-k="${k}"]`);
+    track.querySelector(`.bar[data-k="${k}"]`).classList.add('on'); nr.classList.add('on'); span(sel = track.querySelector(`.bar[data-k="${k}"]`));
+    html = dd('기간', `${ym(p[1])} – ${ym(p[2], '안정화 중')}`, 'mo') + dd('회사', c.n) + dd('역할', c.r) + dd('연동', p[5]) + dd('서버', p[6]) + dd('사용자 수', p[7]);
   }
-  const p = c.items[pi], k = ci + '-' + pi;
-  track.querySelector(`.bar[data-k="${k}"]`).classList.add('on'); names.querySelector(`.pj[data-k="${k}"]`).classList.add('on'); span(sel = track.querySelector(`.bar[data-k="${k}"]`));
-  card.innerHTML = `<div class="fade"><p class="t">${p[0]}</p><p class="p">${c.n} · ${ym(p[1])} – ${ym(p[2], '안정화 중')}</p></div>
-    <div class="fade"><dl><div><dt>역할</dt><dd>${c.r}</dd></div><div><dt>언어·프레임워크</dt><dd>${p[3]}</dd></div>${p[4] ? `<div><dt>DB</dt><dd>${p[4]}</dd></div>` : ''}${p[6] ? `<div><dt>서버</dt><dd>${p[6]}</dd></div>` : ''}${p[5] ? `<div><dt>연동</dt><dd>${p[5]}</dd></div>` : ''}${p[7] ? `<div><dt>사용자 수</dt><dd>${p[7]}</dd></div>` : ''}</dl></div>`;
+  nr.insertAdjacentHTML('afterend', `<div class="det"><div class="di${RM ? '' : ' fade'}" aria-live="polite"><dl>${html}</dl></div></div>`);
+  tr.insertAdjacentHTML('afterend', '<div class="det"></div>');
+  const di = nr.nextElementSibling.firstElementChild; di.style.width = chart.clientWidth + 'px';
+  const h = di.offsetHeight + 'px'; nr.nextElementSibling.style.height = h; tr.nextElementSibling.style.height = h;
 }
+
+// 기술로 보기: 그 기술을 쓴 프로젝트만 남기고 나머지는 옅게. 값은 CO 에 있는 것만
+const TECH = ['Java · Spring', 'C#', 'Oracle', 'MariaDB', 'MySQL', 'MS-SQL'];
+let tech = null, keep = null;
+const opened = () => CO.map((_, i) => names.querySelector(`.co[data-c="${i}"]`).getAttribute('aria-expanded') === 'true');
+function filt(v) {
+  if (tech == null && v != null) keep = opened();
+  tech = v === tech ? null : v;
+  $('#tfb').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === tech));
+  let n = 0;
+  CO.forEach((c, ci) => { let hit = 0;
+    c.items.forEach((p, pi) => { const ok = tech == null || p[3] === tech || p[4] === tech || (tech === 'C#' && p[3].startsWith('C#')); if (ok) hit++; chart.querySelectorAll(`.row[data-k="${ci}-${pi}"]`).forEach(r => r.classList.toggle('off', !ok)); });
+    chart.querySelectorAll(`.row[data-c="${ci}"]`).forEach(r => r.classList.toggle('off', !hit));
+    if (tech != null) { n += hit; toggle(ci, hit > 0, true); } else if (keep) toggle(ci, keep[ci], true);
+  });
+  $('#tfn').textContent = tech == null ? '' : `차트의 프로젝트 중 ${n}건`;
+  if (tech == null) keep = null;
+  const on = el.querySelector('.bar.on')?.dataset; if (on?.k) { const [a, b] = on.k.split('-').map(Number); names.querySelector(`.pj[data-k="${on.k}"]`).offsetParent ? show(a, b) : chart.querySelectorAll('.det').forEach(d => d.remove()); } else if (on?.c) show(+on.c);
+}
+$('#tfb').innerHTML = TECH.map(v => `<button type="button" aria-pressed="false" data-v="${v}">${v}</button>`).join('');
+$('#tfb').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) filt(b.dataset.v); });
 
 function wire() {
   names.querySelectorAll('.co').forEach(h => {
@@ -199,11 +227,25 @@ function wire() {
   chart.querySelectorAll('[data-k]').forEach(it => {
     if (it.classList.contains('bar') || it.classList.contains('pj')) it.addEventListener('click', () => pick(it.dataset.k));
     if (it.classList.contains('pj')) it.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(it.dataset.k); } });
-    it.addEventListener('mouseenter', () => { chart.querySelectorAll(`.row[data-k="${it.dataset.k}"]`).forEach(r => r.classList.add('hov'));
-      const me = track.querySelector(`.bar[data-k="${it.dataset.k}"]`), a = +me.dataset.s, b = +me.dataset.e; track.classList.add('focusing');
-      track.querySelectorAll('.bar.pj').forEach(x => x.classList.toggle('lit', +x.dataset.s <= b && +x.dataset.e >= a)); span(me); });
-    it.addEventListener('mouseleave', () => { chart.querySelectorAll('.row.hov').forEach(r => r.classList.remove('hov')); track.classList.remove('focusing'); span(sel); });
+    const hin = () => { chart.querySelectorAll(`.row[data-k="${it.dataset.k}"]`).forEach(r => r.classList.add('hov')); chart.classList.add('hv'); span(track.querySelector(`.bar[data-k="${it.dataset.k}"]`)); };
+    const hout = () => { chart.querySelectorAll('.row.hov').forEach(r => r.classList.remove('hov')); chart.classList.remove('hv'); span(sel); };
+    it.addEventListener('mouseenter', hin); it.addEventListener('mouseleave', hout);
+    if (it.classList.contains('pj')) { it.addEventListener('focus', hin); it.addEventListener('blur', hout); }
   });
+  // 키보드: 위아래로 줄을 옮기고, Esc 는 기술 고르기를 푼다
+  names.onkeydown = ev => {
+    if (ev.key === 'Escape') { if (tech != null) filt(tech); return; }
+    if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+    const rows = [...names.querySelectorAll('.row[tabindex]')].filter(r => r.offsetParent), i = rows.indexOf(document.activeElement);
+    if (i < 0) return; ev.preventDefault(); rows[Math.max(0, Math.min(rows.length - 1, i + (ev.key === 'ArrowDown' ? 1 : -1)))].focus();
+  };
+  // 연도 눈금 위를 가리키면 그 해에 걸친 프로젝트만 남는다(세로선이 따라온다)
+  const yrs = track.querySelector('.years'), yx = track.querySelector('#yx');
+  yrs.onmousemove = ev => { const x = ev.clientX - track.getBoundingClientRect().left, y = Math.min(2026, Math.max(2012, 2012 + Math.floor(x / PX / 12))), a = y * 12, b = a + 11;
+    yx.style.transform = `translateX(${x}px)`; yx.classList.add('on'); yx.dataset.y = y;
+    track.querySelectorAll('.bar').forEach(br => { const c = br.dataset.k == null ? CO[+br.dataset.c] : null, s0 = c ? M(c.s) : +br.dataset.s, e0 = c ? M(c.e ?? NOW) : +br.dataset.e, ok = s0 <= b && e0 >= a;
+      chart.querySelectorAll(c ? `.row[data-c="${br.dataset.c}"]:not([data-k])` : `.row[data-k="${br.dataset.k}"]`).forEach(r => r.classList.toggle('yoff', !ok)); }); };
+  yrs.onmouseleave = () => { yx.classList.remove('on'); chart.querySelectorAll('.yoff').forEach(r => r.classList.remove('yoff')); };
 }
 
 // 처음: 코비젼만 펼치고 지금 프로젝트를 고른 채, 막대가 왼쪽부터 자란다. 좁은 화면은 오른쪽 끝(지금)을 보여 준다
@@ -215,8 +257,9 @@ if (scroll.scrollWidth > scroll.clientWidth + 4) scroll.scrollLeft = scroll.scro
 requestAnimationFrame(() => requestAnimationFrame(() => chart.classList.remove('pre')));
 let rt; const onR = () => { if (!chart.isConnected) { removeEventListener('resize', onR); return; } clearTimeout(rt); rt = setTimeout(() => {
   const open = CO.map((_, i) => names.querySelector(`.co[data-c="${i}"]`).getAttribute('aria-expanded') === 'true');
-  const sel = el.querySelector('.bar.on')?.dataset; build(); wire(); chart.classList.remove('pre');
+  const sel = el.querySelector('.bar.on')?.dataset, tv = tech; build(); wire(); chart.classList.remove('pre');
   open.forEach((o, i) => toggle(i, o, true)); if (sel?.k) { const [a, b] = sel.k.split('-').map(Number); show(a, b); } else if (sel?.c) show(+sel.c);
+  if (tv != null) { tech = null; keep = null; filt(tv); }
 }, 150); }; addEventListener('resize', onR);
   }
 });

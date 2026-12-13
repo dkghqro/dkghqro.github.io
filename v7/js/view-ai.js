@@ -9,20 +9,20 @@
   const CK = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.2l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   const kv = (...r) => `<span class="k-kv tx">${r.map(([k, v]) => `<u><b>${k}</b><em>${v}</em></u>`).join('')}</span>`;
   const ART = [
-    { nm: 'AI에 맡깁니다', a: ['요청 목록', `<span class="k-list tx">${['이관 문서함 첫 조회', '이관 문서 제목 검색', '통합검색이 문서를 가져가는 뷰의 건수 조회'].map((t, k) => `<u${k ? '' : ' class="on"'}><b></b><em>${t}</em></u>`).join('')}</span>`] },
-    { nm: 'AI에 맡깁니다', a: ['분석 결과', `<span class="k-src"><em>로그</em><em>쿼리</em><em>소스</em></span>${kv(['원인', '이관 테이블이 DB 메모리보다 큽니다'])}`] },
-    { na: '수정 방향은 제가 정합니다', m: ['수정 지시', kv(['방향', '현재 페이지의 문서 ID만 먼저 고릅니다'], ['지킬 것', '운영 테이블을 잠그지 않습니다'])] },
-    { a: ['고친 코드와 E2E 결과서', `${kv(['바꾼 것', '목록 조회 방식'])}<span class="k-kv tx"><u>${CK}<em>고치기 전과 목록 결과가 같습니다</em></u></span>`], m: ['코드 확인', '', 1] },
-    { m: ['커밋 확인과 개발 서버 배포', ''], a: ['개발 서버 E2E 결과서', '', 1] },
-    { na: '운영 서버 배포는 제가 합니다', m: ['운영 서버에서 확인한 결과', kv(['확인', '실제 화면에서 첫 조회 시간을 쟀습니다'], ['공유', '사내 위키'])] }
+    { nm: 'AI에 맡깁니다', a: ['사용자들이 올린 개선 요청과 오류 목록(오류대장)을 읽고 같은 종류끼리 묶습니다'] },
+    { nm: 'AI에 맡깁니다', a: ['로그, 쿼리, 소스에서 원인을 찾습니다. 운영 DB는 조회만 합니다'] },
+    { na: '수정 방향은 제가 정합니다', m: ['무엇을 어디까지 고칠지 정해 AI에 지시합니다'] },
+    { a: ['코드를 고치고 제 PC에서 E2E를 실행합니다'], m: ['고친 코드를 확인합니다'] },
+    { m: ['커밋을 확인하고 개발 서버에 배포합니다'], a: ['개발 서버에서 E2E를 실행합니다'] },
+    { na: '운영 서버 배포는 제가 합니다', m: ['운영 서버에 배포하고 실제 화면을 확인합니다'] }
   ];
-  const card = (x, lead, me) => x ? `<div class="card${lead ? ' lead' : ' sub'}${me ? ' me' : ''}"><span class="cl">${e(x[0])}</span>${x[1]}</div>` : '';
-  const nil = t => t ? `<p class="nil">${e(t)}</p>` : '';
-  const board = L => `<div class="bd" role="group" aria-label="요청 한 건을 처리하는 여섯 단계. 위 줄은 AI가 한 일, 아래 줄은 제가 한 일">
-      <div class="bd-lab" aria-hidden="true"><span>AI가 한 일</span><span class="me">제가 한 일</span></div>
+  const card = (x, lead, me) => x ? `<div class="card${lead ? ' lead' : ' sub'}${me ? ' me' : ''}"><span class="cl">${e(x[0])}</span></div>` : '';
+  const nil = t => t ? `<p class="nil"><span class="sr">${e(t)}</span></p>` : '';
+  const board = L => `<div class="bd" role="group" aria-label="요청을 처리하는 여섯 단계. 위 줄은 AI가 하는 일, 아래 줄은 제가 하는 일">
+      <div class="bd-lab" aria-hidden="true"><span>AI가 하는 일</span><span class="me">제가 하는 일</span></div>
       <ol class="bd-sts">${L.steps.map((s, i) => { const A = ART[i], mine = s.who.startsWith('나'); return `<li class="bst${mine ? ' me' : ''}" tabindex="0" data-i="${i}">
         <div class="ln a${/E2E/.test(s.d) ? ' e2e-on' : ''}">${card(A.a, !mine || !A.m, false) || nil(A.na)}</div><div class="ln m">${card(A.m, mine || !A.a, true) || nil(A.nm)}</div>
-        <div class="tx"><b><i class="no">${i + 1}</i>${e(s.t)}</b><p>${e(s.d)}</p></div></li>`; }).join('')}</ol>
+        <div class="tx"><b><i class="no">${i + 1}</i>${e(s.t)}</b></div></li>`; }).join('')}</ol>
     </div>`;
 
   window.views = Object.assign(window.views || {}, {
@@ -47,11 +47,9 @@
           ['평가', 1, '정해 둔 기준으로 결과가 맞는지 확인하는 일입니다.'],
           ['서브에이전트', 0, '일을 나눠 다른 에이전트에 맡기고 결과만 받는 방식입니다. 검토를 따로 맡길 때 쓰입니다.']]],
         ['일할 때 지키는 것', [
-          ['방향과 범위는 제가 정합니다', 1, '분석은 AI에 맡기고, 무엇을 어디까지 고칠지는 제가 정합니다.'],
           ['운영 DB를 바꾸는 일은 직접 합니다', 1, 'AI는 운영 DB를 조회만 하고, 데이터를 바꾸는 SQL은 제가 직접 실행합니다.'],
           ['결과는 증거로 확인합니다', 1, '화면 캡처와 E2E 결과서를 보고 다음 수정을 정합니다.'],
-          ['모르는 것은 「확인 필요」로 남깁니다', 1, '보안 점검 도구는 기준을 확인하지 못한 항목을 「안전」이 아니라 「확인 필요」로 표시합니다.'],
-          ['반복되는 일은 도구를 만들어 맡깁니다', 1, '개발 환경 구성 도구와 PC 보안 점검 도구를 만들었습니다.', ['#/tools', '업무 도구']]]]
+          ['모르는 것은 「확인 필요」로 남깁니다', 1, '보안 점검 도구는 기준을 확인하지 못한 항목을 「안전」이 아니라 「확인 필요」로 표시합니다.']]]
       ];
       // SAP 양식 한 건: 왼쪽은 다시 그린 양식 화면, 오른쪽은 [조회]를 눌렀을 때의 요청과 응답. data-tc 는 그 자리를 보는 결과서 항목 번호
       const WEEKS = ['12월 1주차', '12월 2주차', '12월 3주차', '12월 4주차', '12월 5주차'];
@@ -72,12 +70,14 @@
         <h1 class="ph">${e(L.title)}</h1>
         <p class="note">${e(L.note)}</p>
         <p class="note n2">${e(L.e2e)}</p>
-        <dl class="split">${L.split.map(([k, v], i) => `<div${i ? ' class="me"' : ''}><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>
         ${board(L)}
-        <dl class="facts"><div><dt>검증</dt><dd>${e(L.verify.replace(/^검증은 /, ''))}</dd></div>
-        <div><dt>자세한 내용</dt><dd>이 건의 원인과 고친 방법은 <a href="#/lab/tuning">RDB 성능 튜닝</a>에 있습니다.</dd></div></dl>
+        <dl class="facts"><div><dt>검증</dt><dd>${e(L.verify.replace(/^검증은 /, ''))}</dd></div></dl>
 
-        ${sap ? `<h2 class="sec">${e(sap.title)}</h2>
+        <h2 class="sec">${e(L.cases.title)}</h2>
+        <p class="note">${e(L.cases.note)}</p>
+        <div class="cs">${L.cases.items.map(c => `<section><h3>${e(c.kind)}</h3><p class="cs-t">${e(c.t)}</p><dl>${c.rows.map(([k, v, st]) => `<div${k === '제가 정한 것' ? ' class="me"' : ''}${st ? ` data-st="${st}"` : ''}><dt>${st ? st.split(',').map(n => `<i>${e(n)}</i>`).join('<u>–</u>') : ''}${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>${c.to ? `<p class="cs-a"><a href="${c.to[0]}">${e(c.to[1])}</a></p>` : ''}</section>`).join('')}</div>
+
+        ${sap ? `<details class="cs-more"><summary>${e(sap.title)}</summary>
         <p class="note">${e(sap.evidence[0].cap)}</p>
         <figure class="shot" id="run">
           <div class="duo">${FORM}${IO}</div>
@@ -87,8 +87,7 @@
             <p class="run-me"><i class="n" aria-hidden="true"></i><span class="no"></span><span class="t">제가 결과서를 보고 다음 수정을 정합니다</span></p>
             <p class="cap io-n">RFC는 SAP의 기능을 다른 시스템에서 부르는 방식(SAP 원격 호출)이고, TC는 결과서의 확인 항목 번호입니다.</p>
           </div>
-          <dl class="about">${row('대상', sap.symptom)}${row('제가 정한 것', sap.decision, 'me')}${row('실행 결과', sap.check)}${row('찾은 것', sap.result)}</dl>
-        </figure>` : ''}
+        </figure></details>` : ''}
 
         <h2 class="sec" data-sec="concepts">AI 핵심 개념</h2>
         <p class="note">업무에서 쓰는 것만 적었습니다.</p>
@@ -98,7 +97,8 @@
       // 판: 한 단계씩 넘어가는 재생. 재생하지 않아도 여섯 단계가 모두 보인다
       const bd = el.querySelector('.bd'), sts = [...bd.querySelectorAll('.bst')];
       let cur = -1, tm = 0, hold = false;
-      const show = i => { cur = i; sts.forEach((li, k) => li.dataset.s = i < 0 || k < i ? 'done' : k === i ? 'now' : 'wait'); };
+      const csr = [...el.querySelectorAll('.cs [data-st]')];
+      const show = i => { cur = i; sts.forEach((li, k) => li.dataset.s = i < 0 || k < i ? 'done' : k === i ? 'now' : 'wait'); csr.forEach(r => { const [a, b] = r.dataset.st.split(','); r.classList.toggle('hot', i >= 0 && i + 1 >= +a && i + 1 <= +(b || a)); }); };
       const next = () => { clearTimeout(tm); if (!bd.isConnected) return; if (!hold) show(cur >= sts.length - 1 ? -1 : cur + 1); tm = setTimeout(next, cur < 0 ? 3200 : 2400); };
       if (!ctx.reduced?.matches) {
         const io0 = new IntersectionObserver(es => { if (es[0].isIntersecting) { io0.disconnect(); tm = setTimeout(next, 800); } }, { threshold: .4 });
@@ -126,8 +126,8 @@
           if (live()) { hot(0); me.dataset.s = 'done'; }
         };
         run.querySelector('.run-btn').addEventListener('click', play);
-        const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: .35 });
-        io.observe(run); ctx.onLeave(() => { tok++; io.disconnect(); });
+        run.closest('details').addEventListener('toggle', ev => { if (ev.target.open) play(); else tok++; });
+        ctx.onLeave(() => { tok++; });
       }
     }
   });

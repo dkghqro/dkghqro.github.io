@@ -48,7 +48,7 @@ const MAP = [
   {
     id: 'seccare', on: [5], judge: 5, short: 'KISA 보안공지 기준',
     problem: 'KISA(한국인터넷진흥원) 보안공지를 기준으로, PC에 취약점이 될 수 있는 것이 남아 있는지 확인해야 했습니다.',
-    auto: 'PC에서 취약점이 될 수 있는 것을 찾아 한꺼번에 업데이트합니다.',
+    auto: 'KISA(한국인터넷진흥원) 보안공지를 기준으로 PC에서 취약한 버전을 찾아 한꺼번에 업데이트합니다.',
     judge_t: '기준을 확인하지 못한 항목은 「안전」이 아니라 「확인 필요」로 표시하게 했습니다.'
   }
 ];
@@ -115,14 +115,11 @@ window.views.toolsmap = async function (el, _data, ctx) {
   el.innerHTML = `<div class="tmw">
     <h1 class="ph">반복되는 일은 도구에 맡겼습니다</h1>
     <p class="note">업무에 사용한 도구 다섯 가지입니다. 카드를 누르면 무엇을 맡겼고 제가 무엇을 정했는지 나옵니다.</p>
-    <p class="tm-key cap"><span class="tg-st" aria-hidden="true">${STAGES.map((s, i) => `<i class="${i === 1 ? 'on' : ''}"></i>`).join('')}</span>카드의 띠는 프로젝트 단계 다섯 칸(${STAGES.slice(0, -1).map(s => e(s.t)).join(', ')})과 ${e(STAGES.at(-1).t)} 한 칸입니다. 색칠한 칸은 그 도구를 사용한 곳이고, 그중 초록 칸은 「제가 정한 것」이 있는 곳입니다.</p>
     <ul class="tg">${tools.map((x, i) => `<li><button type="button" class="tg-c" data-id="${e(x.id)}" aria-expanded="false" aria-controls="tm-detail">
       <span class="tg-fig" aria-hidden="true">${FIG[x.id].html}</span>
       <span class="tg-tx"><span class="tg-n">0${i + 1}</span><b>${e(x.t)}</b><small>${e(x.short)}</small>
-      <span class="tg-w">${strip(x)}<span>${e(where(x))}</span></span></span>
-      <span class="sr">사용한 곳: ${e(where(x))}. 제가 정한 것이 있는 곳: ${e(STAGES[x.judge].t)}</span>
+      ${x.on[0] === STAGES.length - 1 ? '' : `<span class="tg-w"><span>사용한 단계: ${e(where(x))}</span></span>`}</span>
     </button></li>`).join('')}</ul>
-    <p class="cap">카드의 움직이는 그림은 도구가 일하는 순서를 보여 주는 예시입니다.</p>
     <section class="tm-detail" id="tm-detail" aria-live="polite" tabindex="-1"></section>
     <h2 class="sec">${e(T.docs.title)}</h2><p class="note">${e(T.docs.note)}</p>
     <div class="docs">${[...new Set(docs.map(x => x.g))].map(g => { const xs = docs.filter(x => x.g === g); return `<section><h3>${e(g)}</h3><ul>${xs.map(x => `<li>${e(x.t)}${x.d ? `<p>${e(x.d)}</p>` : ''}</li>`).join('')}</ul></section>`; }).join('')}</div>
@@ -130,7 +127,7 @@ window.views.toolsmap = async function (el, _data, ctx) {
 
   const detail = el.querySelector('#tm-detail'), cards = [...el.querySelectorAll('.tg-c')], calm = !!ctx.reduced?.matches;
   const render = x => {
-    detail.innerHTML = `<div class="tm-hd"><h2 class="tm-t">${e(x.t)}</h2><p class="cap">${x.on[0] === STAGES.length - 1 ? '사용한 곳' : '사용한 단계'}: ${e(where(x))}${x.where ? ` (${e(x.where)})` : ''}</p></div>
+    detail.innerHTML = `<div class="tm-hd"><h2 class="tm-t">${e(x.t)}</h2>${x.where ? `<p class="cap">${e(x.where)}</p>` : ''}</div>
       ${x.more ? `<p class="tm-one">수정할 때마다 화면에서 기안부터 완료까지 확인하는 자동 테스트입니다. 실행 순서와 결과서는 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : `<ol class="tm-flow">${FLOW.filter(([k]) => x[k]).map(([k, lab]) => `<li class="${k === 'judge_t' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p>${k === 'auto' && x.scope ? `<p class="scope">${e(x.scope)}</p>` : ''}</li>`).join('')}</ol>`}`;
     if (!calm) { detail.classList.remove('tm-in'); void detail.offsetWidth; detail.classList.add('tm-in'); }
   };

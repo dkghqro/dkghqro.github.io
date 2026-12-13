@@ -56,11 +56,13 @@
           if (!el.isConnected) return;
           const io = new IntersectionObserver(es => es.forEach(x => {
             if (!x.isIntersecting) return; io.unobserve(x.target);
-            window.anime.animate(x.target.children, { opacity: [0, 1], y: [8, 0], duration: 480, delay: window.anime.stagger(48), ease: window.anime.cubicBezier(.2, 0, 0, 1) });
+            window.anime.animate(x.target.children, { opacity: [0, 1], y: [8, 0], duration: 320, delay: window.anime.stagger(40), ease: window.anime.cubicBezier(.2, 0, 0, 1) });
           }), { threshold: .15 });
-          // 이미 보이는 목록은 건드리지 않는다(깜빡임 방지)
-          el.querySelectorAll('.ls').forEach(u => { if (u.getBoundingClientRect().top < innerHeight) return; [...u.children].forEach(li => li.style.opacity = 0); io.observe(u); });
-          ctx.onLeave(() => io.disconnect());
+          // 화면을 열었을 때는 아무것도 숨기지 않는다. 처음 스크롤한 뒤에만, 아직 화면 아래에 있는 목록을 숨겼다가 들어올 때 올린다
+          const arm = () => el.querySelectorAll('.ls').forEach(u => { if (u.getBoundingClientRect().top < innerHeight) return; [...u.children].forEach(li => li.style.opacity = 0); io.observe(u); });
+          const show = () => { io.disconnect(); el.querySelectorAll('.ls > *').forEach(li => li.style.opacity = ''); };
+          addEventListener('scroll', arm, { once: true, passive: true }); addEventListener('beforeprint', show);
+          ctx.onLeave(() => { io.disconnect(); removeEventListener('scroll', arm); removeEventListener('beforeprint', show); });
         }).catch(() => {});
       }
     }

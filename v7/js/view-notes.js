@@ -23,7 +23,7 @@
           return `<section>
           <h2 class="sec"><span>${n + 1}</span>${e(N.names[id])}</h2>
           <div class="cols"><div><p class="ld">${e(N.lead[id])}</p>
-            <dl>${row('증상', e(x.symptom))}${row(`원인<small>AI가 분석</small>`, e(x.cause))}${row('쓰지 않은 방법', e(sk))}</dl>
+            <dl>${row('증상', e(x.symptom))}${n ? row('원인(AI 분석)', e(x.cause)) : ''}${row('쓰지 않은 방법', e(sk))}</dl>
             ${more ? `<details><summary>${e(N.fold)}</summary><dl>${more}</dl></details>` : ''}</div>
             <div class="figs">${times(x)}${x.resultNote ? `<p class="rn">${e(x.resultNote)}</p>` : ''}</div></div></section>`; }).join('')}
         <p class="more"><a href="${e(N.object.href)}">${e(N.object.t)}</a><span>${e(N.object.d)}</span></p>
