@@ -58,6 +58,7 @@ window.views = Object.assign(window.views || {}, {
     const two = n => String(n).padStart(2, '0');
     el.innerHTML = `<div class="gal">
       <div class="lab-h"><h1 class="ph">${e(d.title)}</h1>${d.note ? `<p class="note">${e(d.note)}</p>` : ''}</div>
+      <p class="lab-q" id="lqm"></p>
       <div class="lab-stage" id="ls"><p class="lab-hint" id="lh" aria-hidden="true"></p></div>
       <div class="lab-core" id="lk" aria-live="polite"></div>
       <div class="lab-cap"><div id="lc" aria-live="polite"></div>
@@ -80,6 +81,7 @@ window.views = Object.assign(window.views || {}, {
       const r = await mountObject(stage, { ...ctx, onLeave: f => local.push(f) }, x.id, '', { min: x.tall ? 0 : 700, delay: first ? undefined : 0, demo: DEMO[x.id], onTouch: () => hint.classList.add('used') });
       if (my !== turn) { off(); return; }
       leave = off;
+      el.querySelector('#lqm').innerHTML = x.q ? `<span>${e(x.t)}</span>${e(x.q)}` : '';
       cap.innerHTML = `<b>${e(x.t)}</b>${x.q ? `<p class="lq">${e(x.q)}</p>` : ''}${x.work ? `<p class="wk">${e(x.work)}</p>` : ''}<p>${e(x.d)}</p><dl><div><dt>만든 방법</dt><dd>${e(x.mat)}</dd></div></dl>`;
       hint.innerHTML = `<svg viewBox="0 0 20 20" width="20" height="20"><circle cx="10" cy="10" r="2.5" fill="currentColor"/><path d="M6 6.5 2.5 10 6 13.5M14 6.5 17.5 10 14 13.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>${e(x.act)}`;
       no.textContent = `${two(cur + 1)} / ${two(items.length)}`;

@@ -208,3 +208,11 @@
 .aiw .io-n{font-size:var(--f-cap);line-height:20px;margin-top:16px}
 @media (min-width:901px){.bst{grid-template-rows:304px 260px auto}.bd-lab{grid-template-rows:304px 260px}}
 @media (min-width:901px) and (max-width:1300px){.bst{grid-template-rows:420px 316px auto}.bd-lab{grid-template-rows:420px 316px}}
+
+/* 26바퀴: 카드가 없는 칸에는 누가 하는지 한마디. 좁은 화면(단계가 세로로 놓일 때)에서는 숨긴다 */
+.bd .nil{margin:0;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+@media (max-width:900px){.bst .ln:has(>.nil){display:none}}
+@media (max-width:1100px){.bd .card.sub{padding-left:8px;padding-right:8px}}
+/* 27바퀴: 카드 글을 줄인 만큼 두 줄 높이도 줄인다 */
+@media (min-width:901px){.bst{grid-template-rows:216px 216px auto}.bd-lab{grid-template-rows:216px 216px}}
+@media (min-width:901px) and (max-width:1300px){.bst{grid-template-rows:252px 236px auto}.bd-lab{grid-template-rows:252px 236px}}

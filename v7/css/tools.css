@@ -100,3 +100,6 @@
 .tg-c{grid-template-rows:auto auto}
 @media (max-width:700px){.tg-c{grid-template-rows:auto auto}.tg-fig .f-cap,.tg-fig .f-key{min-height:20px}.tg-fig svg.fx{max-height:132px}}
 .tmw h2.sec+.note{margin-top:8px}
+
+/* 27바퀴: 판은 「하는 일」과 「제가 정한 것」 두 칸 */
+@media (min-width:1101px){.tm-flow{grid-template-columns:repeat(2,minmax(0,1fr));max-width:880px}}
