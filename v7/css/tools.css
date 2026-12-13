@@ -143,3 +143,4 @@
 /* 39바퀴 2차: 상세 판은 내용 높이만큼만, 「작성한 문서」가 바로 이어지게 */
 @media (min-width:1241px){.tm-detail{padding-bottom:0}.tm-detail .tm-hd{margin-bottom:0}.tmw>.tm-detail+h2.sec{margin-top:40px}}
 .tg-tx{align-content:start}
+@media (max-width:700px){.tg li>.tm-detail{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding-bottom:16px;margin-bottom:8px}}

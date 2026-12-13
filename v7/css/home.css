@@ -409,3 +409,11 @@
 .hm .gp.tm{margin-top:24px}
 @media (min-width:1241px){.hm .pfl>div{grid-template-columns:96px 1fr}.hm .pfl{column-gap:40px}}
 @media (min-width:1400px){.hm .pfl>div{grid-template-columns:76px 1fr}.hm .pfl{column-gap:24px}}
+/* 39바퀴 4차(390폭): 프로젝트 줄은 짧은 막대 대신 기간 글자를 환경·DB 줄 오른쪽에. 학업 줄은 선 없이 이름과 졸업 연월만 */
+@media (max-width:700px){
+  .hm .gt .row:has(.tk.pq) .bar.pj{display:none}
+  .hm .gt .tk.pq{display:flex;left:auto!important;right:20px!important}
+  .hm .gt .tk.pq .pp{display:block;width:auto;margin:0;padding:0;background:none;white-space:nowrap}
+  .hm .gt .ebar{display:none}
+  .hm .gt .track .row.edu .elab{left:auto!important;right:20px}
+}

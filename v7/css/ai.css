@@ -290,3 +290,12 @@
 }
 /* 39바퀴: 판의 빈 칸에도 옅은 윗선을 같은 자리에(격자가 끝까지 이어지게) */
 @media (min-width:901px){.bd .nil{border-top:1px solid var(--line)}}
+/* 39바퀴 4차(좁은 화면): 단계 안의 줄 순서를 PC 판과 같게(AI → 제가), 누가 하는지는 문장 앞 이름표로 */
+@media (max-width:900px){
+  .bst.me{grid-template-areas:"t" "a" "m"}
+  .bd .ln.a .cl,.bd .ln.m .cl{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:baseline}
+  .bd .ln.a .cl::after,.bd .ln.m .cl::after{content:none}
+  .bd .ln.a .cl::before{content:"AI";font-size:var(--f-cap);font-weight:400;color:var(--sub)}
+  .bd .ln.m .cl::before{content:"제가";font-size:var(--f-cap);font-weight:600;color:var(--acc)}
+}
+@media (max-width:900px){.bst:has(.ln.a>.nil){grid-template-areas:"t" "m"}.bst:has(.ln.m>.nil){grid-template-areas:"t" "a"}}
