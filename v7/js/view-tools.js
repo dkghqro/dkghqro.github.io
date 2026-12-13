@@ -105,8 +105,8 @@ window.views.toolsmap = async function (el, _data, ctx) {
   const where = x => x.on.map(i => STAGES[i].t).join(', ');
 
   el.innerHTML = `<div class="tmw">
-    <h1 class="ph">반복되는 일은 도구에 맡겼습니다</h1>
-    <p class="note">업무에 사용한 도구 다섯 가지입니다. 카드를 누르면 무엇을 맡겼고 제가 무엇을 정했는지 나옵니다.</p>
+    <h1 class="ph">업무에 사용한 도구 다섯 가지입니다</h1>
+    <p class="note">카드를 누르면 도구가 하는 일과 제가 정한 것이 나옵니다.</p>
     <ul class="tg">${tools.map((x, i) => `<li><button type="button" class="tg-c" data-id="${e(x.id)}" aria-expanded="false" aria-controls="tm-detail">
       <span class="tg-fig" aria-hidden="true">${FIG[x.id].html}</span>
       <span class="tg-tx"><span class="tg-n">0${i + 1}</span><b>${e(x.t)}</b><small>${e(x.short)}</small>

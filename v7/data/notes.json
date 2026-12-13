@@ -1,6 +1,6 @@
 {
  "tuning": {
-  "title": "운영 DB를 잠그지 않고 이관 문서 조회 시간을 줄였습니다",
+  "title": "운영 테이블을 잠그지 않고 이관 문서 조회 시간을 줄였습니다",
   "note": "2026년 다인그룹 EP(기업 포털) 구축에서 한 작업입니다. 이관 문서함은 옛 그룹웨어에서 옮겨 온 결재 문서를 보는 문서함이고, 이관 테이블은 그 문서가 든 테이블입니다.",
   "order": [
    "migr-query",
@@ -34,9 +34,7 @@
   "skip": {
    "migr-query": ""
   },
-  "full": [
-   "migr-search"
-  ],
+  "full": [],
   "fold": "자세히",
   "size": {
    "cap": "이관 테이블이 DB 메모리보다 큽니다",
@@ -137,13 +135,6 @@
     "h": "큰 숫자, 사진 그리드"
    },
    {
-    "k": "트렌드",
-    "n": "Lando Norris",
-    "u": "https://landonorris.com",
-    "g": "비교 기준으로만 봤습니다.",
-    "h": "커서 반응 오버레이, 3D"
-   },
-   {
     "k": "브랜드",
     "n": "Apple AirPods Pro",
     "u": "https://www.apple.com/airpods-pro/",
@@ -217,7 +208,7 @@
     "k": "화면 전환",
     "n": "View Transitions",
     "u": "https://view-transitions.chrome.dev/",
-    "g": "공식 데모 모음입니다.",
+    "g": "화면이 바뀔 때 앞뒤 모습을 이어 주는 브라우저 기능의 공식 데모 모음입니다.",
     "h": "같은 문서·문서 간 전환"
    }
   ]
