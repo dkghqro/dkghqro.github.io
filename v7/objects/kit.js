@@ -18,7 +18,7 @@ const vb = alt ? alt.view : [0, 0, S.view[0], S.view[1]];
 root.innerHTML = `<div class="tabs" role="tablist" aria-label="장면">${plays.map((p, i) => `<button type="button" role="tab" data-i="${i}">${esc(p.t)}</button>`).join('')}</div>
   <svg role="img" aria-label="${esc(S.title)}"></svg>
   <div class="say" aria-live="off"><span class="n"></span><p></p><small class="core"></small><div class="info" hidden></div></div>
-  <p class="key" aria-hidden="true">${(S.key || [['req', '요청'], ['res', '응답']]).map(([c, t]) => `<span><i class="${c}"></i>${esc(t)}</span>`).join('')}${!mini && S.sw ? `<span class="sw">${esc(S.sw.hint)}</span>` : ''}${!mini && S.info ? '<span class="tip">밑줄 친 이름을 누르면 설명</span>' : ''}<span class="turn">끌어서 돌려 보기</span></p>`;
+  <p class="key" aria-hidden="true">${(S.key || [['req', '요청'], ['res', '응답']]).map(([c, t]) => `<span><i class="${c}"></i>${esc(t)}</span>`).join('')}<b class="br"></b>${!mini && S.sw ? `<span class="sw">${esc(S.sw.hint)}</span>` : ''}${!mini && S.info ? '<span class="tip">밑줄 친 이름을 누르면 설명</span>' : ''}<span class="turn">끌어서 돌려 보기</span></p>`;
 const svg = root.querySelector('svg'), say = root.querySelector('.say'), sayN = say.querySelector('.n'), sayP = say.querySelector('p');
 const tabs = [...root.querySelectorAll('.tabs button')];
 svg.removeAttribute('viewBox');

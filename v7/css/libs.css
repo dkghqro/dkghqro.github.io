@@ -23,7 +23,7 @@
 /* 등장: 진행률 --p 하나를 800ms(자리 이동 곡선) 움직이고 선과 원이 그 값을 읽는다. 움직임 줄이기 설정이면 .run 을 붙이지 않아 처음부터 마지막 모습 */
 @property --p{syntax:"<number>";inherits:true;initial-value:1}
 @keyframes hw-prog{from{--p:0}to{--p:1}}
-.hw.run{animation:hw-prog .8s cubic-bezier(.2,0,0,1) both}
+.hw.run{animation:hw-prog var(--d-scene) cubic-bezier(.2,0,0,1) both}
 .hw .wire .main{stroke:var(--ink);stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p))}
 .hw .dot.lead{--fill:var(--acc);--on:clamp(0,(var(--p) - var(--at,0) * .92) * 14,1);
   background:color-mix(in srgb,var(--fill) calc(var(--on) * 100%),var(--paper));color:color-mix(in srgb,var(--paper) calc(var(--on) * 100%),var(--sub));

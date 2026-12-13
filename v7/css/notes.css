@@ -21,11 +21,11 @@
 .nt .bl{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px}
 .nt .bl i{display:block;aspect-ratio:1;background:#e4e3df}.nt .bl i.on{background:var(--ink)}
 /* 등장: 큰 것부터 차례로 자란다. 다 읽는 쪽은 칸이 훑듯이 켜지고, 고친 쪽은 네 칸만 켜진다 */
-.nt .sz i,.nt .tm i{transform-origin:left;transition:transform .8s cubic-bezier(.2,0,0,1)}
+.nt .sz i,.nt .tm i{transform-origin:left;transition:transform var(--d-scene) cubic-bezier(.2,0,0,1)}
 .nt .sz>div+div i,.nt .tm i.now{transition-delay:.4s}
 .nt .pre.sz i,.nt .pre.tm i{transform:scaleX(0)}
-.nt .bl i.on{transition:background-color .2s calc(var(--d,0)*8ms)}
-.nt .bk>div+div .bl i.on{transition-delay:.8s}
+.nt .bl i.on{transition:background-color var(--d-state) calc(var(--d,0)*8ms)}
+.nt .bk>div+div .bl i.on{transition-delay:var(--d-scene)}
 .nt .pre .bl i.on{background:#e4e3df}
 /* 이전·지금 */
 .nt .tm{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:8px;padding:16px 24px;background:var(--paper)}

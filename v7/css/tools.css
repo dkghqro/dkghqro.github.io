@@ -26,7 +26,7 @@
 .tg-fig span{display:block}
 .tg-fig i{display:block;font-style:normal}
 .tg-fig b{font-weight:400;font-size:var(--f-cap);line-height:20px;color:var(--sub);white-space:nowrap}
-.tg-fig svg{color:var(--ink);transition:opacity .2s}
+.tg-fig svg{color:var(--ink);transition:opacity var(--d-state)}
 .tg-fig .f-cap{font-size:var(--f-cap);line-height:20px;color:var(--sub)}
 .tg-fig .q:not(.on) svg{opacity:0}
 /* 01 로컬세팅 마법사: 28칸이 차례로 채워진다 */
@@ -36,14 +36,14 @@
 /* 02 이관: 옛 DB의 문서가 새 DB로 넘어간다(원본은 그대로) */
 .f-mig{display:grid!important;grid-template-columns:auto minmax(24px,1fr) auto;align-items:end;column-gap:8px;--way:48px}
 .f-mig u{display:grid;grid-template-columns:repeat(3,14px);gap:4px;padding:6px;border:1px solid var(--line2);text-decoration:none}
-.f-mig u i{height:14px;background:var(--g2);transition:background-color .2s}
+.f-mig u i{height:14px;background:var(--g2);transition:background-color var(--d-state)}
 .f-mig .to u i{background:var(--g1)}.f-mig .to u i.on{background:var(--ink)}
 .f-mig .way{position:relative;height:46px;border-bottom:1px solid var(--line2)}
 .f-mig .doc{position:absolute;left:0;bottom:16px;width:14px;height:14px;background:var(--ink);opacity:0}
 /* 03 검증: 원본과 이관 결과를 줄마다 맞대어 본다 */
 .f-ver .hd,.f-ver .rw{display:grid!important;grid-template-columns:44px minmax(0,1fr) 12px minmax(0,1fr) 12px;align-items:center;column-gap:6px;height:24px}
 .f-ver .hd{height:20px}
-.f-ver .rw i{height:8px;background:var(--g1);transition:background-color .2s}
+.f-ver .rw i{height:8px;background:var(--g1);transition:background-color var(--d-state)}
 .f-ver .rw.on i{background:var(--g3)}
 .f-ver em{font-style:normal;font-size:var(--f-cap);color:var(--sub);text-align:center}
 .f-ver .rw.on b{color:var(--ink)}
@@ -52,21 +52,21 @@
 .f-e2e .bar{display:flex!important;gap:3px;height:12px;align-items:center;margin:0 -10px 2px;padding:0 6px;border-bottom:1px solid var(--line2)}
 .f-e2e .bar i{width:4px;height:4px;border-radius:50%;background:var(--g2)}
 .f-e2e .rw{display:grid!important;grid-template-columns:44px minmax(0,1fr) 12px;align-items:center;column-gap:6px;height:22px}
-.f-e2e .rw i{height:8px;background:var(--g1);transition:background-color .2s}
+.f-e2e .rw i{height:8px;background:var(--g1);transition:background-color var(--d-state)}
 .f-e2e .rw.on i{background:var(--g3)}.f-e2e .rw.on b{color:var(--ink)}
 .f-e2e .out{border-top:1px solid var(--line)}
 /* 05 보안 점검: 항목마다 판정 */
 .f-sec .rw{display:grid!important;grid-template-columns:minmax(0,1fr) 64px;align-items:center;column-gap:8px;height:24px}
 .f-sec .rw i{height:8px;background:var(--g1)}
-.f-sec .rw b{opacity:0;transition:opacity .2s;color:var(--ink);text-align:left}
+.f-sec .rw b{opacity:0;transition:opacity var(--d-state);color:var(--ink);text-align:left}
 .f-sec .rw.on b{opacity:1}
 .f-sec .fix.on i{background:var(--ink)}.f-sec .fix b{font-weight:600}
 .f-sec .ask b{font-weight:600}.f-sec .ask.on i{background:var(--g3)}
 
 /* 상세: 흰 판. 위 꼭지가 고른 카드 아래에 선다 */
 .tm-detail{position:relative;margin-top:24px;background:var(--paper);padding:24px 32px;outline:none}
-.tm-detail::before{content:"";position:absolute;top:-8px;left:-8px;width:16px;height:16px;background:var(--paper);transform:translateX(var(--cx,200px)) rotate(45deg);transition:transform .32s cubic-bezier(.2,0,0,1)}
-.tm-detail.tm-in>*{animation:tm-in .2s var(--ease-enter) both}
+.tm-detail::before{content:"";position:absolute;top:-8px;left:-8px;width:16px;height:16px;background:var(--paper);transform:translateX(var(--cx,200px)) rotate(45deg);transition:transform var(--d-move) cubic-bezier(.2,0,0,1)}
+.tm-detail.tm-in>*{animation:tm-in var(--d-state) var(--ease-enter) both}
 @keyframes tm-in{from{opacity:0}}
 .tm-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:20px}
 .tm-t{margin:0;font-size:var(--f-h)}

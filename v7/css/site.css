@@ -11,6 +11,8 @@
      문장·제목 15px/줄 24px(제목은 굵기 600), 이름표·날짜·수량·캡션 13px/줄 20px. 크기는 이 변수로만 바꾼다 */
   --f-h:15px; --f-body:15px; --f-cap:13px;
   /* 마우스를 올렸을 때의 반응은 색·바탕·밑줄 색만, 한 가지 값 */
+  /* 움직임 시간은 네 단: 가리킴 120ms, 상태 전환 200ms, 자리 이동·등장 320ms, 장면 800ms */
+  --d-state:.2s; --d-move:.32s; --d-scene:.8s;
   --t-hov:120ms cubic-bezier(.23,1,.32,1);
   --ease:cubic-bezier(.2,0,0,1); --ease-enter:cubic-bezier(.05,.7,.1,1);
   --sans:"Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -60,7 +62,7 @@ img,video{display:block;max-width:100%}
 .foot{padding:24px var(--m) 40px;font-size:var(--f-cap);color:var(--mute);border-top:1px solid var(--line)}
 
 /* 화면 등장: 본문만 280ms (View Transition 은 오브제와 겹치면 끊겨 쓰지 않음) */
-.main.enter>*{animation:enter .32s var(--ease-enter) both}
+.main.enter>*{animation:enter var(--d-move) var(--ease-enter) both}
 @keyframes enter{from{opacity:.35;transform:translateY(6px)}}
 
 /* ── 글자 ── */
@@ -85,7 +87,7 @@ figcaption{font-size:var(--f-cap);color:var(--sub);margin-top:8px}
 .gal{display:grid;grid-template-columns:328px minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:48px;align-items:start}
 .lab-h{grid-column:1;grid-row:1}
 .lab-stage{grid-column:2;grid-row:1/3;position:relative;aspect-ratio:16/10;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
-.lab-stage iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;opacity:0;transform-origin:0 0;transition:opacity .32s var(--ease)}
+.lab-stage iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;opacity:0;transform-origin:0 0;transition:opacity var(--d-move) var(--ease)}
 .lab-stage iframe.in{opacity:1}
 .lab-cap{grid-column:1;grid-row:2/4;margin-top:32px;border-top:1px solid var(--ink);padding-top:12px}
 .lab-cap b{display:block;font-weight:600}
@@ -93,7 +95,7 @@ figcaption{font-size:var(--f-cap);color:var(--sub);margin-top:8px}
 .lab-cap dl{margin-top:16px;border-top:1px solid var(--line)}
 .lab-cap dl>div{display:grid;grid-template-columns:56px minmax(0,1fr);padding:8px 0;border-bottom:1px solid var(--line);font-size:var(--f-cap);line-height:20px}
 .lab-cap dt{color:var(--sub)}.lab-cap dd{margin:0}
-.lab-stage,.lab-cap>div{transition:opacity .2s var(--ease)}
+.lab-stage,.lab-cap>div{transition:opacity var(--d-state) var(--ease)}
 .lab-stage{transition:none}.gal.out .lab-stage iframe{opacity:0;transition-duration:.12s}.gal.out .lab-cap>div{opacity:.35;transition-duration:.12s}
 /* 이전·다음 */
 .lab-nav{display:flex;align-items:center;gap:4px;margin-top:8px;margin-left:-14px;color:var(--sub);font-size:var(--f-cap)}
@@ -103,8 +105,8 @@ figcaption{font-size:var(--f-cap);color:var(--sub);margin-top:8px}
 .lab-nav button:first-child i{transform:rotate(135deg)}
 .lab-nav button:hover i{translate:2px 0}.lab-nav button:first-child:hover i{translate:-2px 0}
 /* 무대 위 조작 단서: 보는 사람이 오브제를 만지면 사라진다 */
-.lab-hint{position:absolute;z-index:2;right:16px;bottom:12px;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;background:var(--paper);color:var(--ink);font-size:var(--f-cap);line-height:20px;pointer-events:none;transition:opacity .32s var(--ease)}
-.lab-hint svg{animation:nudge .8s var(--ease) .8s 2 both}
+.lab-hint{position:absolute;z-index:2;right:16px;bottom:12px;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;background:var(--paper);color:var(--ink);font-size:var(--f-cap);line-height:20px;pointer-events:none;transition:opacity var(--d-move) var(--ease)}
+.lab-hint svg{animation:nudge var(--d-scene) var(--ease) var(--d-scene) 2 both}
 .lab-hint.used{opacity:0}
 @keyframes nudge{0%,100%{transform:none}30%{transform:translateX(-4px)}70%{transform:translateX(4px)}}
 /* 일곱 점 목록: 그림은 회색 한 벌, 고른 것만 먹색 선 */
