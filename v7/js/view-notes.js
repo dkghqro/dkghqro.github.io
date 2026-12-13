@@ -8,7 +8,7 @@
       const row = (t, v, cls) => v ? `<div class="${cls || ''}"><dt>${t}</dt><dd>${v}</dd></div>` : '';
       // 이전·지금 시간을 같은 눈금의 선 두 줄로
       const times = x => { const m = /([\d.]+)초\s*→\s*([\d.]+)초/.exec(x.result); if (!m) return ''; const a = +m[1], b = +m[2];
-        return `<div class="tm" role="img" aria-label="이전 ${a}초, 지금 ${b}초"><span>이전</span><i style="width:100%"></i><b>${a}초</b><span>지금</span><i class="now" style="width:${(b / a * 100).toFixed(2)}%"></i><b>${b}초</b></div>`; };
+        return `<div class="tm" role="img" aria-label="고치기 전 ${a}초, 고친 뒤 ${b}초"><span>고치기 전</span><i style="width:100%"></i><b>${a}초</b><span>고친 뒤</span><i class="now" style="width:${(b / a * 100).toFixed(2)}%"></i><b>${b}초</b></div>`; };
       const size = `<figure class="sz"><figcaption>${e(N.size.cap)}</figcaption>
         ${[N.size.a, N.size.b].map(([t, v, n], i) => `<div><span>${e(t)}</span><i${i ? ' class="mem"' : ''} style="width:${n / N.size.a[2] * 100}%"></i><b>${e(v)}</b></div>`).join('')}</figure>`;
       const grid = on => `<div class="bl">${Array.from({ length: 96 }, (_, i) => (on(i) ? `<i class="on" style="--d:${i}"></i>` : '<i></i>')).join('')}</div>`;
@@ -17,13 +17,13 @@
       // 맨 위에 문제·원인·결정을 세우고, 건마다 정한 것 한 문장을 먼저 둔다. 안전 장치와 확인은 접어 둔다
       el.innerHTML = `<article class="nt">
         <h1 class="ph">${e(N.title)}</h1><p class="note">${e(N.note)}</p>
-        <div class="cols core"><dl>${N.core.map(([k, v]) => row(e(k), e(v), k === '결정' ? 'me' : '')).join('')}</dl><div class="figs">${size}${blocks}</div></div>
+        <div class="cols core"><dl>${N.core.map(([k, v]) => row(e(k), e(v), k === '제가 정한 것' ? 'me' : '')).join('')}</dl><div class="figs">${size}${blocks}</div></div>
         ${N.order.map((id, n) => { const x = L.items.find(v => v.id === id), sk = N.skip[id] || '', rest = x.decision.replace(sk, '').trim();
-          const more = (N.full.includes(id) ? row('정한 것', e(rest)) : '') + row('안전', e(x.safety)) + row('확인', e(x.check));
+          const more = (N.full.includes(id) ? row('제가 정한 것', e(rest)) : '') + row('안전장치', e(x.safety)) + row('확인', e(x.check));
           return `<section>
           <h2 class="sec"><span>${n + 1}</span>${e(N.names[id])}</h2>
           <div class="cols"><div><p class="ld">${e(N.lead[id])}</p>
-            <dl>${row('증상', e(x.symptom))}${row('원인<small>AI 에이전트</small>', e(x.cause))}${row('쓰지 않은 방법', e(sk))}</dl>
+            <dl>${row('증상', e(x.symptom))}${row(`원인<small>AI가 분석</small>`, e(x.cause))}${row('쓰지 않은 방법', e(sk))}</dl>
             ${more ? `<details><summary>${e(N.fold)}</summary><dl>${more}</dl></details>` : ''}</div>
             <div class="figs">${times(x)}${x.resultNote ? `<p class="rn">${e(x.resultNote)}</p>` : ''}</div></div></section>`; }).join('')}
         <p class="more"><a href="${e(N.object.href)}">${e(N.object.t)}</a><span>${e(N.object.d)}</span></p>

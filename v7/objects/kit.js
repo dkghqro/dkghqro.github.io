@@ -155,7 +155,9 @@ function solve() {
   // 길에 붙는 동작 이름표: 길 옆으로 비켜 놓는다
   links.forEach(l => { if (!l.act) return; l.act.classList.remove('no'); const R = route(l), w = tw(l.act, l.act.textContent, 1), cs = [];
     const add = (m, x, y) => cs.push({ rs: [rect(x, y, w)], m, x, y });
-    if (l.at) { const q = P(l.at[0], l.at[1]); add(l.at, q[0], q[1] + 4); }
+    // 블록을 정해 준 이름표는 그 블록 바로 위나 아래에 둔다
+    if (l.at && N[l.at[0]]) { const n = N[l.at[0]], X = n.H.map(p => p[0]), Y = n.H.map(p => p[1]), x = (Math.min(...X) + Math.max(...X)) / 2 + (l.at[3] || 0), e = l.at[2] || 0, y = l.at[1] === 'up' ? Math.min(...Y) - 8 - e : Math.max(...Y) + 15 + e, q = P(n.x, n.y, 1);
+      l.L = { a: [n.x, n.y, 1], d: [x - q[0], y - q[1]] }; obs.push({ p: (r => [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]])(rect(x, y, w)) }); return; }
     const far = [];
     R.slice(1).map((p, i) => [R[i], p, Math.hypot(p[0] - R[i][0], p[1] - R[i][1])]).sort((a, b) => b[2] - a[2]).forEach(([a, b], si) => [.5, .3, .7, .15, .85, 0, 1].forEach((f, fi) => [0, 12, 24, 38, 54, 72].forEach((e, ei) => {
       const m = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], q = P(m[0], m[1], 1), qa = P(a[0], a[1], 1), qb = P(b[0], b[1], 1), dx = Math.abs(qb[0] - qa[0]), dy = Math.abs(qb[1] - qa[1]), rank = ei * 100 + si * 10 + fi;
@@ -237,7 +239,7 @@ async function play(i, own) {
   say.classList.toggle('own', !!own);
   { const c = say.querySelector('.core'), cs = plays[i].core; if (c) c.innerHTML = cs ? '<b>핵심 개념</b>' + cs.map(x => `<span>${esc(x)}</span>`).join('') : ''; }
   // 사이트 안에 들어가 있을 때는 개념 이름과 설명을 바깥 화면에 넘긴다. 바깥이 판 아래에 목록으로 보여 준다
-  if (emb) { const D = S.defs || {}, I = S.info || {}, A = (S.at || {})[plays[i].t] || {}; post({ type: 'obj-core', play: plays[i].t, core: own ? [] : (plays[i].core || []).map(x => { const k = x.indexOf(': '), nm = !D[x] && !I[x] && k > 0 ? x.slice(0, k) : x; return [nm, D[nm] || (I[nm] && I[nm].d) || '', A[nm] || []]; }) }); }
+  if (emb) { const D = S.defs || {}, I = S.info || {}, A = (S.at || {})[plays[i].t] || {}; const pl = plays[i], df = n => D[n] || (I[n] && I[n].d) || ''; post({ type: 'obj-core', play: pl.t, q: pl.q, gist: own ? '' : pl.gist, work: pl.work, flow: (pl.flow || []).map(([n, t]) => [n, t, A[n] || []]), more: (pl.more || []).map(n => [n, df(n)]), core: own ? [] : (plays[i].core || []).map(x => { const k = x.indexOf(': '), nm = !D[x] && !I[x] && k > 0 ? x.slice(0, k) : x; return [nm, D[nm] || (I[nm] && I[nm].d) || '', A[nm] || []]; }) }); }
   reset(); setState(p.start);
   for (let s = 0; s < p.steps.length; s++) {
     const st = p.steps[s];

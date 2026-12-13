@@ -9,16 +9,16 @@
   const CK = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.2l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   const kv = (...r) => `<span class="k-kv tx">${r.map(([k, v]) => `<u><b>${k}</b><em>${v}</em></u>`).join('')}</span>`;
   const ART = [
-    { a: ['종류별로 묶은 요청 목록', `<span class="k-list tx">${['이관 문서함 첫 조회', '이관 문서 제목 검색', '통합검색 수집 뷰 조회'].map((t, k) => `<u${k ? '' : ' class="on"'}><b></b><em>${t}</em></u>`).join('')}</span>${kv(['증상', '처음 조회만 느리고 다시 조회하면 빠름'])}`] },
-    { a: ['원인과 수정 방안', `<span class="k-src"><em>로그</em><em>쿼리</em><em>소스</em></span>${kv(['원인', '이관 테이블이 DB 메모리보다 커서 처음 조회 때 디스크에서 읽음'])}`] },
-    { m: ['수정 지시', kv(['방향', '인덱스를 추가해 현재 페이지의 문서 ID만 먼저 고름'], ['제외', '건수 캐시는 효과가 없어 쓰지 않음'], ['조건', '운영 테이블을 잠그지 않음. 새 방식이 실패하면 기존 조회로 돌아감'])] },
-    { a: ['바뀐 코드, 로컬 E2E 결과서', `${kv(['바꾼 것', '목록 조회 방식. 먼저 고른 문서 ID로만 읽게 함'])}<span class="k-kv tx"><u>${CK}<em>개선 전후 목록 결과 같음</em></u></span>`], m: ['바뀐 코드 확인', '', 1] },
-    { m: ['커밋 확인, 개발 배포', ''], a: ['개발 서버 E2E 결과서', '', 1] },
-    { m: ['운영에 반영된 화면', kv(['운영 측정', '첫 조회 71초 → 1.5초 (전후 측정 사용자 다름)'], ['공유', '사내 위키'])] }
+    { a: ['요청 목록', `<span class="k-list tx">${['이관 문서함 첫 조회', '이관 문서 제목 검색', '통합검색이 문서를 가져가는 뷰의 건수 조회'].map((t, k) => `<u${k ? '' : ' class="on"'}><b></b><em>${t}</em></u>`).join('')}</span>${kv(['증상', '처음 조회만 느리고 다시 조회하면 빠릅니다'])}`] },
+    { a: ['분석 결과', `<span class="k-src"><em>로그</em><em>쿼리</em><em>소스</em></span>${kv(['원인', '이관 테이블이 DB 메모리보다 커서, 처음 조회할 때는 문서를 디스크에서 읽습니다'], ['미리 재 본 것', '건수만 따로 저장해 두는 방법은 효과가 없었습니다'])}`] },
+    { m: ['수정 지시', kv(['방향', '인덱스를 추가해 현재 페이지의 문서 ID만 먼저 고릅니다'], ['지킬 것', '운영 테이블을 잠그지 않습니다. 새 방식이 실패하면 기존 조회로 돌아갑니다'])] },
+    { a: ['고친 코드와 E2E 결과서', `${kv(['바꾼 것', '목록 조회 방식. 문서 ID를 먼저 고르고 그 문서만 읽습니다'])}<span class="k-kv tx"><u>${CK}<em>고치기 전과 목록 결과가 같습니다</em></u></span>`], m: ['코드 확인', '', 1] },
+    { m: ['커밋을 확인하고 개발 서버에 배포합니다', ''], a: ['개발 서버 E2E 결과서', '', 1] },
+    { m: ['운영 서버에서 확인한 결과', kv(['측정', '첫 조회 71초 → 1.5초 (고치기 전과 고친 뒤를 서로 다른 사용자로 쟀습니다)'], ['공유', '사내 위키'])] }
   ];
   const card = (x, lead, me) => x ? `<div class="card${lead ? ' lead' : ' sub'}${me ? ' me' : ''}"><span class="cl">${me && !lead ? CK : ''}${e(x[0])}</span>${x[1]}</div>` : '';
-  const board = L => `<div class="bd" role="group" aria-label="요청 한 건을 처리하는 여섯 단계. 위 줄은 AI 에이전트, 아래 줄은 나">
-      <div class="bd-lab" aria-hidden="true"><span>AI 에이전트</span><span class="me">나</span></div>
+  const board = L => `<div class="bd" role="group" aria-label="요청 한 건을 처리하는 여섯 단계. 위 줄은 AI가 한 일, 아래 줄은 제가 한 일">
+      <div class="bd-lab" aria-hidden="true"><span>AI가 한 일</span><span class="me">제가 한 일</span></div>
       <ol class="bd-sts">${L.steps.map((s, i) => { const A = ART[i], mine = s.who.startsWith('나'); return `<li class="bst${mine ? ' me' : ''}" tabindex="0" data-i="${i}">
         <div class="ln a${/E2E/.test(s.d) ? ' e2e-on' : ''}">${card(A.a, !mine || !A.m, false)}</div><div class="ln m">${card(A.m, mine || !A.a, true)}</div>
         <div class="tx"><b><i class="no">${i + 1}</i>${e(s.t)}</b><p>${e(s.d)}</p></div></li>`; }).join('')}</ol>
@@ -31,26 +31,26 @@
       const row = (t, v, cls) => v ? `<div${cls ? ` class="${cls}"` : ''}><dt>${t}</dt><dd>${e(v)}</dd></div>` : '';
       // AI 핵심 개념: 개념 / 엔지니어링 기법 / 잘 쓰는 법. w: 1 = 업무에서 쓴 것(사실 원본에 근거가 있는 것만), 0 = 공부하며 정리한 개념
       const CPT = [
-        ['핵심 개념', [
-          ['LLM과 토큰', 0, '글을 토큰이라는 작은 조각으로 나눠 읽고 다음 조각을 예측하는 모델입니다. 모르는 것도 그럴듯하게 지어내 답하기도 합니다(환각).'],
+        ['기본 개념', [
+          ['LLM과 토큰', 0, 'LLM(대규모 언어 모델)은 글을 토큰이라는 작은 조각으로 나눠 읽고 다음 조각을 예측하는 모델입니다. 모르는 것도 그럴듯하게 지어내 답하기도 합니다(환각).'],
           ['컨텍스트 윈도우', 0, '모델이 한 번에 볼 수 있는 글의 양입니다. 넘친 내용은 모델이 보지 못합니다.'],
           ['에이전트', 1, '모델이 도구를 써 가며 여러 단계의 일을 스스로 이어서 하는 방식입니다. 오류 분석, 수정, E2E 실행에 씁니다.'],
           ['도구 호출', 1, '모델이 파일 읽기, 명령 실행, DB 조회 같은 도구를 골라 부르는 기능입니다.'],
           ['MCP', 0, '에이전트에 도구와 데이터를 연결하는 표준 규격입니다. 그룹웨어 MCP 입문 가이드를 썼습니다.'],
-          ['RAG', 0, '질문과 관련된 문서를 먼저 찾아 모델에게 함께 주는 방식입니다. 모델이 배우지 않은 자료로 답하게 할 때 씁니다.'],
+          ['RAG', 0, '질문과 관련된 문서를 먼저 찾아 모델에 함께 주는 방식입니다. 모델이 배우지 않은 자료로 답하게 할 때 씁니다.'],
           ['임베딩', 0, '글을 숫자로 바꿔 뜻이 가까운 글을 찾는 기술입니다. RAG의 검색에 씁니다.']]],
         ['엔지니어링 기법', [
           ['프롬프트 엔지니어링', 1, '무엇을, 어떤 조건으로, 어디까지 할지 지시를 분명히 적는 일입니다.'],
           ['컨텍스트 엔지니어링', 1, '모델이 볼 자료를 고르고 줄이는 일입니다. 에이전트가 개발 표준과 작업 규칙을 읽고 일하게 합니다.'],
           ['하네스 엔지니어링', 1, '에이전트가 일하는 틀을 만드는 일입니다. 작업 규칙과 자동 검사를 두어 결과를 스스로 확인하게 합니다.'],
-          ['평가', 1, '정해 둔 기준으로 결과가 맞는지 확인하는 일입니다. E2E 결과서를 보고, 개선 전후 결과가 같은지 비교합니다.'],
-          ['서브에이전트', 0, '일을 나눠 다른 에이전트에 맡기고 결과만 받는 방식입니다. 검토를 따로 맡길 때 씁니다.']]],
-        ['잘 쓰는 법', [
-          ['방향과 범위는 사람이 정한다', 1, '분석은 에이전트에 맡기고, 무엇을 어디까지 고칠지는 제가 정합니다.'],
-          ['운영 DB를 바꾸는 일은 직접 한다', 1, '운영 DB는 조회 전용으로 연결합니다. 운영 DB에 쓰는 SQL은 개발 DB에서 시험한 뒤 직접 실행합니다.'],
-          ['결과는 증거로 확인한다', 1, '캡처와 E2E 결과서를 보고 다음 수정을 정합니다.'],
-          ['모르는 것은 「확인 필요」로 남긴다', 1, '보안 점검 도구는 기준을 확인하지 못한 항목을 「안전」이 아니라 「확인 필요」로 표시하게 했습니다.'],
-          ['반복되는 일은 도구를 만들어 맡긴다', 1, '개발 환경 구성과 PC 보안 점검은 도구를 만들어 맡겼습니다.', ['#/tools', '업무 도구']]]]
+          ['평가', 1, '정해 둔 기준으로 결과가 맞는지 확인하는 일입니다. E2E 결과서를 보고, 고치기 전과 결과가 같은지 비교합니다.'],
+          ['서브에이전트', 0, '일을 나눠 다른 에이전트에 맡기고 결과만 받는 방식입니다. 검토를 따로 맡길 때 쓰입니다.']]],
+        ['일할 때 지키는 것', [
+          ['방향과 범위는 제가 정합니다', 1, '분석은 AI에 맡기고, 무엇을 어디까지 고칠지는 제가 정합니다.'],
+          ['운영 DB를 바꾸는 일은 직접 합니다', 1, 'AI는 운영 DB를 조회만 할 수 있습니다. 운영 DB의 데이터를 바꾸는 SQL은 개발 DB에서 시험한 뒤 제가 직접 실행합니다.'],
+          ['결과는 증거로 확인합니다', 1, '화면 캡처와 E2E 결과서를 보고 다음 수정을 정합니다.'],
+          ['모르는 것은 「확인 필요」로 남깁니다', 1, '보안 점검 도구가 기준을 확인하지 못한 항목은 「안전」이 아니라 「확인 필요」로 표시하게 만들었습니다.'],
+          ['반복되는 일은 도구를 만들어 맡깁니다', 1, '개발 환경 구성 도구와 PC 보안 점검 도구를 만들었습니다.', ['#/tools', '업무 도구']]]]
       ];
       // SAP 양식 한 건: 왼쪽은 다시 그린 양식 화면, 오른쪽은 [조회]를 눌렀을 때의 요청과 응답. data-tc 는 그 자리를 보는 결과서 항목 번호
       const WEEKS = ['12월 1주차', '12월 2주차', '12월 3주차', '12월 4주차', '12월 5주차'];
@@ -70,27 +70,28 @@
       el.innerHTML = `<div class="aiw">
         <h1 class="ph">${e(L.title)}</h1>
         <p class="note">${e(L.note)}</p>
+        <p class="note n2">${e(L.e2e)}</p>
         <dl class="split">${L.split.map(([k, v], i) => `<div${i ? ' class="me"' : ''}><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>
         ${board(L)}
-        <dl class="facts"><div><dt>E2E</dt><dd>실제 사용자처럼 화면을 조작해 기안부터 완료까지 확인하는 자동 테스트입니다.</dd></div>
-        <div><dt>검증</dt><dd>${e(L.verify.replace(/^검증은 /, ''))}</dd></div>
-        <div><dt>사례</dt><dd><a href="#/lab/tuning">RDB 성능 튜닝</a></dd></div></dl>
+        <dl class="facts"><div><dt>검증</dt><dd>${e(L.verify.replace(/^검증은 /, ''))}</dd></div>
+        <div><dt>자세한 내용</dt><dd>이 건의 원인과 고친 방법은 <a href="#/lab/tuning">RDB 성능 튜닝</a>에 있습니다.</dd></div></dl>
 
         ${sap ? `<h2 class="sec">${e(sap.title)}</h2>
         <p class="note">${e(sap.evidence[0].cap)}</p>
         <figure class="shot" id="run">
           <div class="duo">${FORM}${IO}</div>
           <div class="side">
-            <div class="run-h"><b>${e(sap.report.title)}</b><button type="button" class="run-btn"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>다시 재생</button></div>
+            <div class="run-h"><b>${e(sap.report.title)}</b><button type="button" class="run-btn"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>다시 보기</button></div>
             <ol class="run-l">${sap.report.rows.map(([no, t, r], i) => `<li class="${r === '실패' ? 'ng' : 'ok'}"><i class="n" aria-hidden="true">${i + 1}</i><span class="no">${e(no)}</span><span class="t">${e(t)}${r === '실패' ? ' <small>E2E가 잡아낸 오류</small>' : ''}</span><span class="r"><i class="mk" aria-hidden="true"></i>${e(r)}</span></li>`).join('')}</ol>
-            <p class="run-me"><i class="n" aria-hidden="true"></i><span class="no">나</span><span class="t">결과서 확인, 다음 수정 결정</span></p>
+            <p class="run-me"><i class="n" aria-hidden="true"></i><span class="no"></span><span class="t">제가 결과서를 보고 다음 수정을 정합니다</span></p>
+            <p class="cap io-n">RFC는 SAP의 기능을 다른 시스템에서 부르는 방식(SAP 원격 호출)이고, TC는 결과서의 확인 항목 번호입니다.</p>
           </div>
-          <dl class="about">${row('대상', sap.symptom)}${row('제가 정한 것', sap.decision, 'me')}${row('확인', sap.check)}${row('결과', sap.result)}</dl>
+          <dl class="about">${row('대상', sap.symptom)}${row('제가 정한 것', sap.decision, 'me')}${row('실행 결과', sap.check)}${row('찾은 것', sap.result)}</dl>
         </figure>` : ''}
 
         <h2 class="sec" data-sec="concepts">AI 핵심 개념</h2>
-        <p class="note"><span class="cp-w on">업무</span>는 일하면서 쓰는 것, <span class="cp-w">정리</span>는 공부하며 정리한 개념입니다.</p>
-        <div class="cpt">${CPT.map(([g, xs]) => `<section><h3>${e(g)}</h3><dl>${[...xs].sort((a, b) => b[1] - a[1]).map(([t, w, d, to]) => `<div${w ? '' : ' class="st"'}><dt>${e(t)}<span class="cp-w${w ? ' on' : ''}">${w ? '업무' : '정리'}</span></dt><dd>${e(d)}${to ? ` <a href="${to[0]}">${e(to[1])}</a>` : ''}</dd></div>`).join('')}</dl></section>`).join('')}</div>
+        <p class="note"><span class="cp-w on">업무에서 씀</span> 표시는 일하면서 쓰는 개념에, <span class="cp-w">공부함</span> 표시는 공부하며 정리한 개념에 붙였습니다.</p>
+        <div class="cpt">${CPT.map(([g, xs]) => `<section><h3>${e(g)}</h3><dl>${xs.map(([t, w, d, to]) => `<div${w ? '' : ' class="st"'}><dt>${e(t)}<span class="cp-w${w ? ' on' : ''}">${w ? '업무에서 씀' : '공부함'}</span></dt><dd>${e(d)}${to ? ` <a href="${to[0]}">${e(to[1])}</a>` : ''}</dd></div>`).join('')}</dl></section>`).join('')}</div>
       </div>`;
 
       // 판: 한 단계씩 넘어가는 재생. 재생하지 않아도 여섯 단계가 모두 보인다
@@ -105,7 +106,7 @@
       }
       sts.forEach((li, i) => { const go = () => { show(i); clearTimeout(tm); if (!ctx.reduced?.matches) tm = setTimeout(next, 4000); }; li.addEventListener('click', go); li.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } }); });
 
-      // E2E 한 건이 도는 모습: 결과서 항목이 차례로 실행되고, 양식 화면과 요청·응답에서 그 항목이 보는 자리가 짚인다. 재생하지 않아도 끝난 상태가 그대로 보인다
+      // E2E가 한 번 실행되는 모습: 결과서 항목이 차례로 실행되고, 양식 화면과 요청·응답에서 그 항목이 보는 자리가 짚인다. 재생하지 않아도 끝난 상태가 그대로 보인다
       const run = el.querySelector('#run');
       if (run && !ctx.reduced?.matches) {
         const lis = [...run.querySelectorAll('.run-l li')], me = run.querySelector('.run-me'), hot = k => run.querySelectorAll('[data-tc]').forEach(x => x.classList.toggle('hot', x.dataset.tc === String(k)));

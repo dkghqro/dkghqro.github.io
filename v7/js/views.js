@@ -80,7 +80,7 @@ window.views = Object.assign(window.views || {}, {
       const r = await mountObject(stage, { ...ctx, onLeave: f => local.push(f) }, x.id, '', { min: x.tall ? 0 : 700, delay: first ? undefined : 0, demo: DEMO[x.id], onTouch: () => hint.classList.add('used') });
       if (my !== turn) { off(); return; }
       leave = off;
-      cap.innerHTML = `<b>${e(x.t)}</b>${x.work ? `<p class="wk">${e(x.work)}</p>` : ''}<p>${e(x.d)}</p><dl><div><dt>제작</dt><dd>${e(x.mat)}</dd></div></dl>`;
+      cap.innerHTML = `<b>${e(x.t)}</b>${x.q ? `<p class="lq">${e(x.q)}</p>` : ''}${x.work ? `<p class="wk">${e(x.work)}</p>` : ''}<p>${e(x.d)}</p><dl><div><dt>만든 방법</dt><dd>${e(x.mat)}</dd></div></dl>`;
       hint.innerHTML = `<svg viewBox="0 0 20 20" width="20" height="20"><circle cx="10" cy="10" r="2.5" fill="currentColor"/><path d="M6 6.5 2.5 10 6 13.5M14 6.5 17.5 10 14 13.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>${e(x.act)}`;
       no.textContent = `${two(cur + 1)} / ${two(items.length)}`;
       await Promise.race([r.ready, wait(1200)]);
@@ -88,13 +88,17 @@ window.views = Object.assign(window.views || {}, {
     };
     // 오브제가 장면마다 넘겨 주는 핵심 개념을 판 아래에 이름과 설명으로 보여 준다(누르지 않아도 읽힘)
     const core = el.querySelector('#lk');
-    const mark = n => core.querySelectorAll('dl>div').forEach(d => d.classList.toggle('on', (d.dataset.at || '').split(',').includes(String(n))));
+    const mark = n => core.querySelectorAll('dl>div,.lk-f>li').forEach(d => d.classList.toggle('on', (d.dataset.at || '').split(',').includes(String(n))));
     let stepNo = 0;
     const onCore = ev => { const m = ev.data; if (ev.origin !== location.origin || !m) return;
       if (m.type === 'obj-step') { stepNo = m.step; return mark(stepNo); }
       if (m.type !== 'obj-core') return;
       try { ev.source.document.documentElement.classList.add('emb'); } catch (x) {}
-      core.innerHTML = m.core.length ? `<p class="lk-h"><b>핵심 개념</b><span>${e(m.play)}</span></p><dl>${m.core.map(([k, d, at]) => `<div data-at="${at.join(',')}"><dt>${e(k)}</dt><dd>${e(d)}</dd></div>`).join('')}</dl>` : '';
+      if (m.gist) core.innerHTML = `<p class="lk-h"><b>${e(m.q || m.play)}</b></p><p class="lk-g">${e(m.gist)}</p>
+        <ol class="lk-f">${m.flow.map(([k, d, at]) => `<li data-at="${at.join(',')}"><b>${e(k)}</b><p>${e(d)}</p></li>`).join('')}</ol>
+        ${m.work ? `<p class="lk-w"><b>제가 한 일</b>${e(m.work)}</p>` : ''}
+        ${m.more.length ? `<details><summary>자세히</summary><dl>${m.more.map(([k, d]) => `<div><dt>${e(k)}</dt><dd>${e(d)}</dd></div>`).join('')}</dl></details>` : ''}`;
+      else core.innerHTML = m.core.length ? `<p class="lk-h"><b>핵심 개념</b><span>${e(m.play)}</span></p><dl>${m.core.map(([k, d, at]) => `<div data-at="${at.join(',')}"><dt>${e(k)}</dt><dd>${e(d)}</dd></div>`).join('')}</dl>` : '';
       mark(stepNo); };
     addEventListener('message', onCore);
     ctx.onLeave(() => { turn++; leave && leave(); removeEventListener('message', onCore); });

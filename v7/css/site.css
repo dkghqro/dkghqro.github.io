@@ -198,3 +198,27 @@ h2.sec+.note{margin-top:-8px}
 .lab-core dt::before{content:"";display:inline-block;width:6px;height:6px;margin:0 8px 2px 0;background:var(--line2);vertical-align:middle;transition:background-color var(--d-state)}
 .lab-core .on dt::before{background:var(--acc)}
 .lab-core dd{padding-left:14px;transition:color var(--d-state)}.lab-core .on dd{color:var(--ink)}
+/* 24바퀴: 핵심 개념 마지막 줄 선을 끝까지, 조작 단서는 판 오른쪽 위로 */
+.lab-core dl{border-bottom:1px solid var(--line)}
+.lab-core dl>div{border-bottom:0;border-top:1px solid var(--line)}
+.lab-core dl>div:nth-child(-n+2){border-top:0}
+@media (max-width:700px){.lab-core dl>div:nth-child(2){border-top:1px solid var(--line)}}
+.lab-hint{bottom:auto;top:96px}
+
+/* 오브제 설명: 질문 하나, 요지, 한 줄기로 이어지는 개념, 나머지는 접어 둔다 */
+.lab-cap .lq{color:var(--ink);font-size:var(--f-lead);line-height:28px;font-weight:600;margin-top:8px}
+.lk-g{margin-top:16px;max-width:44em;line-height:26px}
+.lk-f{list-style:none;margin:20px 0 0;padding:0;max-width:44em;border-bottom:1px solid var(--line)}
+.lk-f>li{display:grid;grid-template-columns:14px minmax(0,1fr);padding:12px 0;border-top:1px solid var(--line)}
+.lk-f>li::before{content:"";width:6px;height:6px;margin-top:9px;background:var(--line2);transition:background-color var(--d-state)}
+.lk-f>li.on::before{background:var(--acc)}
+.lk-f b{grid-column:2;font-weight:600}.lk-f p{grid-column:2;margin:2px 0 0;color:var(--sub);transition:color var(--d-state)}.lk-f .on p{color:var(--ink)}
+.lk-w{margin-top:16px;max-width:44em}.lk-w b{display:block;font-size:var(--f-cap);font-weight:400;color:var(--sub)}
+.lab-core details{margin-top:8px;max-width:44em}
+.lab-core summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--sub);font-size:var(--f-cap);list-style:none}
+.lab-core summary::-webkit-details-marker{display:none}
+.lab-core summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(-45deg)}
+.lab-core details[open] summary::before{transform:translateY(-3px) rotate(45deg)}
+.lab-core summary:hover,.lab-core summary:focus-visible{color:var(--ink)}
+.lab-core details dl{grid-template-columns:minmax(0,1fr);border-bottom:0}.lab-core details dl>div:nth-child(2){border-top:1px solid var(--line)}
+.lab-core details dt::before{display:none}.lab-core details dd{padding-left:0}

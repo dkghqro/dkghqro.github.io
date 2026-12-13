@@ -98,3 +98,4 @@ svg{cursor:grab}svg.turning{cursor:grabbing}
 .key .sw::before{border-color:var(--g3)}
 
 .emb .say .core{display:none}
+.emb .say{min-height:58px}.emb.narrow .say{min-height:112px}

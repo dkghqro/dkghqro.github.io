@@ -12,9 +12,9 @@ window.views = Object.assign(window.views || {}, {
       ['고객의 요구를 듣고 방안을 협의하는 커뮤니케이션 능력', '전자결재 파트 PL로 고객사와 직접 소통하며 요구사항을 정리합니다.'],
       ['증상이 아닌 원인을 찾아내는 문제 해결 능력', '이관 문서함 첫 조회가 느린 원인을 찾아 조회 방식을 바꿨습니다.', '#/lab/tuning', 'RDB 성능 튜닝']];
     const CS = [['#/ai', 'ai', 'AI와 일하는 방식', '오류·수정 요청 한 건을 처리하는 여섯 단계'],
-      ['#/bbs/tools', 'tools', '업무 도구', '업무에 쓴 도구와 작성한 문서'],
+      ['#/bbs/tools', 'tools', '업무 도구', '업무에 사용한 도구와 작성한 문서'],
       ['#/lab/tuning', 'tuning', 'RDB 성능 튜닝', '조회가 느렸던 원인과 고친 방법'],
-      ['#/objects', 'objects', '오브제', '업무에서 다루는 구조를 움직이는 그림으로 만든 여섯 점']];
+      ['#/objects', 'objects', '오브제', '문서 이관, 배포처럼 업무에서 다루는 내용을 그린 움직이는 그림 여섯 개']];
     // 경력 차트 맨 위 줄: 시기마다 만든 시스템
     const ERA = [['2012.03', '2017.06', '자동차 부품사 MES'], ['2019.03', '2022.01', '제조 업무 시스템'], ['2023.01', null, '그룹웨어 전자결재', 1]];
     el.innerHTML = `<div class="hm">
@@ -52,12 +52,12 @@ window.views = Object.assign(window.views || {}, {
   <section class="pfs" aria-labelledby="pfh">
     <div class="head"><b id="pfh">${e(P.profile.title)}</b></div>
     <dl class="pfl">${P.profile.rows.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>
-    <p class="gp">다인그룹 EP 구축에서 웹서버와 DB 설치는 인프라 담당이 맡았고, 저는 웹서버 설정, 전자결재 모듈 배포, 쿼리 튜닝을 했습니다.</p>
-    <p class="gp tm">용어: PL(파트 리더), EP(기업 포털), MES(생산관리시스템), SAP RFC(SAP 원격 호출)</p>
+    <p class="gp">서버와 배포에서 제가 맡은 범위입니다. 다인그룹 EP 구축에서 웹 서버와 DB 설치는 인프라 담당이 맡았고, 제가 한 일은 웹 서버 설정, 전자결재 모듈 배포, 쿼리 튜닝입니다.</p>
+    <p class="gp tm">용어: PL(파트 리더), EP(기업 포털), MES(생산관리시스템), RDB(관계형 데이터베이스), SAP RFC(SAP 원격 호출)</p>
   </section>
 
   <section class="cs" aria-labelledby="csh">
-    <div class="head"><b id="csh">작업</b></div>
+    <div class="head"><b id="csh">더 보기</b></div>
     <ul>${CS.map(([h, m, t, d]) => `<li><a href="${h}"><img src="media/home/${m}.webp" width="640" height="400" alt="" loading="lazy"><b>${t}</b><p>${d}</p></a></li>`).join('')}</ul>
   </section>
 
@@ -184,7 +184,7 @@ function show(ci, pi) {
   const p = c.items[pi], k = ci + '-' + pi;
   track.querySelector(`.bar[data-k="${k}"]`).classList.add('on'); names.querySelector(`.pj[data-k="${k}"]`).classList.add('on'); span(sel = track.querySelector(`.bar[data-k="${k}"]`));
   card.innerHTML = `<div class="fade"><p class="t">${p[0]}</p><p class="p">${c.n} · ${ym(p[1])} – ${ym(p[2], '안정화 중')}</p></div>
-    <div class="fade"><dl><div><dt>역할</dt><dd>${c.r}</dd></div><div><dt>개발 환경</dt><dd>${p[3]}</dd></div>${p[4] ? `<div><dt>DB</dt><dd>${p[4]}</dd></div>` : ''}${p[6] ? `<div><dt>서버</dt><dd>${p[6]}</dd></div>` : ''}${p[5] ? `<div><dt>연동</dt><dd>${p[5]}</dd></div>` : ''}${p[7] ? `<div><dt>사용자 수</dt><dd>${p[7]}</dd></div>` : ''}</dl></div>`;
+    <div class="fade"><dl><div><dt>역할</dt><dd>${c.r}</dd></div><div><dt>언어·프레임워크</dt><dd>${p[3]}</dd></div>${p[4] ? `<div><dt>DB</dt><dd>${p[4]}</dd></div>` : ''}${p[6] ? `<div><dt>서버</dt><dd>${p[6]}</dd></div>` : ''}${p[5] ? `<div><dt>연동</dt><dd>${p[5]}</dd></div>` : ''}${p[7] ? `<div><dt>사용자 수</dt><dd>${p[7]}</dd></div>` : ''}</dl></div>`;
 }
 
 function wire() {

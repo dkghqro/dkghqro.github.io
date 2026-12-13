@@ -147,7 +147,7 @@
 /* 좁은 화면: 단계를 세로로. 왼쪽에 그 단계의 카드(나의 카드는 초록 테두리), 오른쪽에 설명 */
 .bd{grid-template-columns:minmax(0,1fr);padding:4px 16px 8px}
 .bd-lab,.bd .loop{display:none}
-.bd .ln.a .cl::after,.bd .ln.m .cl::after{content:"AI";margin-left:auto;padding-left:8px;font-weight:400;color:var(--sub)}.bd .ln.m .cl::after{content:"나";color:var(--acc);font-weight:600}
+.bd .ln.a .cl::after,.bd .ln.m .cl::after{content:"AI";margin-left:auto;padding-left:8px;font-weight:400;color:var(--sub)}.bd .ln.m .cl::after{content:"제가";color:var(--acc);font-weight:600}
 .bd-sts{grid-template-columns:minmax(0,1fr)}
 .bst{grid-template-rows:none;grid-template-columns:136px minmax(0,1fr);grid-template-areas:"a t" "m t";column-gap:16px;padding:12px 0;border-top:1px solid var(--line);align-content:start}
 .bst:first-child{border-top:0}
@@ -204,3 +204,7 @@
 /* 단계 판: 줄 높이를 카드에 맞춰 줄임 */
 @media (min-width:901px){.bst .ln{padding-top:24px}.bd-lab>*{padding-top:28px}.bd .loop{top:76px}.bst{grid-template-rows:248px 316px auto}.bd-lab{grid-template-rows:248px 316px}}
 @media (min-width:901px) and (max-width:1300px){.bst{grid-template-rows:336px 388px auto}.bd-lab{grid-template-rows:336px 388px}}
+.aiw .run-me .no{display:none}.aiw .run-me .t{grid-column:2/4}
+.aiw .io-n{font-size:var(--f-cap);line-height:20px;margin-top:16px}
+@media (min-width:901px){.bst{grid-template-rows:304px 260px auto}.bd-lab{grid-template-rows:304px 260px}}
+@media (min-width:901px) and (max-width:1300px){.bst{grid-template-rows:420px 316px auto}.bd-lab{grid-template-rows:420px 316px}}
