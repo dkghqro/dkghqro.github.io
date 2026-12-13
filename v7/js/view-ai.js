@@ -11,12 +11,12 @@
   const CK = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.2l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   const sheet = n => `<span class="k-sheet">${Array.from({ length: n }, () => `<u>${CK}<i></i></u>`).join('')}</span>`;
   const ART = [
-    { a: ['유형별 요청 목록', `<span class="k-list tx">${['이관 문서함 첫 조회', '이관 문서 제목 검색', '통합검색 수집 뷰 조회'].map((t, k) => `<u${k ? '' : ' class="on"'}><b></b><em>${t}</em></u>`).join('')}</span>`] },
+    { a: ['종류별로 묶은 요청 목록', `<span class="k-list tx">${['이관 문서함 첫 조회', '이관 문서 제목 검색', '통합검색 수집 뷰 조회'].map((t, k) => `<u${k ? '' : ' class="on"'}><b></b><em>${t}</em></u>`).join('')}</span>`] },
     { a: ['원인과 수정 방안', `<span class="k-src"><em>로그</em><em>쿼리</em><em>소스</em></span><span class="k-kv tx"><u><b>원인</b><em>테이블이 DB 메모리보다 큼</em></u></span><span class="k-kv"><u><b>수정 방안</b><i></i></u></span>`] },
     { m: ['수정 지시', `<span class="k-kv tx"><u><b>방향</b><em>인덱스 추가, 문서 ID 먼저 고름</em></u><u><b>조건</b><em>운영 테이블을 잠그지 않음</em></u></span>`] },
-    { a: ['바뀐 코드, 로컬 결과서', `<span class="k-diff"><u class="del"><b>−</b>${bars(58)}</u><u class="add"><b>+</b>${bars(72)}</u><u class="add"><b>+</b>${bars(44)}</u></span><span class="k-kv tx"><u>${CK}<em>개선 전후 목록 결과 같음</em></u></span>`], m: ['바뀐 코드 확인', '', 1] },
-    { m: ['커밋 확인, 개발 배포', `<span class="k-git"><i></i><i></i><i class="on"></i></span>`], a: ['개발 서버 결과서', sheet(3), 1] },
-    { m: ['반영된 운영 화면', `<span class="k-win"><i></i><u>${bars(64, 40)}</u></span>`] }
+    { a: ['바뀐 코드, 로컬 E2E 결과서', `<span class="k-diff"><u class="del"><b>−</b>${bars(58)}</u><u class="add"><b>+</b>${bars(72)}</u><u class="add"><b>+</b>${bars(44)}</u></span><span class="k-kv tx"><u>${CK}<em>개선 전후 목록 결과 같음</em></u></span>`], m: ['바뀐 코드 확인', '', 1] },
+    { m: ['커밋 확인, 개발 배포', `<span class="k-git"><i></i><i></i><i class="on"></i></span>`], a: ['개발 서버 E2E 결과서', sheet(3), 1] },
+    { m: ['운영에 반영된 화면', `<span class="k-win"><i></i><u>${bars(64, 40)}</u></span>`] }
   ];
   const card = (x, lead, me) => x ? `<div class="card${lead ? ' lead' : ' sub'}${me ? ' me' : ''}"><span class="cl">${me && !lead ? CK : ''}${e(x[0])}</span>${x[1]}</div>` : '';
   const board = L => `<div class="bd" role="group" aria-label="요청 한 건을 처리하는 여섯 단계. 위 줄은 AI 에이전트, 아래 줄은 나">
