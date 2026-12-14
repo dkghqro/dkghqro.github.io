@@ -95,3 +95,6 @@
 /* 머리의 용량 막대를 사례의 가는 선과 같은 문법으로 */
 .nt .sz i{height:6px}
 .nt .dr .pick img{border-color:var(--line2)}
+
+/* 막대 차오름: 두 막대가 차례로, 합쳐서 800ms 안에 끝난다 */
+.nt .sz i,.nt .tm i{transition-duration:var(--d-move)}

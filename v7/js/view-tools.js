@@ -147,16 +147,19 @@ window.views.toolsmap = async function (el, _data, ctx) {
     step();
   };
   const loop = () => { if (!alive || at >= cards.length) return; playFig(cards[at++], loop); };
+  // 한 번에 한 그림만 돈다: 나머지는 다 켜진 끝 모습으로 멈춘다
+  const only = b => { clearTimeout(tm); cards.forEach(c => { c.classList.remove('playing'); c.querySelectorAll('.q').forEach(q => q.classList.add('on')); }); at = cards.length; playFig(b, () => {}); };
   const pick = (id, user) => {
     const x = tools.find(t => t.id === id) || tools[0];
     cards.forEach(b => b.setAttribute('aria-expanded', String(b.dataset.id === x.id)));
     render(x); notch();
     if (user) {
       try { if (ctx.base) history.replaceState(null, '', `${ctx.base}/${x.id}`); } catch {}
-      if (!calm) { clearTimeout(tm); cards.forEach(b => { b.classList.remove('playing'); b.querySelectorAll('.q').forEach(q => q.classList.add('on')); }); at = cards.length; playFig(cards[tools.indexOf(x)], () => {}); }
+      if (!calm) only(cards[tools.indexOf(x)]);
     }
   };
-  cards.forEach(b => { b.querySelectorAll('.q').forEach(q => q.classList.add('on')); b.addEventListener('click', () => pick(b.dataset.id, true)); });
+  cards.forEach(b => { b.querySelectorAll('.q').forEach(q => q.classList.add('on')); b.addEventListener('click', () => pick(b.dataset.id, true));
+    b.addEventListener('pointerenter', ev => { if (!calm && ev.pointerType === 'mouse' && !b.classList.contains('playing')) only(b); }); });
   el.querySelector('.tg').addEventListener('keydown', ev => {
     const i = cards.indexOf(document.activeElement);
     if (i < 0 || !['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(ev.key)) return;
