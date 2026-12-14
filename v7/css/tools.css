@@ -149,7 +149,7 @@
 @media (max-width:700px){
   .tm-st{display:block;margin-top:12px;padding:16px 0;}
   .tg li>.tm-detail{display:none}
-  .tmw>.ph+.note{display:none}
+  .tmw>.ph+.note .hint{display:none}
   .tm-st{padding-bottom:8px;border-top:0;padding-top:0}.tmw .tg>li .tg-c .tg-fig{border-top-width:0}.tg>li+li{border-top:1px solid var(--ink);padding-top:4px}
 }
 /* 카드 설명 줄은 읽어야 뜻이 통하는 글이라 본문 크기로 */
@@ -171,3 +171,10 @@
 .fx .way,.fx .eq,.fx .nd ellipse,.fx .ask .t,.fx .ask .l,.fx .ask .r{stroke-width:1}
 /* 39바퀴 19차: 넓은 폭에서도 그림 아래 설명 칸을 두 줄 높이로 맞춰, 설명이 한 줄인 카드와 두 줄인 카드의 이름 줄이 같은 높이에서 시작하고 그림 아래 간격이 같아 보이게 */
 @media (min-width:1241px){.tg-fig .f-cap,.tg-fig .f-key{min-height:40px}}
+
+/* 39바퀴 22차: 도구 상세가 세 줄이 되면서 둘째 줄이 첫 줄에 붙어 보여 줄 사이를 띄움 */
+@media (min-width:1101px){.tm-flow{row-gap:20px}}
+/* 39바퀴 23차: 하는 일 → 제가 만든 것 → 제가 정한 것을 읽는 순서대로 한 줄 세 칸 */
+@media (min-width:1101px){.tm-flow{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}}
+@media (min-width:901px) and (max-width:1100px){.tm-flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:701px) and (max-width:900px){.tm-flow{grid-template-columns:minmax(0,1fr)}}

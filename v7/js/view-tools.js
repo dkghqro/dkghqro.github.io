@@ -20,6 +20,7 @@ const MAP = [
   {
     id: 'localsetup', on: [0], judge: 0, short: '개발 환경 구성 자동 진행',
     auto: '그룹웨어 개발 환경 구성을 28단계로 나눠 자동으로 진행합니다.',
+    made: '무엇을 만들지부터 생각해, 에이전트로 만들었습니다.',
     judge_t: '자동으로 못 하는 단계는 사람이 하고, 도구는 확인만 하게 했습니다.'
   },
   {
@@ -33,6 +34,7 @@ const MAP = [
     id: 'verify', on: [2], judge: 2, short: '양식 · 결재선 · 건수',
     where: '다인그룹 EP 구축, 2026',
     auto: '원본과 이관 결과를 비교해 정상, 확인 필요, 실패로 표시합니다.',
+    made: '옮긴 문서가 원본과 같은지 확인하려고 만들었습니다.',
     judge_t: '「실패」나 「확인 필요」로 나온 건은 제가 직접 보기로 했습니다.'
   },
   {
@@ -43,6 +45,7 @@ const MAP = [
   {
     id: 'seccare', on: [5], judge: 5, short: 'KISA 보안공지 기준',
     auto: 'KISA(한국인터넷진흥원) 보안공지를 기준으로 PC에서 취약한 버전을 찾아 한꺼번에 업데이트합니다.',
+    made: '무엇을 만들지부터 생각해, 에이전트로 만들었습니다.',
     judge_t: '기준을 확인하지 못한 항목은 「안전」이 아니라 「확인 필요」로 표시하게 했습니다.'
   }
 ];
@@ -106,10 +109,10 @@ window.views.toolsmap = async function (el, _data, ctx) {
   const where = x => x.on.map(i => STAGES[i].t).join(', ');
 
   // 상세 판의 알맹이. 넓은 화면은 고른 카드 하나만, 좁은 화면(700 이하)은 카드마다 처음부터 펼쳐 둔다
-  const body = x => `${x.more ? `<p class="tm-one">수정할 때마다 화면에서 기안부터 완료까지 확인하는 자동 테스트입니다. 실행 순서와 결과서는 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : `<ol class="tm-flow">${FLOW.filter(([k]) => x[k]).map(([k, lab]) => `<li class="${k === 'judge_t' || k === 'made' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p>${k === 'auto' && x.scope ? `<p class="scope">${e(x.scope)}</p>` : ''}</li>`).join('')}</ol>`}`;
+  const body = x => `${x.more ? `<p class="tm-one">수정할 때마다 화면에서 기안부터 완료까지 확인하는 자동 테스트입니다. 이 테스트는 제가 만들었습니다. 실행 순서와 결과서는 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : `<ol class="tm-flow">${FLOW.filter(([k]) => x[k]).map(([k, lab]) => `<li class="${k === 'judge_t' || k === 'made' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p>${k === 'auto' && x.scope ? `<p class="scope">${e(x.scope)}</p>` : ''}</li>`).join('')}</ol>`}`;
   el.innerHTML = `<div class="tmw">
-    <h1 class="ph">업무에 사용한 도구 다섯 가지입니다</h1>
-    <p class="note">카드를 누르면 도구가 하는 일과 제가 정한 것이 나옵니다.</p>
+    <h1 class="ph">직접 만들거나 기능을 더한 도구 다섯 가지입니다</h1>
+    <p class="note">네 가지는 제가 만들었고, 이관 프로그램은 원래 있던 것에 기능을 더했습니다. <span class="hint">카드를 누르면 도구가 하는 일과 제가 정한 것이 나옵니다.</span></p>
     <ul class="tg">${tools.map((x, i) => `<li><button type="button" class="tg-c" data-id="${e(x.id)}" aria-expanded="false" aria-controls="tm-detail">
       <span class="tg-fig" aria-hidden="true">${FIG[x.id].html}</span>
       <span class="tg-tx"><span class="tg-n">0${i + 1}</span><b>${e(x.t)}</b><small>${e(x.short)}</small>
