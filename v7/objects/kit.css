@@ -110,3 +110,14 @@ svg{cursor:grab}svg.turning{cursor:grabbing}
 /* 사이트의 옅은 띠 위에 놓일 때: 바탕을 띠 색에 맞추고, 좌우 여백 없이 바깥 글과 같은 선에서 시작한다 */
 .wall{--bg:#f6f6f3}
 @media (min-width:641px){.wall.emb:not(.narrow):not(.mini) #o{padding-left:0;padding-right:0}.wall.emb:not(.narrow):not(.mini) .key{right:0}}
+/* 설명 줄 번호 칸: 「단계 2 / 4」가 한 줄에 들어가게. 범례 줄의 조작 안내는 네모 없이 회색 글자로만 둔다(체크 칸으로 읽히지 않게) */
+.say{grid-template-columns:72px minmax(0,1fr)}.say.own{grid-template-columns:104px minmax(0,1fr)}
+.mini .say{grid-template-columns:minmax(0,1fr)}
+.key .sw::before{display:none}
+/* 옅은 띠 위: 탭과 범례를 그림 위 왼쪽 빈 자리에 겹쳐 두어 그림이 무대 높이를 다 쓴다 */
+@media (min-width:641px){
+  .wall.emb:not(.narrow):not(.mini) #o{position:relative;grid-template-rows:minmax(0,1fr) auto}
+  .wall.emb:not(.narrow):not(.mini) .tabs{position:absolute;left:0;top:0;z-index:1}
+  .wall.emb:not(.narrow):not(.mini) svg{grid-row:1}.wall.emb:not(.narrow):not(.mini) .say{grid-row:2}
+  .has-sw.wall.emb:not(.narrow):not(.mini) .key{position:absolute;grid-row:auto;left:0;right:auto;top:64px;margin-top:0;z-index:1}
+}

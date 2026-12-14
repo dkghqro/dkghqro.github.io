@@ -113,9 +113,9 @@ const LH = 17, stT = {};
 function solve() {
   const yaw = cam.yaw; cam.yaw = Y0;
   const obs = [], rect = (cx, y, w) => [cx - w / 2 - 3, y - 11, cx + w / 2 + 3, y + 3];
-  const hits = (rs, skip) => { let c = 0; for (const r of rs) { if (r[0] < 2 || r[2] > W - 2 || r[1] < 2 || r[3] > H - 2) c += 4; for (const o of obs) if (o.p !== skip && clip(o.p, o.pad ? [r[0] - o.pad, r[1] - o.pad, r[2] + o.pad, r[3] + o.pad] : r)) c++; } return c; };
+  const hits = (rs, skip, soft) => { let c = 0; for (const r of rs) { if (r[0] < 2 || r[2] > W - 2 || r[1] < 2 || r[3] > H - 2) c += 4; for (const o of obs) { if (o.soft && !soft) continue; if (o.p !== skip && clip(o.p, o.pad ? [r[0] - o.pad, r[1] - o.pad, r[2] + o.pad, r[3] + o.pad] : r)) c += o.soft ? .01 : 1; } } return c; };
   // mem: 지난번에 고른 자리가 아직 비어 있으면 그대로 둔다(화면 크기가 조금 바뀔 때 이름표가 옮겨 다니지 않게)
-  const pick = (cs, dry, mem, key) => { let best = null; const was = mem && cs[mem[key]]; if (was && !hits(was.rs, was.skip)) { was.h = 0; best = was; } else for (const c of cs) { c.h = hits(c.rs, c.skip); if (!best || c.h < best.h) best = c; if (!c.h) break; } if (mem) mem[key] = cs.indexOf(best); if (!dry) best.rs.forEach(r => obs.push({ p: [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]] })); return best; };
+  const pick = (cs, dry, mem, key) => { let best = null; const soft = key === 'pz' || key === 'pa', was = mem && cs[mem[key]]; if (was && !hits(was.rs, was.skip, soft)) { was.h = 0; best = was; } else for (const c of cs) { c.h = hits(c.rs, c.skip, soft); if (!best || c.h < best.h) best = c; if (!c.h) break; } if (mem) mem[key] = cs.indexOf(best); if (!dry) best.rs.forEach(r => obs.push({ p: [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]] })); return best; };
   const ns = Object.values(N);
   ns.forEach(n => { const x = n.x + n.ox, y = n.y + n.oy, pp = [];
     if (n.r) for (let k = 0; k < 16; k++) { const a = k / 8 * Math.PI; pp.push(P(n.x + n.r * Math.cos(a), n.y + n.r * Math.sin(a), 0), P(n.x + n.r * Math.cos(a), n.y + n.r * Math.sin(a), n.bh)); }
@@ -123,6 +123,9 @@ function solve() {
     n.H = hull(pp); obs.push({ p: n.H });
     n.F = n.r ? null : [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => P(x + i * n.bw / 2, y + j * n.bd / 2, n.bh)); });
   links.forEach(l => { const R = route(l).map(p => P(p[0], p[1], 1)), pad = (parseFloat(getComputedStyle(l.el).strokeWidth) || 1.5) / 2 + 2; R.slice(1).forEach((p, i) => obs.push({ p: [R[i], p], pad })); });
+  // 구역 테두리와 판 가장자리: 길 이름과 구역 이름은 되도록 이 선을 밟지 않는 자리를 고른다(막지는 않고 덜 좋은 자리로만 친다)
+  { const edge = (a, b) => obs.push({ p: [P(a[0], a[1]), P(b[0], b[1])], pad: 2, soft: 1 }), box4 = (x, y, w, h) => { const c = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; c.forEach((p, i) => edge(p, c[(i + 1) % 4])); };
+    zones.forEach(o => box4(o.z.x, o.z.y, o.z.w, o.z.h)); box4(plate[0], plate[1], plate[2], plate[3]); }
   // 블록 이름표
   ns.forEach(n => {
     const st = [...(stT[n.id] || [])], top = n.lp === 'on', A = top ? P(n.x + n.ox, n.y + n.oy, n.bh) : P(n.x, n.y, n.bh), wt = tw(n.tt, n.t, 1), ws = tw(n.b, n.s), wst = Math.max(0, ...st.map(t => tw(n.b, t, 1)));
@@ -170,7 +173,7 @@ function solve() {
       if (dx >= dy) { const o = (w / 2 + 3) * dy / (dx || 1) + 7 + e; far.push([rank, m, q[0], q[1] + o + 11], [rank, m, q[0], q[1] - o - 3]); }
       else { const o = w / 2 + 9 + 7 * dx / dy + e; far.push([rank, m, q[0] + o, q[1] + 4], [rank, m, q[0] - o, q[1] + 4]); } })));
     far.sort((a, b) => a[0] - b[0]).forEach(c => add(c[1], c[2], c[3]));
-    const c = pick(cs, 0, l, 'pa'), q = P(c.m[0], c.m[1], 1); l.act.classList.toggle('no', c.h > 0); l.L = { a: [c.m[0], c.m[1], 1], d: [c.x - q[0], c.y - q[1]] }; });
+    const c = pick(cs, 0, l, 'pa'), q = P(c.m[0], c.m[1], 1); l.act.classList.toggle('no', c.h >= 1); l.L = { a: [c.m[0], c.m[1], 1], d: [c.x - q[0], c.y - q[1]] }; });
   ns.forEach(n => { if (n.late) { n.late(); n.late = null; } });
   // 구역 이름: 구역 안쪽 가장자리에서 빈 자리를 찾는다
   zones.forEach(o => { o.tx.classList.remove('no'); const z = o.z, w = tw(o.tx, z.t), cs = [];
@@ -178,7 +181,7 @@ function solve() {
     if (z.lp) add(z.lp[0], z.lp[1]);
     [.5, .25, .75, .1, .9].forEach(f => add(z.x + z.w * f, z.y + z.h - 13)); [.5, .25, .75, .1, .9].forEach(f => add(z.x + z.w * f, z.y + 13)); [.5, .6, .4, .3, .7, .2, .8, .1, .9].forEach(g => [.5, .2, .8, .35, .65, .08, .92].forEach(f => add(z.x + z.w * f, z.y + z.h * g)));
     [.5, .25, .75, .1, .9].forEach(f => { add(z.x + z.w * f, z.y + z.h + 15); add(z.x + z.w * f, z.y - 15); });   // 안에 빈 자리가 없으면 테두리 바로 바깥
-    const c = pick(cs, 0, o, 'pz'); o.L = c.m; o.tx.classList.toggle('no', c.h > 0); });
+    const c = pick(cs, 0, o, 'pz'); o.L = c.m; o.tx.classList.toggle('no', c.h >= 1); });
   cam.yaw = yaw;
 }
 const sub = n => (n.in || n.noS ? '' : n.s) || '';
@@ -231,7 +234,7 @@ const setState = set => { for (const id in set || {}) { const v = set[id], n = N
 const reset = () => { Object.values(N).forEach(n => { n.g.setAttribute('class', n.kc + n.base); n.lab.classList.remove('inv'); n.b.textContent = sub(n); n.b.classList.add('s'); if (n.in) { n.sb.textContent = n.s; n.sb.classList.remove('st'); } }); links.forEach(l => { l.el.classList.remove('on'); l.act && l.act.classList.remove('on'); }); gT.innerHTML = ''; toks.clear(); };
 let cur = { n: '', p: '' }, held = null;
 const emb = !mini && parent !== window, post = m => { try { parent.postMessage(m, location.origin); } catch (e) {} };
-const paint = () => { const v = held || cur; sayN.textContent = v.n; sayP.textContent = v.p; say.classList.toggle('hold', !!held); emb && post({ type: 'obj-step', step: parseInt(cur.n) || 0 }); };
+const paint = () => { const v = held || cur; sayN.textContent = v.n; sayP.textContent = v.p; say.classList.toggle('hold', !!held); emb && post({ type: 'obj-step', step: +(/\d+/.exec(cur.n) || [0])[0] }); };
 
 let curI = 0;
 // 직접 바꿔 보기: sw.nodes 의 요소를 누르면 켜고 끌 수 있고, 지금 꺼진 조합에 맞는 장면(sw.cases)이 돈다
@@ -250,7 +253,7 @@ async function play(i, own) {
   for (let s = 0; s < p.steps.length; s++) {
     const st = p.steps[s];
     links.forEach(l => { l.el.classList.remove('on'); l.act && l.act.classList.remove('on'); });
-    cur = { n: own ? `직접 바꿈 ${s + 1} / ${p.steps.length}` : `${s + 1} / ${p.steps.length}`, p: st.say }; paint();
+    cur = { n: own ? `직접 바꿈 ${s + 1} / ${p.steps.length}` : `단계 ${s + 1} / ${p.steps.length}`, p: st.say }; paint();
     setState(st.pre);
     for (const group of st.go || []) {
       const par = Array.isArray(group[0]) ? group : [group];
