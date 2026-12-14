@@ -36,12 +36,12 @@ window.views = Object.assign(window.views || {}, {
     </div>
   </section>
 
-  <section class="yr" id="yr" aria-label="경력 12년"></section>
-
   <section class="sx" aria-labelledby="sth">
     <div class="head"><b id="sth">강점</b></div>
     <ol>${ST.map(([t, d, h, l], i) => `<li data-i="${i}"><b>${t}</b><p>${d}</p>${h ? `<a href="${h}">${l}</a>` : ''}</li>`).join('')}</ol>
   </section>
+
+  <section class="yr" id="yr" aria-label="경력 12년"></section>
 
   <section class="gt" aria-labelledby="gth">
     <div class="head"><b id="gth">회사별 경력</b></div>
