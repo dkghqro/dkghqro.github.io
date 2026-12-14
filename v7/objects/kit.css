@@ -121,3 +121,5 @@ svg{cursor:grab}svg.turning{cursor:grabbing}
   .wall.emb:not(.narrow):not(.mini) svg{grid-row:1}.wall.emb:not(.narrow):not(.mini) .say{grid-row:2}
   .has-sw.wall.emb:not(.narrow):not(.mini) .key{position:absolute;grid-row:auto;left:0;right:auto;top:64px;margin-top:0;z-index:1}
 }
+/* 띠가 좁을 때: 범례 줄의 안내 한마디가 그림 위쪽 이름표에 닿지 않게 줄인다(밑줄 친 이름은 그대로 눌린다) */
+@media (min-width:641px) and (max-width:1120px){.wall.emb:not(.narrow):not(.mini) .key .tip{display:none}}
