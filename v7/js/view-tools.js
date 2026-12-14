@@ -26,6 +26,7 @@ const MAP = [
     id: 'mig', on: [1, 4], judge: 1, short: '결재 문서 · 개인 서명 · 개인문서함',
     where: '다인그룹 EP 구축, 2026',
     auto: '옛 그룹웨어(MSSQL)의 결재 문서를 새 그룹웨어로 옮깁니다.',
+    made: '원래 있던 이관 프로그램에 증분 이관(한 번 옮긴 뒤 바뀐 문서만 다시 옮기기)을 만들어 더했습니다. 개인 서명·개인문서함 이관은 에이전트로 만들었습니다.',
     judge_t: '운영 DB의 데이터를 바꾸는 SQL은 개발 DB에서 시험한 뒤 제가 직접 실행하기로 했습니다.'
   },
   {
@@ -46,7 +47,7 @@ const MAP = [
   }
 ];
 
-const FLOW = [['auto', '하는 일'], ['judge_t', '제가 정한 것']];
+const FLOW = [['auto', '하는 일'], ['made', '제가 만든 것'], ['judge_t', '제가 정한 것']];
 // 도구가 하는 일의 그림. 오브제와 같은 등각 블록(윗면 흰색, 옆면 회색 두 단, 켜지면 검정). .q 가 붙은 조각이 차례로 켜진다(재생하지 않으면 모두 켜진 끝 상태).
 // 그림 아래 글자는 MAP 과 tools.json 에 있는 낱말만
 const ISO = (ox, oy) => {
@@ -105,7 +106,7 @@ window.views.toolsmap = async function (el, _data, ctx) {
   const where = x => x.on.map(i => STAGES[i].t).join(', ');
 
   // 상세 판의 알맹이. 넓은 화면은 고른 카드 하나만, 좁은 화면(700 이하)은 카드마다 처음부터 펼쳐 둔다
-  const body = x => `${x.more ? `<p class="tm-one">수정할 때마다 화면에서 기안부터 완료까지 확인하는 자동 테스트입니다. 실행 순서와 결과서는 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : `<ol class="tm-flow">${FLOW.filter(([k]) => x[k]).map(([k, lab]) => `<li class="${k === 'judge_t' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p>${k === 'auto' && x.scope ? `<p class="scope">${e(x.scope)}</p>` : ''}</li>`).join('')}</ol>`}`;
+  const body = x => `${x.more ? `<p class="tm-one">수정할 때마다 화면에서 기안부터 완료까지 확인하는 자동 테스트입니다. 실행 순서와 결과서는 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : `<ol class="tm-flow">${FLOW.filter(([k]) => x[k]).map(([k, lab]) => `<li class="${k === 'judge_t' || k === 'made' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p>${k === 'auto' && x.scope ? `<p class="scope">${e(x.scope)}</p>` : ''}</li>`).join('')}</ol>`}`;
   el.innerHTML = `<div class="tmw">
     <h1 class="ph">업무에 사용한 도구 다섯 가지입니다</h1>
     <p class="note">카드를 누르면 도구가 하는 일과 제가 정한 것이 나옵니다.</p>
