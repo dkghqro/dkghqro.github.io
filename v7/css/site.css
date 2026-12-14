@@ -307,3 +307,5 @@ html:has(.gal){overflow-x:clip}
 #mkdr{scroll-margin-top:calc(var(--top) + 24px)}#mkdr:focus{outline:0}
 /* 오브제 목록: 칸이 좁은 폭에서는 축소 그림을 빼고 번호와 이름을 한 줄에 둔다(이름이 잘리지 않게) */
 @media (min-width:1101px) and (max-width:1279px){.gal .lab-tabs img{display:none}.gal .lab-tabs button{padding:12px 8px 12px 0}.gal .lab-tabs span{display:flex;gap:8px;white-space:nowrap}.gal .lab-tabs span i{display:inline}}
+/* 오브제: 조작 안내는 장면 설명과 같은 줄 오른쪽에 둔다. 목록은 그림과 이름만 둔다(차례는 놓인 순서가 알린다) */
+@media (min-width:1101px){.gal .lab-hint{bottom:43px}.gal .lab-tabs span i,.gal .lab-tabs span i:only-child{display:none}}

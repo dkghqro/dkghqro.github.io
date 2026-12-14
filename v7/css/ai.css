@@ -313,5 +313,5 @@
 .bst[data-s=wait] .tx b{color:var(--sub)}.bst[data-s=wait] .no{background:var(--g2)}
 .aiw .cs dl>div[data-st]{transition:background-color var(--d-state)}
 .aiw .cs dl>div.hot{background:var(--paper)}.aiw .cs dl>div.me.hot{background:var(--tint)}
-.bst[data-s=wait] .card{opacity:.4}
+.bst[data-s=wait] .card svg{opacity:1}.bst[data-s=wait] .card b,.bst[data-s=wait] .tx b{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.bst .tx::after{transition:none}}
