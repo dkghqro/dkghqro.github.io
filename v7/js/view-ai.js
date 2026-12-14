@@ -100,13 +100,16 @@
       let cur = -1, tm = 0, hold = false;
       const csr = [...el.querySelectorAll('.cs [data-st]')];
       const show = i => { cur = i; sts.forEach((li, k) => li.dataset.s = i < 0 || k < i ? 'done' : k === i ? 'now' : 'wait'); csr.forEach(r => { const [a, b] = r.dataset.st.split(','); r.classList.toggle('hot', i >= 0 && i + 1 >= +a && i + 1 <= +(b || a)); }); };
-      const next = () => { clearTimeout(tm); if (!bd.isConnected) return; if (!hold) show(cur >= sts.length - 1 ? -1 : cur + 1); tm = setTimeout(next, cur < 0 ? 3200 : 2400); };
+      // 처음 한 번만 돈다. 끝나면 여섯 단계가 모두 보이는 처음 모습으로 돌아가 멈춘다
+      let pin = -1, auto = false;
+      const next = () => { clearTimeout(tm); if (!bd.isConnected || !auto) return; if (hold) { tm = setTimeout(next, 600); return; } if (cur >= sts.length - 1) { auto = false; show(-1); return; } show(cur + 1); tm = setTimeout(next, 1400); };
       if (!ctx.reduced?.matches) {
-        const io0 = new IntersectionObserver(es => { if (es[0].isIntersecting) { io0.disconnect(); tm = setTimeout(next, 800); } }, { threshold: .4 });
+        const io0 = new IntersectionObserver(es => { if (es[0].isIntersecting) { io0.disconnect(); auto = true; tm = setTimeout(next, 600); } }, { threshold: .4 });
         io0.observe(bd); ctx.onLeave(() => { clearTimeout(tm); io0.disconnect(); });
-        bd.addEventListener('pointerenter', () => hold = true); bd.addEventListener('pointerleave', () => hold = false);
+        bd.addEventListener('pointerenter', () => hold = true); bd.addEventListener('pointerleave', () => { hold = false; if (!auto) show(pin); });
+        sts.forEach((li, i) => li.addEventListener('pointerenter', ev => { if (ev.pointerType !== 'mouse') return; auto = false; clearTimeout(tm); show(i); }));
       }
-      sts.forEach((li, i) => { const go = () => { show(i); clearTimeout(tm); if (!ctx.reduced?.matches) tm = setTimeout(next, 4000); }; li.addEventListener('click', go); li.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } }); });
+      sts.forEach((li, i) => { const go = () => { auto = false; clearTimeout(tm); pin = pin === i ? -1 : i; show(pin); }; li.addEventListener('click', go); li.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } }); });
 
       // E2E가 한 번 실행되는 모습: 결과서 항목이 차례로 실행되고, 양식 화면과 요청·응답에서 그 항목이 보는 자리가 짚인다. 재생하지 않아도 끝난 상태가 그대로 보인다
       const run = el.querySelector('#run');

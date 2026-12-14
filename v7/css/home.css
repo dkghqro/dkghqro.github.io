@@ -512,3 +512,17 @@
 @media (max-width:700px){.yr-ax span.nb{display:none}}
 @media (min-width:1241px) and (max-width:1400px){.yr-r{grid-template-columns:328px minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr)}}
 @media (min-width:701px) and (max-width:900px){.yr-r{grid-template-columns:repeat(3,minmax(0,1fr))}.yr-r dl:nth-of-type(2){grid-column:auto;grid-row:auto}}
+
+/* 띠 손질: 첫 화면에 강점이 더 들어오게 간격을 줄이고, 좁은 화면은 고른 구간 이름표만 한 줄로 */
+@media (min-width:901px){.hm.va .intro{padding-top:48px;padding-bottom:24px}}
+.hm .yr{padding:14px 0 16px}
+.yr-r{margin-top:12px}
+.hm.va .sx{padding-top:16px}
+@media (min-width:1241px){.hm.va .sx li,.hm.va .sx li:first-child{padding:5px 0}.hm.va .sx li:first-child{padding-top:0}}
+@media (hover:none),(pointer:coarse),(max-width:700px){.yr-h .yr-hm{display:none}.yr-h .yr-ht{display:inline}}
+@media (max-width:700px){
+  .yr-s{height:104px}.yr-band i{top:28px}.yr-now{top:22px}.yr-pj{top:0}
+  .yr-era span{white-space:nowrap;max-width:none}.yr-era span:not(.act){display:none}
+  .yr-era span:last-child{left:auto!important;right:0}
+  .yr-ax span{padding:0;width:calc(100% / 15);display:flex;justify-content:center}
+}

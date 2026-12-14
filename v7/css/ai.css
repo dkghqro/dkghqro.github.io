@@ -301,3 +301,16 @@
 @media (min-width:901px){.bd .bst .tx b{display:flex;align-items:flex-start;gap:8px}.bd .bst .tx .no{margin-top:2px}}
 /* 39바퀴 17차: 사례 카드 끝의 글 링크를 홈 강점의 같은 링크와 같은 크기로 */
 .aiw .cs-a,.aiw .cs-a a{font-size:var(--f-body);line-height:24px}
+
+/* 단계 표: 지금 단계의 제목 아래에 선이 그어지고, 아직 오지 않은 단계는 옅다. 아래 사례에서는 그 단계 줄에 옅은 바탕이 깔린다 */
+@media (min-width:1101px){
+  .bst .tx{position:relative}
+  .bst .tx::after{content:"";position:absolute;left:0;right:16px;bottom:-17px;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:left center;transition:transform var(--d-move) var(--ease)}
+  .bst.me .tx::after{background:var(--acc)}
+  .bst[data-s=now] .tx::after{transform:scaleX(1)}
+}
+.bst .tx b{transition:color var(--d-state)}
+.bst[data-s=wait] .tx b{color:var(--sub)}.bst[data-s=wait] .no{background:var(--g2)}
+.aiw .cs dl>div[data-st]{transition:background-color var(--d-state)}
+.aiw .cs dl>div.hot{background:var(--tint)}
+@media (prefers-reduced-motion:reduce){.bst .tx::after{transition:none}}
