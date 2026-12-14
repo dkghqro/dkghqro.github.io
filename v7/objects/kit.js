@@ -154,7 +154,7 @@ function solve() {
     const wm = Math.max(wt, wb), two = (x, ty, by, a, A1) => ({ rs: wb ? [rect(x, ty, wt), rect(x, by, wb)] : [rect(x, ty, wt)], t: [x, ty], b: [x, by], a, A: A1 || A });
     let cs;
     if (n.lp === 'ft') { const fa = [n.x + n.ox, n.y + n.oy + n.bd / 2, 0], ha = [n.x + n.ox, n.y + n.oy - n.bd / 2, n.bh], F = P(...fa), Hd = P(...ha);
-      cs = [0, -14, 14, -28, 28, -42, 42].map(j => two(F[0] + j, F[1] + 20, F[1] + 20 + LH, fa, F)).concat([0, -14, 14, -28, 28, -42, 42].map(j => two(Hd[0] + j, Hd[1] - 9, Hd[1] - 9 - LH, ha, Hd))); }
+      cs = [0, -14, 14, -28, 28, -42, 42].map(j => two(F[0] + j, F[1] + 27, F[1] + 27 + LH, fa, F)).concat([0, -14, 14, -28, 28, -42, 42].map(j => two(Hd[0] + j, Hd[1] - 9, Hd[1] - 9 - LH, ha, Hd))); }
     else { const up = d => [0, -16, 16, -32, 32, -48, 48].map(j => two(cx + j, T - 7 - d, T - 7 - d - LH)), dn = d => [0, -16, 16, -32, 32, -48, 48].map(j => two(cx + j, B + 15 + d, B + 15 + d + LH));
       const side = d => [0, -14, 14, -28, 28].map(j => { const y = wb ? [cy - 4 + j, cy + 13 + j] : [cy + 4.5 + j, 0]; return two(cx + d * ((R - L) / 2 + 8 + wm / 2), y[0], y[1]); }), rt = side(1), lf = side(-1);
       cs = (n.lp === 'dn' ? [...dn(0), ...rt, ...lf, ...up(0)] : n.lp === 'r' ? [...rt, ...lf, ...up(0), ...dn(0)] : n.lp === 'l' ? [...lf, ...rt, ...up(0), ...dn(0)] : [...up(0), ...rt, ...lf, ...dn(0)]).concat(up(12), dn(12), up(26), dn(26)); }

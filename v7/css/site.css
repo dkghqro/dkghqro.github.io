@@ -300,3 +300,10 @@ html:has(.gal){overflow-x:clip}
   .gal .lab-h{grid-column:1/3;grid-row:4;margin-top:12px}
   .gal .lab-core{grid-column:1/3;grid-row:5;margin-top:40px;max-width:966px}
 }
+
+/* 만드는 과정: 제목 아래에서 시안 그림 구역으로 내려가는 한 줄 */
+.mk-to{margin-top:12px}.mk-to button{padding:10px 0;font-size:var(--f-body);line-height:24px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--g3);text-underline-offset:4px;transition:text-decoration-color var(--t-hov)}
+.mk-to button:hover{text-decoration-color:var(--ink)}
+#mkdr{scroll-margin-top:calc(var(--top) + 24px)}#mkdr:focus{outline:0}
+/* 오브제 목록: 칸이 좁은 폭에서는 축소 그림을 빼고 번호와 이름을 한 줄에 둔다(이름이 잘리지 않게) */
+@media (min-width:1101px) and (max-width:1279px){.gal .lab-tabs img{display:none}.gal .lab-tabs button{padding:12px 8px 12px 0}.gal .lab-tabs span{display:flex;gap:8px;white-space:nowrap}.gal .lab-tabs span i{display:inline}}

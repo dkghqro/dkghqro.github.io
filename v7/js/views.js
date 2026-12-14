@@ -115,12 +115,15 @@ window.views = Object.assign(window.views || {}, {
   async making(el, _, ctx) {
     const d = await ctx.load('making'), vs = ctx.visible(d.versions);
     el.innerHTML = `<h1 class="ph">${e(d.title)}</h1>${d.note ? `<p class="note">${e(d.note)}</p>` : ''}
+      ${d.draftsLink ? `<p class="mk-to"><button type="button">${e(d.draftsLink)}</button></p>` : ''}
       <h2 class="sec">지킨 기준</h2><ol class="rules">${d.rules.map(r => `<li>${e(r)}</li>`).join('')}</ol>
       <h2 class="sec">버전 기록</h2>
       <ul class="ver">${vs.map(v => `<li><b>${e(v.v)}</b><span>${e(v.t)}${v.review ? `<br><span class="cap">지적 · ${e(v.review)}</span>` : ''}</span><span class="cap">고친 것 · ${e(v.fix)}</span></li>`).join('')}</ul>
-      <h2 class="sec">${e(d.draftsTitle)}</h2><p class="note">${e(d.draftsNote)}</p>
+      <h2 class="sec" id="mkdr" tabindex="-1">${e(d.draftsTitle)}</h2><p class="note">${e(d.draftsNote)}</p>
       <div class="nt"><ul class="dr">${d.drafts.map(x => `<li${x.pick ? ' class="pick"' : ''}><img src="media/drafts/${e(x.k)}.webp" alt="시안 ${e(x.k)} ${e(x.t)} 화면" width="960" height="600" loading="lazy">
         <b><span>${e(x.k)}</span>${e(x.t)}</b><p>${e(x.d)}</p></li>`).join('')}</ul></div>`;
+    // 제목 아래 링크: 시안 그림이 있는 맨 아래 구역으로 내려간다
+    el.querySelector('.mk-to button')?.addEventListener('click', () => { const t = el.querySelector('#mkdr'); t.scrollIntoView({ behavior: ctx.reduced?.matches ? 'auto' : 'smooth', block: 'start' }); t.focus({ preventScroll: true }); });
   }
 });
 })();
