@@ -63,7 +63,7 @@ window.views = Object.assign(window.views || {}, {
       <div class="lab-core" id="lk" aria-live="polite"></div>
       <div class="lab-cap"><div id="lc" aria-live="polite"></div>
         <p class="lab-nav"><button type="button" data-go="-1" aria-label="이전 오브제"><i></i></button><span id="ln"></span><button type="button" data-go="1" aria-label="다음 오브제"><i></i></button></p></div>
-      <div class="lab-tabs" role="tablist" aria-label="오브제 목록" style="--n:${items.length}">${items.map((x, i) => `<button type="button" role="tab" data-id="${e(x.id)}"><img src="media/thumbs/${e(x.id)}.webp" alt="" width="160" height="90" loading="lazy"><span><i>${two(i + 1)}</i>${e(x.t)}</span></button>`).join('')}</div></div>`;
+      <div class="lab-tabs" role="tablist" aria-label="오브제 목록" style="--n:${items.length}">${items.map((x, i) => `<button type="button" role="tab" data-id="${e(x.id)}"><img src="media/thumbs/${e(x.id)}.webp" alt="" width="160" height="90"><span><i>${two(i + 1)}</i>${e(x.t)}</span></button>`).join('')}</div></div>`;
     const stage = el.querySelector('#ls'), cap = el.querySelector('#lc'), hint = el.querySelector('#lh'), no = el.querySelector('#ln'), box = el.querySelector('.gal');
     const tabs = [...el.querySelectorAll('.lab-tabs button')];
     const wait = ms => new Promise(r => setTimeout(r, ms));

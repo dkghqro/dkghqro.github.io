@@ -1,6 +1,4 @@
-/* 홈 본문은 상단 메뉴 오른쪽 끝까지 쓴다(넓은 화면에서 오른쪽이 비지 않게) */
 
-/* 홈: 소개 + 경력 간트. 글자 15px 하나, 굵기 400·600 */
 .hm{--m:0px;font-size:var(--f-body);line-height:1.6}
 .hm .nw{white-space:nowrap}
 @keyframes fd{from{opacity:.2}}
@@ -10,7 +8,6 @@
 .hm .intro .r p+p{margin-top:8px}
 .hm .m{font-size:var(--f-body);color:var(--sub)}
 .hm .intro .r b{font-weight:600}
-/* 소개 아래 링크 두 줄: 오브제, AI와 일하는 방식 */
 .hm .go{display:grid;justify-items:start;gap:4px;margin-top:24px;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
 .hm .go a{padding:4px 0}
 .hm .go b{color:var(--ink);font-weight:600;margin-right:4px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
@@ -24,10 +21,6 @@
 .hm .intro{grid-template-columns:minmax(0,1fr);}
 .hm .intro .r{max-width:none}
 }
-
-/* ── 홈 경력 간트. 이름 충돌을 막으려고 .hm .gt 안에 가둔다 ──
-   세로 기준선: 소개·차트·설명표 모두 왼쪽 칸 328px + 간격 48px = 376px 에서 오른쪽 칸이 시작한다.
-   색: 초록은 전자결재(코비젼)와 지금에만, 선택은 검정에만. 막대 모서리는 2px 하나. */
 @keyframes gtfd{from{opacity:0;transform:translateY(12px)}}
 .hm .gt{--bar-co:var(--g2);--bar-pj:var(--g2);--bar-on:var(--g3);--bar-dim:var(--g1);--dim:#6e6e69;--hov:#eae9e5;
 &{padding:0 var(--m)}
@@ -42,7 +35,6 @@
 .names .co{font-weight:600;cursor:pointer;display:flex;align-items:center;padding-right:48px}
 .names .co .pd{margin-left:auto;font-size:var(--f-cap);font-weight:400;color:var(--sub);font-variant-numeric:tabular-nums}
 .grp:not([hidden]){padding-bottom:8px}
-/* 꺾쇠는 글자 대신 도형: 접힘 ›, 펼침 ⌄ */
 .names .co .tw{display:inline-block;width:6px;height:6px;margin:0 8px 2px 2px;flex:none;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(-45deg);transition:transform var(--d-state) cubic-bezier(.23,1,.32,1)}
 .names .co[aria-expanded=true] .tw{transform:translateY(-2px) rotate(45deg)}
 .names .co small{font-size:var(--f-cap);font-weight:400;color:var(--sub);margin-left:8px}
@@ -50,10 +42,8 @@
 .names .pj.on{color:var(--ink);font-weight:600}
 .grp{overflow:hidden}
 .grp[hidden]{display:none}
-/* 펼칠 때 높이를 늘리지 않고(레이아웃 전환 금지 R14) 줄이 차례로 나타난다: 40ms 간격, 합계 240ms(R05) */
 .grp.in>.row{animation:gtfd var(--d-move) cubic-bezier(.05,.7,.1,1) both}
 .grp.in>.row{animation-delay:120ms}
-/* 시간 축: 연도 글자 아래 6px 눈금만(행을 가로지르는 선은 넣지 않는다) */
 .years,.names .yh{height:32px;position:relative}
 .years span{position:absolute;top:2px;padding-left:6px;color:var(--sub);font-size:var(--f-cap);font-variant-numeric:tabular-nums}
 .years span::before{content:"";position:absolute;left:0;bottom:-2px;width:1px;height:6px;background:var(--line2)}
@@ -61,13 +51,11 @@
 .years .nowl::before{display:none}
 .now{position:absolute;top:24px;bottom:0;width:1px;background:var(--ink);pointer-events:none;transform-origin:top;transition:transform var(--d-move) cubic-bezier(.2,0,0,1) .12s}
 .pre .now{transform:scaleY(0)}
-/* 기간 띠: 고르거나 올린 막대의 기간. 옮겨 갈 때 미끄러진다 */
 .band{position:absolute;z-index:-1;left:0;top:26px;bottom:0;width:1px;transform-origin:left;background:var(--hov);border-top:2px solid var(--ink);opacity:0;pointer-events:none;transition:transform var(--d-move) cubic-bezier(.2,0,0,1),opacity var(--d-state)}
 .band.on{opacity:1}
 .plab{position:absolute;z-index:1;left:0;height:36px;line-height:36px;font-size:var(--f-cap);color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;opacity:0;pointer-events:none}
 .plab.on{opacity:1;transition:opacity var(--d-state)}
 .pre .band,.pre .plab{opacity:0}
-/* 막대 */
 .bar{z-index:1;position:absolute;border:0;padding:0;border-radius:2px;cursor:pointer;transform-origin:left center;transition:transform var(--d-move) cubic-bezier(.05,.7,.1,1),background-color var(--d-state),opacity var(--d-move)}
 .bar:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .bar.co{height:12px;top:12px;background:var(--bar-co)}
@@ -77,12 +65,10 @@
 .bar.pj.apv,.bar.pj.cur{background:var(--ink)}
 .bar.pj:hover,.bar.pj.on,.row.hov .bar.pj{background:var(--bar-on)}.bar.pj.apv:hover,.bar.pj.apv.on,.bar.pj.cur:hover,.bar.pj.cur.on,.row.hov .bar.pj.apv,.row.hov .bar.pj.cur{background:var(--ink)}
 .pre .bar{transform:scaleX(0)}
-/* 프리랜서는 흐리게: 투명도 대신 색으로, 글자는 읽히게 */
 .names .dim,.names .dim small,.names .dim .pd{color:var(--dim);font-weight:400}
 .track .dim .bar{background:var(--bar-dim)}.track .dim .bar.on,.track .dim .bar:hover{background:var(--bar-co)}
 .names .row.hov{background:var(--hov)}.names .pj:hover{color:var(--ink)}
 .focusing .bar.pj{opacity:.45}.focusing .bar.pj.lit{opacity:1}
-/* 설명표 */
 .card{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;padding:16px 0 0;border-top:1px solid var(--line);margin-top:8px;min-height:72px}
 .card .t{font-weight:600}.card .p{color:var(--sub);font-size:var(--f-cap)}
 .card dl{display:flex;flex-wrap:wrap;gap:4px 40px}
@@ -92,7 +78,6 @@
 .fade{animation:gtfd var(--d-move) cubic-bezier(.05,.7,.1,1)}
 @media (max-width:1100px){.names .co{padding-right:16px}.chart{grid-template-columns:300px minmax(0,1fr)}.card{grid-template-columns:252px minmax(0,1fr)}}
 @media (max-width:900px){.card{grid-template-columns:1fr;row-gap:16px}}
-/* 좁은 화면: 이름을 막대 위 한 줄로 올려 잘리지 않게 하고, 전체 기간을 가로 넘김 없이 한 화면에 */
 @media (max-width:900px){
 .chart{grid-template-columns:1fr;position:relative}
 .names{position:absolute;left:0;top:0;width:100%;background:transparent}
@@ -104,9 +89,6 @@
 }
 @media (prefers-reduced-motion:reduce){.bar,.names .co .tw,.band,.plab,.now{transition:none}.pre .now{transform:none}.pre .bar{transform:none}.fade,.grp.in>.row{animation:none}}
 }
-
-/* 홈 맨 아래: 기본 정보. 왼쪽 기술, 오른쪽 자격·학력. 위아래를 먹색 선으로 닫는다 */
-
 .hm .pf .head{margin-bottom:16px}.hm .pf .head b{font-weight:600;font-size:var(--f-h)}
 .hm .pf .cols{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
 .hm .pf dl>div{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;padding:8px 0}
@@ -114,14 +96,10 @@
 .hm .pf dt{color:var(--sub);font-size:var(--f-cap);padding-top:1px}.hm .pf dd{margin:0}
 @media (max-width:1100px){.hm .pf dl>div{grid-template-columns:252px minmax(0,1fr)}}
 @media (max-width:900px){.hm .pf dl>div{grid-template-columns:minmax(0,1fr);row-gap:2px}}
-
-/* 경력 차트 맨 위 줄: 시기마다 만든 시스템. 막대와 같은 가로 자리에 놓는다 */
 .hm .gt .eras,.hm .gt .names .eh{height:32px;position:relative}
 .hm .gt .names .eh{line-height:28px;color:var(--sub);font-size:var(--f-cap);padding-left:16px}
 .hm .gt .eras span{position:absolute;top:0;height:24px;border-top:1px solid var(--ink);font-size:var(--f-cap);font-weight:600;white-space:nowrap}
 .hm .gt .eras span.apv{color:var(--green,var(--ink))}
-
-/* 강점·사례: 소개와 같은 격자(왼쪽 제목 칸 328px, 오른쪽 내용). 위 선은 구역 전체 폭 */
 .hm .st,.hm .cs{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;border-top:1px solid var(--ink);}
 .hm .st li{border-bottom:1px solid var(--line)}.hm .st li:last-child{border-bottom:0}
 .hm .cs ul{display:grid;}
@@ -134,37 +112,25 @@
 @media (max-width:1100px){.hm .st,.hm .cs{grid-template-columns:252px minmax(0,1fr)}.hm .cs ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){.hm .st,.hm .cs{grid-template-columns:minmax(0,1fr);row-gap:12px}}
 @media (max-width:900px){.hm .gt .eras,.hm .gt .names .eh{display:none}}
-
-/* 17바퀴 1단계: 머리 구역을 첫 화면의 중심으로, 구역마다 호흡을 다르게. 글자 크기는 그대로 두고 여백·굵기·선으로만 */
 .hm .intro{padding-top:var(--gap-top);}
 .hm .role{margin-top:6px}
-/* 강조색은 지금 맡은 프로젝트 하나에만 */
 .hm .gt .bar.pj.cur,.hm .gt .bar.pj.cur:hover,.hm .gt .bar.pj.cur.on,.hm .gt .row.hov .bar.pj.cur{background:var(--acc)}.hm .gt .years .nowl{color:var(--acc);font-weight:600}
 .hm .gt .card{margin-bottom:8px}
-/* 강점: 한 줄씩 띄운 굵은 문장 */
 .hm .st{margin-top:var(--gap-sec);padding-top:24px;}
 .hm .st li{border-bottom-color:var(--line)}
-/* 작업: 큰 그림 두 줄 */
 .hm .cs{margin-top:var(--gap-sec);padding-top:24px}
 .hm .cs ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:32px}
 .hm .cs img{border-color:var(--line);}
 .hm .pf{margin-top:64px}
 @media (max-width:900px){.hm .intro{padding-top:var(--gap-top);}}
 @media (max-width:700px){.hm .cs ul{column-gap:16px;}}
-
-/* 머리 구역 오른쪽 단: 기본 정보(이름표 13px, 값 15px). 소개 문장과 나란히 놓는다 */
-
 .hm .intro .pf{margin:0;display:grid;}
 .hm .intro .pf>div{display:grid;grid-template-columns:120px minmax(0,1fr);column-gap:16px;padding:0}
 .hm .intro .pf dt{color:var(--sub);font-size:var(--f-cap);padding:0}
 .hm .intro .pf dd{margin:0}
 @media (max-width:1240px){.hm .intro .r{row-gap:32px}}
 @media (max-width:700px){.hm .intro .pf>div{grid-template-columns:minmax(0,1fr);row-gap:0}}
-
-/* 경력도 다른 구역처럼 검정 선으로 시작한다 */
 .hm .gt{border-top:1px solid var(--ink);padding-top:24px}
-
-/* 18바퀴: 머리 구역을 큰 글자로. 왼쪽에 이름, 오른쪽에 직함 줄(큰 글자)과 소개·기본 정보 */
 .hm .intro{align-items:start;}
 .hm h1{font-size:var(--f-d1);line-height:1;font-weight:700;letter-spacing:var(--tr-d1);margin-left:-.04em}
 .hm .intro .l{display:flex;flex-direction:column;align-items:flex-start}
@@ -177,7 +143,6 @@
 .hm .say p+p{margin-top:2px;}
 .hm .intro .pf{padding-top:3px}
 .hm .intro .pf dt{letter-spacing:var(--tr-cap)}
-/* 구역 제목은 화면 공통 구역 제목과 같은 단 */
 .hm .gt .head b,.hm .st .head b,.hm .cs .head b{font-size:var(--f-d3);line-height:28px;font-weight:700;letter-spacing:var(--tr-d3)}
 @media (max-width:1240px){.hm .intro .r{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){
@@ -188,16 +153,12 @@
 .hm .role{padding-bottom:.03em}
 .hm .say p:first-child{margin-bottom:8px}
 .hm .say p+p{display:inline;margin:0}
-
-/* 프로젝트 줄의 개발 환경·DB. 여섯 건이 같은 자리에 두 칸으로 선다 */
 .hm .gt .tk{position:absolute;top:0;display:flex;white-space:nowrap;pointer-events:none}
 .hm .gt .tk i{font-style:normal;}.hm .gt .tk i:last-child{width:auto}
 .hm .gt .tk.r i{width:auto}.hm .gt .tk.r i+i{margin-left:12px}
 .hm .gt .row.hov .tk,.hm .gt .row:has(.bar.on) .tk{color:var(--ink)}
 @media (max-width:900px){.hm .gt .tk{}}
 @media (max-width:900px){.hm .gt .tk:not(.r){}}
-
-/* 19바퀴: 머리 구역은 두 줄 격자. 첫 줄은 이름과 직함, 둘째 줄은 메일·소개·기본 정보. 줄마다 글자 아랫선을 맞춘다 */
 @media (min-width:901px){
   .hm .intro{align-items:baseline}
   .hm .intro .l,.hm .intro .r{display:contents}
@@ -209,11 +170,8 @@
 }
 @media (min-width:901px) and (max-width:1240px){.hm .say{grid-column:2/-1}.hm .intro .pf{grid-column:2/-1;grid-row:3}}
 @media (min-width:901px) and (max-width:1100px){.hm .intro{}}
-/* 기본 정보의 줄 높이를 소개 문단과 같게 */
 .hm .intro .pf{row-gap:6px}
 @media (max-width:700px){.hm .intro .pf dt{line-height:20px}.hm .intro .pf dd{line-height:24px}}
-
-/* 19바퀴 B: 강점은 큰 문장 다섯 줄, 작업 그림은 옅은 면 위에 올린 틀 */
 .hm .st li{font-size:var(--f-d2s);line-height:1.4;letter-spacing:var(--tr-d3);font-weight:600;padding:20px 0}
 .hm .st li:first-child{padding-top:0}.hm .st li:last-child{padding-bottom:0}
 .hm .st{padding-bottom:0}
@@ -221,12 +179,9 @@
 .hm .cs a b{font-size:var(--f-lead)}
 .hm .cs p{margin-top:6px}
 @media (max-width:700px){.hm .cs img{margin-bottom:12px}.hm .st li{padding:14px 0}}
-/* 메일 주소 복사는 상단 메뉴와 같은 글자 버튼(밑줄 없이 글자색만 바뀜) */
 .hm .mail button{text-decoration:none;color:var(--sub);transition:color var(--t-hov)}
 .hm .mail button:hover,.hm .mail button:focus-visible{color:var(--ink)}
 .hm .mail .nw{color:var(--ink)}
-
-/* 20바퀴: 강점을 머리 구역 안으로(소개 오른쪽). 강점 문장 아래에 근거 한 줄. 기본 정보는 경력 아래 구역으로 */
 .hm .sg .sh{font-size:var(--f-cap);color:var(--sub);letter-spacing:var(--tr-cap)}
 .hm .sg li{padding:10px 0;border-top:1px solid var(--line)}
 .hm .sg li:first-child{border-top:1px solid var(--ink)}
@@ -238,7 +193,6 @@
 @media (min-width:901px){.hm .sg{grid-column:3;grid-row:2}}
 @media (min-width:901px) and (max-width:1240px){.hm .sg{grid-column:2/-1;grid-row:3}}
 @media (max-width:900px){.hm .sg{}}
-/* 기본 정보 구역: 다른 구역과 같은 격자 */
 .hm .pfs{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px;border-top:1px solid var(--ink);padding-top:24px;margin-top:var(--gap-sec)}
 .hm .pfs .head b{font-weight:700;}
 .hm .pfl>div{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -251,10 +205,8 @@
 @media (max-width:900px){.hm .gp{grid-column:1}}
 .hm .cs img{aspect-ratio:5/3}
 .hm .gt .head b,.hm .cs .head b,.hm .pfs .head b{font-size:var(--f-d2s);line-height:1.35;letter-spacing:var(--tr-d2)}
-/* 22바퀴: 좁은 화면에서 강점도 다른 구역 제목과 같은 크기·윗선. 작업 그림은 한 줄에 한 장 */
 @media (max-width:900px){.hm .sg{margin-top:var(--gap-sec);border-top:1px solid var(--ink);padding-top:24px}.hm .sg .sh{font-size:var(--f-d2s);line-height:1.35;font-weight:700;color:var(--ink);letter-spacing:var(--tr-d2);margin-bottom:12px}.hm .sg li:first-child{border-top:0}.hm .intro{padding-bottom:0}}
 @media (max-width:700px){.hm .cs ul{grid-template-columns:minmax(0,1fr);row-gap:32px}}
-/* 30바퀴: 경력 줄 구성(이름 · 개발 환경 · DB · 기간 · 막대), 해마다 안내선, 고른 줄 바로 아래 상세, 기술로 보기 */
 .hm .gt .chart{grid-template-columns:392px minmax(0,1fr)}
 .hm .gt .row{height:40px}.hm .gt .names .row{line-height:40px}
 .hm .gt .bar.co{top:14px}.hm .gt .bar.pj{top:17px}
@@ -295,7 +247,6 @@
 @media (min-width:901px) and (max-width:1100px){.hm .gt .chart{grid-template-columns:348px minmax(0,1fr)}.hm .gt .names .co{padding-right:12px}.hm .gt .names .co .pd{padding-left:8px}}
 @media (max-width:900px){.hm .gt .tk .pp{display:none}.hm .gt .det .mo{display:flex}.hm .gt .chart{grid-template-columns:320px minmax(0,1fr)}}
 @media (max-width:900px){.hm .gt .chart{grid-template-columns:1fr}}
-/* 31바퀴(묶음 가) */
 .hm .gt{--dim:var(--sub)}
 .hm .gt .years span{color:var(--sub)}
 .hm .say{max-width:var(--measure);line-height:28px}.hm .say p+p{color:var(--ink)}
@@ -307,11 +258,9 @@
 .hm .cs img{background:var(--bg);padding:0;border:1px solid var(--line);transition:border-color var(--t-hov)}
 .hm .cs a:hover img,.hm .cs a:focus-visible img{background:var(--bg);border-color:var(--ink)}
 @media (max-width:700px){.hm .cs img{padding:0}}
-/* 학업 한 줄: 경력 막대보다 가늘고 옅게 */
 .hm .gt .row.edu{height:36px;line-height:36px;border-top:1px solid var(--line);font-size:var(--f-cap);color:var(--sub)}
 .hm .gt .names .row.edu{padding-left:24px}.hm .gt .names .row.edu small{margin-left:8px;font-size:inherit}
 .hm .gt .ebar{position:absolute;top:17px;height:2px;background:var(--g3)}
-/* 32바퀴(묶음 나): 문장은 15px, 기본 정보는 두 칸 */
 .hm .sg p,.hm .cs p{font-size:var(--f-body);line-height:24px}
 @media (min-width:901px){
   .hm .pfl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start}
@@ -327,7 +276,6 @@
 .hm .gt .track .row.edu{position:relative}.hm .gt .elab{position:absolute;top:0;white-space:nowrap;font-size:var(--f-cap);color:var(--sub)}
 @media (max-width:900px){.hm .gt .names .row.edu small{display:none}}
 .main>.hm{max-width:none}
-/* 36바퀴: 첫 화면. 빈 면은 가장자리에 한 덩어리로(왼쪽 단), 검정 선은 화면 끝에서 끝까지, 같은 줄 짜임을 되풀이한다(레퍼런스 조사 2차 2-3의 1·4·5) */
 .hm .intro{padding-bottom:64px}
 @media (min-width:901px){
   .hm .intro{grid-template-columns:328px minmax(0,1fr);row-gap:24px}
@@ -345,12 +293,10 @@
 .hm .gt{margin-top:var(--gap-sec)}
 @media (max-width:1100px){.hm .stg{grid-template-columns:252px minmax(0,1fr)}}
 @media (max-width:900px){.hm .stg{grid-template-columns:minmax(0,1fr);row-gap:12px}.hm .stg li{row-gap:2px}}
-/* 36바퀴: 경력. 기간 글자는 안내선 위에 흰 바탕으로, 상세 줄은 숨을 두고, 시스템 구간은 윗선 하나로 */
 .hm .gt .tk .pp{background:var(--bg);padding:0 6px;box-sizing:content-box}
 .hm .gt .tk.r .pp{margin-left:10px}.hm .gt .tk.pq .pp{margin-left:-6px}
 .hm .gt .det .di{padding:8px 0 24px 24px}.hm .gt .det dl{gap:4px 40px}
 .hm .gt .eras span{border-left:0;padding-left:0;line-height:26px}
-/* 36바퀴 2차: 첫 화면 손질. 강점 줄은 「강점 | 근거 | 링크」 세 칸, 줄 높이 하나 */
 .hm .stg li{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 128px;min-height:84px;align-items:start;padding:14px 0}
 .hm .stg li:first-child{padding-top:2px;min-height:72px}.hm .stg li:last-child{min-height:70px}
 .hm .stg li p{padding-top:2px}
@@ -359,7 +305,6 @@
 @media (max-width:900px){.hm .stg li{grid-template-columns:minmax(0,1fr);min-height:0}.hm .stg li:first-child,.hm .stg li:last-child{min-height:0}.hm .stg li a{justify-self:start}}
 @media (min-width:901px){.hm .role{position:relative;top:5px}.hm .intro{padding-top:calc(var(--gap-top) - 4px);padding-bottom:calc(64px + 6px)}}
 @media (min-width:901px){.hm .stg li{padding:12px 0;min-height:74px}.hm .stg li:first-child{padding-top:2px;min-height:64px}.hm .stg li:last-child{min-height:62px}}
-/* 36바퀴 3차: 넓은 화면의 강점 줄. 근거는 한 줄, 링크는 왼쪽 단의 같은 줄(여백 칸의 곁주) */
 @media (min-width:1241px){
   .hm .stg{position:relative}
   .hm .stg .head{grid-column:1;grid-row:1}
@@ -371,7 +316,6 @@
   .hm .stg li a:hover,.hm .stg li a:focus-visible{color:var(--ink)}
 }
 @media (min-width:1241px) and (max-width:1399px){.hm .stg li p{white-space:normal}}
-/* 36바퀴 4차: 강점 → 근거 → 링크 순서. 링크는 근거 아래 줄(1520 이상은 근거 뒤에 이어서) */
 @media (min-width:1241px){
   .hm .stg li a{position:static;grid-column:2;grid-row:2;justify-self:start;padding-top:0;margin-top:4px;font-size:var(--f-body);line-height:24px}
 }
@@ -379,12 +323,10 @@
   .hm .stg li,.hm .stg li:first-child,.hm .stg li:last-child{grid-template-columns:364px max-content minmax(0,1fr)}
   .hm .stg li a{grid-column:3;grid-row:1;margin-top:0}
 }
-/* 36바퀴 6차: 기본 정보. 인프라 담당 문장은 「서버와 배포」 줄 아래, 용어 풀이는 구역 맨 아래에 띄워서 */
 .hm .pfl dd p{margin-top:6px;color:var(--sub)}
 .hm .gp.tm{margin-top:24px}
 @media (min-width:1241px){.hm .pfl>div{grid-template-columns:96px 1fr}.hm .pfl{column-gap:40px}}
 @media (min-width:1400px){.hm .pfl>div{grid-template-columns:76px 1fr}.hm .pfl{column-gap:24px}}
-/* 39바퀴 4차(390폭): 프로젝트 줄은 짧은 막대 대신 기간 글자를 환경·DB 줄 오른쪽에. 학업 줄은 선 없이 이름과 졸업 연월만 */
 @media (max-width:900px){
   .hm .gt .row:has(.tk.pq) .bar.pj{display:none}
   .hm .gt .tk.pq{display:flex;left:auto!important;right:20px!important}
@@ -392,33 +334,23 @@
   .hm .gt .ebar{display:none}
   .hm .gt .track .row.edu .elab{left:auto!important;right:20px}
 }
-/* 39바퀴 6차: 「더 보기」 네 장을 제목 아래 전체 폭 한 줄로(1241 이상). 2×2일 때 왼쪽 단이 770px 높이로 비던 것 */
 @media (min-width:1241px){.hm .cs ul{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px;margin-top:24px}}
-/* 39바퀴 7차: 읽어야 뜻이 통하는 보조 글은 본문 크기로(13px는 이름표에만) */
 .hm .gp,.hm .pfl dd p{font-size:var(--f-body);line-height:24px;letter-spacing:0}
 .hm .gt .gp.tmh{margin-top:4px}
-/* 39바퀴 8차: 용어 줄은 한 줄로(폭 제한 풂). 「서버와 배포」 보조 문단은 이름표 칸까지 써서 두 줄로 */
 @media (min-width:901px){.hm .gt .gp.tmh{max-width:none}}@media (min-width:1241px){.hm .pfl dd p{margin-left:-92px;word-break:keep-all;text-wrap:balance}}
 @media (min-width:1241px) and (max-width:1399px){.hm .pfl dd p{margin-left:-112px}}
-/* 39바퀴 10차: 901~1240폭은 기본 정보 값 칸이 140px로 좁아 일곱 줄까지 꺾였다. 한 묶음(이름표+값)으로 */
 @media (min-width:901px) and (max-width:1240px){
   .hm .pfl{display:block;columns:auto}
   .hm .pfl>div{grid-template-columns:120px minmax(0,1fr)}
   .hm .pfl>div:nth-child(3){border-bottom:1px solid var(--line)}
   .hm .pfl>div:nth-child(4){padding-top:12px}
 }
-/* 39바퀴 13차: 펼친 회사의 「업무·프로젝트」 줄이 기간 띠와 막대 위를 지나므로 글 뒤에 바탕을 둔다 */
 @media (min-width:901px){.hm .gt .det .di dl{width:fit-content}}
 .hm .gt .tk.pq.pr .pp{margin-left:0;width:auto}
-/* 39바퀴 16차: 기간 띠를 글자 위에 곱하기로 얹어, 기간 글자의 흰 바탕이 띠 안에서 조각으로 보이지 않게 한다 */
 .hm .gt .band{z-index:3;mix-blend-mode:multiply}
-/* 39바퀴 17차: 연도 세로선을 걷어 격자처럼 보이지 않게 한다(눈금 머리, 「지금」 선, 고른 기간의 띠가 남는다) */
 .hm .gt .yl{display:none}
-/* 39바퀴 18차: 두 줄 배치(900 이하)에서는 줄에 기간이 보이므로 상세의 기간을 뺀다. 학업 줄의 「회사 다니며 편입」은 좁은 폭에서도 글로 보인다(500 이하는 이름 아래 줄) */
 @media (max-width:900px){.hm .gt .det .mo{display:none}.hm .gt .names .row.edu small{display:inline}}
 @media (max-width:500px){.hm .gt .row.edu{height:52px}.hm .gt .names .row.edu{line-height:20px;padding-top:6px}.hm .gt .names .row.edu small{display:block;margin-left:0}.hm .gt .track .row.edu .elab{top:8px}}
-
-/* 강점 다섯 줄. 줄 사이 선 없이 간격으로만 나눈다 */
 .hm .sx{border-top:1px solid var(--ink);padding-top:20px}
 .hm .sx .head b,.hm .dx .head b{font-size:var(--f-d2s);line-height:1.35;font-weight:700;letter-spacing:var(--tr-d2)}
 .hm .sx ol{list-style:none;margin:0;padding:0}
@@ -428,8 +360,6 @@
 .hm .sx li a{font-size:var(--f-body);line-height:24px;color:var(--ink);white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
 .hm .sx li a::after{content:" →"}
 .hm .sx li a:hover,.hm .sx li a:focus-visible{text-decoration-color:var(--ink)}
-
-/* 열두 해 띠: 이름·직함 아래에 열두 해가 한 줄 띠로 놓인다. 해를 옮기면 그해의 회사·만든 시스템·프로젝트가 바뀐다 */
 @media (min-width:901px){.hm.va .intro{padding-top:36px;padding-bottom:28px}}
 .hm .yr{border-top:1px solid var(--ink);padding:16px 0 24px}
 .yr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:12px}
@@ -463,7 +393,6 @@
 .yr-r.sw>*{animation:yrsw var(--d-state) var(--ease)}
 @keyframes yrsw{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.yr-cur,.yr-r.sw>*{transition:none;animation:none}}
-/* 강점: 넓은 화면은 한 줄에 문장·근거·링크 */
 @media (min-width:1241px){
   .hm.va .sx{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px}
   .hm.va .sx li{display:grid;grid-template-columns:412px minmax(0,1fr) auto;column-gap:0;align-items:baseline;padding:6px 0}
@@ -488,8 +417,6 @@
   .yr-ax span:not(.k):not(.act){display:none}.yr-nowl{display:none}
   .yr-r{grid-template-columns:minmax(0,1fr)}.yr-r dl:nth-of-type(2){grid-row:auto}
 }
-
-/* 띠 읽는 법(굵은 띠·가는 선), 아래 차트로 가는 길, 소개 네 문장 한 줄씩 */
 .yr-h .yr-lg{margin-left:auto;display:inline-flex;align-items:center;gap:8px}
 .yr-lg i{display:inline-block;background:var(--g2)}.yr-lg i.b{width:20px;height:10px;background:var(--g1)}.yr-lg i.p{width:20px;height:3px;margin-left:12px}
 .yr-go{appearance:none;border:0;background:none;padding:0;font:inherit;font-size:var(--f-cap);line-height:20px;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
@@ -499,8 +426,6 @@
 @media (min-width:901px){.hm.va .intro .say p,.hm.va .intro .say p+p{display:block;margin-top:0}.hm.va .intro .say p:first-child{margin-bottom:0}.hm.va .intro .say{max-width:none}}
 @media (max-width:900px){.yr-h .yr-lg{margin-left:0}}
 @media (max-width:700px){.yr-s{touch-action:pan-y}}
-
-/* 「지금」은 띠 위 한 번만, 터치 안내, 강점 줄 사이 가는 선 */
 @media (min-width:701px){.yr-r .y span{display:none}}
 .yr-h .yr-ht{display:none}
 @media (hover:none){.yr-h .yr-hm{display:none}.yr-h .yr-ht{display:inline}}
@@ -512,8 +437,6 @@
 @media (max-width:700px){.yr-ax span.nb{display:none}}
 @media (min-width:1241px) and (max-width:1400px){.yr-r{grid-template-columns:328px minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr)}}
 @media (min-width:701px) and (max-width:900px){.yr-r{grid-template-columns:repeat(3,minmax(0,1fr))}.yr-r dl:nth-of-type(2){grid-column:auto;grid-row:auto}}
-
-/* 띠 손질: 첫 화면에 강점이 더 들어오게 간격을 줄이고, 좁은 화면은 고른 구간 이름표만 한 줄로 */
 @media (min-width:901px){.hm.va .intro{padding-top:48px;padding-bottom:24px}}
 .hm .yr{padding:14px 0 16px}
 .yr-r{margin-top:12px}
@@ -526,11 +449,8 @@
   .yr-era span:last-child{left:auto!important;right:0}
   .yr-ax span{padding:0;width:calc(100% / 15);display:flex;justify-content:center}
 }
-/* 강점이 소개 바로 아래, 경력 띠가 그 아래다. 강점 아래에 띠와 사이를 두고, 중간 폭에서는 줄 간격을 조여 띠 머리가 첫 화면에 걸리게 한다 */
 .hm.va .sx{padding-bottom:12px}
 @media (min-width:901px) and (max-width:1240px){.hm.va .sx li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:end;padding:8px 0}.hm.va .sx li b,.hm.va .sx li p{grid-column:1}.hm.va .sx li a{grid-column:2;grid-row:1/3;margin-left:0}}
-
-/* 첫 회사: 이름을 적지 않은 프로젝트도 있다는 것을 목록의 마지막 한 줄과 회사 막대 아래 눈금(23건의 시작 달)으로 알린다 */
 .hm .gt .track .cor{position:relative}
 .hm .gt .tkm{position:absolute;top:calc(50% + 9px);width:1px;height:5px;background:var(--sub)}
 .hm .gt .names .row.more{cursor:default;white-space:normal;line-height:20px;display:flex;align-items:center;height:56px;color:var(--ink)}

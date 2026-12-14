@@ -1,25 +1,17 @@
-/* 틀(상단 메뉴, 좌측 메뉴, 본문)과 노트의 오브제·만드는 과정. 화면별 모양은 home·ai·tools·notes.css */
+
 :root{
   --bg:#fff; --paper:#f6f6f3; --ink:#151515; --sub:#5c5c58; --mute:#646460; --line:#dededa; --line2:#c6c6c1; --hover:#e9e9e5;
   --acc:#0a6b45;
-  /* 도표의 회색 세 단(옅음·기본·짙음)과 「제가 판단한 것」 줄의 옅은 초록 바탕 */
   --g1:#d6d5d0; --g2:#b4b3ad; --g3:#8f8e88; --tint:#eef4f0;
-  /* 화면 첫 줄 위 여백과 구역 사이 간격은 모든 화면이 같은 값을 쓴다 */
   --gap-top:64px; --gap-sec:64px;
   --top:56px; --side:376px; --m:clamp(20px,3.4vw,56px); --max:1080px;
-  /* 글자 크기는 여섯 단. 본문 15px/줄 24px, 이름표·날짜·캡션 13px/줄 20px 은 그대로 두고 그 위에 큰 단을 얹는다.
-     d1 홈 이름, d2 화면 제목·홈 직함 줄, d2s 홈 강점 문장, d3 구역 제목, lead 홈 소개 문장. 크기와 자간은 이 변수로만 바꾼다.
-     자간은 크기에 맞춘다: 큰 글자는 좁히고, 13px 이름표는 조금 넓힌다 */
   --f-d1:clamp(48px,6vw,88px); --f-d2:clamp(22px,2.3vw,32px); --f-d2s:clamp(19px,1.7vw,24px); --f-d3:20px; --f-lead:17px;
   --tr-d1:-.04em; --tr-d2:-.025em; --tr-d3:-.015em; --tr-cap:.01em;
   --f-h:15px; --f-body:15px; --f-cap:13px;
-  /* 마우스를 올렸을 때의 반응은 색·바탕·밑줄 색만, 한 가지 값 */
-  /* 움직임 시간은 네 단: 가리킴 120ms, 상태 전환 200ms, 자리 이동·등장 320ms, 장면 800ms */
   --d-state:.2s; --d-move:.32s; --d-scene:.8s;
   --t-hov:120ms cubic-bezier(.23,1,.32,1);
   --ease:cubic-bezier(.2,0,0,1); --ease-enter:cubic-bezier(.05,.7,.1,1);
   --sans:"Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  /* 업무 도구(tools.css)가 쓰는 이름 */
       }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--top) + 16px)}
@@ -32,22 +24,17 @@ img,video{display:block;max-width:100%}
 .cap{font-size:var(--f-cap);color:var(--sub);line-height:20px;letter-spacing:var(--tr-cap)}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .nw{white-space:nowrap}
-
-/* ── 상단: 이름 | 큰 메뉴 | 도구 ── */
 .top{position:sticky;top:0;z-index:20;height:var(--top);background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 var(--m)}
 .brand{font-weight:600;font-size:var(--f-h);width:var(--side);flex:none}
 .gnb{display:flex;height:100%;min-width:0;margin-left:-16px}
 .gnb a{display:flex;align-items:center;padding:0 16px;font-size:var(--f-body);color:var(--sub);white-space:nowrap;transition:color var(--t-hov)}
 .gnb a:hover{color:var(--ink)}
 .gnb a[aria-current]{color:var(--ink);font-weight:600}
-/* 현재 메뉴는 굵기와 아래 2px 선으로 표시한다 */
 .gnb a{border-bottom:2px solid transparent;border-top:2px solid transparent}.gnb a[aria-current]{border-bottom-color:var(--ink)}
 .gnb .div{width:1px;background:var(--line);margin:16px 8px;flex:none}
 .util{margin-left:auto;padding-left:16px;font-size:var(--f-cap);color:var(--sub);flex:none}
 .util button{min-height:44px;transition:color var(--t-hov)}.util button:hover{color:var(--ink)}
 .copy[data-done]{color:var(--acc)}
-
-/* ── 좌측 메뉴 + 본문 ── */
 .page{display:grid;grid-template-columns:calc(var(--side) + var(--m)) minmax(0,1fr);min-height:calc(100svh - var(--top))}
 .page.wide{grid-template-columns:minmax(0,1fr)}
 .page.wide .lnb{display:none}
@@ -59,36 +46,23 @@ img,video{display:block;max-width:100%}
 .page:not(.wide) .main{padding-left:0}
 .page.home .main{padding-top:0}
 .foot{padding:24px var(--m) 40px;font-size:var(--f-cap);color:var(--mute);border-top:1px solid var(--line)}
-
-/* 화면 등장: 본문만 320ms (View Transition 은 오브제와 겹치면 끊겨 쓰지 않음) */
 .main.enter>*{animation:enter var(--d-move) var(--ease-enter) both}
 @keyframes enter{from{opacity:.35;transform:translateY(6px)}}
-/* 스크롤 등장: 구역이 화면에 들어올 때 한 번. 숨김(.rv)은 스크립트가 스크롤 뒤에만 붙인다 */
 .rv{opacity:0}
 .rv-in{animation:rise var(--d-move) var(--ease-enter) both}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1}.rv-in{animation:none}}
 @media print{.rv{opacity:1}}
-
-/* ── 글자 ── */
 .ph{font-size:var(--f-d2);line-height:1.3;font-weight:700;letter-spacing:var(--tr-d2)}
 .note{font-size:var(--f-body);color:var(--sub);margin-top:12px;}
-/* 구역은 검정 선으로 시작하고 그 아래에 제목을 둔다. 제목 아래 표·목록의 윗선은 옅은 선 */
 h2.sec{font-weight:700;margin:var(--gap-sec) 0 16px;border-top:1px solid var(--ink);}
-
 figure{margin-top:24px}
 figure img,figure video{border:1px solid var(--line)}
 figcaption{letter-spacing:var(--tr-cap);font-size:var(--f-cap);color:var(--sub);margin-top:8px}
-/* ── 업무 도구 아래 문서 목록 ── */
-
 .files li{display:grid;grid-template-columns:var(--side) minmax(0,1fr);padding:10px 0}
 @media (max-width:900px){.files li{display:block}}
 .files b{font-weight:600}
 .files p{font-size:var(--f-body);color:var(--sub)}
-
-/* ── 오브제, 노트의 만드는 과정 ── */
-/* 오브제 화면: 왼쪽 328px 이름표, 오른쪽 무대(액자 선 하나), 무대 아래 일곱 점 목록 */
-
 .gal{display:grid;grid-template-columns:328px minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:48px;align-items:start}
 .lab-h{grid-column:1;grid-row:1}
 .lab-stage{grid-column:2;grid-row:1/3;position:relative;aspect-ratio:16/10;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
@@ -101,19 +75,16 @@ figcaption{letter-spacing:var(--tr-cap);font-size:var(--f-cap);color:var(--sub);
 .lab-cap dl>div{display:grid;grid-template-columns:56px minmax(0,1fr);padding:8px 0;border-bottom:1px solid var(--line);font-size:var(--f-cap);line-height:20px}
 .lab-cap dt{color:var(--sub)}.lab-cap dd{margin:0}
 .lab-stage{transition:none}.gal.out .lab-stage iframe{opacity:0;transition-duration:.12s}.gal.out .lab-cap>div{transition-duration:.12s}
-/* 이전·다음 */
 .lab-nav{display:flex;align-items:center;gap:4px;margin-top:8px;margin-left:-14px;color:var(--sub);font-size:var(--f-cap)}
 .lab-nav span{min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
 .lab-nav button{display:grid;place-items:center;width:44px;height:44px;color:var(--ink)}
 .lab-nav i{display:block;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:translate var(--t-hov)}
 .lab-nav button:first-child i{transform:rotate(135deg)}
 .lab-nav button:hover i{translate:2px 0}.lab-nav button:first-child:hover i{translate:-2px 0}
-/* 무대 위 조작 단서: 보는 사람이 오브제를 만지면 사라진다 */
 .lab-hint{position:absolute;z-index:2;right:16px;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;font-size:var(--f-cap);line-height:20px;pointer-events:none;transition:opacity var(--d-move) var(--ease)}
 .lab-hint svg{animation:nudge var(--d-scene) var(--ease) var(--d-scene) 2 both}
 .lab-hint.used{opacity:0}
 @keyframes nudge{0%,100%{transform:none}30%{transform:translateX(-4px)}70%{transform:translateX(4px)}}
-/* 일곱 점 목록: 그림은 회색 한 벌, 고른 것만 먹색 선 */
 .lab-tabs{grid-column:2;align-items:start;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:16px;margin-top:16px}
 .lab-tabs button{display:block;text-align:left;font-size:var(--f-cap);line-height:20px;color:var(--sub);transition:color var(--t-hov)}
 .lab-tabs img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--paper);filter:grayscale(1) contrast(1.12);outline:1px solid var(--line);outline-offset:-1px;transition:outline-color var(--t-hov)}
@@ -128,8 +99,6 @@ figcaption{letter-spacing:var(--tr-cap);font-size:var(--f-cap);color:var(--sub);
 .rules{margin-top:24px;counter-reset:r}
 .rules li{counter-increment:r;display:grid;padding:12px 0;border-bottom:1px solid var(--line)}
 .rules li::before{color:var(--mute);font-size:var(--f-cap);padding-top:2px}
-
-/* ── 반응형 ── */
 @media (max-width:1100px){:root{--side:300px}.gal{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.lab-h,.lab-stage,.lab-cap,.lab-tabs{grid-column:1;grid-row:auto}.lab-stage{margin-top:16px}.lab-cap{margin-top:16px}.lab-tabs{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}}
 @media (max-width:900px){
   .brand{width:auto;margin-right:12px}
@@ -153,23 +122,16 @@ figcaption{letter-spacing:var(--tr-cap);font-size:var(--f-cap);color:var(--sub);
 @media (max-width:480px){.brand{margin-right:4px}.gnb a{padding:0 7px;font-size:var(--f-cap)}.gnb .div{margin:16px 2px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{.top,.lnb,.foot{display:none}.page{display:block}}
-
-/* 화면 전환 뒤 제목으로 옮긴 초점은 테두리 없이(읽기 프로그램용) */
 .main h1[tabindex="-1"]:focus{outline:none}
-
 .foot .copy{padding:10px 0;margin:-10px 0}
 .lab-stage iframe:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 @media (max-width:640px){.lab-tabs span{}.lab-tabs span i{font-size:var(--f-cap)}}
-
 @media (max-width:900px){:root{--gap-top:40px;--gap-sec:48px}}
 .lab-cap .wk{margin-top:8px}.lab-cap .wk+p{margin-top:12px}
-/* 21바퀴 ⓐ: 화면 아래까지 위계를 잇는다. 구역 제목은 큰 글자 둘째 단계, 화면 제목 아래 첫 줄은 17px */
 h2.sec{font-size:var(--f-d2s);line-height:1.35;letter-spacing:var(--tr-d2);padding-top:20px;margin-bottom:20px}
 .ph+.note{font-size:var(--f-lead);margin-top:16px}
 h2.sec+.note{margin-top:-8px}
-/* 21바퀴 ⓒ: 오브제 목록은 흰 벽에 작품과 이름표. 테두리 상자를 걷고, 작품 아래에 번호와 제목을 이름표처럼 둔다. 지금 보는 작품은 이름표 윗선이 검정 */
 @media (min-width:1101px){
-
 .lab-tabs img{background:#fff;outline:0;aspect-ratio:3/2;object-fit:contain;transition:opacity var(--t-hov);}
 .lab-tabs span{display:block;border-top:1px solid var(--line);transition:border-color var(--t-hov)}
 .lab-tabs span i{font-size:var(--f-cap);line-height:20px;letter-spacing:var(--tr-cap)}
@@ -177,9 +139,7 @@ h2.sec+.note{margin-top:-8px}
 .lab-tabs button:hover span{border-top-color:var(--g3)}
 .lab-tabs button[aria-current] span{border-top-color:var(--ink)}
 }
-/* 22바퀴: 오브제 목록은 세 장씩 두 줄로 크게 */
 @media (min-width:1101px){.lab-tabs{}.lab-tabs img{opacity:1;filter:grayscale(1)}}
-/* 23바퀴: 핵심 개념은 판 아래에 이름과 설명으로 */
 .lab-core{grid-column:2;grid-row:3;margin-top:24px}
 .lab-tabs{grid-row:4}.lab-cap{grid-row:2/5}
 .lab-core:empty{display:none}
@@ -192,14 +152,11 @@ h2.sec+.note{margin-top:-8px}
 .lab-core dt::before{content:"";display:inline-block;width:6px;height:6px;margin:0 8px 2px 0;background:var(--line2);vertical-align:middle;transition:background-color var(--d-state)}
 .lab-core .on dt::before{background:var(--acc)}
 .lab-core dd{padding-left:14px;transition:color var(--d-state)}.lab-core .on dd{color:var(--ink)}
-/* 24바퀴: 핵심 개념 마지막 줄 선을 끝까지, 조작 단서는 판 오른쪽 위로 */
 .lab-core dl{border-bottom:1px solid var(--line)}
 .lab-core dl>div{border-bottom:0;border-top:1px solid var(--line)}
 .lab-core dl>div:nth-child(-n+2){border-top:0}
 @media (max-width:700px){.lab-core dl>div:nth-child(2){border-top:1px solid var(--line)}}
 .lab-hint{bottom:auto;top:96px}
-
-/* 오브제 설명: 질문 하나, 요지, 한 줄기로 이어지는 개념, 나머지는 접어 둔다 */
 .lab-cap .lq{color:var(--ink);font-size:var(--f-lead);line-height:28px;font-weight:600;margin-top:8px}
 .lk-g{margin-top:16px;line-height:26px}
 .lk-f{list-style:none;margin:20px 0 0;padding:0;border-bottom:1px solid var(--line)}
@@ -216,11 +173,8 @@ h2.sec+.note{margin-top:-8px}
 .lab-core summary:hover,.lab-core summary:focus-visible{color:var(--ink)}
 .lab-core details dl{grid-template-columns:minmax(0,1fr);border-bottom:0}.lab-core details dl>div:nth-child(2){border-top:1px solid var(--line)}
 .lab-core details dt::before{display:none}.lab-core details dd{padding-left:0}
-
-/* 좁은 화면: 오브제의 큰 질문을 무대 위에 둔다 */
 .lab-q{display:none}
 @media (max-width:1100px){.lab-q{display:block;grid-column:1;margin-top:20px;font-size:var(--f-lead);line-height:28px;font-weight:600}.lab-q:empty{display:none}.lab-q span{display:block;font-size:var(--f-cap);line-height:20px;font-weight:400;color:var(--sub)}.lab-q+.lab-stage{margin-top:12px}.lab-cap .lq{display:none}}
-/* 31바퀴(디자인 진단 묶음 가): 회색 하나, 리드는 검정, 문단 폭 하나, 제목 아래 겹친 선 걷기 */
 :root{--mute:var(--sub);--measure:660px;--tr-cap:0}
 .ph+.note{color:var(--ink);line-height:28px}
 .note,.ph+.note,.lk-g,.lk-f,.lk-w,.lab-core details{max-width:var(--measure)}
@@ -230,12 +184,9 @@ h2.sec+.note{margin-top:-8px}
 .lab-tabs img{opacity:1}
 @media (min-width:1101px){.lab-tabs button:not([aria-current]):not(:hover) img{opacity:1}}
 @media (max-width:640px){.lab-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 12px}.lab-tabs span{font-size:var(--f-cap);line-height:20px}}
-/* 32바퀴(묶음 나): 오브제 화면의 질문 제목은 왼쪽 하나만 크게 */
 .lk-h{border-bottom-color:var(--line)}.lk-h b{font-size:var(--f-body);line-height:24px;font-weight:600;letter-spacing:0}
-/* 33바퀴(묶음 다3): 넓은 화면은 틀 전체를 1560px 안에서 가운데로. 모든 화면이 같은 왼쪽·오른쪽 끝을 쓴다 */
 .main>*,.main>.gal{max-width:none}
 @media (min-width:1672px){:root{--m:calc((100vw - 1560px)/2)}}
-/* 36바퀴 3차: 오브제 화면. 무대 바로 아래에 여섯 점 목록을 한 줄로(작품과 전시 목록이 첫 화면에), 설명은 그 아래. 근거: 미술관 색인의 「큰 그림 하나 + 글자 크기 이름표」(tate, whitney) */
 @media (min-width:1101px){
   .lab-tabs{grid-row:3;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 16px;margin-top:16px}
   .lab-tabs span{font-size:var(--f-cap);line-height:20px;margin-top:8px;padding-top:8px;color:var(--sub)}
@@ -243,7 +194,6 @@ h2.sec+.note{margin-top:-8px}
   .lab-tabs button[aria-current] span{color:var(--ink);font-weight:600}
   .lab-core{grid-row:4;margin-top:48px}
 }
-/* 36바퀴 4차: 오브제 넘김. 다음 작품이 12px 아래에서 제자리로 올라오며 나타나고(무대는 그대로), 설명 글이 뒤따른다. 안내 칸은 면 없이, 개념 목록은 두 단 */
 .lab-stage iframe{translate:0 0;transition:opacity var(--d-move) var(--ease),translate var(--d-move) var(--ease-enter)}
 .gal.out .lab-stage iframe{translate:0 12px}
 .lab-cap>div{transition:opacity var(--d-move) var(--ease)}
@@ -254,10 +204,8 @@ h2.sec+.note{margin-top:-8px}
 @media (min-width:1101px){
   .lk-f{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
 }
-/* 36바퀴 5차: 오브제 제목은 앞에서부터 채워 꺾음(「처리 순서」가 갈라지지 않게), 두 단 개념 목록은 아랫선 없이 */
 .lab-h .ph{text-wrap:wrap}
 @media (min-width:1101px){.lk-f{border-bottom:0}}
-/* 39바퀴 4차(좁은 화면): 「01 / 06」 넘김을 무대 바로 아래로. 다른 오브제가 있다는 것이 요지보다 먼저 보이게 */
 @media (max-width:1100px){
   .gal .lab-cap{display:contents}
   .gal .lab-nav{order:1;justify-content:center;margin-top:8px}
@@ -266,13 +214,9 @@ h2.sec+.note{margin-top:-8px}
   .gal .lab-tabs{order:4}
 }
 .rules li{grid-template-columns:minmax(0,1fr)}.rules li::before{content:none}
-/* 39바퀴 13차: 601~900폭에서는 판이 가로로 놓이므로 무대를 세로로 길게 잡지 않는다(위아래 빈 곳) */
 @media (min-width:601px) and (max-width:900px){.lab-stage.tall{height:auto;aspect-ratio:4/3}}
-/* 39바퀴 17차: 버전 기록의 「지적」「고친 것」은 문장이라 본문 크기로, 「고친 것」은 「지적」 아래 같은 열에 */
 .ver li .cap{font-size:var(--f-body);line-height:24px;letter-spacing:0}
 @media (min-width:701px){.ver li{grid-template-columns:56px minmax(0,1fr)}.ver li>:last-child{grid-column:2;margin-top:-8px}}
-
-/* 오브제 화면: 화면 폭 가득한 옅은 띠가 무대다. 테두리는 없다. 작품 이름과 질문이 제목이고, 화면 소개 줄은 목록 아래에 작게 둔다 */
 html:has(.gal){overflow-x:clip}
 .gal .lab-stage{border:0;overflow:visible;background:var(--paper)}
 .gal .lab-stage::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;background:var(--paper)}
@@ -300,12 +244,8 @@ html:has(.gal){overflow-x:clip}
   .gal .lab-h{grid-column:1/3;grid-row:4;margin-top:12px}
   .gal .lab-core{grid-column:1/3;grid-row:5;margin-top:40px;max-width:966px}
 }
-
-/* 만드는 과정: 제목 아래에서 시안 그림 구역으로 내려가는 한 줄 */
 .mk-to{margin-top:12px}.mk-to button{padding:10px 0;font-size:var(--f-body);line-height:24px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--g3);text-underline-offset:4px;transition:text-decoration-color var(--t-hov)}
 .mk-to button:hover{text-decoration-color:var(--ink)}
 #mkdr{scroll-margin-top:calc(var(--top) + 24px)}#mkdr:focus{outline:0}
-/* 오브제 목록: 칸이 좁은 폭에서는 축소 그림을 빼고 번호와 이름을 한 줄에 둔다(이름이 잘리지 않게) */
 @media (min-width:1101px) and (max-width:1279px){.gal .lab-tabs img{display:none}.gal .lab-tabs button{padding:12px 8px 12px 0}.gal .lab-tabs span{display:flex;gap:8px;white-space:nowrap}.gal .lab-tabs span i{display:inline}}
-/* 오브제: 조작 안내는 장면 설명과 같은 줄 오른쪽에 둔다. 목록은 그림과 이름만 둔다(차례는 놓인 순서가 알린다) */
 @media (min-width:1101px){.gal .lab-hint{bottom:43px}.gal .lab-tabs span i,.gal .lab-tabs span i:only-child{display:none}}

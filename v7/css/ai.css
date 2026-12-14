@@ -1,9 +1,7 @@
-/* AI와 일하는 방식(이 메뉴와 홈). 평면, 초록은 「제가 판단하고 확인하는 단계」에만. 간격은 4px 배수 */
 
 .aiw .sec{margin-top:var(--gap-sec)}
 .aiw .cap{color:var(--sub);font-size:var(--f-body);line-height:1.6;margin:8px 0 0;}
 .aiw .cap a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}.aiw .cap a:hover{text-decoration-color:var(--ink)}
-/* 요청 한 건의 판: 흰 판 하나. 위 줄은 AI, 아래 줄(옅은 초록)은 나. 단계마다 남는 것이 카드로 놓이고 선이 순서를 잇는다 */
 .bd{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);background:var(--paper);padding:16px 32px 24px;margin-top:24px}
 .bd-lab{display:grid;align-items:center;color:var(--sub);font-size:var(--f-cap)}
 .bd-lab .me{color:var(--acc);font-weight:600}
@@ -47,8 +45,6 @@
 .bd .no{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:var(--f-cap);font-variant-numeric:tabular-nums;transition:background-color var(--d-state),color var(--d-state)}
 .bst.me .no{background:var(--acc)}.bst.me .tx b{color:var(--acc)}
 .bd .tx p{color:var(--sub);font-size:var(--f-cap);line-height:20px;margin-top:4px;transition:color var(--d-state)}
-/* 재생: 지금 단계의 카드는 테두리가 짙어지고 줄이 그려진다. 아직 오지 않은 단계는 옅게 */
-
 .bst.me[data-s=now] .card.lead{outline-color:var(--acc)}
 .bst[data-s=now] .tx p{color:var(--ink)}
 .bst[data-s=wait] .card{border-color:var(--line)}
@@ -56,12 +52,10 @@
 .bst[data-s=wait] .card svg{opacity:0}
 .bst[data-s=now] .card u>i{animation:bd-draw var(--d-move) cubic-bezier(.05,.7,.1,1) both}
 @keyframes bd-draw{from{transform:scaleX(0)}}
-/* 판 아래 세 줄: 이름표 96px + 문장 */
 .aiw .facts{display:grid;column-gap:48px;margin:0;padding-top:16px}
 .aiw .facts dt{font-size:var(--f-cap);line-height:20px;font-weight:600}
 .aiw .facts dd{margin:4px 0 0;color:var(--sub);}
 .aiw .facts a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}.aiw .facts a:hover{text-decoration-color:var(--ink)}
-/* AI 에이전트로 하는 일: 네 칸. 칸마다 위 줄 AI, 아래 줄(옅은 초록) 나 */
 .aiw .jobs{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:16px 0 0;padding:0}
 .aiw .jobs li{display:flex;flex-direction:column;background:var(--paper);font-size:var(--f-cap);line-height:20px}
 .aiw .jh{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -76,11 +70,8 @@
 .aiw .g-src em{font-style:normal;padding:0 5px;border:1px solid var(--line2);color:var(--sub)}
 .aiw .g-idx i,.aiw .g-stp i{display:block;width:8px;height:8px;background:var(--g1)}.aiw .g-idx i.on{background:var(--ink)}
 .aiw .g-stp{display:grid!important;grid-template-columns:repeat(7,8px);gap:2px!important}.aiw .g-stp i{background:var(--ink)}
-/* E2E 실행 기록: 네모 하나가 한 번. 달마다 한 덩이 */
-/* E2E 한 건: 왼쪽은 결과서(항목이 차례로 실행됨)와 그 건의 설명, 오른쪽은 E2E가 연 화면. 번호가 같은 자리를 가리킨다 */
 .aiw .shot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;row-gap:32px;align-items:start;margin:24px 0 0;}
 .aiw .duo{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:start}
-/* 다시 그린 양식 화면 */
 .aiw .frm{border:1px solid var(--line2);padding:0 16px 16px;font-size:var(--f-cap);line-height:20px;outline:2px solid transparent;transition:outline-color var(--d-state)}
 .aiw .fr-bar{display:flex;gap:4px;margin:0 -16px;padding:8px 16px;border-bottom:1px solid var(--line)}
 .aiw .fr-bar b,.aiw .fr-bar span{font-weight:400;}.aiw .fr-bar b{border-color:var(--ink);}
@@ -95,7 +86,6 @@
 .aiw .fr-tb span{padding:4px 8px;min-height:28px}.aiw .fr-tb span+span{text-align:right;font-variant-numeric:tabular-nums;border-left:1px solid var(--line)}
 .aiw .fr-tb p:first-child span{color:var(--sub);background:var(--bg)}
 .aiw .fr-tb .sum span{font-weight:600}
-/* 요청과 응답 예시: 네 구간 */
 .aiw .io{list-style:none;margin:0;padding:0;counter-reset:io}
 .aiw .io li{counter-increment:io;position:relative;padding:10px 12px 10px 40px;border-bottom:1px solid var(--line);transition:background-color var(--d-state)}
 .aiw .io li:first-child{border-top:1px solid var(--ink)}
@@ -117,7 +107,6 @@
 .aiw .shot small{display:block;font-size:var(--f-cap);color:var(--sub)}
 .aiw .shot .r{display:flex;align-items:center;gap:6px;transition:opacity var(--d-state)}
 .aiw .shot .ng .t,.aiw .shot .ng .r{font-weight:600}.aiw .shot .ng small{font-weight:400}
-/* 표시: 통과는 채운 원에 체크, 실패는 가위표 */
 .aiw .shot .mk{position:relative;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink);background:var(--ink)}
 .aiw .shot .mk::after{content:"";position:absolute;left:4.5px;top:2px;width:4px;height:7px;border-right:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(45deg)}
 .aiw .shot .ng .mk{background:#fff}
@@ -137,7 +126,6 @@
 @media (max-width:1100px){.bd{padding:16px 20px 20px;grid-template-columns:72px minmax(0,1fr)}.bd-lab{grid-template-rows:232px 176px}.bst{grid-template-rows:232px 176px auto}.bd .k-src{display:none!important}.bst .ln{padding-right:8px}.bd .card{padding:8px 8px 10px}.bd .loop{display:none}.bd .k-sheet{grid-template-columns:repeat(2,minmax(0,1fr))}.bd .k-sheet u:nth-child(3){display:none}.bd .k-kv u{grid-template-columns:minmax(0,1fr);height:auto}.bd .k-kv i{margin-bottom:4px}.bd .tx{padding-right:8px}
 .aiw .shot,.aiw .duo{column-gap:32px}.aiw .shot{padding:20px}.aiw .shot .about{grid-template-columns:minmax(0,1fr)}.aiw .facts{column-gap:24px}}
 @media (max-width:900px){
-/* 좁은 화면: 단계를 세로로. 왼쪽에 그 단계의 카드(나의 카드는 초록 테두리), 오른쪽에 설명 */
 .bd{grid-template-columns:minmax(0,1fr);padding:4px 16px 8px}
 .bd-lab,.bd .loop{display:none}
 .bd .ln.a .cl::after,.bd .ln.m .cl::after{margin-left:auto;padding-left:8px;font-weight:400;color:var(--sub)}.bd .ln.m .cl::after{color:var(--acc);font-weight:600}
@@ -152,10 +140,7 @@
 }
 @media (prefers-reduced-motion:reduce){.bd .card i{transition:none;animation:none}}
 .bd .ln.e2e-on .card.sub~.loop{margin-top:-24px}
-/* 판에서는 E2E 표시를 고리 기호만(카드 이름표와 겹치지 않게). 이름은 카드의 「결과서」가 말한다 */
 .bd .loop{font-size:0;gap:0;right:26px}
-
-/* AI 핵심 개념: 세 묶음을 한 판에. 낱말 옆 표시는 업무에서 쓴 것과 정리한 개념의 구분 */
 .aiw .cpt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;}
 .aiw .cpt h3{font-size:var(--f-body);line-height:24px;font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--line2)}
 .aiw .cpt dl{margin:0}.aiw .cpt dl>div{padding:12px 0;border-bottom:1px solid var(--line)}.aiw .cpt dl>div:last-child{border-bottom:0}
@@ -165,53 +150,40 @@
 .aiw .cp-w{flex:none;font-size:var(--f-cap);line-height:18px;padding:0 6px;border:1px solid var(--line2);color:var(--sub);white-space:nowrap}
 .aiw .cp-w.on{border-color:var(--acc);color:var(--acc)}
 @media (max-width:1100px){.aiw .cpt{grid-template-columns:minmax(0,1fr);row-gap:24px;}}
-
-/* 18바퀴: 카드에 실제 한 건의 내용을 적는다. 카드 이름은 잘리지 않게 줄을 바꾸고, 글이 들어가는 만큼 두 줄의 높이를 키운다 */
 .bd .cl{white-space:normal;overflow:visible;align-items:flex-start}.bd .cl svg{margin-top:4px}
 .bst{grid-template-rows:252px 300px auto}.bd-lab{grid-template-rows:252px 300px}
 .bd .tx b{display:block;color:var(--sub);font-weight:400}.bd .k-kv.tx em{display:block}
 .bd .bst>.tx b{display:flex;color:inherit;font-weight:600}
 @media (max-width:1300px){.bd-lab{grid-template-rows:316px 372px}.bst{grid-template-rows:316px 372px auto}}
 @media (max-width:900px){.bst{grid-template-rows:none}}
-/* 19바퀴: 사례 내용이 없는 카드도 다른 카드와 같은 틀(실선). 이름 한 줄 높이로 둔다 */
 .bd .card.sub{border-style:solid;padding:8px 12px}
-
-/* 20바퀴: 머리말 아래 핵심 두 줄(AI에 맡기는 것 / 제가 정하고 확인하는 것) */
 .aiw .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;margin:32px 0 8px}
 .aiw .split>div{border-top:1px solid var(--ink);padding:16px 0 0}
 .aiw .split dt{font-size:var(--f-cap);line-height:20px;color:var(--sub);letter-spacing:var(--tr-cap)}
 .aiw .split .me dt{color:var(--acc);font-weight:600}
 .aiw .split dd{margin:4px 0 0;font-size:var(--f-lead);line-height:28px;font-weight:600;letter-spacing:var(--tr-d3)}
 @media (max-width:700px){.aiw .split{grid-template-columns:minmax(0,1fr);row-gap:20px}}
-/* 20바퀴: 줄 안의 카드는 윗선을 맞춤(900px 넘는 폭). 가린 칸은 회색 막대로 표시 */
 @media (min-width:901px){.bst .ln{justify-content:flex-start;}.bd-lab{align-items:start}}
 .aiw .fr-f i{display:flex;align-items:center;padding:0 8px}.aiw .fr-f i::before{content:"";width:56px;max-width:100%;height:10px;background:var(--line2)}
 @media (min-width:901px){.bst{}}
 @media (min-width:901px) and (max-width:1300px){.bst{}}
-/* 22바퀴: 핵심 개념은 업무 항목이 먼저·굵게, 정리 항목은 뒤에 옅게. 면을 걷어 열 길이가 달라도 빈 면이 안 보이게 */
 .aiw .cpt{background:none;padding:0;gap:0 48px}
 .aiw .cpt h3{border-bottom-color:var(--ink)}
 .aiw .cpt dt{font-weight:600}.aiw .cpt .st dt{font-weight:400;color:var(--sub)}
 @media (max-width:1100px){.aiw .cpt{padding:0}}
-/* 단계 판: 줄 높이를 카드에 맞춰 줄임 */
 @media (min-width:901px){.bst .ln{}.bd .loop{top:76px}}
 @media (min-width:901px) and (max-width:1300px){.bst{}}
 .aiw .run-me .no{display:none}.aiw .run-me .t{grid-column:2/4}
 .aiw .io-n{font-size:var(--f-cap);line-height:20px;margin-top:16px}
 @media (min-width:901px){.bst{}}
 @media (min-width:901px) and (max-width:1300px){.bst{}}
-
-/* 26바퀴: 카드가 없는 칸에는 누가 하는지 한마디. 좁은 화면(단계가 세로로 놓일 때)에서는 숨긴다 */
 .bd .nil{font-size:var(--f-cap);line-height:20px;color:var(--sub)}
 @media (max-width:900px){.bst .ln:has(>.nil){display:none}}
 @media (max-width:1100px){.bd .card.sub{padding-left:8px;padding-right:8px}}
-/* 27바퀴: 카드 글을 줄인 만큼 두 줄 높이도 줄인다 */
 @media (min-width:901px){.bst{}}
 @media (min-width:901px) and (max-width:1300px){.bst{}}
-/* 28바퀴: 빈 칸은 글 대신 가로선 하나(일이 옆 칸으로 넘어감). 제목만 있는 카드는 두 줄 높이로 맞춘다 */
 .bd .nil{position:relative;height:38px;margin:0}
 .bd .nil::before{content:"";position:absolute;left:0;right:0;top:18px;border-top:1px dashed var(--line2)}
-/* 29바퀴: 판은 일하는 방식만(칸마다 한 문장), 사례는 아래 세 열 */
 .bd .cl{font-size:var(--f-cap);line-height:20px;font-weight:400}.bd .card:not(:has(.cl+*)){min-height:0;padding-bottom:10px}
 .bst .tx{order:-1;padding:0 16px 12px 0}
 @media (min-width:901px){.bst{grid-template-rows:auto 128px 108px}.bd-lab{grid-template-rows:128px 108px;padding-top:36px}.bst .ln{padding-top:16px}.bd-lab>*{padding-top:20px}.bd .nil{height:42px}.bd .nil::before{top:20px}}
@@ -231,7 +203,6 @@
 @media (max-width:1100px){.aiw .cs{column-gap:24px}}
 @media (max-width:900px){.aiw .cs{grid-template-columns:minmax(0,1fr);row-gap:32px}}
 @media (max-width:900px){.bst.me{}.bst .ln.a:not(:empty)+.ln.m:not(:empty){margin-top:0}}
-/* 31바퀴(진단 나1·나11·가2): 단계 판은 한 겹. 판의 면·카드 테두리·빈 칸 점선을 걷고 윗선 하나, 「제가 하는 일」 줄만 초록 면 */
 .aiw .cap{max-width:var(--measure)}
 .aiw .bd{background:none;padding:0;margin-top:48px}
 .bd .card,.bd .card:not(:has(.cl+*)){border:0;border-top:1px solid var(--line);background:none;padding:12px 16px 12px 0;outline:0}
@@ -246,7 +217,6 @@
 @media (max-width:900px){.bd .card,.bd .card:not(:has(.cl+*)){border-top:0;padding:0}.bst .ln,.bst .tx{padding-left:0}.bst[data-s=now] .card.lead,.bst:hover .card.lead{border-top-width:0;padding-top:0}}
 .aiw .cs>section,.aiw .cpt h3{border-color:var(--line)}
 .aiw .facts{grid-template-columns:minmax(0,1fr);max-width:var(--measure)}.aiw .facts>div{border-top:0;padding-top:0}
-/* 32바퀴(묶음 나·다6): 펼침 판의 면 걷기, 단계 번호는 채운 원 하나로, 실행 중은 검정 */
 .aiw .shot{background:none;padding:24px 0 0}
 .aiw .frm{border-color:var(--line)}
 .aiw .fr-bar b,.aiw .fr-bar span{border:0;padding:2px 8px 2px 0;background:none;color:var(--sub)}.aiw .fr-bar b{color:var(--ink);font-weight:600}
@@ -261,7 +231,6 @@
 .aiw .cs dt u{text-decoration:none;margin:0 2px;color:var(--sub)}
 .aiw .cs dl>div.hot{background:none}.aiw .cs dl>div.hot dt{color:var(--ink);font-weight:600}
 .main>.aiw{max-width:none}
-/* 36바퀴: 초록은 글자와 윗선에만(면 없음). 「검증」은 판의 셋째 줄처럼 이름 칸에 맞춘다 */
 .bst .ln.m{background:none}
 @media (min-width:901px){
   .aiw .facts{max-width:none;padding-top:0;border-top:1px solid var(--line)}
@@ -269,7 +238,6 @@
   .aiw .facts dt{font-weight:400;color:var(--sub)}.aiw .facts dd{margin:0}
 }
 @media (min-width:901px) and (max-width:1100px){.aiw .facts>div{grid-template-columns:84px minmax(0,1fr)}}
-/* 36바퀴 3차(다2): 넓은 화면에서 구역 설명은 왼쪽 단(49), 내용은 둘째 기준선(425)에서 시작. 홈 「강점」 구역과 같은 짜임 */
 @media (min-width:1241px){
   .aiw{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px}
   .aiw>*{grid-column:1/-1;min-width:0}
@@ -277,9 +245,7 @@
   .aiw>.cs,.aiw>.cpt{grid-column:2;margin-top:8px}
   .aiw>.cs-more{grid-column:2}
 }
-/* 39바퀴: 판의 빈 칸에도 옅은 윗선을 같은 자리에(격자가 끝까지 이어지게) */
 @media (min-width:901px){.bd .nil{border-top:1px solid var(--line)}}
-/* 39바퀴 4차(좁은 화면): 단계 안의 줄 순서를 PC 판과 같게(AI → 제가), 누가 하는지는 문장 앞 이름표로 */
 @media (max-width:900px){
   .bst.me{grid-template-areas:"t" "a" "m"}
   .bd .ln.a .cl,.bd .ln.m .cl{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:baseline}
@@ -289,20 +255,15 @@
 }
 @media (max-width:900px){.bst:has(.ln.a>.nil){grid-template-areas:"t" "m"}.bst:has(.ln.m>.nil){grid-template-areas:"t" "a"}}
 @media (max-width:900px){.bst[data-i="4"]{grid-template-areas:"t" "m" "a"}}
-/* 39바퀴 13차: 단계 표의 칸 글은 이 화면의 본론이라 본문 크기로. 요청·응답 네 줄과 결과서 줄의 앞 번호는 위 여섯 단계 번호로 읽혀 뺀다 */
 .bd .cl{font-size:var(--f-body);line-height:24px}
 .aiw .io{counter-reset:none}.aiw .io li{padding-left:0}.aiw .io li::before{content:none}
 .aiw .run-l li,.aiw .run-me{grid-template-columns:44px minmax(0,1fr) auto}
 .aiw .run-l li .n{display:none}.aiw .run-me .n{width:20px}.aiw .run-me .t{grid-column:2/-1}
 .bd .cl{text-wrap:balance}
-/* 39바퀴 15차 */
 .aiw .io-n{font-size:var(--f-body);line-height:24px}
 @media (max-width:1100px){.aiw .cpt section+section{border-top:1px solid var(--ink);padding-top:24px}.aiw .cpt{row-gap:32px}}
 @media (min-width:901px){.bd .bst .tx b{display:flex;align-items:flex-start;gap:8px}.bd .bst .tx .no{margin-top:2px}}
-/* 39바퀴 17차: 사례 카드 끝의 글 링크를 홈 강점의 같은 링크와 같은 크기로 */
 .aiw .cs-a,.aiw .cs-a a{font-size:var(--f-body);line-height:24px}
-
-/* 단계 표: 지금 단계의 제목 아래에 선이 그어지고, 아직 오지 않은 단계는 옅다. 아래 사례에서는 그 단계 줄에 옅은 바탕이 깔린다 */
 @media (min-width:1101px){
   .bst .tx{position:relative}
   .bst .tx::after{content:"";position:absolute;left:0;right:16px;bottom:-17px;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:left center;transition:transform var(--d-move) var(--ease)}

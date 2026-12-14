@@ -1,8 +1,6 @@
-/* 노트 > 라이브러리(view-libs.js). 평면, 간격 4px 배수, 초록은 「이 사이트가 고른 길」과 「써 봄」에만 */
 
 .lb .sec{margin:var(--gap-sec) 0 0}
 .lb .sec+.note{margin-top:4px}
-/* 넣는 순서 그림: 위 줄과 아래 줄로 나눈 단계 그림 */
 .hw{--node:var(--g3);--lane:var(--tint);position:relative;display:grid;grid-template-columns:168px minmax(0,1fr);margin-top:24px}
 .hw .lab{display:grid;grid-template-rows:repeat(3,56px);align-items:center;color:var(--sub);font-size:var(--f-cap)}
 .hw .lab .me{color:var(--acc);font-weight:600}
@@ -20,7 +18,6 @@
 .hw .wire{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
 .hw .wire polyline{fill:none;stroke-width:1.5;stroke-linejoin:round}
 .hw .wire .side{stroke:var(--line2)}
-/* 등장: 진행률 --p 하나를 800ms(자리 이동 곡선) 움직이고 선과 원이 그 값을 읽는다. 움직임 줄이기 설정이면 .run 을 붙이지 않아 처음부터 마지막 모습 */
 @property --p{syntax:"<number>";inherits:true;initial-value:1}
 @keyframes hw-prog{from{--p:0}to{--p:1}}
 .hw.run{animation:hw-prog var(--d-scene) cubic-bezier(.2,0,0,1) both}
@@ -29,10 +26,8 @@
   background:color-mix(in srgb,var(--fill) calc(var(--on) * 100%),var(--paper));color:color-mix(in srgb,var(--paper) calc(var(--on) * 100%),var(--sub));
   box-shadow:inset 0 0 0 1.5px var(--fill);transform:scale(calc(.8 + .2 * var(--on)))}
 .hw .dot.lead.k{--fill:var(--ink)}
-/* 단계별 설명 */
 .lb .steps{margin-top:40px;border-top:1px solid var(--ink)}
 .lb .steps section{display:grid;grid-template-columns:168px minmax(0,1fr);column-gap:32px;padding:24px 0;border-bottom:1px solid var(--line)}
-/* 설명 글은 왼쪽, 코드와 표는 오른쪽에 나란히 둔다(RDB 성능 튜닝 화면과 같은 짜임) */
 .lb .steps .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:32px;align-items:start}
 .lb .steps .r>p{grid-column:1}
 .lb .steps .r>pre,.lb .steps .r>dl{grid-column:2;grid-row:1/span 6;margin-top:0}
@@ -43,7 +38,6 @@
 .lb .steps dl{margin-top:12px;}.lb .steps dl>div:first-child{padding-top:0}.lb .steps dl{border-top:0}
 .lb .steps dl>div{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
 .lb .steps dt{color:var(--sub);font-size:var(--f-cap)}.lb .steps dd{margin:0}
-/* 목록 */
 .lb .grp{font-size:var(--f-h);margin:32px 0 0;padding-bottom:12px;border-bottom:1px solid var(--line2)}
 .lb .ls{list-style:none;margin:0;padding:0}
 .lb .ls li{display:grid;grid-template-columns:232px 48px minmax(0,1fr) minmax(0,1.4fr);column-gap:24px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -53,7 +47,6 @@
 .lb .ls .h{color:var(--sub)}
 .lb .more{margin-top:40px;display:flex;gap:16px;flex-wrap:wrap}.lb .more span{color:var(--sub)}
 @media (max-width:1100px){.hw{grid-template-columns:136px minmax(0,1fr);}.lb .steps section{grid-template-columns:136px minmax(0,1fr)}.lb .steps .r{grid-template-columns:minmax(0,1fr)}.lb .steps .r>pre,.lb .steps .r>dl{grid-column:1;grid-row:auto;margin-top:12px}.lb .ls li{grid-template-columns:200px 48px minmax(0,1fr) minmax(0,1.4fr)}}
-/* 넓은 화면의 그림에는 단계 이름만 둔다. 풀이는 바로 아래 단계별 설명에 있다 */
 @media (min-width:901px){.hw .tx p{display:none}.hw{padding-bottom:20px}}
 @media (max-width:900px){
   .hw{grid-template-columns:minmax(0,1fr);}
@@ -71,14 +64,11 @@
   .lb .ls li{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.lb .ls li>span:nth-child(n+3){grid-column:1/-1}
 }
 @media (prefers-reduced-motion:reduce){.hw.run{animation:none}}
-/* 31바퀴(묶음 가) */
 .lb .grp{border-bottom-color:var(--line)}
-/* 32바퀴(묶음 나): 그림 판의 면 걷기. 「제가 하는 일」 줄의 초록 면만 남긴다 */
 .hw{--paper:var(--bg);background:none;padding:8px 0 24px}
 @media (max-width:1100px){.hw{padding:8px 0 20px}}
 @media (max-width:900px){.hw{padding:8px 0}}
 .main>.lb{max-width:none}
-/* 39바퀴 2차: 살펴본 목록은 접어 둔다(제목과 건수만). 여섯 단계 그림이 이 화면의 본문 */
 .lb .lsf{margin-top:12px;border-top:1px solid var(--line)}
 .lb .lsf>summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--ink);list-style:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2)}
 .lb .lsf>summary::-webkit-details-marker{display:none}
@@ -86,10 +76,7 @@
 .lb .lsf[open]>summary::before{transform:translateY(-3px) rotate(45deg)}
 .lb .lsf>summary:hover,.lb .lsf>summary:focus-visible{text-decoration-color:var(--ink)}
 .lb .lsf .grp:first-of-type{margin-top:16px}
-/* 39바퀴 11차: 순서 그림의 이름은 번호 원 아래 가운데에. 좁은 화면은 아래 본문과 겹치니 이름만 */
 @media (min-width:901px){.hw .tx{text-align:center;padding:16px 8px 0}}
 @media (max-width:900px){.hw .tx p{display:none}}
-/* 39바퀴 18차: 순서 그림의 번호 원을 다른 화면의 번호 원(20px)과 같은 크기로 */
 .hw .dot.lead{width:20px;height:20px;font-size:var(--f-cap);line-height:20px}.hw .why{left:calc(50% + 14px)}
-/* 39바퀴 19차: 코드 상자의 한글 주석은 본문 글꼴로(고정폭에서 자간이 벌어져 보이던 것) */
 .lb .steps pre .cm{font-family:var(--sans);color:var(--sub)}
