@@ -78,11 +78,22 @@ window.views = Object.assign(window.views || {}, {
     });
     // 경력 간트. 프로젝트 한 줄: [이름, 시작, 끝, 개발 환경, DB, 연동, 서버, 사용자 수]. 뒤의 네 칸은 값이 있을 때만 적는다
 const CO = [
-  { n: '파인드정보기술', r: '개발자', s: '2012.03', e: '2017.06', total: 23, note: '차트에는 대표 4건만 넣었습니다.', items: [
+  { n: '파인드정보기술', r: '개발자', s: '2012.03', e: '2017.06', total: 23, note: '23건 중 10건을 적었습니다.', more: '외 이래오토모티브, 델파이 파워트레인, 삼동허브 등 자동차 부품사 생산 라인 시스템 구축 13건',
+    // 23건 전체의 기간(선과 눈금만 그린다. 이름은 아래 10건만 적는다)
+    all: [['2012.03', '2012.05'], ['2012.05', '2012.07'], ['2012.07', '2012.12'], ['2013.01', '2013.03'], ['2013.05', '2013.08'], ['2013.06', '2013.08'], ['2013.08', '2013.10'], ['2013.12', '2014.10'],
+      ['2014.10', '2015.01'], ['2014.12', '2015.02'], ['2014.12', '2015.12'], ['2015.03', '2015.07'], ['2015.04', '2015.09'], ['2015.09', '2015.12'], ['2015.12', '2016.03'], ['2016.03', '2016.06'],
+      ['2016.07', '2016.08'], ['2016.09', '2016.11'], ['2016.10', '2016.12'], ['2016.11', '2017.01'], ['2016.12', '2017.02'], ['2016.12', '2017.03'], ['2017.02', '2017.05']],
+    items: [
+    ['S&T모티브 M300 BEV 조립 라인 시스템 구축', '2012.03', '2012.05', 'C#', 'MS-SQL', 'PLC'],
     ['S&T모티브 FCM MES 구축', '2012.07', '2012.12', 'C#', 'MS-SQL', 'PLC'],
+    ['일진글로벌·일진베어링 공정 품질 관리 시스템 구축', '2013.05', '2013.10', 'C#', 'MySQL', 'PLC'],
     ['한양정밀 휠타이어 MES 구축', '2013.12', '2014.10', 'C#', 'MS-SQL', 'PLC'],
     ['한국델파이 진천공장 MES 구축', '2014.12', '2015.12', 'C#', 'MS-SQL', 'PLC'],
-    ['GKN DriveShaft 조립 라인 시스템 구축', '2015.03', '2015.07', 'C#', 'MS-SQL', 'PLC']] },
+    ['GKN DriveShaft 조립 라인 시스템 구축', '2015.03', '2015.07', 'C#', 'MS-SQL', 'PLC'],
+    ['이래오토모티브 조립 라인 제품 이력 추적 시스템 구축', '2015.12', '2016.03', 'C#', 'MS-SQL'],
+    ['이래오토모티브 Caliper 조립 라인 시스템 구축', '2016.03', '2016.06', 'C#', 'MS-SQL', 'PLC'],
+    ['효성전기 생산 데이터 수집 시스템 구축', '2016.11', '2017.01', 'C#', 'MS-SQL', 'PLC'],
+    ['이래CS 조립 라인 공정 관리 시스템 구축', '2016.12', '2017.03', 'C#', 'MS-SQL', 'PLC']] },
   { n: '에이치엔이노밸리', r: '개발자', s: '2019.03', e: '2021.09', items: [
     ['현대일렉트릭 ERP 구축 레거시 시스템 연동', '2019.03', '2019.06', 'C# · .NET', 'Oracle'],
     ['현대중공업 엔진 통합정보서비스 시스템 업그레이드', '2019.06', '2019.08', 'C# · .NET', 'Oracle'],
@@ -137,12 +148,13 @@ function build() {
   };
   CO.forEach((c, ci) => {
     nh += `<div class="row co${c.dim ? ' dim' : ''}" role="button" tabindex="0" aria-expanded="false" data-c="${ci}"><span class="tw"></span>${c.n}<small>프로젝트 ${c.total ?? c.items.length}건</small><span class="pd">${ym(c.s)} – ${ym(c.e)}</span></div><div class="grp" data-g="${ci}">`;
-    th += `<div class="row cor${c.dim ? ' dim' : ''}" data-c="${ci}"><button type="button" tabindex="-1" class="bar co${c.apv ? ' apv' : ''}" data-c="${ci}" style="left:${X(c.s)}px;width:${W(c.s, c.e)}px;transition-delay:${RM ? 0 : ci * 80}ms" aria-label="${c.n} ${ym(c.s)} – ${ym(c.e)}"></button></div><div class="grp" data-g="${ci}">`;
+    th += `<div class="row cor${c.dim ? ' dim' : ''}" data-c="${ci}"><button type="button" tabindex="-1" class="bar co${c.apv ? ' apv' : ''}" data-c="${ci}" style="left:${X(c.s)}px;width:${W(c.s, c.e)}px;transition-delay:${RM ? 0 : ci * 80}ms" aria-label="${c.n} ${ym(c.s)} – ${ym(c.e)}"></button>${(c.all || []).map(a => `<i class="tkm" style="left:${X(a[0])}px"></i>`).join('')}</div><div class="grp" data-g="${ci}">`;
     c.items.forEach((p, pi) => {
       const k = ci + '-' + pi, cls = c.apv ? (p[2] ? ' apv' : ' cur') : '';
       nh += `<div class="row pj${c.dim ? ' dim' : ''}" role="button" tabindex="0" data-k="${k}">${p[0]}</div>`;
       th += `<div class="row${c.dim ? ' dim' : ''}" data-k="${k}">${tk(c, p)}<button type="button" class="bar pj${cls}" data-k="${k}" data-s="${M(p[1])}" data-e="${M(p[2] ?? NOW)}" style="left:${X(p[1])}px;width:${W(p[1], p[2])}px;transition-delay:${RM ? 0 : 160 + Math.min(180, pi * 30)}ms" aria-label="${p[0]} ${ym(p[1])} – ${ym(p[2], '안정화 중')}"></button></div>`;
     });
+    if (c.more) { nh += `<div class="row pj more">${c.more}</div>`; th += '<div class="row more"></div>'; }
     nh += '</div>'; th += '</div>';
   });
   // 학업: 회사에 다니며 한 편입 과정. 경력 막대보다 가늘고 옅게, 맨 아래 한 줄. 시작·끝 연월을 받으면 그려진다
@@ -187,7 +199,7 @@ function show(ci, pi) {
   if (pi == null) {
     nr = names.querySelector(`.co[data-c="${ci}"]`); tr = track.querySelector(`.cor[data-c="${ci}"]`);
     nr.classList.add('on'); track.querySelector(`.bar.co[data-c="${ci}"]`).classList.add('on'); span(sel = track.querySelector(`.bar.co[data-c="${ci}"]`));
-    html = (WORK[c.s] && c.items.length > 1 ? dd('업무', e(WORK[c.s])) : '') + dd('프로젝트', `${c.total ?? c.items.length}건${c.note ? ` · ${c.note}` : ''}`);
+    html = (WORK[c.s] && c.items.length > 1 ? dd('업무', e(WORK[c.s])) : '') + dd('프로젝트', c.note ? e(c.note) : `${c.items.length}건`);
   } else {
     const p = c.items[pi], k = ci + '-' + pi;
     nr = names.querySelector(`.pj[data-k="${k}"]`); tr = track.querySelector(`.row[data-k="${k}"]`);
@@ -262,7 +274,9 @@ function wire() {
   const eras = ERA.map(([s, e2, t]) => ({ s: M(s), e: e2 ? M(e2) + 1 : nowM, t }));
   const pjs = []; CO.forEach(c => c.items.forEach(p => pjs.push({ c, p, s: M(p[1]), e: p[2] ? M(p[2]) + 1 : nowM })));
   pjs.sort((a, b) => a.s - b.s); const lanes = [];
-  pjs.forEach(a => { let l = lanes.findIndex(x => x <= a.s); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = a.e; a.l = l; });
+  const lns = []; CO.forEach(c => c.all ? c.all.forEach(a => lns.push({ s: M(a[0]), e: M(a[1]) + 1 })) : c.items.forEach(p => lns.push({ s: M(p[1]), e: p[2] ? M(p[2]) + 1 : nowM, cur: !p[2] })));
+  lns.sort((a, b) => a.s - b.s);
+  lns.forEach(a => { let l = lanes.findIndex(x => x <= a.s); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = a.e; a.l = l; });
   const cos = CO.map(c => ({ c, s: M(c.s), e: c.e ? M(c.e) + 1 : nowM }));
   const has = y => cos.some(x => x.s <= y * 12 + 11 && x.e - 1 >= y * 12);
   let ax = ''; for (let y = Y0; y <= Y1; y++) ax += `<span data-y="${y}" class="${(y - Y0) % 4 === 0 ? 'k' : ''}${has(y) ? '' : ' off'}" style="left:${L(y * 12)}">${y}</span>`;
@@ -271,7 +285,7 @@ function wire() {
       <i class="yr-cur" id="yrc"></i>
       <div class="yr-era">${eras.map((x, i) => `<span data-i="${i}" style="left:${L(x.s)};--w:${Wd(x.s, x.e)}">${x.t}</span>`).join('')}</div>
       <div class="yr-band">${eras.map((x, i) => `<i data-i="${i}" style="left:${L(x.s)};width:${Wd(x.s, x.e)}"></i>`).join('')}</div>
-      <div class="yr-pj">${pjs.map((x, i) => `<i data-i="${i}" class="${x.p[2] ? '' : 'cur'}" style="left:${L(x.s)};width:${Wd(x.s, x.e)};top:${44 + x.l * 7}px"></i>`).join('')}</div>
+      <div class="yr-pj">${lns.map((x, i) => `<i data-i="${i}" class="${x.cur ? 'cur' : ''}" style="left:${L(x.s)};width:${Wd(x.s, x.e)};top:${44 + x.l * 7}px"></i>`).join('')}</div>
       <i class="yr-now" style="left:${L(nowM)}"></i><span class="yr-nowl">지금</span>
       <div class="yr-ax">${ax}</div>
     </div>
@@ -282,10 +296,10 @@ function wire() {
     if (y === at) return; const first = at == null; at = y; const a = y * 12, b = a + 11, hit = x => x.s <= b && x.e - 1 >= a;
     cur.style.transform = `translateX(${(y - Y0) * 100}%)`;
     yr.querySelectorAll('.yr-era span,.yr-band i').forEach(x => x.classList.toggle('act', hit(eras[+x.dataset.i])));
-    yr.querySelectorAll('.yr-pj i').forEach(x => x.classList.toggle('act', hit(pjs[+x.dataset.i])));
+    yr.querySelectorAll('.yr-pj i').forEach(x => x.classList.toggle('act', hit(lns[+x.dataset.i])));
     yr.querySelectorAll('.yr-ax span').forEach(x => { x.classList.toggle('act', +x.dataset.y === y); x.classList.toggle('nb', Math.abs(+x.dataset.y - y) === 1); });
     const cs = cos.filter(hit).map(x => x.c), ps = pjs.filter(hit), es = eras.filter(hit);
-    const part = cs.filter(c => (c.total ?? c.items.length) > c.items.length).map(c => `${e(c.n)} 프로젝트 ${c.total}건 중 대표 ${c.items.length}건만 넣었습니다.`).join(' ');
+    const part = cs.filter(c => (c.total ?? c.items.length) > c.items.length).map(c => `${e(c.n)} 프로젝트 ${c.total}건 중 ${c.items.length}건을 적었습니다.`).join(' ');
     const pl = ps.length ? `<ul>${ps.map(x => `<li${x.p[2] ? '' : ' class="now"'}>${e(x.p[0])}</li>`).join('')}</ul>${part ? `<small>${part}</small>` : ''}` : `이 해에는 표시한 프로젝트가 없습니다.${part ? ` ${part}` : ''}`;
     const tech = uniq(ps.flatMap(x => [x.p[3], x.p[4]])).join(', ');
     rd.innerHTML = `<p class="y">${y}${y === Y1 ? '<span>지금</span>' : ''}</p>
