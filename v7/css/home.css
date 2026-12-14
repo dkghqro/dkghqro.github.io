@@ -417,3 +417,98 @@
 /* 39바퀴 18차: 두 줄 배치(900 이하)에서는 줄에 기간이 보이므로 상세의 기간을 뺀다. 학업 줄의 「회사 다니며 편입」은 좁은 폭에서도 글로 보인다(500 이하는 이름 아래 줄) */
 @media (max-width:900px){.hm .gt .det .mo{display:none}.hm .gt .names .row.edu small{display:inline}}
 @media (max-width:500px){.hm .gt .row.edu{height:52px}.hm .gt .names .row.edu{line-height:20px;padding-top:6px}.hm .gt .names .row.edu small{display:block;margin-left:0}.hm .gt .track .row.edu .elab{top:8px}}
+
+/* 강점 다섯 줄. 줄 사이 선 없이 간격으로만 나눈다 */
+.hm .sx{border-top:1px solid var(--ink);padding-top:20px}
+.hm .sx .head b,.hm .dx .head b{font-size:var(--f-d2s);line-height:1.35;font-weight:700;letter-spacing:var(--tr-d2)}
+.hm .sx ol{list-style:none;margin:0;padding:0}
+.hm .sx li{position:relative}
+.hm .sx li b{display:block;font-size:var(--f-lead);line-height:28px;font-weight:600;letter-spacing:var(--tr-d3)}
+.hm .sx li p{font-size:var(--f-body);line-height:24px;color:var(--sub)}
+.hm .sx li a{font-size:var(--f-body);line-height:24px;color:var(--ink);white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
+.hm .sx li a::after{content:" →"}
+.hm .sx li a:hover,.hm .sx li a:focus-visible{text-decoration-color:var(--ink)}
+
+/* 열두 해 띠: 이름·직함 아래에 열두 해가 한 줄 띠로 놓인다. 해를 옮기면 그해의 회사·만든 시스템·프로젝트가 바뀐다 */
+@media (min-width:901px){.hm.va .intro{padding-top:36px;padding-bottom:28px}}
+.hm .yr{border-top:1px solid var(--ink);padding:16px 0 24px}
+.yr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:12px}
+.yr-h b{font-size:var(--f-d2s);line-height:1.35;font-weight:700;letter-spacing:var(--tr-d2)}
+.yr-h span{font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.yr-s{position:relative;height:92px;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.yr-s:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
+.yr-cur{position:absolute;top:0;bottom:0;left:0;width:calc(100% / 15);background:var(--paper);transition:transform var(--d-move) var(--ease);pointer-events:none}
+.yr-era span{position:absolute;top:0;font-size:var(--f-cap);line-height:20px;color:var(--sub);white-space:nowrap;transition:color var(--d-state)}
+.yr-era span.act{color:var(--ink);font-weight:600}
+.yr-band i{position:absolute;top:26px;height:10px;background:var(--g1);transition:background-color var(--d-state)}
+.yr-band i.act{background:var(--ink)}
+.yr-pj i{position:absolute;height:3px;background:var(--g2);transition:background-color var(--d-state)}
+.yr-pj i.act{background:var(--ink)}
+.yr-pj i.cur{background:var(--acc)}
+.yr-ax{position:absolute;left:0;right:0;bottom:0;height:28px;border-top:1px solid var(--line2)}
+.yr-ax span{position:absolute;top:6px;padding-left:6px;font-size:var(--f-cap);line-height:20px;color:var(--sub);transition:color var(--d-state)}
+.yr-ax span.act{color:var(--ink);font-weight:700}
+.yr-ax span.off{color:var(--g2)}
+.yr-now{position:absolute;top:20px;bottom:28px;width:1px;background:var(--acc)}
+.yr-nowl{position:absolute;top:0;right:0;font-size:var(--f-cap);line-height:20px;color:var(--acc);font-weight:600}
+.yr-r{display:grid;grid-template-columns:328px 364px minmax(0,1.3fr) minmax(0,1fr);column-gap:48px;margin-top:16px}
+.yr-r .y{font-size:40px;line-height:48px;font-weight:600;letter-spacing:-.04em;margin-left:-.04em}
+.yr-r .y span{display:block;margin-top:8px;margin-left:.04em;font-size:var(--f-cap);line-height:20px;letter-spacing:0;font-weight:600;color:var(--acc)}
+.yr-r dt{font-size:var(--f-cap);line-height:20px;color:var(--sub);margin-bottom:4px}
+.yr-r dd{font-size:var(--f-body);line-height:24px;margin:0}
+.yr-r dd small{display:block;font-size:var(--f-body);color:var(--sub)}
+.yr-r dd+dt{margin-top:12px}
+.yr-r dd ul{list-style:none;margin:0;padding:0}
+.yr-r dd li.now{font-weight:600}
+.yr-r.sw>*{animation:yrsw var(--d-state) var(--ease)}
+@keyframes yrsw{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.yr-cur,.yr-r.sw>*{transition:none;animation:none}}
+/* 강점: 넓은 화면은 한 줄에 문장·근거·링크 */
+@media (min-width:1241px){
+  .hm.va .sx{display:grid;grid-template-columns:328px minmax(0,1fr);column-gap:48px}
+  .hm.va .sx li{display:grid;grid-template-columns:412px minmax(0,1fr) auto;column-gap:0;align-items:baseline;padding:6px 0}
+  .hm.va .sx li:first-child{padding-top:0}
+  .hm.va .sx li p{line-height:28px}
+  .hm.va .sx li a{margin-left:24px;line-height:28px}
+}
+@media (max-width:1240px){
+  .hm.va .sx{display:grid;grid-template-columns:252px minmax(0,1fr);column-gap:48px}
+  .hm.va .sx li{padding:10px 0}.hm.va .sx li:first-child{padding-top:0}
+  .yr-r{grid-template-columns:252px minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);column-gap:32px}
+}
+@media (max-width:900px){
+  .hm.va .sx{grid-template-columns:minmax(0,1fr);row-gap:12px}
+  .yr-r{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;row-gap:16px}
+  .yr-r .y{grid-column:1/-1;font-size:44px;line-height:44px;display:flex;align-items:baseline;gap:12px}.yr-r .y span{margin:0}
+  .yr-r dl:nth-of-type(2){grid-column:1/-1;grid-row:3}
+}
+@media (max-width:700px){
+  .yr-s{height:124px}.yr-band i{top:48px}.yr-now{top:42px}
+  .yr-era span{white-space:normal;line-height:18px;max-width:var(--w)}.yr-pj{position:absolute;left:0;right:0;top:20px}
+  .yr-ax span:not(.k):not(.act){display:none}.yr-nowl{display:none}
+  .yr-r{grid-template-columns:minmax(0,1fr)}.yr-r dl:nth-of-type(2){grid-row:auto}
+}
+
+/* 띠 읽는 법(굵은 띠·가는 선), 아래 차트로 가는 길, 소개 네 문장 한 줄씩 */
+.yr-h .yr-lg{margin-left:auto;display:inline-flex;align-items:center;gap:8px}
+.yr-lg i{display:inline-block;background:var(--g2)}.yr-lg i.b{width:20px;height:10px;background:var(--g1)}.yr-lg i.p{width:20px;height:3px;margin-left:12px}
+.yr-go{appearance:none;border:0;background:none;padding:0;font:inherit;font-size:var(--f-cap);line-height:20px;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
+.yr-go::after{content:" ↓"}
+.yr-go:hover,.yr-go:focus-visible{text-decoration-color:var(--ink)}
+.hm.va .gt{scroll-margin-top:72px}
+@media (min-width:901px){.hm.va .intro .say p,.hm.va .intro .say p+p{display:block;margin-top:0}.hm.va .intro .say p:first-child{margin-bottom:0}.hm.va .intro .say{max-width:none}}
+@media (max-width:900px){.yr-h .yr-lg{margin-left:0}}
+@media (max-width:700px){.yr-s{touch-action:pan-y}}
+
+/* 「지금」은 띠 위 한 번만, 터치 안내, 강점 줄 사이 가는 선 */
+@media (min-width:701px){.yr-r .y span{display:none}}
+.yr-h .yr-ht{display:none}
+@media (hover:none){.yr-h .yr-hm{display:none}.yr-h .yr-ht{display:inline}}
+.hm.va .sx li+li{border-top:1px solid var(--line)}
+@media (min-width:1241px){.hm.va .sx li,.hm.va .sx li:first-child{padding:7px 0}.hm.va .sx li:first-child{padding-top:0}}
+@media (max-width:1240px){.yr-r{grid-template-columns:252px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}}
+@media (max-width:900px){.yr-r{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:700px){.yr-r{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.yr-ax span.nb{display:none}}
+@media (min-width:1241px) and (max-width:1400px){.yr-r{grid-template-columns:328px minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr)}}
+@media (min-width:701px) and (max-width:900px){.yr-r{grid-template-columns:repeat(3,minmax(0,1fr))}.yr-r dl:nth-of-type(2){grid-column:auto;grid-row:auto}}

@@ -17,7 +17,7 @@ window.views = Object.assign(window.views || {}, {
       ['#/objects', 'objects', '오브제', '결재선, 문서 이관, 배포 같은 구조와 순서를 움직이는 그림으로 옮긴 것 여섯 개']];
     // 경력 차트 맨 위 줄: 시기마다 만든 시스템
     const ERA = [['2012.03', '2017.06', '자동차 부품사 MES'], ['2019.03', '2022.01', '제조 업무 시스템'], ['2023.01', null, '그룹웨어 전자결재', 1]];
-    el.innerHTML = `<div class="hm">
+    el.innerHTML = `<div class="hm va">
   <section class="in intro" aria-labelledby="who">
     <div class="l">
       <h1 id="who" tabindex="-1">이민주</h1>
@@ -36,13 +36,15 @@ window.views = Object.assign(window.views || {}, {
     </div>
   </section>
 
-  <section class="stg" aria-labelledby="sth">
+  <section class="yr" id="yr" aria-label="경력 12년"></section>
+
+  <section class="sx" aria-labelledby="sth">
     <div class="head"><b id="sth">강점</b></div>
-    <ol>${ST.map(([t, d, h, l]) => `<li><b>${t}</b><p>${d}</p>${h ? `<a href="${h}">${l}</a>` : ''}</li>`).join('')}</ol>
+    <ol>${ST.map(([t, d, h, l], i) => `<li data-i="${i}"><b>${t}</b><p>${d}</p>${h ? `<a href="${h}">${l}</a>` : ''}</li>`).join('')}</ol>
   </section>
 
   <section class="gt" aria-labelledby="gth">
-    <div class="head"><b id="gth">경력</b></div>
+    <div class="head"><b id="gth">회사별 경력</b></div>
     <p class="tf" id="tf"><span class="tfl">기술로 보기</span><span class="tfb" id="tfb"></span><span class="tfn" id="tfn" aria-live="polite"></span></p>
     <div class="chart pre" id="chart">
       <div class="names" id="names"></div>
@@ -252,6 +254,62 @@ function wire() {
     track.querySelectorAll('.bar').forEach(br => { const c = br.dataset.k == null ? CO[+br.dataset.c] : null, s0 = c ? M(c.s) : +br.dataset.s, e0 = c ? M(c.e ?? NOW) : +br.dataset.e, ok = s0 <= b && e0 >= a;
       chart.querySelectorAll(c ? `.row[data-c="${br.dataset.c}"]:not([data-k])` : `.row[data-k="${br.dataset.k}"]`).forEach(r => r.classList.toggle('yoff', !ok)); }); };
   yrs.onmouseleave = () => { yx.classList.remove('on'); chart.querySelectorAll('.yoff').forEach(r => r.classList.remove('yoff')); };
+}
+
+// 열두 해 띠: 해를 옮기면 그해의 회사·만든 시스템·프로젝트가 바뀐다. 자료는 아래 간트와 같은 CO·ERA
+{ const yr = $('#yr'), Y0 = 2012, Y1 = 2026, o = Y0 * 12, n = (Y1 - Y0 + 1) * 12, nowM = M(NOW) + 1;
+  const L = m => ((m - o) / n * 100).toFixed(3) + '%', Wd = (a, b) => ((Math.min(o + n, b) - a) / n * 100).toFixed(3) + '%';
+  const eras = ERA.map(([s, e2, t]) => ({ s: M(s), e: e2 ? M(e2) + 1 : nowM, t }));
+  const pjs = []; CO.forEach(c => c.items.forEach(p => pjs.push({ c, p, s: M(p[1]), e: p[2] ? M(p[2]) + 1 : nowM })));
+  pjs.sort((a, b) => a.s - b.s); const lanes = [];
+  pjs.forEach(a => { let l = lanes.findIndex(x => x <= a.s); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = a.e; a.l = l; });
+  const cos = CO.map(c => ({ c, s: M(c.s), e: c.e ? M(c.e) + 1 : nowM }));
+  const has = y => cos.some(x => x.s <= y * 12 + 11 && x.e - 1 >= y * 12);
+  let ax = ''; for (let y = Y0; y <= Y1; y++) ax += `<span data-y="${y}" class="${(y - Y0) % 4 === 0 ? 'k' : ''}${has(y) ? '' : ' off'}" style="left:${L(y * 12)}">${y}</span>`;
+  yr.innerHTML = `<div class="yr-h"><b>경력 12년</b><span class="yr-hm">띠에 마우스를 올리거나 ← → 키를 누르면 그해에 한 일이 나옵니다.</span><span class="yr-ht">띠를 누르거나 끌면 그해에 한 일이 나옵니다.</span><span class="yr-lg"><i class="b"></i>만든 시스템<i class="p"></i>프로젝트</span><button type="button" class="yr-go" id="yrgo">회사별 경력</button></div>
+    <div class="yr-s" id="yrs" tabindex="0" role="slider" aria-label="연도" aria-valuemin="${Y0}" aria-valuemax="${Y1}" aria-valuenow="${Y1}">
+      <i class="yr-cur" id="yrc"></i>
+      <div class="yr-era">${eras.map((x, i) => `<span data-i="${i}" style="left:${L(x.s)};--w:${Wd(x.s, x.e)}">${x.t}</span>`).join('')}</div>
+      <div class="yr-band">${eras.map((x, i) => `<i data-i="${i}" style="left:${L(x.s)};width:${Wd(x.s, x.e)}"></i>`).join('')}</div>
+      <div class="yr-pj">${pjs.map((x, i) => `<i data-i="${i}" class="${x.p[2] ? '' : 'cur'}" style="left:${L(x.s)};width:${Wd(x.s, x.e)};top:${44 + x.l * 7}px"></i>`).join('')}</div>
+      <i class="yr-now" style="left:${L(nowM)}"></i><span class="yr-nowl">지금</span>
+      <div class="yr-ax">${ax}</div>
+    </div>
+    <div class="yr-r" id="yrr" aria-live="polite"></div>`;
+  const s = $('#yrs'), rd = $('#yrr'), cur = $('#yrc'); let pin = Y1, at = null;
+  const uniq = a => [...new Set(a.filter(Boolean))];
+  function set(y) {
+    if (y === at) return; const first = at == null; at = y; const a = y * 12, b = a + 11, hit = x => x.s <= b && x.e - 1 >= a;
+    cur.style.transform = `translateX(${(y - Y0) * 100}%)`;
+    yr.querySelectorAll('.yr-era span,.yr-band i').forEach(x => x.classList.toggle('act', hit(eras[+x.dataset.i])));
+    yr.querySelectorAll('.yr-pj i').forEach(x => x.classList.toggle('act', hit(pjs[+x.dataset.i])));
+    yr.querySelectorAll('.yr-ax span').forEach(x => { x.classList.toggle('act', +x.dataset.y === y); x.classList.toggle('nb', Math.abs(+x.dataset.y - y) === 1); });
+    const cs = cos.filter(hit).map(x => x.c), ps = pjs.filter(hit), es = eras.filter(hit);
+    const part = cs.filter(c => (c.total ?? c.items.length) > c.items.length).map(c => `${e(c.n)} 프로젝트 ${c.total}건 중 대표 ${c.items.length}건만 넣었습니다.`).join(' ');
+    const pl = ps.length ? `<ul>${ps.map(x => `<li${x.p[2] ? '' : ' class="now"'}>${e(x.p[0])}</li>`).join('')}</ul>${part ? `<small>${part}</small>` : ''}` : `이 해에는 표시한 프로젝트가 없습니다.${part ? ` ${part}` : ''}`;
+    const tech = uniq(ps.flatMap(x => [x.p[3], x.p[4]])).join(', ');
+    rd.innerHTML = `<p class="y">${y}${y === Y1 ? '<span>지금</span>' : ''}</p>
+      <dl><dt>회사</dt><dd>${cs.map(c => e(c.n)).join(' · ')}<small>${uniq(cs.map(c => c.r)).map(e).join(' · ')}</small></dd></dl>
+      <dl><dt>프로젝트</dt><dd>${pl}</dd></dl>
+      <dl><dt>만든 시스템</dt><dd>${es.map(x => e(x.t)).join(' · ')}</dd>${tech ? `<dt>개발 환경 · DB</dt><dd>${e(tech)}</dd>` : ''}</dl>`;
+    s.setAttribute('aria-valuenow', y); s.setAttribute('aria-valuetext', `${y}년 ${cs.map(c => c.n).join(', ')}`);
+    if (!first && !RM) { rd.classList.remove('sw'); void rd.offsetWidth; rd.classList.add('sw'); }
+  }
+  const yAt = ev => { const r = s.getBoundingClientRect(); return Math.max(Y0, Math.min(Y1, Y0 + Math.floor((ev.clientX - r.left) / r.width * (Y1 - Y0 + 1)))); };
+  let drag = false;
+  s.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse') return; drag = true; const y = yAt(ev); if (has(y)) { pin = y; set(y); } });
+  ['pointerup', 'pointercancel'].forEach(t => s.addEventListener(t, () => { drag = false; }));
+  s.addEventListener('pointermove', ev => { const y = yAt(ev); if (!has(y)) return; if (ev.pointerType === 'mouse') set(y); else if (drag) { pin = y; set(y); } });
+  $('#yrgo').addEventListener('click', () => { const g = el.querySelector('.gt'); g.scrollIntoView({ block: 'start' }); });
+  s.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') set(pin); });
+  s.addEventListener('click', ev => { const y = yAt(ev); if (has(y)) { pin = y; set(y); } });
+  s.addEventListener('keydown', ev => { const d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+    if (ev.key === 'Home') pin = Y0; else if (ev.key === 'End') pin = Y1; else if (!d) return;
+    else { let y = pin + d; while (y >= Y0 && y <= Y1 && !has(y)) y += d; if (y < Y0 || y > Y1) { ev.preventDefault(); return; } pin = y; }
+    ev.preventDefault(); set(pin); });
+  // 해마다 읽기 줄 높이가 달라 아래가 출렁이지 않게, 가장 긴 해의 높이로 맞춘다
+  const fit = () => { const keep = at; rd.style.minHeight = ''; let mx = 0; for (let y = Y0; y <= Y1; y++) if (has(y)) { at = null; set(y); mx = Math.max(mx, rd.offsetHeight); } rd.style.minHeight = mx + 'px'; at = null; set(keep ?? Y1); rd.classList.remove('sw'); };
+  set(Y1); fit(); document.fonts?.ready.then(() => { if (yr.isConnected) fit(); }); let fw = innerWidth; addEventListener('resize', () => { if (!yr.isConnected || innerWidth === fw) return; fw = innerWidth; fit(); });
 }
 
 // 처음: 코비젼만 펼치고 지금 프로젝트를 고른 채, 막대가 왼쪽부터 자란다. 좁은 화면은 오른쪽 끝(지금)을 보여 준다
