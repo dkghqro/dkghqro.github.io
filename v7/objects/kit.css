@@ -106,3 +106,7 @@ svg{cursor:grab}svg.turning{cursor:grabbing}
 /* 39바퀴 18차: 이름표 글자의 바탕 외곽선을 줄여 가까운 이름표끼리 번져 보이지 않게, 길의 굵기를 한 단계 낮춘다 */
 .lab text,.act{stroke-width:3px}
 .o-apv .link{stroke-width:4}.o-apv .link.dash{stroke-width:1.5}.o-mig .link:not(.dash){stroke-width:5}
+
+/* 사이트의 옅은 띠 위에 놓일 때: 바탕을 띠 색에 맞추고, 좌우 여백 없이 바깥 글과 같은 선에서 시작한다 */
+.wall{--bg:#f6f6f3}
+@media (min-width:641px){.wall.emb:not(.narrow):not(.mini) #o{padding-left:0;padding-right:0}.wall.emb:not(.narrow):not(.mini) .key{right:0}}

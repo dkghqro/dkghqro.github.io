@@ -271,3 +271,29 @@ h2.sec+.note{margin-top:-8px}
 /* 39바퀴 17차: 버전 기록의 「지적」「고친 것」은 문장이라 본문 크기로, 「고친 것」은 「지적」 아래 같은 열에 */
 .ver li .cap{font-size:var(--f-body);line-height:24px;letter-spacing:0}
 @media (min-width:701px){.ver li{grid-template-columns:56px minmax(0,1fr)}.ver li>:last-child{grid-column:2;margin-top:-8px}}
+
+/* 오브제 화면: 화면 폭 가득한 옅은 띠가 무대다. 테두리는 없다. 넓은 화면에서는 작품 이름과 질문이 큰 제목, 그 오른쪽에 설명 */
+html:has(.gal){overflow-x:clip}
+.gal .lab-stage{border:0;overflow:visible;background:var(--paper)}
+.gal .lab-stage::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;background:var(--paper)}
+@media (min-width:1101px){
+  .gal{grid-template-columns:minmax(0,1fr) 440px;grid-template-rows:auto auto auto auto auto}
+  .gal .lab-h{grid-column:1/3;grid-row:1;display:flex;align-items:baseline;gap:16px}
+  .gal .lab-h .ph{font-size:var(--f-cap);line-height:20px;font-weight:400;letter-spacing:0;color:var(--sub);white-space:nowrap}
+  .gal .lab-h .ph+.note{margin-top:0;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+  .gal .lab-q{display:block;grid-column:1;grid-row:2;align-self:end;margin-top:12px;font-size:var(--f-d2);line-height:1.3;font-weight:700;letter-spacing:var(--tr-d2)}
+  .gal .lab-q span{display:block;margin-bottom:4px;font-size:var(--f-lead);line-height:28px;font-weight:600;letter-spacing:0;color:var(--ink)}
+  .gal .lab-cap{grid-column:2;grid-row:2;align-self:end;margin-top:12px;border-top:0;padding-top:0}
+  .gal .lab-cap>div>b,.gal .lab-cap .lq,.gal .lab-nav{display:none}
+  .gal .lab-cap .wk{margin-top:0}.gal .lab-cap .wk+p{margin-top:4px}
+  .gal .lab-cap dl{margin-top:8px;border-top:0}.gal .lab-cap dl>div{padding:0;border-bottom:0}
+  .gal .lab-stage{grid-column:1/3;grid-row:3;aspect-ratio:auto;height:clamp(480px,calc(100svh - 372px),720px);margin-top:24px}
+  .gal .lab-hint{top:auto;bottom:20px;right:0;padding-right:0}
+  .gal .lab-tabs{grid-column:1/3;grid-row:4;gap:0;margin-top:0}
+  .gal .lab-tabs button{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 0;border-top:2px solid transparent}
+  .gal .lab-tabs button[aria-current]{border-top-color:var(--ink)}
+  .gal .lab-tabs img{width:108px;flex:none}
+  .gal .lab-tabs span{display:block;margin-top:0;border-top:0}
+  .gal .lab-tabs span i{display:block}
+  .gal .lab-core{grid-column:1/3;grid-row:5;margin-top:48px;max-width:966px}
+}

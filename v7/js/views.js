@@ -52,7 +52,7 @@ const DEMO = {};
 window.mountObject = mountObject;
 window.views = Object.assign(window.views || {}, {
 
-  // 오브제: 왼쪽에 이름표, 오른쪽에 무대, 무대 아래에 오브제 목록
+  // 오브제: 위에 작품 이름과 질문·설명, 화면 폭 가득한 옅은 띠가 무대, 그 아래에 오브제 목록과 개념
   async lab(el, _, ctx) {
     const d = await ctx.load('lab'), items = ctx.visible(d.items), RM = !!ctx.reduced?.matches;
     const two = n => String(n).padStart(2, '0');
@@ -95,7 +95,7 @@ window.views = Object.assign(window.views || {}, {
     const onCore = ev => { const m = ev.data; if (ev.origin !== location.origin || !m) return;
       if (m.type === 'obj-step') { stepNo = m.step; return mark(stepNo); }
       if (m.type !== 'obj-core') return;
-      try { ev.source.document.documentElement.classList.add('emb'); } catch (x) {}
+      try { ev.source.document.documentElement.classList.add('emb', 'wall'); } catch (x) {}
       if (m.gist) core.innerHTML = `<p class="lk-h"><b>${e(m.q || m.play)}</b></p><p class="lk-g">${e(m.gist)}</p>
         <ol class="lk-f">${m.flow.map(([k, d, at]) => `<li data-at="${at.join(',')}"><b>${e(k)}</b><p>${e(d)}</p></li>`).join('')}</ol>
         ${m.work ? `<p class="lk-w"><b>제가 한 일</b>${e(m.work)}</p>` : ''}

@@ -296,5 +296,8 @@ const up = () => { if (!drag) return; const d = drag; drag = null; svg.classList
 svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', () => { drag = null; svg.classList.remove('turning'); });
 addEventListener('message', ev => { const t = ev.data && ev.data.type; if (t === 'pause') paused = true; else if (t === 'resume') paused = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) paused = true; else paused = false; });
+// 처음 한 번: 잠깐 멈춰 있다가 한쪽으로 살짝 돌았다 제자리로 돌아온다(끌어서 돌려 볼 수 있다는 귀띔). 만지면 바로 멈춘다
+if (emb && !RM) addEventListener('load', () => { const A = alt ? .12 : .18; let stop = false; svg.addEventListener('pointerdown', ev => { if (ev.isTrusted) stop = true; }, { once: true, capture: true });
+  setTimeout(() => { const t0 = performance.now(); const tick = now => { if (stop) return; const k = Math.min(1, (now - t0) / 800); turn(Y0 + A * Math.sin(Math.PI * k)); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, 600); }, { once: true });
 play(0);
 })();

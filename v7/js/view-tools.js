@@ -132,7 +132,7 @@ window.views.toolsmap = async function (el, _data, ctx) {
   // 고른 카드 아래로 판의 꼭지가 따라간다
   const notch = () => { const b = el.querySelector('.tg-c[aria-expanded="true"]'); if (!b || !detail.isConnected) return; { const one = matchMedia('(max-width:700px)').matches, ul = el.querySelector('.tg'); if (one) { if (detail.parentElement !== b.parentElement) b.parentElement.appendChild(detail); } else if (detail.previousElementSibling !== ul) ul.after(detail); } const r = b.getBoundingClientRect(), o = detail.getBoundingClientRect(); detail.style.setProperty('--cx', (r.left + r.width / 2 - o.left).toFixed(1) + 'px'); };
 
-  // 그림 재생: 처음 한 바퀴만 한 점씩 차례로. 조각(.q)이 하나씩 켜지고 다 켜지면 다음 그림으로 넘어간다. 누르면 그 그림만 다시 돈다
+  // 그림 재생: 조각(.q)이 하나씩 켜진다. 처음에는 고른 카드만, 그 뒤로는 올리거나 초점이 가거나 누른 카드만 돈다
   let tm = 0, at = 0, alive = true;
   const playFig = (b, done) => {
     const f = FIG[b.dataset.id], qs = [...b.querySelectorAll('.q')], doc = b.querySelector('.doc');
@@ -146,7 +146,6 @@ window.views.toolsmap = async function (el, _data, ctx) {
     };
     step();
   };
-  const loop = () => { if (!alive || at >= cards.length) return; playFig(cards[at++], loop); };
   // 한 번에 한 그림만 돈다: 나머지는 다 켜진 끝 모습으로 멈춘다
   const only = b => { clearTimeout(tm); cards.forEach(c => { c.classList.remove('playing'); c.querySelectorAll('.q').forEach(q => q.classList.add('on')); }); at = cards.length; playFig(b, () => {}); };
   const pick = (id, user) => {
@@ -159,7 +158,8 @@ window.views.toolsmap = async function (el, _data, ctx) {
     }
   };
   cards.forEach(b => { b.querySelectorAll('.q').forEach(q => q.classList.add('on')); b.addEventListener('click', () => pick(b.dataset.id, true));
-    b.addEventListener('pointerenter', ev => { if (!calm && ev.pointerType === 'mouse' && !b.classList.contains('playing')) only(b); }); });
+    b.addEventListener('pointerenter', ev => { if (!calm && ev.pointerType === 'mouse' && !b.classList.contains('playing')) only(b); });
+    b.addEventListener('focus', () => { if (!calm && b.matches(':focus-visible') && !b.classList.contains('playing')) only(b); }); });
   el.querySelector('.tg').addEventListener('keydown', ev => {
     const i = cards.indexOf(document.activeElement);
     if (i < 0 || !['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(ev.key)) return;
@@ -169,7 +169,8 @@ window.views.toolsmap = async function (el, _data, ctx) {
   let rt; const onR = () => { clearTimeout(rt); rt = setTimeout(notch, 120); };
   addEventListener('resize', onR);
   pick(tools.some(t => t.id === ctx.sub) ? ctx.sub : 'mig', false); requestAnimationFrame(notch);
-  if (!calm) tm = setTimeout(loop, 800);
+  // 처음 열면 고른 카드의 그림만 한 번 돈다. 나머지는 끝 모습 그대로
+  if (!calm) tm = setTimeout(() => { const b = el.querySelector('.tg-c[aria-expanded="true"]'); if (alive && b) only(b); }, 600);
   ctx.onLeave?.(() => { alive = false; clearTimeout(tm); removeEventListener('resize', onR); detail.innerHTML = ''; });
 };
 })();
