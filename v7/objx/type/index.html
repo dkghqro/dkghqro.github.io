@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>네모로 쓴 글자</title>
+<link rel="stylesheet" href="../kitx.css">
+</head>
+<body>
+<div id="o"></div>
+<script src="../kitx.js"></script>
+<script>
+// 네모로 쓴 글자: 큰 글자를 안 보이는 캔버스에 한 번 쓰고, 칠해진 자리마다 작은 네모를 하나씩 놓는다.
+// 마우스가 지나가면 둘레의 네모가 밀려났다가 제자리로 돌아온다. 낱말을 바꾸면 네모가 새 글자 자리로 옮겨 간다
+const WD = [
+  { t: '전자결재', n: ['전자', '결재'], say: '2023년부터 그룹웨어 구축 6건에서 전자결재 모듈을 맡았습니다.' },
+  { t: '문서 이관', n: ['문서', '이관'], say: '옛 그룹웨어의 결재 문서 약 270만 건을 새 그룹웨어로 옮겼습니다.' },
+  { t: '연동 양식', n: ['연동', '양식'], say: 'SAP RFC(JCo), REST API, DB 직접 연동 양식을 개발했습니다.' }];
+KITX.mount({
+  title: '네모로 쓴 글자', q: '어떤 일을 맡아 왔나?',
+  lead: '제가 맡아 온 일의 이름을 작은 네모로 썼습니다.',
+  hint: '글자 위로 마우스를 움직여 보세요',
+  nav: ['이전 낱말', '다음 낱말'], narrowH: 420,
+  make(x) {
+    const C = x.C, two = x.narrow || x.thumb, R = x.narrow ? 64 : 92;
+    let wi = 0, P = [], n = 0, s = 6, capY = 0, seed = 7;
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const oc = document.createElement('canvas'), og = oc.getContext('2d', { willReadFrequently: true });
+    // 글자를 쓰고 칠해진 칸의 가운데 자리를 모은다
+    const points = () => { const W = Math.round(x.W), H = Math.round(x.H), lines = two ? WD[wi].n : [WD[wi].t]; oc.width = W; oc.height = H;
+      og.font = `800 100px ${x.FONT}`; const wm = Math.max(...lines.map(l => og.measureText(l).width));
+      const fs = Math.floor(Math.min(H * (x.thumb ? .43 : two ? .36 : .5), 100 * W * (x.thumb ? .76 : .84) / wm)), lh = fs * 1.08, cy = H * (x.thumb ? .5 : two ? .47 : .46);
+      og.clearRect(0, 0, W, H); og.font = `800 ${fs}px ${x.FONT}`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.fillStyle = '#000';
+      lines.forEach((l, i) => og.fillText(l, W / 2, cy + (i - (lines.length - 1) / 2) * lh));
+      s = x.clamp(Math.round(fs / 30), 4, 8); capY = Math.round(cy + lines.length * lh / 2 + 22);
+      const d = og.getImageData(0, 0, W, H).data, out = [];
+      for (let py = s / 2; py < H; py += s) for (let px = (W % s) / 2 + s / 2; px < W; px += s) if (d[((py | 0) * W + (px | 0)) * 4 + 3] > 120) out.push([px, py]);
+      for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = out[i]; out[i] = out[j]; out[j] = t; }
+      return out; };
+    const set = anim => { const pts = points(), old = P.length; n = pts.length;
+      pts.forEach((p, i) => { let q = P[i]; if (!q) { const o = anim && old ? P[Math.floor(rnd() * old)] : null; q = P[i] = { x: o ? o.x : p[0], y: o ? o.y : p[1], vx: 0, vy: 0, sz: o ? 0 : 1 }; }
+        q.hx = p[0]; q.hy = p[1]; q.st = 1; if (!anim) { q.x = p[0]; q.y = p[1]; q.vx = q.vy = 0; q.sz = 1; } });
+      if (anim) for (let i = n; i < P.length; i++) P[i].st = 0; else P.length = n;
+      };
+    const show = i => { wi = (i + WD.length) % WD.length; set(!x.RM); x.say(WD[wi].say, WD[wi].t); };
+    if (!x.RM) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ox-btn'; b.textContent = '흩었다 모으기'; b.style.cssText = 'left:0;top:8px'; x.over.append(b); b.addEventListener('click', () => { burst(); x.wake(); }); }
+    const burst = () => { if (x.RM) return; const cx = x.W / 2, cy = x.H * .46; P.forEach(p => { const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy) || 1, f = 500 + rnd() * 900; p.vx += dx / d * f + (rnd() - .5) * 500; p.vy += dy / d * f + (rnd() - .5) * 500; }); };
+    return {
+      get cur() { return WD[wi].t; },
+      resize() { P = []; set(false); x.say(WD[wi].say, WD[wi].t); },
+      nav(d) { show(wi + d); },
+      key(ev) { if (ev.key === 'Enter' || ev.key === ' ') { burst(); return true; } },
+      tick(dt) { if (x.RM) return false; const p = x.ptr, on = p.in, k = 1 - Math.exp(-dt * 10); let live = false;
+        for (let i = 0; i < P.length; i++) { const q = P[i]; let ax = (q.hx - q.x) * 90 - q.vx * 19, ay = (q.hy - q.y) * 90 - q.vy * 19;
+          if (on) { const dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy; if (d2 < R * R) { const d = Math.sqrt(d2) || 1, f = 1 - d / R; ax += dx / d * f * 5200 + p.vx * f * 9; ay += dy / d * f * 5200 + p.vy * f * 9; } }
+          q.vx += ax * dt; q.vy += ay * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.sz += (q.st - q.sz) * k;
+          if (Math.abs(q.hx - q.x) + Math.abs(q.hy - q.y) > .25 || Math.abs(q.vx) + Math.abs(q.vy) > 3 || Math.abs(q.st - q.sz) > .01) live = true;
+          else { q.x = q.hx; q.y = q.hy; q.vx = q.vy = 0; q.sz = q.st; } }
+        if (!live && P.length > n) P.length = n;
+        return live; },
+      draw() { const g = x.g, p = x.ptr; g.clearRect(0, 0, x.W, x.H); g.fillStyle = C.ink; g.strokeStyle = C.ink; g.lineWidth = 1;
+        const mark = x.RM && !x.thumb && p.in;   // 움직임 줄임: 밀어내지 않고, 마우스 둘레의 네모를 테두리만 남긴다
+        for (let i = 0; i < P.length; i++) { const q = P[i], e = (s - 1) * q.sz; if (e < .3) continue;
+          const home = q.x === q.hx && q.y === q.hy, px = home ? Math.round(q.x - e / 2) : q.x - e / 2, py = home ? Math.round(q.y - e / 2) : q.y - e / 2;
+          if (mark && Math.hypot(q.x - p.x, q.y - p.y) < R) g.strokeRect(px + .5, py + .5, e - 1, e - 1); else g.fillRect(px, py, e, e); }
+        if (!x.thumb) { x.font(15); g.fillStyle = C.sub; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(x.narrow ? '경력 12년 개발자 · 전자결재 파트 PL' : '경력 12년 개발자 · 그룹웨어 전자결재 파트 PL', x.W / 2, Math.min(capY + 6, x.H - 12)); } },
+    };
+  },
+});
+</script>
+</body>
+</html>

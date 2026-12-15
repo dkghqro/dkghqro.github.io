@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>프로젝트 쌓기</title>
+<link rel="stylesheet" href="../kitx.css">
+</head>
+<body>
+<div id="o"></div>
+<script src="../kitx.js"></script>
+<script>
+// 프로젝트 쌓기: 블록 하나가 프로젝트 한 건이다. 위에서 떨어져 회사별 칸에 쌓이고, 집어서 던지거나 마우스로 밀 수 있다.
+// 블록은 돌지 않는 네모로 계산한다(중력, 바닥, 서로 겹치면 밀어내기). 바닥에 닿은 블록 위의 블록은 받쳐진 것으로 보고 위쪽만 민다
+const CO = [
+  { t: '파인드정보기술', n: 23, cols: 4, say: '2012년 3월부터 2017년 6월까지 자동차 부품사 MES(생산관리시스템) 구축과 계측 프로그램 개발 23건을 수행했습니다.' },
+  { t: '에이치엔이노밸리', n: 7, cols: 4, say: '2019년 3월부터 2021년 9월까지 제조 업무 시스템 구축과 ERP 인터페이스 개발 7건을 수행했습니다.' },
+  { t: '프리랜서', n: 1, cols: 2, say: '2021년 9월부터 2022년 1월까지 특수선 작업표준체계 시스템 구축 1건을 수행했습니다.' },
+  { t: '코비젼', n: 6, cols: 2, now: true, say: '2023년 1월부터 지금까지 그룹웨어 구축 6건에서 전자결재 파트 PL을 맡았습니다.' }];
+const SAY = '블록 하나가 프로젝트 한 건입니다. 초록 테두리가 지금 다니는 코비젼에서 수행한 여섯 건입니다.';
+KITX.mount({
+  title: '프로젝트 쌓기', q: '어느 회사에서 프로젝트를 몇 건 했나?',
+  lead: '회사마다 수행한 프로젝트 수만큼 블록을 쌓았습니다.',
+  hint: '블록을 집어서 던지거나 밀어 보세요',
+  key: [['me', '지금 다니는 회사']],
+  narrowH: 400, touch: 'none', say: SAY,
+  make(x) {
+    const C = x.C, B = [], G = 2600;
+    let b = 30, floor = 0, bx = [], pick = -1, drag = null, calm = 0, order = [];
+    CO.forEach((c, ci) => { for (let k = 0; k < c.n; k++) B.push({ c: ci, k, x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0, g: false }); });
+    const btn = CO.map((c, i) => { const e = document.createElement('button'); e.type = 'button'; e.className = 'ox-lb'; e.innerHTML = `<b>${x.esc(c.t)}</b><i>${c.n}건</i>`; e.setAttribute('aria-pressed', 'false');
+      e.addEventListener('click', () => sel(pick === i ? -1 : i)); x.over.append(e); return e; });
+    const sel = i => { pick = i; btn.forEach((e, j) => e.setAttribute('aria-pressed', j === i)); i < 0 ? x.say(SAY) : x.say(CO[i].say, CO[i].t); x.wake(); };
+    const again = document.createElement('button'); again.type = 'button'; again.className = 'ox-btn'; again.textContent = '다시 쌓기'; again.style.cssText = 'left:0;top:8px'; x.over.append(again);
+    again.addEventListener('click', () => { drop(!x.RM); x.wake(); });
+    // 제자리에 놓거나(fall = false), 제자리 위쪽 화면 밖에서 떨어뜨린다
+    const drop = fall => { drag = null; calm = 0; B.forEach(o => { o.x = o.hx; o.y = fall ? -b - Math.floor(o.k / CO[o.c].cols) * b * 2.4 - (o.k % CO[o.c].cols) * b * .7 - o.c * b * 1.2 : o.hy; o.vx = 0; o.vy = fall ? 500 : 0; }); };
+    const at = () => { const p = x.ptr; for (let i = B.length - 1; i >= 0; i--) if (Math.abs(B[i].x - p.x) < b / 2 && Math.abs(B[i].y - p.y) < b / 2) return B[i]; return null; };
+    const step = h => { const r = b / 2, p = x.ptr;
+      B.forEach(o => { o.g = false; if (o === drag) { o.vx = x.clamp((p.x - drag.ox - o.x) * 24, -2600, 2600); o.vy = x.clamp((p.y - drag.oy - o.y) * 24, -2600, 2600); } else o.vy = Math.min(o.vy + G * h, 2400); o.x += o.vx * h; o.y += o.vy * h; });
+      order = B.slice().sort((p, q) => q.y - p.y);
+      for (let it = 0; it < 4; it++) {
+        for (const o of order) { if (o.y + r > floor) { o.y = floor - r; if (o.vy > 0) o.vy = 0; o.g = true; } if (o.x < r) { o.x = r; o.vx = Math.abs(o.vx) * .3; } else if (o.x > x.W - r) { o.x = x.W - r; o.vx = -Math.abs(o.vx) * .3; } }
+        for (let i = 0; i < order.length; i++) { const lo = order[i]; for (let j = i + 1; j < order.length; j++) { const up = order[j], dy = lo.y - up.y; if (dy >= b) continue; const dx = up.x - lo.x, ox = b - Math.abs(dx); if (ox <= 0) continue; const oy = b - dy;
+          if (oy <= ox) {   // 위아래로 겹침: 아래가 받쳐져 있으면 위쪽만 올린다
+            if (lo.g || lo === drag) up.y -= oy; else if (up === drag) lo.y += oy; else { lo.y += oy / 2; up.y -= oy / 2; }
+            if (up.vy > lo.vy) { const m = lo.g || lo === drag ? lo.vy : up === drag ? up.vy : (lo.vy + up.vy) / 2; up.vy = m; if (!lo.g && lo !== drag) lo.vy = m; }
+            if (lo.g && up !== drag) up.g = true; const f = (lo.vx - up.vx) * .2; if (up !== drag) up.vx += f; if (lo !== drag && !lo.g) lo.vx -= f;
+          } else { const sg = dx > 0 ? 1 : -1;
+            if (lo === drag) up.x += sg * ox; else if (up === drag) lo.x -= sg * ox; else { lo.x -= sg * ox / 2; up.x += sg * ox / 2; }
+            if ((up.vx - lo.vx) * sg < 0) { const m = lo === drag ? lo.vx : up === drag ? up.vx : (lo.vx + up.vx) / 2; if (lo !== drag) lo.vx = m; if (up !== drag) up.vx = m; } } } } }
+      const fr = Math.exp(-h * 9); B.forEach(o => { if (o.g && o !== drag) o.vx *= fr; }); };
+    return {
+      get cur() { return pick; }, top() { const o = B.filter(v => v.c === 0).sort((p, q) => p.y - q.y)[0]; return [o.x, o.y]; },
+      resize() { const n = x.narrow, t = x.thumb, gap = t ? 16 : n ? 14 : Math.max(30, x.W * .045), pad = t ? 18 : n ? 12 : 24;
+        floor = Math.round(x.H - (t ? 22 : n ? 56 : 62)); b = Math.floor(Math.min((x.W - 2 * pad - 3 * gap) / 12, (floor - (t ? 14 : n ? 20 : 58)) / 6.5, n || t ? 46 : 96));
+        let px = Math.round((x.W - 12 * b - 3 * gap) / 2); bx = CO.map(c => { const v = px; px += c.cols * b + gap; return v; });
+        B.forEach(o => { const c = CO[o.c], ox = o.hx, oy = o.hy; o.hx = bx[o.c] + (o.k % c.cols + .5) * b; o.hy = floor - (Math.floor(o.k / c.cols) + .5) * b; o.x += o.hx - ox; o.y += o.hy - oy; });
+        btn.forEach((e, i) => e.style.transform = `translate(${bx[i] - 4}px,${floor + 8}px)`);
+        if (!this.seen || x.RM) drop(!x.RM); this.seen = true; calm = 0; },
+      down() { if (x.RM) { const o = at(); if (o) sel(o.c); return; } const o = at(); if (o) { drag = o; drag.ox = x.ptr.x - o.x; drag.oy = x.ptr.y - o.y; x.stage.style.cursor = 'grabbing'; } },
+      move() { const p = x.ptr; if (x.RM) return; if (drag) return;
+        const o = at(); x.stage.style.cursor = o ? 'grab' : '';
+        if (o && Math.hypot(p.vx, p.vy) > 260) { o.vx += x.clamp(p.vx, -900, 900) * .3; o.vy += x.clamp(p.vy, -900, 900) * .18; calm = 0; } },   // 스치며 밀기
+      up() { if (!drag) return; drag.vx = x.clamp(x.ptr.vx, -1700, 1700); drag.vy = x.clamp(x.ptr.vy, -1700, 1700); drag = null; calm = 0; x.stage.style.cursor = ''; },
+      nav(d) { sel((pick + d + CO.length + (pick < 0 && d < 0 ? 1 : 0)) % CO.length); },
+      key(ev) { if (ev.key === 'Enter' || ev.key === ' ') { again.click(); return true; } },
+      tick(dt) { if (x.RM) return false; step(dt / 2); step(dt / 2);
+        let v = 0; B.forEach(o => { v = Math.max(v, Math.abs(o.vx) + Math.abs(o.vy)); }); calm = v > 8 || drag ? 0 : calm + dt; return calm < .4; },
+      draw() { const g = x.g, t = x.thumb; g.clearRect(0, 0, x.W, x.H); g.lineJoin = 'miter';
+        g.strokeStyle = C.ink; g.lineWidth = t ? 2 : 1.5; g.beginPath(); CO.forEach((c, i) => { g.moveTo(bx[i] - 5, floor + 1.5); g.lineTo(bx[i] + c.cols * b + 5, floor + 1.5); }); g.stroke();
+        const e = b - 3;
+        B.forEach(o => { const c = CO[o.c], on = o.c === pick, px = o.x - e / 2, py = o.y - e / 2 - .5; if (py > x.H || py + e < 0) return;
+          g.fillStyle = c.now ? '#eef4f0' : on ? C.hover : C.white; g.fillRect(px, py, e, e);
+          g.strokeStyle = c.now ? C.acc : C.ink; g.lineWidth = c.now ? 2 : on || t ? 1.5 : 1; g.strokeRect(px, py, e, e); }); },
+    };
+  },
+});
+</script>
+</body>
+</html>
