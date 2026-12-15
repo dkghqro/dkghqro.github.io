@@ -44,7 +44,7 @@ html.emb body{overflow:hidden}
 .emb .ox-hd{display:none}
 html.thumb{--bg:#fff}
 .thumb .ox{padding:0;grid-template-rows:minmax(0,1fr)}
-.thumb .ox-hd,.thumb .ox-say,.thumb .ox-corner{display:none}
+.thumb .ox-hd,.thumb .ox-say,.thumb .ox-corner,.thumb .ox-lb,.thumb .ox-btn{display:none}
 @media (max-width:639px){
   .ox{display:block;height:auto;padding:16px 16px 24px}
   .ox-stage{height:var(--nh);min-height:0;margin:0 -16px}
@@ -57,6 +57,7 @@ html.thumb{--bg:#fff}
   .ox-corner{position:static;max-width:none;align-items:flex-start;margin-top:12px;padding-top:8px;border-top:1px solid var(--line);grid-column:1 / -1}
   .ox-key{justify-content:flex-start;gap:0 12px}
   .ox-lb b{font-size:13px;line-height:18px}
-  .thumb .ox-stage{height:100vh}
+  .thumb .ox-stage{height:100vh;margin:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (pointer:coarse){.ox-stage.t-none{touch-action:pan-y}}

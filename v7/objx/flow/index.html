@@ -25,7 +25,7 @@ KITX.mount({
     { t: '바꿔 넣기', say: '옛 양식의 칸과 옛 사용자·부서 코드를 새 그룹웨어에 맞게 바꿔 넣습니다.' },
     { t: '검증', say: '원본과 결과는 검증 도구로 양식, 결재선, 건수를 비교합니다.' }],
   make(x) {
-    const C = x.C, N = x.narrow ? 420 : 900, M = Math.ceil(N * .35), T = 36;
+    const C = x.C, N = x.narrow || x.thumb ? 420 : 900, M = Math.ceil(N * .35), T = 36;
     const px = new Float32Array(N), py = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N), ph = new Float32Array(N), hx = new Float32Array(N), hy = new Float32Array(N), ln = new Float32Array(N), rt = new Float32Array(N);
     let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < N; i++) { ph[i] = i / N; hx[i] = rnd(); hy[i] = rnd(); ln[i] = rnd() * 2 - 1; rt[i] = (rnd() - .5) * 2.4; }
@@ -39,7 +39,7 @@ KITX.mount({
         const k = x.easeIO((u - .5) * 2), e = k * k; out[0] = g.xa + u * (g.xb - g.xa) + (sx - g.xb) * e; out[1] = g.cy + ln[i] * g.neck + (sy - g.cy - ln[i] * g.neck) * k; return; }
       out[0] = sx; out[1] = sy; };
     return {
-      resize() { const W = x.W, H = x.H, bw = Math.round(W * .26), bh = Math.round(H * (x.narrow ? .5 : .56)), lx = Math.round(W * .04), rx = W - lx - bw, cy = Math.round(H * (x.narrow ? .5 : .54)), top = cy - bh / 2;
+      resize() { const W = x.W, H = x.H, T = x.thumb, bw = Math.round(W * (T ? .31 : .26)), bh = Math.round(H * (T ? .7 : x.narrow ? .5 : .56)), lx = Math.round(W * .04), rx = W - lx - bw, cy = Math.round(H * (T ? .48 : x.narrow ? .5 : .54)), top = cy - bh / 2;
         const cell = Math.sqrt((bw - 16) * (bh - 16) / M), cols = Math.max(4, Math.floor((bw - 16) / cell)), rows = Math.ceil(M / cols), cl = Math.min((bw - 16) / cols, (bh - 16) / rows);
         const first = !G; G = { lx, rx, bw, bh, cy, top, xa: lx + bw, xb: rx, wide: bh * .34, neck: 7, cols, rows, cell: cl, gx: rx + (bw - cols * cl) / 2, gy: top + bh - 8 - rows * cl };
         for (let i = 0; i < N; i++) { target(i, ph[i]); px[i] = out[0]; py[i] = out[1]; vx[i] = vy[i] = 0; } if (first) this.draw(); },
@@ -55,13 +55,14 @@ KITX.mount({
       draw() { const g = x.g, d = G; if (!d) return; g.setTransform(x.dpr, 0, 0, x.dpr, 0, 0); g.clearRect(0, 0, x.W, x.H);
         const st = x.step, lab = (t, sub, cx, y, on, col) => { g.textAlign = 'center'; x.font(15, 600); g.fillStyle = col || C.ink; g.fillText(t, cx, y); if (on) { const w = g.measureText(t).width; g.fillRect(cx - w / 2, y + 5, w, 1.5); } if (sub) { x.font(13); g.fillStyle = C.sub; g.fillText(sub, cx, y + 21); } };
         // 통 두 개와 가운데 목
-        g.lineWidth = 1; g.strokeStyle = C.g3; g.strokeRect(d.lx + .5, d.top + .5, d.bw, d.bh); g.strokeStyle = C.ink; g.strokeRect(d.rx + .5, d.top + .5, d.bw, d.bh);
+        g.lineWidth = x.thumb ? 2 : 1; g.strokeStyle = C.g3; g.strokeRect(d.lx + .5, d.top + .5, d.bw, d.bh); g.strokeStyle = C.ink; g.strokeRect(d.rx + .5, d.top + .5, d.bw, d.bh);
         const mx = (d.xa + d.xb) / 2; g.strokeStyle = C.ink; g.beginPath(); g.moveTo(mx, d.cy - d.neck - 22); g.lineTo(mx, d.cy - d.neck - 5); g.moveTo(mx, d.cy + d.neck + 5); g.lineTo(mx, d.cy + d.neck + 22); g.stroke();
         // 검증: 두 통을 아래로 잇는 초록 점선
         const by = d.top + d.bh, vy0 = by + 18; g.strokeStyle = C.acc; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(d.lx + d.bw / 2, by + 4); g.lineTo(d.lx + d.bw / 2, vy0); g.lineTo(d.rx + d.bw / 2, vy0); g.lineTo(d.rx + d.bw / 2, by + 4); g.stroke(); g.setLineDash([]);
+        if (!x.thumb) {   // 작은 그림에는 글자를 넣지 않는다
         const vt = x.narrow ? '양식 · 결재선 · 건수 비교' : '검증 도구로 양식 · 결재선 · 건수 비교'; x.font(13, st === 2 ? 600 : 400); const vw = g.measureText(vt).width + 16; g.fillStyle = C.bg; g.fillRect(x.W / 2 - vw / 2, vy0 - 10, vw, 20); g.fillStyle = C.acc; g.textAlign = 'center'; g.fillText(vt, x.W / 2, vy0 + 5);
         lab('옛 그룹웨어', 'MSSQL', d.lx + d.bw / 2, d.top - 34, st === 0); lab('새 그룹웨어', 'MariaDB', d.rx + d.bw / 2, d.top - 34, false);
-        lab('결재 문서 약 270만 건', '', x.W / 2, d.top - 34, false); x.font(13, st === 1 ? 600 : 400); g.fillStyle = st === 1 ? C.ink : C.sub; g.fillText(x.narrow ? '맞게 바꿈' : '새 그룹웨어에 맞게 바꿈', mx, d.cy + d.neck + 42);
+        lab('결재 문서 약 270만 건', '', x.W / 2, d.top - 34, false); x.font(13, st === 1 ? 600 : 400); g.fillStyle = st === 1 ? C.ink : C.sub; g.fillText(x.narrow ? '맞게 바꿈' : '새 그룹웨어에 맞게 바꿈', mx, d.cy + d.neck + 42); }
         // 문서
         const w = Math.max(3, d.cell * .46), h = Math.max(4, d.cell * .62), k = x.dpr;
         for (let pass = 0; pass < 2; pass++) { g.fillStyle = pass ? C.ink : C.g3;

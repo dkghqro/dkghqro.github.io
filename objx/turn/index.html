@@ -38,13 +38,15 @@ KITX.mount({
     // 상자 하나: 윗면과, 보는 쪽을 향한 옆면 둘
     const box = (bx, by, bz, w, h, d, o = {}) => { const g = x.g, X0 = bx - w / 2, X1 = bx + w / 2, Z0 = bz - d / 2, Z1 = bz + d / 2, Y1 = by + h;
       const face = (pts, fill) => { g.beginPath(); pts.forEach((p, i) => { const q = pr(p[0], p[1], p[2]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fillStyle = fill; g.fill(); g.stroke(); };
-      g.lineWidth = o.w || 1; g.strokeStyle = o.col || C.ink; g.setLineDash(o.dash ? [5, 4] : []); g.lineJoin = 'round';
+      g.lineWidth = (o.w || 1) * (x.thumb ? 1.5 : 1); g.strokeStyle = o.col || C.ink; g.setLineDash(o.dash ? [5, 4] : []); g.lineJoin = 'round';
       // 옆면의 바깥 방향(nx, nz)을 돌렸을 때 보는 쪽(z1 < 0)을 향하면 그린다
       [[1, 0, [[X1, by, Z0], [X1, by, Z1], [X1, Y1, Z1], [X1, Y1, Z0]]], [-1, 0, [[X0, by, Z0], [X0, by, Z1], [X0, Y1, Z1], [X0, Y1, Z0]]], [0, 1, [[X0, by, Z1], [X1, by, Z1], [X1, Y1, Z1], [X0, Y1, Z1]]], [0, -1, [[X0, by, Z0], [X1, by, Z0], [X1, Y1, Z0], [X0, Y1, Z0]]]]
         .forEach(([nx, nz, pts]) => { if (-nx * sn + nz * cs < -.001) face(pts, nx * cs + nz * sn > 0 ? C.hover : C.g1); });
       face([[X0, Y1, Z0], [X1, Y1, Z0], [X1, Y1, Z1], [X0, Y1, Z1]], o.top || C.white); g.setLineDash([]); };
     return {
-      resize() { sc = Math.min(x.W / (x.narrow ? 5.6 : 6.4), x.H / (x.narrow ? 5.6 : 5.3)); cx = x.W * (x.narrow ? .34 : .36); cy = x.H * (x.narrow ? .6 : .63); },
+      resize() { const T = x.thumb; sc = T ? Math.min(x.W / 3.6, x.H / 5.5) : Math.min(x.W / (x.narrow ? 5.6 : 6.4), x.H / (x.narrow ? 5.6 : 5.3));
+        // 넓은 화면: 모형과 이름표 묶음(모형 반폭 1.5 + 틈 28 + 이름표 폭)이 무대 가운데에 오게 한다
+        cx = T ? x.W / 2 : x.narrow ? x.W * .34 : Math.round((x.W - 28 - Math.max(...btn.map(b => b.offsetWidth))) / 2); cy = x.H * (T ? .66 : x.narrow ? .6 : .63); },
       down() { drag = { x: x.ptr.x, y: x.ptr.y }; vel = 0; x.stage.style.cursor = 'grabbing'; },
       move() { if (drag) { const dx = x.ptr.x - drag.x, dy = x.ptr.y - drag.y; goal += dx * .011; yaw = goal; vel = x.ptr.vx * .011; pgoal = x.clamp(pgoal + dy * .005, .28, 1.0); pitch = pgoal; drag.x = x.ptr.x; drag.y = x.ptr.y; hx = hy = 0; }
         else if (!x.RM) { hx = (x.ptr.x / x.W - .5) * .5; hy = (x.ptr.y / x.H - .5) * .16; x.stage.style.cursor = 'grab'; } },
@@ -61,6 +63,7 @@ KITX.mount({
           box(0, t.y, 0, PW, PT, PD, { dash: t.dash, w: on ? 2.5 : 1 });
           t.bl.map(b => ({ b, z: pr(b[0], 0, b[1])[2] })).sort((p, q) => q.z - p.z).forEach(({ b }) => box(b[0], t.y + PT, b[1], b[2], b[3], b[4], b[5] ? { col: C.acc, w: 2, top: '#eef4f0' } : { dash: t.dash }));
           const c = pr(0, t.y + PT, 0), ly = Math.round(c[1] - 14), ex = cx + (Math.abs(PW / 2 * cs) + Math.abs(PD / 2 * sn)) * sc + 6;
+          if (x.thumb) continue;
           g.strokeStyle = C.g3; g.lineWidth = 1; g.beginPath(); g.moveTo(ex, c[1]); g.lineTo(lx - 4, c[1]); g.stroke();
           btn[i].style.transform = `translate(${Math.round(lx)}px,${ly - 8}px)`; } },
     };

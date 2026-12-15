@@ -11,7 +11,7 @@ const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 function mount(opt) {
   const root = document.getElementById('o'), H = document.documentElement;
-  const emb = parent !== window || Q.has('embed'), thumb = Q.has('thumb'), narrow = innerWidth < 640;
+  const emb = parent !== window || Q.has('embed'), thumb = Q.has('thumb'), narrow = !thumb && innerWidth < 640;
   const post = m => { if (parent === window) return; try { parent.postMessage(m, location.origin); } catch (e) {} };
   if (emb) H.classList.add('emb', 'wall'); if (thumb) H.classList.add('thumb'); if (narrow) H.classList.add('narrow');
   if (opt.narrowH) H.style.setProperty('--nh', opt.narrowH + 'px');
@@ -74,7 +74,7 @@ function mount(opt) {
   addEventListener('message', ev => { const t = ev.data && ev.data.type; if (t === 'pause') hold(true); else if (t === 'resume') hold(false); });
   post({ type: 'obj-core', play: opt.title, q: opt.q || opt.title, gist: steps ? opt.lead || '' : '', work: opt.work || '', flow: steps ? steps.map((s, i) => [s.t, s.say, [i + 1]]) : [], more: [], core: [] });
   if (emb && narrow) new ResizeObserver(() => post({ type: 'obj-size', h: Math.ceil(root.getBoundingClientRect().height) })).observe(root);
-  let wasNarrow = narrow; addEventListener('resize', () => { if ((innerWidth < 640) !== wasNarrow) location.reload(); });
+  let wasNarrow = narrow; addEventListener('resize', () => { if (!thumb && (innerWidth < 640) !== wasNarrow) location.reload(); });
 
   fit(); if (steps) go(0, false); else if (opt.say) x.say(opt.say);
   window.__ox = { x, piece, get running() { return !!raf; } };

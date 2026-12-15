@@ -32,7 +32,8 @@ KITX.mount({
       b.addEventListener('click', () => { if (!x.RM) for (let k = 1; k < N - 1; k++) w.v[k] += 7 * Math.exp(-Math.pow((k - N * .5) / 7, 2)); send(w, i); x.wake(); }); x.over.append(b); return b; });
     const shape = (w, i, h) => { for (let k = 0; k < N; k++) { w.y[k] = h * (k <= i ? k / i : (N - 1 - k) / (N - 1 - i)); w.v[k] = 0; } };
     return {
-      resize() { xa = x.W * (x.narrow ? .08 : .16); xb = x.W - xa; W.forEach((w, i) => { w.y0 = x.H * (x.narrow ? [.3, .52, .74] : [.3, .52, .74])[i]; btn[i].style.transform = `translate(${Math.round(xa + 10)}px,${Math.round(w.y0 - 34)}px)`; }); },
+      resize() { const T = x.thumb; xa = x.W * (T ? .07 : x.narrow ? .08 : .16); xb = x.W - xa; if (T) shape(W[1], Math.round(N * .42), x.H * .14);   // 작은 그림: 가운데 줄을 당긴 모습
+        W.forEach((w, i) => { w.y0 = x.H * (T ? [.2, .46, .8] : [.3, .52, .74])[i]; btn[i].style.transform = `translate(${Math.round(xa + 10)}px,${Math.round(w.y0 - 34)}px)`; }); },
       down() { const p = x.ptr; if (p.x < xa || p.x > xb) return; let k = -1, best = 30; W.forEach((w, i) => { const d = Math.abs(p.y - w.y0); if (d < best) { best = d; k = i; } });
         if (k >= 0) { grab = { k, i: x.clamp(Math.round((p.x - xa) / (xb - xa) * (N - 1)), 6, N - 7) }; this.move(); } },
       move() { const p = x.ptr; if (grab) { const w = W[grab.k]; shape(w, grab.i, x.clamp(p.y - w.y0, -x.H * .16, x.H * .16)); x.stage.style.cursor = 'grabbing'; return; }
@@ -46,14 +47,15 @@ KITX.mount({
           if (w.pk >= 0) { w.pk += dt / .7; live = true; if (w.pk >= 1) { w.pk = -1; w.blip = .0001; } }
           if (w.blip > 0 && w.blip < 1) { w.blip = Math.min(1, w.blip + dt / .45); live = true; } });
         return live || !!grab; },
-      draw() { const g = x.g; g.clearRect(0, 0, x.W, x.H); if (!xb) return; const top = W[0].y0 - 46, bot = W[2].y0 + 30;
+      draw() { const g = x.g; g.clearRect(0, 0, x.W, x.H); if (!xb) return; const T = x.thumb, lw = T ? 2.5 : 1.5, top = W[0].y0 - (T ? 28 : 46), bot = W[2].y0 + 30;
         // 양쪽 기둥
-        g.strokeStyle = C.ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(xa, top); g.lineTo(xa, bot); g.moveTo(xb, top); g.lineTo(xb, bot); g.stroke();
-        x.font(15, 600); g.fillStyle = C.ink; g.textAlign = 'left'; g.fillText('그룹웨어 결재 양식', xa, top - 12); g.textAlign = 'right'; g.fillText('ERP · 업무 시스템', xb, top - 12);
-        W.forEach(w => { g.strokeStyle = C.ink; g.lineWidth = 1.5; g.lineJoin = 'round'; g.beginPath(); for (let k = 0; k < N; k++) { const px = xa + (xb - xa) * k / (N - 1), py = w.y0 + w.y[k]; k ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
+        g.strokeStyle = C.ink; g.lineWidth = lw; g.beginPath(); g.moveTo(xa, top); g.lineTo(xa, bot); g.moveTo(xb, top); g.lineTo(xb, bot); g.stroke();
+        if (!T) { x.font(15, 600); g.fillStyle = C.ink; g.textAlign = 'left'; g.fillText('그룹웨어 결재 양식', xa, top - 12); g.textAlign = 'right'; g.fillText('ERP · 업무 시스템', xb, top - 12); }
+        W.forEach(w => { g.strokeStyle = C.ink; g.lineWidth = lw; g.lineJoin = 'round'; g.beginPath(); for (let k = 0; k < N; k++) { const px = xa + (xb - xa) * k / (N - 1), py = w.y0 + w.y[k]; k ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
           g.fillStyle = C.ink; g.fillRect(xa - 4, w.y0 - 4, 8, 8);
           const on = w.blip > 0 && w.blip < 1; g.fillStyle = on ? C.acc : C.bg; g.strokeStyle = on ? C.acc : C.ink; g.lineWidth = 1.5; g.fillRect(xb - 4, w.y0 - 4, 8, 8); g.strokeRect(xb - 4, w.y0 - 4, 8, 8);
-          if (w.pk >= 0) { const u = x.easeIO(w.pk), f = u * (N - 1), i = Math.min(N - 2, Math.floor(f)), py = w.y0 + w.y[i] + (w.y[i + 1] - w.y[i]) * (f - i); g.fillStyle = C.acc; g.fillRect(xa + (xb - xa) * u - 5, py - 5, 10, 10); } }); },
+          if (w.pk >= 0) { const u = x.easeIO(w.pk), f = u * (N - 1), i = Math.min(N - 2, Math.floor(f)), py = w.y0 + w.y[i] + (w.y[i + 1] - w.y[i]) * (f - i); g.fillStyle = C.acc; g.fillRect(xa + (xb - xa) * u - 5, py - 5, 10, 10); } });
+        if (T) { const w = W[1], k = Math.round(N * .42); g.fillStyle = C.acc; g.fillRect(xa + (xb - xa) * k / (N - 1) - 8, w.y0 + w.y[k] - 8, 16, 16); } },
     };
   },
 });

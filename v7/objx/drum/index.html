@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>원통에 감은 개발 환경</title>
+<link rel="stylesheet" href="../kitx.css">
+</head>
+<body>
+<div id="o"></div>
+<script src="../kitx.js"></script>
+<script>
+// 원통에 감은 개발 환경: 원통 옆면을 한 바퀴 돌면 2012년부터 2026년까지 열다섯 해다. 줄마다 언어나 DB 하나이고, 그해에 쓴 칸을 칠했다.
+// 옆으로 끌면 돌고, 놓으면 조금 더 돌다가 가까운 해에서 멈춘다. 원통은 직접 계산해 평면 캔버스에 그린다
+const Y0 = 2012, NY = 15, NOW = NY - 1, NL = 6;
+const LANE = [['C# · .NET', '111111011110110'], ['Java · Spring', '000000000001111'], ['MS-SQL', '111111011100000'], ['Oracle', '000000011101111'], ['MySQL', '010000000000100'], ['MariaDB', '000000000000001']];
+const NOTE = { 6: '개인 사정으로 쉬었습니다.' };
+KITX.mount({
+  title: '원통에 감은 개발 환경', q: '해마다 어떤 언어와 DB를 썼나?',
+  lead: '2012년부터 2026년까지 프로젝트에서 쓴 언어와 DB를 원통에 감았습니다.',
+  hint: '옆으로 끌어서 돌려 보세요',
+  key: [['', '그해에 쓴 것'], ['now', '지금']],
+  nav: ['이전 해', '다음 해'], narrowH: 380,
+  make(x) {
+    const C = x.C, dA = Math.PI * 2 / NY, TAU = Math.PI * 2;
+    let pos = NOW, to = null, vel = 0, drag = null, R = 150, ry = 24, cx = 0, top = 0, lh = 30, lw = 0, shown = -1;
+    const mod = v => ((v % NY) + NY) % NY, front = () => mod(Math.round(pos));
+    const ang = i => { let a = (i - pos) * dA; a = ((a + Math.PI) % TAU + TAU) % TAU - Math.PI; return a; };   // 앞 한가운데가 0
+    const tell = () => { const i = front(); if (i === shown) return; shown = i; const l = LANE.filter(v => v[1][i] === '1').map(v => v[0]).join(', ');
+      x.say(NOTE[i] || l, (Y0 + i) + '년' + (i === NOW ? ' · 지금' : '')); };
+    // 옆면의 네모 한 칸(각도 a0~a1, 높이 y0~y1). 보이는 앞쪽 반만 그린다
+    const cell = (a0, a1, y0, y1) => { const g = x.g; a0 = Math.max(a0, -Math.PI / 2); a1 = Math.min(a1, Math.PI / 2); if (a1 - a0 < .004) return false; const n = 5;
+      g.beginPath(); for (let k = 0; k <= n; k++) { const a = a0 + (a1 - a0) * k / n; g[k ? 'lineTo' : 'moveTo'](cx + R * Math.sin(a), y0 + ry * Math.cos(a)); }
+      for (let k = n; k >= 0; k--) { const a = a0 + (a1 - a0) * k / n; g.lineTo(cx + R * Math.sin(a), y1 + ry * Math.cos(a)); } g.closePath(); return true; };
+    return {
+      get cur() { return Y0 + front(); },
+      resize() { const n = x.narrow, t = x.thumb; x.font(15, 600); lw = t ? 0 : Math.ceil(Math.max(...LANE.map(l => x.g.measureText(l[0]).width))) + 18;
+        lh = t ? Math.floor((x.H - 64) / NL) : Math.floor(x.clamp((x.H - (n ? 122 : 150)) / NL, 22, n ? 40 : 64));
+        R = Math.round(t ? Math.min(x.W * .36, 170) : Math.min((x.W - lw - (n ? 28 : 80)) / 2, lh * (n ? 6.4 : 5.2))); ry = Math.round(Math.min(R * .15, lh * .36));
+        // 자리가 되면 원통을 무대 한가운데에, 좁으면 줄 이름과 묶어 가운데에
+        cx = Math.round(x.W / 2 - R - lw >= 8 ? x.W / 2 : (x.W - lw - 2 * R) / 2 + lw + R); top = Math.round(t ? (x.H - lh * NL) / 2 - ry / 2 : n ? 30 : Math.max(64, (x.H - lh * NL - ry - 30) / 2)); shown = -1; tell(); x.stage.style.cursor = 'grab'; },
+      down() { drag = { x: x.ptr.x }; vel = 0; to = null; x.stage.style.cursor = 'grabbing'; },
+      move() { if (!drag) return; const d = (x.ptr.x - drag.x) / (R * dA); drag.x = x.ptr.x; pos -= d; vel = -x.ptr.vx / (R * dA); },
+      up() { if (!drag) return; drag = null; x.stage.style.cursor = 'grab'; if (x.RM) { pos = Math.round(pos); vel = 0; } else vel = x.clamp(vel, -14, 14) * .7; },
+      nav(d) { to = Math.round(to == null ? pos : to) + d; vel = 0; if (x.RM) { pos = to; to = null; } },
+      key(ev) { if (ev.key === 'Home' || ev.key === 'End') { to = Math.round(pos) + (ev.key === 'End' ? ((NOW - front() + NY) % NY) : -front()); if (x.RM) { pos = to; to = null; } return true; } },
+      tick(dt) { let live = false;
+        if (!drag && !x.RM) { if (to == null && Math.abs(vel) > .5) { pos += vel * dt; vel *= Math.exp(-dt * 2.6); live = true; }
+          else { const t = to == null ? Math.round(pos) : to; vel = 0; pos += (t - pos) * (1 - Math.exp(-dt * 10)); if (Math.abs(t - pos) < .002) { pos = t; to = null; } else live = true; } }
+        tell(); return live || !!drag; },
+      draw() { const g = x.g, t = x.thumb, bot = top + lh * NL, f = front(); g.clearRect(0, 0, x.W, x.H); g.lineJoin = 'round';
+        // 몸통
+        g.beginPath(); g.moveTo(cx - R, top); g.lineTo(cx - R, bot); g.ellipse(cx, bot, R, ry, 0, Math.PI, 0, true); g.lineTo(cx + R, top); g.closePath(); g.fillStyle = C.white; g.fill();
+        const gy = 3, ga = 1.5 / R;
+        for (let i = 0; i < NY; i++) { const a = ang(i); if (Math.abs(a) > Math.PI / 2 + dA / 2) continue;
+          LANE.forEach((l, j) => { const used = l[1][i] === '1'; if (!cell(a - dA / 2 + ga, a + dA / 2 - ga, top + j * lh + gy, top + (j + 1) * lh - gy)) return;
+            if (used) { g.fillStyle = i === NOW ? C.acc : C.ink; g.fill(); } else { g.strokeStyle = C.line; g.lineWidth = 1; g.stroke(); } }); }
+        // 2026년과 2012년이 만나는 이음매
+        const sa = ang(NOW + .5); if (Math.abs(sa) < Math.PI / 2) { const sx = cx + R * Math.sin(sa), sy = ry * Math.cos(sa); g.strokeStyle = C.ink; g.lineWidth = t ? 2 : 1.5; g.beginPath(); g.moveTo(sx, top + sy - 2); g.lineTo(sx, bot + sy + 6); g.stroke(); }
+        // 테두리와 윗면
+        g.strokeStyle = C.ink; g.lineWidth = t ? 2 : 1.5; g.beginPath(); g.moveTo(cx - R, top); g.lineTo(cx - R, bot); g.ellipse(cx, bot, R, ry, 0, Math.PI, 0, true); g.lineTo(cx + R, top); g.stroke();
+        g.beginPath(); g.ellipse(cx, top, R, ry, 0, 0, TAU); g.fillStyle = C.white; g.fill(); g.stroke();
+        // 앞에 온 해의 테두리
+        const fa = ang(f); if (cell(fa - dA / 2, fa + dA / 2, top + 1, bot - 1)) { g.strokeStyle = f === NOW ? C.acc : C.ink; g.lineWidth = t ? 3 : 2; g.stroke(); }
+        if (t) return;
+        // 연도: 앞쪽 다섯 해만 적고 나머지는 눈금만
+        g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+        for (let i = 0; i < NY; i++) { const a = ang(i); if (Math.abs(a) > Math.PI / 2 - .05) continue; const px = cx + R * Math.sin(a), py = bot + ry * Math.cos(a), k = Math.abs(i - pos) % NY, near = Math.min(k, NY - k);
+          if (near < 2.4) { const on = i === f; x.font(on ? 15 : 13, on ? 700 : 400); g.fillStyle = i === NOW ? C.acc : on ? C.ink : C.sub; g.fillText(Y0 + i, px, py + (on ? 26 : 24)); }
+          else { g.strokeStyle = C.g3; g.lineWidth = 1; g.beginPath(); g.moveTo(px, py + 8); g.lineTo(px, py + 14); g.stroke(); } }
+        // 줄 이름: 앞에 온 해에 쓴 것은 진하게
+        g.textAlign = 'right'; g.textBaseline = 'middle';
+        LANE.forEach((l, j) => { const on = l[1][f] === '1', y = top + (j + .5) * lh + 1; x.font(15, on ? 600 : 400); g.fillStyle = on ? C.ink : C.sub; g.fillText(l[0], cx - R - 16, y);
+          g.strokeStyle = on ? C.ink : C.line2; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - R - 10, y - 1); g.lineTo(cx - R - 3, y - 1); g.stroke(); });
+        g.textBaseline = 'alphabetic'; },
+    };
+  },
+});
+</script>
+</body>
+</html>
