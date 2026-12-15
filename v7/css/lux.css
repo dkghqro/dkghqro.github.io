@@ -1,0 +1,30 @@
+
+:root{--gap-sec:104px}
+.top{border-bottom-width:1px!important}
+.sec,.foot,.tm-detail,.gal .lab-h{border-top-width:1px!important}
+.hm .sx,.hm .yr,.hm .gt,.hm .pfs,.hm .cs{border-top-width:1px!important}
+.hm .intro .r{border-top-width:1px!important}
+.gnb a{border-bottom-width:1px!important}
+.ph{font-weight:600!important;letter-spacing:-.03em}
+.hm h1{font-weight:600!important;letter-spacing:-.06em!important}
+.hm .role{font-weight:600!important;letter-spacing:-.03em!important;font-size:clamp(22px,2.5vw,36px)!important}
+.hm .sx .head b,.hm .gt .head b,.hm .pfs .head b,.hm .cs .head b,.yr-h b{font-size:20px!important;font-weight:600!important;letter-spacing:-.015em!important;line-height:28px!important}
+.hm .sx li b{font-weight:600!important;font-size:clamp(17px,1.35vw,19px)!important;letter-spacing:-.015em}
+.yr-r .y{font-weight:600!important;letter-spacing:-.045em}
+.aiw .cs h3,.aiw .cpt h3,.tm-t,.tg-tx b{font-weight:600!important}
+.hm .intro{padding-top:56px!important;padding-bottom:52px!important}
+.hm .sx,.hm .yr,.hm .gt,.hm .pfs,.hm .cs{padding-top:20px!important}
+.hm .sx{padding-bottom:64px!important}
+.hm .yr{padding-bottom:40px!important}
+.hm .say p,.hm .intro .r p{line-height:1.75}
+@media (min-width:1100px){
+  body .hm.va .sx{display:grid!important;grid-template-columns:328px minmax(0,1fr)!important;column-gap:48px!important;align-items:start}
+  body .hm.va .sx .head{grid-column:1!important;grid-row:1!important}
+  body .hm.va .sx ol{grid-column:2!important;grid-row:1!important}
+  body .hm.va .sx li{grid-template-columns:minmax(0,1fr) auto!important;column-gap:32px!important;row-gap:2px!important;padding:13px 0 14px!important;align-items:baseline!important}
+  body .hm.va .sx li b{grid-column:1!important;grid-row:1!important;padding:0!important}
+  body .hm.va .sx li p{grid-column:1!important;grid-row:2!important;color:var(--sub)}
+  body .hm.va .sx li a{grid-column:2!important;grid-row:1!important}
+  body .hm.va .sx li .pv{display:none!important}
+  body .hm.va .sx li:first-child{padding-top:2px!important}
+}
