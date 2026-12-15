@@ -52,20 +52,18 @@
           ['운영 DB를 바꾸는 일은 직접 합니다', 1, 'AI는 운영 DB를 조회만 하고, 데이터를 바꾸는 SQL은 제가 직접 실행합니다.'],
           ['모르는 것은 「확인 필요」로 남깁니다', 1, '보안 점검 도구는 기준을 확인하지 못한 항목을 「안전」이 아니라 「확인 필요」로 표시합니다.']]]
       ];
-      // SAP 양식 한 건: 왼쪽은 다시 그린 양식 화면, 오른쪽은 [조회]를 눌렀을 때의 요청과 응답. data-tc 는 그 자리를 보는 결과서 항목 번호
-      const WEEKS = ['12월 1주차', '12월 2주차', '12월 3주차', '12월 4주차', '12월 5주차'];
-      const FORM = `<div class="frm" data-tc="4" role="img" aria-label="다시 그린 양식 화면. 기준일을 넣고 조회를 누르면 주차별 입고수량 표가 채워집니다.">
-          <div class="fr-bar"><b>기안</b><span>결재선</span><span>임시저장</span></div>
-          <p class="fr-t">SAP 주간 업무 보고서</p>
-          <div class="fr-f" data-tc="1"><span>작성자</span><i></i><span>작성부서</span><i></i><span>작성일자</span><i></i></div>
-          <div class="fr-q" data-tc="1"><span>기준일</span><em>2026-12-01</em><b>조회</b></div>
-          <div class="fr-tb" data-tc="3"><p><span>주차</span><span>입고수량</span></p>${WEEKS.map((w, i) => `<p><span>${w}</span><span>${i ? '' : '8'}</span></p>`).join('')}<p class="sum"><span>합계</span><span>8</span></p></div>
-        </div>`;
-      const IO = `<ol class="io" aria-label="조회를 눌렀을 때의 요청과 응답 예시">
-          <li><b>화면 → 그룹웨어 서버</b><code>POST 조회 주소</code><code>기준일: "2026-12-01"</code></li>
-          <li data-tc="2"><b>그룹웨어 서버 → SAP</b><code>RFC 호출 (JCo)</code><code>IMPORT  기준일 = 20261201</code></li>
-          <li data-tc="2"><b>SAP → 그룹웨어 서버</b><code>EXPORT  메시지 타입 = S</code><code>TABLE   주차, 입고수량</code><code>        12월 1주차, 8</code></li>
-          <li data-tc="3"><b>그룹웨어 서버 → 화면</b><code>JSON  status: "SUCCESS"</code><code>      rows: [{ 주차: "12월 1주차", 입고수량: 8 }]</code><small>화면 스크립트가 받은 값을 표의 칸에 채웁니다.</small></li>
+      // SAP 양식 한 건: 왼쪽은 그 실행의 양식 화면 캡처(조회 전·후 두 장), 오른쪽은 [조회]를 눌렀을 때의 요청과 응답. data-tc 는 그 자리를 보는 결과서 항목 번호
+      const FORM = `<div class="frm" data-tc="5" data-ph="after" role="img" aria-label="E2E가 연 결재 양식 작성 창 캡처. 기준일을 넣고 조회를 누르면 수주 현황과 매출 현황 표에 지역별, 주차별 금액이 채워집니다."><div class="fr-w">
+          <img class="fr-i" src="media/e2e/form-before.webp" width="1200" height="1186" alt="" decoding="async">
+          <img class="fr-i af" src="media/e2e/form-after.webp" width="1200" height="1186" alt="" decoding="async">
+          <i data-tc="1" style="top:35.2%;height:4.2%"></i><i data-tc="3" style="top:49.1%;height:21%"></i><i data-tc="3" style="top:77.7%;height:21%"></i>
+          <i data-tc="4" style="top:49.1%;height:2.8%"></i><i data-tc="4" style="top:77.7%;height:2.8%"></i>
+        </div></div>`;
+      const IO = `<ol class="io" aria-label="조회를 눌렀을 때의 요청과 응답">
+          <li><b>화면 → 그룹웨어 서버</b><code>POST 조회 주소 (수주, 매출 한 번씩)</code><code>기준일: "2026-01-31"</code></li>
+          <li data-tc="2"><b>그룹웨어 서버 → SAP</b><code>OData 호출</code><code>기준일 = 2026-01-31</code></li>
+          <li data-tc="2"><b>SAP → 그룹웨어 서버</b><code>수주 6행, 매출 2행 (아래는 수주 두 행)</code><code>지역, 주차, 통화, 금액</code><code>유럽, 1월 1주차, KRW, 5851438</code><code>유럽, 1월 2주차, KRW, 8187289</code></li>
+          <li data-tc="3"><b>그룹웨어 서버 → 화면</b><code>XML  msg: "" (오류 없음)</code><code>     rows: 지역, 주차, 통화, 금액</code><small>화면 스크립트가 받은 금액을 지역과 주차에 맞는 칸에 채웁니다.</small></li>
         </ol>`;
       el.innerHTML = `<div class="aiw">
         <h1 class="ph">${e(L.title)}</h1>
@@ -81,12 +79,12 @@
         ${sap ? `<details class="cs-more"><summary>${e(sap.title)}</summary>
         <p class="note">${e(sap.evidence[0].cap)}</p>
         <figure class="shot" id="run">
-          <div class="duo">${FORM}${IO}</div>
+          <div class="duo">${FORM}</div>${IO}
           <div class="side">
             <div class="run-h"><b>${e(sap.report.title)}</b><button type="button" class="run-btn"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>다시 보기</button></div>
             <ol class="run-l">${sap.report.rows.map(([no, t, r], i) => `<li class="${r === '실패' ? 'ng' : 'ok'}"><i class="n" aria-hidden="true">${i + 1}</i><span class="no">${e(no)}</span><span class="t">${e(t)}${r === '실패' ? ' <small>E2E가 잡아낸 오류</small>' : ''}</span><span class="r"><i class="mk" aria-hidden="true"></i>${e(r)}</span></li>`).join('')}</ol>
             <p class="run-me"><i class="n" aria-hidden="true"></i><span class="no"></span><span class="t">제가 결과서를 보고 다음 수정을 정합니다</span></p>
-            <p class="cap io-n">RFC는 SAP의 기능을 다른 시스템에서 부르는 방식(SAP 원격 호출)이고, TC는 결과서의 확인 항목 번호입니다. 표에는 다섯 항목 중 네 항목만 실었고, 싣지 않은 한 항목은 통과입니다.</p>
+            <p class="cap io-n">OData는 SAP의 데이터를 웹 주소로 조회하는 방식이고, TC는 결과서의 확인 항목 번호입니다. 표에는 여섯 항목 중 다섯 항목을 실었습니다. 싣지 않은 한 항목은 로그인이고, 통과했습니다.</p>
           </div>
         </figure></details>` : ''}
 
@@ -114,23 +112,23 @@
       // E2E가 한 번 실행되는 모습: 결과서 항목이 차례로 실행되고, 양식 화면과 요청·응답에서 그 항목이 보는 자리가 짚인다. 재생하지 않아도 끝난 상태가 그대로 보인다
       const run = el.querySelector('#run');
       if (run && !ctx.reduced?.matches) {
-        const lis = [...run.querySelectorAll('.run-l li')], me = run.querySelector('.run-me'), hot = k => run.querySelectorAll('[data-tc]').forEach(x => x.classList.toggle('hot', x.dataset.tc === String(k)));
+        const frm = run.querySelector('.frm'), lis = [...run.querySelectorAll('.run-l li')], me = run.querySelector('.run-me'), hot = k => run.querySelectorAll('[data-tc]').forEach(x => x.classList.toggle('hot', x.dataset.tc === String(k)));
         const wait = ms => new Promise(r => setTimeout(r, ms));
         let tok = 0;
         const play = async () => {
           const my = ++tok, live = () => my === tok && run.isConnected;
-          lis.forEach(li => li.dataset.s = 'wait'); hot(0); me.dataset.s = 'wait';
+          lis.forEach(li => li.dataset.s = 'wait'); hot(0); me.dataset.s = 'wait'; frm.dataset.ph = 'before';
           await wait(560);
           for (let i = 0; i < lis.length; i++) {
             if (!live()) return;
-            lis[i].dataset.s = 'run'; hot(i + 1);
+            lis[i].dataset.s = 'run'; hot(i + 1); if (i >= 2) frm.dataset.ph = 'after';
             await wait(1200); if (!live()) return;
             lis[i].dataset.s = 'done'; await wait(320);
           }
-          if (live()) { hot(0); me.dataset.s = 'done'; }
+          if (live()) { hot(0); me.dataset.s = 'done'; frm.dataset.ph = 'after'; }
         };
         run.querySelector('.run-btn').addEventListener('click', play);
-        run.closest('details').addEventListener('toggle', ev => { if (ev.target.open) play(); else tok++; });
+        run.closest('details').addEventListener('toggle', ev => { if (ev.target.open) play(); else { tok++; frm.dataset.ph = 'after'; } });
         ctx.onLeave(() => { tok++; });
       }
     }

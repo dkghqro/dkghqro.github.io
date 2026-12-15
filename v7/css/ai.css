@@ -276,3 +276,12 @@
 .aiw .cs dl>div.hot{background:var(--paper)}.aiw .cs dl>div.me.hot{background:var(--tint)}
 .bst[data-s=wait] .card svg{opacity:1}.bst[data-s=wait] .card b,.bst[data-s=wait] .tx b{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.bst .tx::after{transition:none}}
+.aiw .duo{grid-template-columns:minmax(0,1fr)}
+.aiw .frm{padding:0;background:#fff}
+.aiw .frm .fr-w{position:relative}
+.aiw .frm .fr-i{display:block;width:100%;height:auto}
+.aiw .frm .fr-i.af{position:absolute;inset:0;transition:opacity var(--d-state)}
+.aiw .frm[data-ph="before"] .fr-i.af{opacity:0}
+.aiw .frm i[data-tc]{position:absolute;left:1.2%;right:1.2%;pointer-events:none;outline:2px solid transparent;outline-offset:-1px;transition:outline-color var(--d-state)}
+.aiw .shot .frm i[data-tc].hot{background:none;outline-color:var(--acc)}
+@media (max-width:700px){.aiw .frm{overflow-x:auto}.aiw .frm .fr-w{min-width:680px}}
