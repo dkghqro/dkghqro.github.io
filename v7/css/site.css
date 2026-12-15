@@ -256,3 +256,8 @@ a:active,button:active,summary:active,[role=tab]:active{opacity:.72;transition-d
 .lab-tabs img{background:none}
 .lab-stage iframe{transition-duration:var(--d-state)}
 .gal .lab-hint{display:none}
+.gal.cut .lab-stage iframe{transition:none}
+::view-transition-group(obj-fig){animation-duration:var(--d-move);animation-timing-function:var(--ease)}
+::view-transition-old(obj-fig),::view-transition-new(obj-fig){height:100%;object-fit:contain}
+::view-transition-old(root),::view-transition-new(root){animation-duration:var(--d-state)}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

@@ -310,8 +310,8 @@
 .aiw .io b{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
 .aiw .io li{position:relative}.aiw .io li>.tcm{position:absolute;right:14px;top:10px}
 .aiw .run-h{position:relative}
-.aiw .run-p{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--acc);transform-origin:0 50%;transform:scaleX(1);transition:transform .48s cubic-bezier(.2,.7,.2,1)}
-.aiw .shot[data-run=done] .run-p{opacity:0;transition:opacity .3s .3s}
+.aiw .run-p{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--acc);transform-origin:0 50%;transform:scaleX(1);transition:transform var(--d-move) var(--ease)}
+.aiw .shot[data-run=done] .run-p{opacity:0;transition:opacity var(--d-state) var(--d-move)}
 .aiw .run-l li{cursor:pointer;outline-offset:2px}
 .aiw .run-l li:hover,.aiw .run-l li.pin{background:var(--tint)}
 .aiw .run-l li:active{background:var(--hover)}

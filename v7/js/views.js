@@ -80,8 +80,15 @@ window.views = Object.assign(window.views || {}, {
       tabs.forEach(b => { const on = b.dataset.id === x.id; on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && !first) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
       history.replaceState(null, '', `${ctx.base}/${x.id}`);
       // 모형이 뜨기 전에는 같은 각도의 정지 그림이 무대를 채운다
-      poster.src = `media/posters/${x.id}${stage.clientWidth < 640 ? '-n' : ''}.webp`;
-      if (!first && !RM) { box.classList.add('out'); await wait(120); if (my !== turn) return; }
+      const next = `media/posters/${x.id}${stage.clientWidth < 640 ? '-n' : ''}.webp`, th = tabs[cur].querySelector('img');
+      // 고른 작은 그림이 무대 자리로 커진다(화면 전환 기능이 있는 브라우저에서만. 없으면 옅어졌다 나타난다)
+      if (!first && !RM && document.startViewTransition && th.offsetWidth) {
+        await Promise.race([new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = next; }), wait(200)]); if (my !== turn) return;
+        th.style.viewTransitionName = 'obj-fig';
+        const vt = document.startViewTransition(() => { th.style.viewTransitionName = ''; poster.src = next; poster.style.viewTransitionName = 'obj-fig'; box.classList.add('out', 'cut'); });
+        vt.finished.catch(() => {}).then(() => { poster.style.viewTransitionName = ''; box.classList.remove('cut'); });
+        try { await vt.updateCallbackDone; } catch {} if (my !== turn) return;
+      } else { poster.src = next; if (!first && !RM) { box.classList.add('out'); await wait(120); if (my !== turn) return; } }
       if (leave) { leave(); leave = null; }
       const local = [], off = () => local.forEach(f => f());
       hint.classList.remove('used'); stage.classList.toggle('tall', !!x.tall); stage.style.height = stage.style.aspectRatio = '';
