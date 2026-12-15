@@ -16,7 +16,7 @@ window.views = Object.assign(window.views || {}, {
     const CS = [['#/ai', 'ai.svg', 'AI와 일하는 방식', '오류·수정 요청 한 건을 처리하는 여섯 단계'],
       ['#/bbs/tools', 'tools.svg', '업무 도구', '직접 만들거나 기능을 더한 도구와 작성한 문서'],
       ['#/lab/tuning', 'tuning.svg', 'RDB 성능 튜닝', '조회가 느렸던 원인과 고친 방법'],
-      ['#/objects', 'objects.webp', '오브제', '결재 프로세스, 문서 이관, 배포 같은 구조와 순서를 움직이는 그림으로 옮긴 것 열여섯 개']];
+      ['#/objects', 'objects.webp', '오브제', '결재 프로세스, 문서 이관, 배포 같은 구조와 순서를 움직이는 그림으로 옮긴 것 열세 개']];
     // 경력 차트 맨 위 줄: 시기마다 만든 시스템
     const ERA = [['2012.03', '2017.06', '자동차 부품사 MES'], ['2019.03', '2022.01', '제조 업무 시스템'], ['2023.01', null, '그룹웨어 전자결재', 1]];
     el.innerHTML = `<div class="hm va">
@@ -215,7 +215,7 @@ function show(ci, pi) {
 }
 
 // 기술로 보기: 그 기술을 쓴 프로젝트만 남기고 나머지는 옅게. 값은 CO 에 있는 것만
-const TECH = ['Java · Spring', 'C#', 'Oracle', 'MariaDB', 'MySQL', 'MS-SQL'];
+const TECH = ['Java · Spring', 'C#', 'Oracle', 'MySQL(MariaDB)', 'MS-SQL'];
 let tech = null, keep = null;
 const opened = () => CO.map((_, i) => names.querySelector(`.co[data-c="${i}"]`).getAttribute('aria-expanded') === 'true');
 function filt(v) {
@@ -224,7 +224,7 @@ function filt(v) {
   $('#tfb').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === tech));
   let n = 0;
   CO.forEach((c, ci) => { let hit = 0;
-    c.items.forEach((p, pi) => { const ok = tech == null || p[3] === tech || p[4] === tech || (tech === 'C#' && p[3].startsWith('C#')); if (ok) hit++; chart.querySelectorAll(`.row[data-k="${ci}-${pi}"]`).forEach(r => r.classList.toggle('off', !ok)); });
+    c.items.forEach((p, pi) => { const ok = tech == null || p[3] === tech || p[4] === tech || (tech === 'C#' && p[3].startsWith('C#')) || (tech === 'MySQL(MariaDB)' && (p[4] === 'MySQL' || p[4] === 'MariaDB')); if (ok) hit++; chart.querySelectorAll(`.row[data-k="${ci}-${pi}"]`).forEach(r => r.classList.toggle('off', !ok)); });
     chart.querySelectorAll(`.row[data-c="${ci}"]`).forEach(r => r.classList.toggle('off', !hit));
     if (tech != null) { n += hit; toggle(ci, hit > 0, true); } else if (keep) toggle(ci, keep[ci], true);
   });
