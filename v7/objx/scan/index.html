@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>읽는 범위</title>
+<link rel="stylesheet" href="../kitx.css">
+</head>
+<body>
+<div id="o"></div>
+<script src="../kitx.js"></script>
+<script>
+// 읽는 범위: 같은 테이블(칸 하나가 문서 한 건)을 두 번 그린다. 왼쪽은 전체를 읽던 때, 오른쪽은 현재 쪽만 읽는 지금.
+// 마우스를 올린 자리가 「보려는 쪽」이 된다. 왼쪽은 그 자리에서 물결처럼 전체가 읽히고, 오른쪽은 그 쪽만 켜진다
+KITX.mount({
+  title: '읽는 범위', q: '목록 한 페이지를 보려고 테이블을 얼마나 읽나?',
+  lead: '목록 한 페이지를 보여 주려고 테이블을 얼마나 읽는지, 고치기 전과 뒤를 나란히 그렸습니다.',
+  work: '이관 문서함의 첫 조회가 느려 인덱스와 쿼리를 바꿨습니다.',
+  hint: '격자 위에서 보려는 페이지를 골라 보세요',
+  key: [['', '읽은 문서'], ['off', '읽지 않은 문서'], ['now', '지금 읽는 페이지']],
+  narrowH: 384,
+  steps: [
+    { t: '고치기 전', say: '처음 조회할 때 사용자 문서 전체를 디스크에서 읽었습니다. 테이블이 DB 메모리보다 커서, 읽으려는 문서가 메모리에 남아 있지 않았습니다.' },
+    { t: '고친 뒤', say: '좁은 인덱스로 현재 페이지의 문서 ID만 먼저 고르고, 그 ID로만 목록을 읽게 바꿨습니다.' }],
+  make(x) {
+    const C = x.C, PW = 5, PH = 4;
+    let G = null, page = 0, tw = 9, tp = 9, org = [0, 0];
+    const setPage = (p, ox, oy) => { if (!G) return; p = (p + G.pc * G.pr) % (G.pc * G.pr); if (p === page && ox == null) return; page = p;
+      const pc = p % G.pc, pr = Math.floor(p / G.pc); org = ox != null ? [ox, oy] : [pc * PW + PW / 2, pr * PH + PH / 2]; tw = tp = x.RM ? 9 : 0; };
+    const hit = () => { const p = x.ptr; if (!G || !p.in) return; for (const o of [G.a, G.b]) { const cx = (p.x - o[0]) / G.s, cy = (p.y - o[1]) / G.s;
+      if (cx >= 0 && cy >= 0 && cx < G.cols && cy < G.rows) { const np = Math.floor(cy / PH) * G.pc + Math.floor(cx / PW); if (np !== page) setPage(np, cx, cy); return; } } };
+    return {
+      resize() { const W = x.W, H = x.H, n = x.narrow, pad = n ? 16 : 24, strip = 30, top = n ? 34 : 84;
+        const pw = n ? W - 2 * pad - strip : (W - 3 * pad - strip) / 2, ph = n ? (H - 2 * top - 44) / 2 : H - top - 40;
+        const pc = Math.max(2, Math.min(6, Math.floor(pw / 14 / PW))), s = Math.min(18, Math.floor(pw / (pc * PW))), pr = Math.max(1, Math.min(6, Math.floor(ph / s / PH)));
+        const cols = pc * PW, rows = pr * PH, gw = cols * s, gh = rows * s;
+        const ax = n ? pad + strip : Math.round((W / 2 - pad / 2 - gw) / 2 + pad / 2), bx = n ? pad + strip : Math.round(W / 2 + strip + (W / 2 - strip - pad - gw) / 2);
+        G = { s, pc, pr, cols, rows, gw, gh, a: [ax, top], b: [bx, n ? top * 2 + gh + 30 : top] }; page = Math.min(page, pc * pr - 1); if (!page) page = pc + 1 < pc * pr ? pc + 1 : 0; setPage(page, null); tw = tp = 9; },
+      step() {}, move: hit, down: hit,
+      key(ev) { if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'ArrowDown') { setPage(page + 1); return true; } if (ev.key === 'ArrowUp') { setPage(page - 1); return true; } },
+      tick(dt) { tw += dt; tp += dt; return tw < .8; },
+      draw() { const g = x.g, d = G; if (!d) return; g.clearRect(0, 0, x.W, x.H);
+        const s = d.s, c = s - 4, pc = page % d.pc, pr = Math.floor(page / d.pc), st = x.step, far = Math.hypot(d.cols, d.rows);
+        const head = (o, t, sub, on, col) => { g.textAlign = 'left'; x.font(15, 600); g.fillStyle = col; g.fillText(t, o[0], o[1] - 30 + (x.narrow ? 12 : 0)); const w = g.measureText(t).width; if (on) g.fillRect(o[0], o[1] - 25 + (x.narrow ? 12 : 0), w, 1.5); x.font(13); g.fillStyle = C.sub; x.narrow ? g.fillText(sub, o[0] + w + 10, o[1] - 18) : g.fillText(sub, o[0], o[1] - 10); };
+        head(d.a, '고치기 전', '사용자 문서 전체를 읽음', st === 0, C.ink); head(d.b, '고친 뒤', '현재 페이지의 문서만 읽음', st === 1, C.acc);
+        // 왼쪽: 전체가 읽힌다. 보려는 자리에서 물결이 퍼져 나가며 칸이 한 번 커졌다 돌아온다
+        g.fillStyle = C.ink;
+        for (let r = 0; r < d.rows; r++) for (let q = 0; q < d.cols; q++) { const dist = Math.hypot(q + .5 - org[0], r + .5 - org[1]) / far, w = Math.max(0, 1 - Math.abs(dist - tw / .7) * 7), e = c + w * 3;
+          g.fillRect(d.a[0] + q * s + (s - e) / 2, d.a[1] + r * s + (s - e) / 2, e, e); }
+        // 오른쪽: 읽지 않은 칸은 테만, 현재 쪽만 초록
+        g.strokeStyle = C.line2; g.lineWidth = 1; g.beginPath();
+        for (let r = 0; r < d.rows; r++) for (let q = 0; q < d.cols; q++) { if (Math.floor(q / PW) === pc && Math.floor(r / PH) === pr) continue; g.rect(d.b[0] + q * s + 2.5, d.b[1] + r * s + 2.5, c - 1, c - 1); } g.stroke();
+        g.fillStyle = C.acc;
+        for (let j = 0; j < PH; j++) for (let i = 0; i < PW; i++) { const k = x.clamp((tp - (j * PW + i) * .012) / .12, 0, 1), e = c * (k < 1 ? k * (1.25 - .25 * k) : 1);
+          g.fillRect(d.b[0] + (pc * PW + i) * s + (s - e) / 2, d.b[1] + (pr * PH + j) * s + (s - e) / 2, e, e); }
+        // 두 격자에서 보려는 쪽의 테두리
+        for (const [o, col] of [[d.a, C.bg], [d.b, C.acc]]) { const rx = o[0] + pc * PW * s, ry = o[1] + pr * PH * s; if (o === d.a) { g.strokeStyle = C.bg; g.lineWidth = 5; g.strokeRect(rx, ry, PW * s, PH * s); g.strokeStyle = C.ink; g.lineWidth = 1.5; g.strokeRect(rx, ry, PW * s, PH * s); } else { g.strokeStyle = col; g.lineWidth = 1.5; g.strokeRect(rx - 1, ry - 1, PW * s + 2, PH * s + 2); } }
+        // 좁은 인덱스: 쪽마다 눈금 하나. 고른 눈금에서 그 쪽으로 선이 간다
+        const n = d.pc * d.pr, ix = d.b[0] - 22, th = d.gh / n; g.lineWidth = 1;
+        for (let i = 0; i < n; i++) { const y = d.b[1] + (i + .5) * th, on = i === page; g.strokeStyle = on ? C.acc : C.g3; g.lineWidth = on ? 2 : 1; g.beginPath(); g.moveTo(ix - (on ? 2 : 0), y); g.lineTo(ix + 8, y); g.stroke(); }
+        const y0 = d.b[1] + (page + .5) * th, y1 = d.b[1] + (pr * PH + PH / 2) * s, xb = d.b[0] + pc * PW * s - 1; g.strokeStyle = C.acc; g.lineWidth = 1; g.beginPath(); g.moveTo(ix + 8, y0); g.lineTo(ix + 14, y0); g.lineTo(ix + 14, y1); g.lineTo(xb, y1); g.stroke();
+        x.font(13); g.fillStyle = C.sub; g.textAlign = 'left'; g.fillText('좁은 인덱스로 현재 페이지의 문서 ID만 고름', ix, d.b[1] + d.gh + 22);
+        g.fillText('보려는 것은 한 페이지인데 전체를 읽음', d.a[0], d.a[1] + d.gh + 22); },
+    };
+  },
+});
+</script>
+</body>
+</html>

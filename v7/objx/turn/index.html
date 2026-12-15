@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>네 층으로 쌓은 운영 환경</title>
+<link rel="stylesheet" href="../kitx.css">
+</head>
+<body>
+<div id="o"></div>
+<script src="../kitx.js"></script>
+<script>
+// 네 층으로 쌓은 운영 환경: 요청이 지나가는 네 층(브라우저, 웹 서버, WAS, DB)을 쌓은 모형. 끌면 360도 돌고, 놓으면 조금 더 돌다 멎는다.
+// 끌지 않을 때는 마우스 위치 쪽으로 조금 기운다. 3D 는 직접 계산해 평면 캔버스에 그린다
+KITX.mount({
+  title: '네 층으로 쌓은 운영 환경', q: '요청은 어떤 층을 지나가나?',
+  lead: '요청은 브라우저에서 웹 서버, WAS, DB 순서로 지나갑니다.',
+  hint: '끌어서 돌려 보세요. 층 이름을 누르면 설명이 나옵니다',
+  key: [['me', '제가 맡은 전자결재 모듈']],
+  narrowH: 400,
+  say: '요청은 브라우저에서 웹 서버, WAS, DB 순서로 지나갑니다. 초록 테두리가 제가 맡은 전자결재 모듈입니다.',
+  make(x) {
+    const C = x.C, PW = 2.3, PD = 1.5, PT = .12;
+    const TIER = [
+      { t: '브라우저', s: '임직원 PC, 모바일 앱', y: 2.55, dash: true, say: '임직원 PC와 모바일 앱에서 접속합니다.', bl: [[0, 0, .9, .06, .6]] },
+      { t: '웹 서버', s: 'Apache', y: 1.4, say: 'Apache 웹 서버 설정을 했습니다.', bl: [[0, 0, 1.3, .34, .5]] },
+      { t: 'WAS', s: 'Tomcat', y: .2, say: 'Tomcat에서 도는 전자결재 모듈을 커스터마이징하고 연동 양식을 개발했습니다. 결재 엔진 배포도 했습니다.',
+        bl: Array.from({ length: 10 }, (_, i) => [(i % 5 - 2) * .42, (i < 5 ? -.34 : .34), .3, .36, .42, i === 6]) },
+      { t: 'DB', s: 'MariaDB', y: -1.0, say: '이관 문서를 적재하고 쿼리를 튜닝했습니다.', bl: [[-.5, 0, .7, .5, .8], [.5, 0, .7, .5, .8]] }];
+    const BASE = -.6; let yaw = BASE, goal = BASE, pitch = .52, pgoal = .52, hx = 0, hy = 0, drag = null, vel = 0, pick = -1, sc = 80, cx = 0, cy = 0;
+    const btn = TIER.map((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ox-lb'; b.innerHTML = `<b>${x.esc(t.t)}</b><i>${x.esc(t.s)}</i>`; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => { pick = pick === i ? -1 : i; btn.forEach((o, j) => o.setAttribute('aria-pressed', j === pick)); pick < 0 ? x.say('요청은 브라우저에서 웹 서버, WAS, DB 순서로 지나갑니다. 초록 테두리가 제가 맡은 전자결재 모듈입니다.') : x.say(t.say, t.t + ' · ' + t.s.split(' · ')[0]); x.wake(); }); x.over.append(b); return b; });
+    const home = document.createElement('button'); home.type = 'button'; home.className = 'ox-btn'; home.textContent = '처음 각도로'; home.style.cssText = 'left:0;bottom:10px'; x.over.append(home);
+    home.addEventListener('click', () => { const tau = Math.PI * 2; goal = BASE + Math.round((yaw - BASE) / tau) * tau; pgoal = .52; vel = 0; x.wake(); });
+    let cs = 1, sn = 0, cp = 1, sp = 0;
+    const pr = (X, Yv, Z) => { const x1 = X * cs + Z * sn, z1 = -X * sn + Z * cs; return [cx + x1 * sc, cy - (Yv * cp + z1 * sp) * sc, z1]; };
+    // 상자 하나: 윗면과, 보는 쪽을 향한 옆면 둘
+    const box = (bx, by, bz, w, h, d, o = {}) => { const g = x.g, X0 = bx - w / 2, X1 = bx + w / 2, Z0 = bz - d / 2, Z1 = bz + d / 2, Y1 = by + h;
+      const face = (pts, fill) => { g.beginPath(); pts.forEach((p, i) => { const q = pr(p[0], p[1], p[2]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fillStyle = fill; g.fill(); g.stroke(); };
+      g.lineWidth = o.w || 1; g.strokeStyle = o.col || C.ink; g.setLineDash(o.dash ? [5, 4] : []); g.lineJoin = 'round';
+      // 옆면의 바깥 방향(nx, nz)을 돌렸을 때 보는 쪽(z1 < 0)을 향하면 그린다
+      [[1, 0, [[X1, by, Z0], [X1, by, Z1], [X1, Y1, Z1], [X1, Y1, Z0]]], [-1, 0, [[X0, by, Z0], [X0, by, Z1], [X0, Y1, Z1], [X0, Y1, Z0]]], [0, 1, [[X0, by, Z1], [X1, by, Z1], [X1, Y1, Z1], [X0, Y1, Z1]]], [0, -1, [[X0, by, Z0], [X1, by, Z0], [X1, Y1, Z0], [X0, Y1, Z0]]]]
+        .forEach(([nx, nz, pts]) => { if (-nx * sn + nz * cs < -.001) face(pts, nx * cs + nz * sn > 0 ? C.hover : C.g1); });
+      face([[X0, Y1, Z0], [X1, Y1, Z0], [X1, Y1, Z1], [X0, Y1, Z1]], o.top || C.white); g.setLineDash([]); };
+    return {
+      resize() { sc = Math.min(x.W / (x.narrow ? 5.6 : 6.4), x.H / (x.narrow ? 5.6 : 5.3)); cx = x.W * (x.narrow ? .34 : .36); cy = x.H * (x.narrow ? .6 : .63); },
+      down() { drag = { x: x.ptr.x, y: x.ptr.y }; vel = 0; x.stage.style.cursor = 'grabbing'; },
+      move() { if (drag) { const dx = x.ptr.x - drag.x, dy = x.ptr.y - drag.y; goal += dx * .011; yaw = goal; vel = x.ptr.vx * .011; pgoal = x.clamp(pgoal + dy * .005, .28, 1.0); pitch = pgoal; drag.x = x.ptr.x; drag.y = x.ptr.y; hx = hy = 0; }
+        else if (!x.RM) { hx = (x.ptr.x / x.W - .5) * .5; hy = (x.ptr.y / x.H - .5) * .16; x.stage.style.cursor = 'grab'; } },
+      up() { drag = null; x.stage.style.cursor = 'grab'; if (!x.RM) goal += x.clamp(vel, -9, 9) * .22; }, leave() { hx = hy = 0; },
+      key(ev) { if (ev.key === 'Home') { home.click(); return true; } },
+      nav(d) { goal += d * Math.PI / 6; },
+      tick(dt) { if (!x.ptr.in) hx = hy = 0; const k = x.RM ? 1 : 1 - Math.exp(-dt * (drag ? 40 : 7)), ty = goal + (drag ? 0 : hx), tp = pgoal + (drag ? 0 : hy);
+        yaw += (ty - yaw) * k; pitch += (tp - pitch) * k; return Math.abs(ty - yaw) + Math.abs(tp - pitch) > .0008; },
+      draw() { const g = x.g; g.clearRect(0, 0, x.W, x.H); cs = Math.cos(yaw); sn = Math.sin(yaw); cp = Math.cos(pitch); sp = Math.sin(pitch);
+        const lx = cx + 1.5 * sc + (x.narrow ? 4 : 28);
+        for (let i = TIER.length - 1; i >= 0; i--) { const t = TIER[i], on = i === pick;
+          // 아래층에서 이 층으로 올라오는 선(요청이 지나가는 길)
+          if (i < TIER.length - 1) { const a = pr(0, TIER[i + 1].y + PT + .3, 0), b = pr(0, t.y, 0); g.strokeStyle = C.ink; g.lineWidth = 1.5; g.setLineDash([]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+          box(0, t.y, 0, PW, PT, PD, { dash: t.dash, w: on ? 2.5 : 1 });
+          t.bl.map(b => ({ b, z: pr(b[0], 0, b[1])[2] })).sort((p, q) => q.z - p.z).forEach(({ b }) => box(b[0], t.y + PT, b[1], b[2], b[3], b[4], b[5] ? { col: C.acc, w: 2, top: '#eef4f0' } : { dash: t.dash }));
+          const c = pr(0, t.y + PT, 0), ly = Math.round(c[1] - 14), ex = cx + (Math.abs(PW / 2 * cs) + Math.abs(PD / 2 * sn)) * sc + 6;
+          g.strokeStyle = C.g3; g.lineWidth = 1; g.beginPath(); g.moveTo(ex, c[1]); g.lineTo(lx - 4, c[1]); g.stroke();
+          btn[i].style.transform = `translate(${Math.round(lx)}px,${ly - 8}px)`; } },
+    };
+  },
+});
+</script>
+</body>
+</html>

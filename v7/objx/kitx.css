@@ -1,0 +1,62 @@
+
+@font-face{font-family:"Pretendard Sub";font-weight:45 920;font-style:normal;font-display:swap;src:url(../vendor/pretendard/PretendardVariable.subset.woff2) format("woff2-variations")}
+:root{--bg:#f6f6f3;--ink:#151515;--sub:#5c5c58;--line:#dededa;--line2:#c6c6c1;--g1:#d6d5d0;--g3:#8f8e88;--hover:#e9e9e5;--acc:#0a6b45;--nh:380px;
+  --sans:"Pretendard Sub","Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--sans);word-break:keep-all;-webkit-font-smoothing:antialiased;overflow-x:hidden;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ox{height:100vh;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:28px clamp(20px,3.4vw,56px);max-width:1560px;margin:0 auto}
+.ox-hd{grid-row:1}.ox-stage{grid-row:2}.ox-say{grid-row:3}
+.ox-hd h1{font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.015em}
+.ox-hd p{margin:4px 0 12px;color:var(--sub)}
+.ox-stage{position:relative;min-height:300px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.ox-stage.t-none{touch-action:none}
+.ox-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ox-over{position:absolute;inset:0;pointer-events:none}
+.ox-over button,.ox-over .hit{pointer-events:auto}
+.ox-corner{position:absolute;right:0;top:8px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:46%;pointer-events:none;font-size:13px;line-height:20px}
+.ox-key{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 16px}
+.ox-key i{display:inline-block;width:10px;height:10px;margin-right:7px;border:1px solid var(--ink);background:var(--ink);vertical-align:-1px}
+.ox-key i.now{background:var(--acc);border-color:var(--acc)}
+.ox-key i.me{background:none;border:2px solid var(--acc)}
+.ox-key i.off{background:none;border-color:var(--g3)}
+.ox-key i.old{background:var(--g3);border-color:var(--g3)}
+.ox-hint{color:var(--sub)}
+.ox-say{display:grid;grid-template-columns:72px minmax(0,46em) auto;column-gap:16px;justify-content:start;align-items:start;border-top:1px solid var(--ink);padding-top:10px;min-height:72px}
+.ox-say.one{grid-template-columns:minmax(0,46em) auto}.ox-say.one .n{display:none}
+.ox-say .n{font-size:13px;line-height:24px;color:var(--acc);font-weight:600}
+.ox-say .p b{font-weight:600;margin-right:10px}
+.ox-say .nav{display:flex;gap:8px}.ox-say .nav[hidden]{display:none}
+.ox-say .nav button{font-size:13px;line-height:20px;padding:5px 12px;border:1px solid var(--line2);border-radius:2px;white-space:nowrap;transition:border-color .12s,color .12s}
+.ox-say .nav button:hover:not(:disabled){border-color:var(--ink)}
+.ox-say .nav button:disabled{color:var(--line2);cursor:default}
+.ox-say .nav .next{border-color:var(--ink)}
+.ox-lb{position:absolute;left:0;top:0;display:flex;flex-direction:column;font-size:13px;line-height:18px;text-align:left;white-space:nowrap;padding:2px 4px}
+.ox-lb b{font-size:15px;line-height:22px;font-weight:600}
+.ox-lb i{font-style:normal;color:var(--sub)}
+.ox-lb:hover b,.ox-lb[aria-current=true] b,.ox-lb[aria-pressed=true] b{text-decoration:underline;text-underline-offset:4px}
+.ox-btn{position:absolute;font-size:13px;line-height:20px;padding:3px 10px;border:1px solid var(--line2);border-radius:2px;background:var(--bg)}
+.ox-btn:hover{border-color:var(--ink)}
+html.emb body{overflow:hidden}
+.emb .ox{padding:0;max-width:none}
+.emb .ox-hd{display:none}
+html.thumb{--bg:#fff}
+.thumb .ox{padding:0;grid-template-rows:minmax(0,1fr)}
+.thumb .ox-hd,.thumb .ox-say,.thumb .ox-corner{display:none}
+@media (max-width:639px){
+  .ox{display:block;height:auto;padding:16px 16px 24px}
+  .ox-stage{height:var(--nh);min-height:0;margin:0 -16px}
+  .emb .ox-stage{margin:0}
+  .ox-say{grid-template-columns:64px minmax(0,1fr);padding:8px 16px 0;margin:0 -16px;min-height:0}
+  .ox-say.one{grid-template-columns:minmax(0,1fr)}
+  .emb .ox-say{margin:0;padding:8px 12px 0}
+  .ox-say .p{min-height:72px}
+  .ox-say .nav{grid-column:1 / -1;margin-top:8px}
+  .ox-corner{position:static;max-width:none;align-items:flex-start;margin-top:12px;padding-top:8px;border-top:1px solid var(--line);grid-column:1 / -1}
+  .ox-key{justify-content:flex-start;gap:0 12px}
+  .ox-lb b{font-size:13px;line-height:18px}
+  .thumb .ox-stage{height:100vh}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

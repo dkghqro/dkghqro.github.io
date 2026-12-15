@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>연동 선</title>
+<link rel="stylesheet" href="../kitx.css">
+</head>
+<body>
+<div id="o"></div>
+<script src="../kitx.js"></script>
+<script>
+// 연동 선: 그룹웨어 결재 양식과 기간계를 잇는 세 가지 연동 방식을 줄 세 가닥으로 그렸다.
+// 줄을 잡아당겼다 놓으면 떨리다 멎고(물결), 신호 하나가 줄을 따라 건너간다. 마우스가 스치기만 해도 줄이 조금 흔들린다
+KITX.mount({
+  title: '연동 선', q: '결재 양식은 다른 시스템의 값을 어떻게 받아 오나?',
+  lead: '결재 양식이 ERP 같은 다른 업무 시스템과 값을 주고받는 세 가지 방식입니다.',
+  hint: '줄을 잡아당겼다 놓아 보세요',
+  key: [['now', '지금 건너가는 신호']],
+  narrowH: 380, touch: 'none',
+  say: '그룹웨어 구축 프로젝트에서 SAP RFC(JCo), REST API, DB 직접 연동 양식을 개발했습니다.',
+  make(x) {
+    const C = x.C, N = 72;
+    const W = [
+      { t: 'SAP RFC(JCo)', say: 'SAP 원격 호출로 SAP 데이터를 불러오는 양식을 만들었습니다.' },
+      { t: 'REST API', say: 'REST API를 호출해 값을 주고받는 양식을 만들었습니다.' },
+      { t: 'DB 직접 연동', say: '다른 시스템의 DB에 직접 연결해 값을 읽는 양식을 만들었습니다.' }].map(w => ({ ...w, y: new Float32Array(N), v: new Float32Array(N), pk: -1, blip: 0, y0: 0 }));
+    let xa = 0, xb = 0, grab = null, acc = 0;
+    const send = (w, i) => { if (!x.RM) w.pk = 0; else w.blip = 0; x.say(w.say, w.t); btn.forEach((b, j) => b.setAttribute('aria-current', j === i)); };
+    const btn = W.map((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ox-lb'; b.innerHTML = `<b>${x.esc(w.t)}</b>`;
+      b.addEventListener('click', () => { if (!x.RM) for (let k = 1; k < N - 1; k++) w.v[k] += 7 * Math.exp(-Math.pow((k - N * .5) / 7, 2)); send(w, i); x.wake(); }); x.over.append(b); return b; });
+    const shape = (w, i, h) => { for (let k = 0; k < N; k++) { w.y[k] = h * (k <= i ? k / i : (N - 1 - k) / (N - 1 - i)); w.v[k] = 0; } };
+    return {
+      resize() { xa = x.W * (x.narrow ? .08 : .16); xb = x.W - xa; W.forEach((w, i) => { w.y0 = x.H * (x.narrow ? [.3, .52, .74] : [.3, .52, .74])[i]; btn[i].style.transform = `translate(${Math.round(xa + 10)}px,${Math.round(w.y0 - 34)}px)`; }); },
+      down() { const p = x.ptr; if (p.x < xa || p.x > xb) return; let k = -1, best = 30; W.forEach((w, i) => { const d = Math.abs(p.y - w.y0); if (d < best) { best = d; k = i; } });
+        if (k >= 0) { grab = { k, i: x.clamp(Math.round((p.x - xa) / (xb - xa) * (N - 1)), 6, N - 7) }; this.move(); } },
+      move() { const p = x.ptr; if (grab) { const w = W[grab.k]; shape(w, grab.i, x.clamp(p.y - w.y0, -x.H * .16, x.H * .16)); x.stage.style.cursor = 'grabbing'; return; }
+        x.stage.style.cursor = W.some(w => Math.abs(p.y - w.y0) < 30) && p.x > xa && p.x < xb ? 'grab' : '';
+        if (x.RM) return; const i0 = (p.x - xa) / (xb - xa) * (N - 1);   // 스치는 바람: 마우스가 위아래로 움직인 만큼 가까운 줄이 밀린다
+        W.forEach(w => { const d = Math.abs(p.y - w.y0); if (d > 46) return; const f = (1 - d / 46) * x.clamp(p.vy, -1500, 1500) * .00035; for (let k = 1; k < N - 1; k++) w.v[k] += f * Math.exp(-Math.pow((k - i0) / 5, 2)); }); },
+      up() { if (!grab) return; const w = W[grab.k]; if (x.RM) shape(w, grab.i, 0); send(w, grab.k); grab = null; x.stage.style.cursor = ''; },
+      tick(dt) { if (x.RM) return false; let live = false; acc += dt * 240; const n = Math.min(14, Math.floor(acc)); acc -= n;
+        W.forEach((w, wi) => { if (!(grab && grab.k === wi)) for (let s = 0; s < n; s++) { for (let k = 1; k < N - 1; k++) w.v[k] = (w.v[k] + .3 * (w.y[k - 1] + w.y[k + 1] - 2 * w.y[k])) * .989; for (let k = 1; k < N - 1; k++) w.y[k] += w.v[k]; }
+          let e = 0; for (let k = 1; k < N - 1; k++) e += Math.abs(w.y[k]) + Math.abs(w.v[k]); if (e > .6) live = true; else if (!(grab && grab.k === wi)) { w.y.fill(0); w.v.fill(0); }
+          if (w.pk >= 0) { w.pk += dt / .7; live = true; if (w.pk >= 1) { w.pk = -1; w.blip = .0001; } }
+          if (w.blip > 0 && w.blip < 1) { w.blip = Math.min(1, w.blip + dt / .45); live = true; } });
+        return live || !!grab; },
+      draw() { const g = x.g; g.clearRect(0, 0, x.W, x.H); if (!xb) return; const top = W[0].y0 - 46, bot = W[2].y0 + 30;
+        // 양쪽 기둥
+        g.strokeStyle = C.ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(xa, top); g.lineTo(xa, bot); g.moveTo(xb, top); g.lineTo(xb, bot); g.stroke();
+        x.font(15, 600); g.fillStyle = C.ink; g.textAlign = 'left'; g.fillText('그룹웨어 결재 양식', xa, top - 12); g.textAlign = 'right'; g.fillText('ERP · 업무 시스템', xb, top - 12);
+        W.forEach(w => { g.strokeStyle = C.ink; g.lineWidth = 1.5; g.lineJoin = 'round'; g.beginPath(); for (let k = 0; k < N; k++) { const px = xa + (xb - xa) * k / (N - 1), py = w.y0 + w.y[k]; k ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
+          g.fillStyle = C.ink; g.fillRect(xa - 4, w.y0 - 4, 8, 8);
+          const on = w.blip > 0 && w.blip < 1; g.fillStyle = on ? C.acc : C.bg; g.strokeStyle = on ? C.acc : C.ink; g.lineWidth = 1.5; g.fillRect(xb - 4, w.y0 - 4, 8, 8); g.strokeRect(xb - 4, w.y0 - 4, 8, 8);
+          if (w.pk >= 0) { const u = x.easeIO(w.pk), f = u * (N - 1), i = Math.min(N - 2, Math.floor(f)), py = w.y0 + w.y[i] + (w.y[i + 1] - w.y[i]) * (f - i); g.fillStyle = C.acc; g.fillRect(xa + (xb - xa) * u - 5, py - 5, 10, 10); } }); },
+    };
+  },
+});
+</script>
+</body>
+</html>

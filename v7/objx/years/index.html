@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>한 해씩 넘겨 보는 경력</title>
+<link rel="stylesheet" href="../kitx.css">
+<style>
+.yb{position:absolute;left:0;right:0;top:44px;bottom:84px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:56px;align-items:center;padding:0 32px}
+.board{display:flex;gap:10px;--tw:104px;--th:148px;--fs:114px;will-change:transform;cursor:grab}
+.tile{position:relative;width:var(--tw);height:var(--th);perspective:500px;font-size:var(--fs);font-weight:700;letter-spacing:-.02em;color:var(--ink);text-align:center}
+.half,.flap{position:absolute;left:0;width:100%;height:50%;overflow:hidden;background:#fff;border:1px solid var(--line2)}
+.half span,.flap span{display:block;height:var(--th);line-height:var(--th);margin-top:-1px}
+.half.t,.flap .ff{top:0;border-bottom:0;border-radius:3px 3px 0 0}
+.half.b{top:50%;border-top:0;border-radius:0 0 3px 3px}
+.half.b span,.flap .fb span{transform:translateY(-50%)}
+.tile::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 1px);height:2px;background:var(--bg);z-index:3}
+.flap{top:0;border:0;background:none;overflow:visible;transform-origin:50% 100%;transform-style:preserve-3d;z-index:2;visibility:hidden}
+.flap div{position:absolute;inset:0;overflow:hidden;background:#fff;border:1px solid var(--line2);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flap .fb{transform:rotateX(180deg);border-top:0;border-radius:0 0 3px 3px}
+.card{min-width:0;align-self:center}
+.card .co{font-size:13px;line-height:20px;color:var(--sub);padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.card .co b{font-weight:600;color:var(--ink);margin-right:8px}
+.card .co .now{color:var(--acc);font-weight:600;margin-left:8px}
+.card li{list-style:none;padding:8px 0;border-bottom:1px solid var(--line)}
+.card li b{display:block;font-weight:600}
+.card li i{display:block;font-style:normal;font-size:13px;line-height:20px;color:var(--sub)}
+.card .nt{margin-top:8px;font-size:13px;line-height:20px;color:var(--sub)}
+.rail{position:absolute;left:32px;right:32px;bottom:12px;display:grid;grid-template-columns:repeat(15,minmax(0,1fr))}
+.rail button{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px 0 4px;font-size:13px;line-height:20px;color:var(--sub);text-align:center}
+.rail i{display:block;height:8px;margin:0 2px;background:var(--g3)}
+.rail .rest i{background:none;border:1px solid var(--line2)}
+.rail .now i{background:var(--acc)}
+.rail button>span{border-bottom:2px solid transparent}
+.rail button:hover{color:var(--ink)}
+.rail button[aria-selected=true]{color:var(--ink);font-weight:600}
+.rail button[aria-selected=true]>span{border-bottom-color:var(--ink)}
+.rail .s{display:none}
+@media (max-width:639px){
+  .yb{top:12px;bottom:76px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:14px;align-items:start;padding:0 16px}
+  .board{--tw:52px;--th:74px;--fs:56px;gap:6px}
+  .card{align-self:start}.card li{padding:5px 0}
+  .rail{left:8px;right:8px}
+  .rail .l{display:none}.rail .s{display:inline}
+}
+.thumb .yb{top:20px;bottom:70px}
+</style>
+</head>
+<body>
+<div id="o"></div>
+<script src="../kitx.js"></script>
+<script>
+// 한 해씩 넘겨 보는 경력: 숫자판이 한 장씩 넘어가고, 떨어진 판이 한 번 튀었다 멎는다. 넘기는 것은 보는 사람이다(끌기, ←→, 아래 연도 누르기).
+// 판은 마우스 위치를 따라 조금 기운다. 프로젝트는 이름과 기간, 언어와 DB 만 적는다
+const F = '파인드정보기술', HN = '에이치엔이노밸리', CV = '코비젼', MES = 'C# · MS-SQL · PLC';
+const P = {
+  m300: ['M300 BEV 조립 라인 시스템 구축', MES], fcm: ['FCM MES 구축', MES], qc: ['공정 품질 관리 시스템 구축', 'C# · MySQL · PLC'], wheel: ['휠타이어 MES 구축', MES],
+  jc: ['진천공장 MES 구축', MES], ds: ['DriveShaft 조립 라인 시스템 구축', MES], trace: ['조립 라인 제품 이력 추적 시스템 구축', 'C# · MS-SQL'], cal: ['Caliper 조립 라인 시스템 구축', MES],
+  col: ['생산 데이터 수집 시스템 구축', MES], line: ['조립 라인 공정 관리 시스템 구축', MES],
+  erp: ['ERP 구축 레거시 시스템 연동', 'C# · .NET · Oracle'], eng: ['엔진 통합정보서비스 시스템 업그레이드', 'C# · .NET · Oracle'], cz: ['체코·폴란드 법인 생산관리 시스템 구축', 'C# · .NET · MS-SQL'],
+  nex: ['특수선 NexOS 고도화', 'C# · .NET · Oracle'], gj: ['광주공장 생산관리 시스템 구축', 'C# · .NET · MS-SQL'], wh: ['자동창고 관리 시스템 구축', 'C# · .NET · MS-SQL'], scm: ['엔진 SCM 구축', 'C# · .NET · Oracle'],
+  std: ['특수선 작업표준체계 시스템 구축', 'C# · .NET'],
+  gw1: ['그룹웨어 개편 구축', 'Java · Spring · Oracle'], gw2: ['차세대 그룹웨어 구축', 'Java · Spring · MySQL'], ndtm: ['NDTM 통합결재 구축', 'C# · .NET · Oracle'], flex: ['전임직 시차출퇴근제 도입', 'C# · .NET · Oracle'],
+  gw3: ['그룹웨어 구축', 'Java · Spring · Oracle'], ep: ['전사 EP 구축', 'Java · Spring · MariaDB'] };
+const NT = '이 회사 프로젝트는 23건 중 10건을 적었습니다.';
+const Y = [
+  [2012, F, '개발자', ['m300', 'fcm'], NT], [2013, F, '개발자', ['qc', 'wheel'], NT], [2014, F, '개발자', ['wheel', 'jc'], NT], [2015, F, '개발자', ['jc', 'ds', 'trace'], NT],
+  [2016, F, '개발자', ['trace', 'cal', 'col', 'line'], NT], [2017, F, '개발자 · 6월까지', ['col', 'line'], NT],
+  [2018, '', '', [], '개인 사정으로 쉬었습니다.'],
+  [2019, HN, '개발자', ['erp', 'eng', 'cz', 'nex'], ''], [2020, HN, '개발자', ['nex', 'gj'], ''],
+  [2021, HN, '개발자 · 9월부터 프리랜서', ['gj', 'wh', 'scm', 'std'], ''],
+  [2022, '프리랜서', '1월까지', ['std'], '한국방송통신대학교 컴퓨터과학과를 졸업했습니다.'],
+  [2023, CV, '전자결재 파트 PL', ['gw1'], ''], [2024, CV, '전자결재 파트 PL', ['gw1', 'gw2', 'ndtm'], ''], [2025, CV, '전자결재 파트 PL', ['ndtm', 'flex', 'gw3'], ''],
+  [2026, CV, '전자결재 파트 PL', ['gw3', 'ep'], '']];
+KITX.mount({
+  title: '한 해씩 넘겨 보는 경력', q: '어느 해에 무엇을 만들었나?',
+  lead: '2012년부터 2026년까지 해마다 어떤 프로젝트를 했는지 넘겨 볼 수 있습니다.',
+  hint: '옆으로 끌거나 ← → 키로 한 해씩 넘겨 보세요',
+  key: [['old', '일한 해'], ['off', '일하지 않은 해'], ['now', '지금']],
+  nav: ['이전 해', '다음 해'], narrowH: 440,
+  say: '제조 업무 시스템 8년, 그룹웨어 전자결재 4년을 일했습니다. 프로젝트는 이름과 개발 환경만 적었습니다.',
+  make(x) {
+    let cur = Y.length - 1; const e = x.esc, last = Y.length - 1;
+    x.over.innerHTML = `<div class="yb"><div class="board hit" aria-hidden="true">${[0, 1, 2, 3].map(() => `<div class="tile"><div class="half t"><span></span></div><div class="half b"><span></span></div><div class="flap"><div class="ff"><span></span></div><div class="fb"><span></span></div></div></div>`).join('')}</div>
+      <div class="card" aria-live="polite"></div></div>
+      <div class="rail" role="tablist" aria-label="연도">${Y.map((y, i) => `<button type="button" role="tab" data-i="${i}" class="${y[3].length ? '' : 'rest'}${i === last ? ' now' : ''}" aria-label="${y[0]}년"><i></i><span><span class="l">${y[0]}</span><span class="s">${String(y[0]).slice(2)}</span></span></button>`).join('')}</div>`;
+    const board = x.over.querySelector('.board'), card = x.over.querySelector('.card'), tiles = [...board.children], tabs = [...x.over.querySelectorAll('.rail button')];
+    const part = t => ({ t: t.children[0].firstChild, b: t.children[1].firstChild, f: t.children[2], ff: t.children[2].children[0].firstChild, fb: t.children[2].children[1].firstChild });
+    const T = tiles.map(part);
+    // 숫자 한 칸 넘기기. 앞으로 갈 때는 윗판이 아래로 떨어지고, 뒤로 갈 때는 아랫판이 위로 올라간다. 끝에서 두 번 작게 튄다
+    const flip = (o, from, to, dir, delay) => { o.an && o.an.cancel(); o.f.style.visibility = 'hidden';
+      if (x.RM || from === to) { o.t.textContent = o.b.textContent = to; return; }
+      const dn = dir > 0; o.t.textContent = dn ? to : from; o.b.textContent = dn ? from : to; o.ff.textContent = dn ? from : to; o.fb.textContent = dn ? to : from;
+      const r = d => ({ transform: `rotateX(${d}deg)` }), A = dn ? 0 : -180, B = dn ? -180 : 0, s = dn ? 1 : -1;
+      o.f.style.visibility = 'visible';
+      o.an = o.f.animate([{ ...r(A), easing: 'cubic-bezier(.2,0,1,.9)' }, { ...r(B), offset: .56, easing: 'cubic-bezier(.23,1,.32,1)' }, { ...r(B + 15 * s), offset: .72, easing: 'cubic-bezier(.2,0,1,.9)' }, { ...r(B), offset: .86, easing: 'cubic-bezier(.23,1,.32,1)' }, { ...r(B + 5 * s), offset: .93, easing: 'cubic-bezier(.2,0,1,.9)' }, r(B)], { duration: 560, delay, fill: 'both' });
+      o.an.onfinish = () => { o.t.textContent = o.b.textContent = to; o.f.style.visibility = 'hidden'; o.an = null; }; };
+    const paint = () => { const y = Y[cur];
+      card.innerHTML = `<p class="co">${y[1] ? `<b>${e(y[1])}</b>${e(y[2])}` : `<b>${y[0]}년</b>`}${cur === last ? '<span class="now">지금</span>' : ''}</p><ul>${y[3].map(k => `<li><b>${e(P[k][0])}</b><i>${e(P[k][1])}</i></li>`).join('')}</ul>${y[4] ? `<p class="nt">${e(y[4])}</p>` : ''}`;
+      tabs.forEach((b, i) => { b.setAttribute('aria-selected', i === cur); b.tabIndex = i === cur ? 0 : -1; }); };
+    const show = (i, anim = true) => { i = x.clamp(i, 0, last); const a = String(Y[cur][0]), b = String(Y[i][0]), dir = i > cur ? 1 : -1; if (i === cur && anim) return; cur = i; let n = 0;
+      for (let k = 3; k >= 0; k--) flip(T[k], anim ? a[k] : b[k], b[k], dir, a[k] !== b[k] ? 45 * n++ : 0);
+      paint(); const pv = x.root.querySelector('.prev'), nx = x.root.querySelector('.next'); pv.disabled = cur === 0; nx.disabled = cur === last; };
+    tabs.forEach(b => b.addEventListener('click', () => show(+b.dataset.i)));
+    let drag = null; const tl = { x: 0, y: 0, tx: 0, ty: 0 };
+    return {
+      nav: d => show(cur + d), show, get cur() { return cur; },
+      key(ev) { if (ev.key === 'Home') { show(0); return true; } if (ev.key === 'End') { show(last); return true; } },
+      down() { drag = { x: x.ptr.x }; board.style.cursor = 'grabbing'; },
+      move() { if (drag && !x.ptr.cancel) { const d = x.ptr.x - drag.x; if (Math.abs(d) >= 48) { show(cur + (d < 0 ? 1 : -1)); drag.x = x.ptr.x; } }
+        if (!x.RM) { tl.tx = (x.ptr.x / x.W - .5) * 2; tl.ty = (x.ptr.y / x.H - .5) * 2; } },
+      up() { drag = null; board.style.cursor = ''; }, leave() { tl.tx = tl.ty = 0; },
+      resize() { show(cur, false); },
+      tick(dt) { if (!x.ptr.in) tl.tx = tl.ty = 0; const k = 1 - Math.exp(-dt * 9); tl.x += (tl.tx - tl.x) * k; tl.y += (tl.ty - tl.y) * k;
+        board.style.transform = `perspective(900px) rotateY(${(tl.x * 9).toFixed(2)}deg) rotateX(${(-tl.y * 6).toFixed(2)}deg)`;
+        return Math.abs(tl.tx - tl.x) + Math.abs(tl.ty - tl.y) > .003; },
+      draw() {},
+    };
+  },
+});
+</script>
+</body>
+</html>
