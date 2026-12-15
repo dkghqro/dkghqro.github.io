@@ -27,6 +27,12 @@
             <div class="figs">${times(x)}${x.resultNote ? `<p class="rn">${e(x.resultNote)}</p>` : ''}</div></div></section>`; }).join('')}
         <p class="more"><a href="${e(N.object.href)}">${e(N.object.t)}</a><span>${e(N.object.d)}</span></p>
       </article>`;
+      // 「현재 페이지 문서만」 격자는 읽는 칸이 마우스를 올린 자리로 옮겨 간다(마우스가 있는 기기에서만)
+      const bl2 = el.querySelector('.bk>div+div .bl');
+      if (bl2 && matchMedia('(hover:hover) and (pointer:fine)').matches) { const cs = [...bl2.children];
+        const put = k => { k = Math.max(0, Math.min(cs.length - 4, k)); cs.forEach((c, i) => c.classList.toggle('on', i >= k && i < k + 4)); };
+        bl2.addEventListener('pointermove', ev => { const i = cs.indexOf(ev.target); if (i >= 0) { bl2.classList.add('live'); put(i - 1); } });
+        bl2.addEventListener('pointerleave', () => put(41)); }
       // 그림은 화면에 들어올 때 한 번 채워진다. 움직임을 줄인 환경과 스크립트가 없을 때는 끝난 모습 그대로다
       if (!ctx.reduced?.matches) {
         const figs = [...el.querySelectorAll('.figs>*')];

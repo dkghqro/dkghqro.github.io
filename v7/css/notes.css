@@ -80,3 +80,5 @@
 .nt .sz i{height:6px}
 .nt .dr .pick img{border-color:var(--line2)}
 .nt .sz i,.nt .tm i{transition-duration:var(--d-move)}
+.nt .bk>div+div .bl.live i{transition:background-color var(--t-hov);transition-delay:0s}
+.nt .bk>div+div .bl{cursor:crosshair}
