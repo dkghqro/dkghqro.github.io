@@ -128,16 +128,25 @@ const names = $('#names'), track = $('#track'), scroll = $('#scroll'), chart = $
 let PX = 0; // 한 달 너비. 화면 폭에 맞추되 좁은 화면은 최소 9px로 두고 가로로 넘긴다
 // PAD: 넓은 화면에서 차트 왼쪽에 두는 개발 환경·DB 두 칸의 너비. 어느 회사를 펼쳐도 이 두 칸은 같은 자리다
 let PAD = 0;
-const fit = () => { PAD = innerWidth > 900 ? (innerWidth > 1100 ? 256 : 208) : 0; PX = (scroll.clientWidth - PAD) / (END - O); track.style.width = PAD + (END - O) * PX + 'px'; };
+const fit = () => { PAD = innerWidth > 900 ? (innerWidth > 1100 ? Math.round((scroll.clientWidth - 96) / 3 + 48) : 208) : 0; chart.style.setProperty('--pad', PAD + 'px'); PX = (scroll.clientWidth - PAD) / (END - O); track.style.width = PAD + (END - O) * PX + 'px'; };
 const X = s => PAD + (M(s ?? NOW) - O) * PX;
 const W = (s, e) => Math.max(12, X(e) - X(s));
 // 막대 옆 기간 글자: 왼쪽에 자리가 있으면 막대 앞에, 없으면 막대 뒤에
 const ym = (s, w = '재직 중') => s || w;
 
+// 위 열두 해 띠에서 고른 해를 이 표에도 세로 칸으로 비춘다(띠를 직접 만진 뒤부터)
+let chartYear = null;
+function markYear(y) {
+  chartYear = y; const yb = track.querySelector('#yb'); if (!yb) return;
+  yb.classList.toggle('on', y != null);
+  if (y != null) yb.style.transform = `translateX(${X(y + '.01')}px) scaleX(${Math.max(1, Math.min(X(NOW), X(y + 1 + '.01')) - X(y + '.01'))})`;
+  track.querySelectorAll('.years span[data-y]').forEach(sp => sp.classList.toggle('act', +sp.dataset.y === y));
+}
+
 function build() {
   fit();
   let nh = '<div class="yh"></div><div class="eh">만든 시스템</div>', th = '<div class="years">';
-  for (let y = 2012; y <= 2026; y++) if ((PX * 12 > 96 || (PX * 24 > 54 ? y % 2 === 0 : (y - 2012) % 4 === 0)) && X(NOW) - X(y + '.01') > 96) th += `<span style="left:${X(y + '.01')}px">${y}</span>`;
+  for (let y = 2012; y <= 2026; y++) if ((PX * 12 > 96 || (PX * 24 > 54 ? y % 2 === 0 : (y - 2012) % 4 === 0)) && X(NOW) - X(y + '.01') > 96) th += `<span data-y="${y}" style="left:${X(y + '.01')}px">${y}</span>`;
   th += `<span class="nowl" style="left:${X(NOW)}px">지금</span>`;
   let gl = ''; for (let y = 2014; y <= 2026; y += 2) gl += `<i class="yl" style="left:${X(y + '.01')}px"></i>`;
   th += '</div><div class="eras">' + ERA.map(([s, e2, t, a]) => `<span class="${a ? 'apv' : ''}" style="left:${X(s)}px;width:${W(s, e2)}px">${t}</span>`).join('') + '</div>';
@@ -164,8 +173,8 @@ function build() {
     nh += `<div class="row edu">${EDU.n}<small>${EDU.d}</small></div>`;
     th += `<div class="row edu"><i class="ebar" style="left:${a}px;width:${b - a}px"></i><span class="elab" style="left:${b + 8}px">${EDU.t}</span></div>`; }
   // 지금 선, 고른 막대의 기간을 세로로 비추는 띠와 기간 글자
-  th += `${gl}<i class="yx" id="yx"></i><div class="now" style="left:${X(NOW)}px"></div><div class="band" id="band"></div>`;
-  names.innerHTML = nh; track.innerHTML = th;
+  th += `${gl}<i class="yb" id="yb"></i><i class="yx" id="yx"></i><div class="now" style="left:${X(NOW)}px"></div><div class="band" id="band"></div>`;
+  names.innerHTML = nh; track.innerHTML = th; markYear(chartYear);
 }
 
 // 펼치기·접기: 이름 칸과 차트 칸의 같은 그룹을 함께 움직인다
@@ -282,7 +291,7 @@ function wire() {
   const cos = CO.map(c => ({ c, s: M(c.s), e: c.e ? M(c.e) + 1 : nowM }));
   const has = y => cos.some(x => x.s <= y * 12 + 11 && x.e - 1 >= y * 12);
   let ax = ''; for (let y = Y0; y <= Y1; y++) ax += `<span data-y="${y}" class="${(y - Y0) % 4 === 0 ? 'k' : ''}${has(y) ? '' : ' off'}" style="left:${L(y * 12)}">${y}</span>`;
-  yr.innerHTML = `<div class="yr-h"><b>경력 12년</b><span class="yr-hm">띠에 마우스를 올리거나 ← → 키를 누르면 그해에 한 일이 나옵니다.</span><span class="yr-ht">띠를 누르거나 끌면 그해에 한 일이 나옵니다.</span><span class="yr-lg"><i class="b"></i>만든 시스템<i class="p"></i>프로젝트</span><button type="button" class="yr-go" id="yrgo">회사별 경력</button></div>
+  yr.innerHTML = `<div class="yr-h"><b>경력 12년</b><span class="yr-lg"><i class="b"></i>만든 시스템<i class="p"></i>프로젝트</span><button type="button" class="yr-go" id="yrgo">회사별 경력</button></div>
     <div class="yr-s" id="yrs" tabindex="0" role="slider" aria-label="연도" aria-valuemin="${Y0}" aria-valuemax="${Y1}" aria-valuenow="${Y1}">
       <i class="yr-cur" id="yrc"></i>
       <div class="yr-era">${eras.map((x, i) => `<span data-i="${i}" style="left:${L(x.s)};--w:${Wd(x.s, x.e)}">${x.t}</span>`).join('')}</div>
@@ -291,8 +300,8 @@ function wire() {
       <i class="yr-now" style="left:${L(nowM)}"></i><span class="yr-nowl">지금</span>
       <div class="yr-ax">${ax}</div>
     </div>
-    <div class="yr-r" id="yrr" aria-live="polite"></div>`;
-  const s = $('#yrs'), rd = $('#yrr'), cur = $('#yrc'); let pin = Y1, at = null, mx = 0, hold = false, measuring = false;
+    <div class="yr-b"><div class="yr-r" id="yrr" aria-live="polite"></div><p class="yr-hint"><span class="yr-hm">띠에 마우스를 올리거나 ← → 키를 누르면 그해에 한 일이 나옵니다.</span><span class="yr-ht">띠를 누르거나 끌면 그해에 한 일이 나옵니다.</span></p></div>`;
+  const s = $('#yrs'), rd = $('#yrr'), cur = $('#yrc'); let pin = Y1, at = null, mx = 0, hold = false, measuring = false, gh = false;
   // 읽기 줄 높이가 달라질 때 아래 구역은 자리만 바로 옮기고, 눈에는 200ms 동안 미끄러져 보이게 한다
   const slide = d => { if (!d || RM || measuring) return; const a = []; for (let x = yr.nextElementSibling; x; x = x.nextElementSibling) a.push(x); const f = document.getElementById('foot'); if (f) a.push(f);
     a.forEach(x => x.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,0,0,1)' })); };
@@ -301,7 +310,8 @@ function wire() {
   const uniq = a => [...new Set(a.filter(Boolean))];
   function set(y) {
     if (y === at) return; const first = at == null; at = y; const a = y * 12, b = a + 11, hit = x => x.s <= b && x.e - 1 >= a;
-    cur.style.transform = `translateX(${(y - Y0) * 100}%)`;
+    cur.style.transform = `translateX(${(y - Y0) * 100}%)`; cur.classList.remove('nil');
+    if (!first && !measuring) markYear(y);
     yr.querySelectorAll('.yr-era span,.yr-band i').forEach(x => x.classList.toggle('act', hit(eras[+x.dataset.i])));
     yr.querySelectorAll('.yr-pj i').forEach(x => x.classList.toggle('act', hit(lns[+x.dataset.i])));
     yr.querySelectorAll('.yr-ax span').forEach(x => { x.classList.toggle('act', +x.dataset.y === y); x.classList.toggle('nb', Math.abs(+x.dataset.y - y) === 1); });
@@ -322,10 +332,12 @@ function wire() {
   let drag = false;
   s.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse') return; drag = true; const y = yAt(ev); if (has(y)) { pin = y; set(y); } });
   ['pointerup', 'pointercancel'].forEach(t => s.addEventListener(t, () => { drag = false; }));
-  s.addEventListener('pointermove', ev => { const y = yAt(ev); if (!has(y)) return; if (ev.pointerType === 'mouse') set(y); else if (drag) { pin = y; set(y); } });
+  // 일한 기록이 없는 해: 내용은 그대로 두고 빈 테두리만 그 해로 옮겨 가 「여기는 비어 있다」를 알린다
+  const ghost = y => { cur.style.transform = `translateX(${(y - Y0) * 100}%)`; cur.classList.add('nil'); gh = true; };
+  s.addEventListener('pointermove', ev => { const y = yAt(ev); if (!has(y)) { if (ev.pointerType === 'mouse') ghost(y); return; } if (gh) { gh = false; if (y === at) { cur.style.transform = `translateX(${(y - Y0) * 100}%)`; cur.classList.remove('nil'); } } if (ev.pointerType === 'mouse') set(y); else if (drag) { pin = y; set(y); } });
   $('#yrgo').addEventListener('click', () => { const g = el.querySelector('.gt'); g.scrollIntoView({ block: 'start' }); });
   s.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') reserve(true); });
-  s.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') { set(pin); reserve(false); } });
+  s.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') { if (gh) { gh = false; cur.style.transform = `translateX(${(at - Y0) * 100}%)`; cur.classList.remove('nil'); } set(pin); reserve(false); } });
   s.addEventListener('click', ev => { const y = yAt(ev); if (has(y)) { pin = y; set(y); } });
   s.addEventListener('keydown', ev => { const d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
     if (ev.key === 'Home') pin = Y0; else if (ev.key === 'End') pin = Y1; else if (!d) return;

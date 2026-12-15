@@ -77,6 +77,22 @@ function reveal() {
   cleanups.push(() => removeEventListener('scroll', arm));
 }
 addEventListener('beforeprint', () => { rvIO?.disconnect(); view.querySelectorAll('.rv').forEach(x => x.classList.remove('rv')); });
+// 화면 제목이 두 줄로 넘어갈 때 끊는 자리. 글자는 그대로 두고 덩어리로만 묶는다(「|」가 끊는 자리)
+const PH = ['운영 테이블을 잠그지 않고|이관 문서 조회 시간을 줄였습니다', '화면과 움직임을 만들 때 본|사이트와 영상', '공개 라이브러리를 써 보고,|넣을지 정했습니다',
+  '직접 만들거나 기능을 더한|도구 다섯 가지입니다'];
+function phBreak() {
+  const h = view.querySelector('h1.ph'); if (!h || h.children.length) return;
+  const t = h.textContent.replace(/\u2060/g, ''), parts = (PH.find(x => x.replace('|', ' ') === t) || t).split('|');
+  h.textContent = ''; parts.forEach((x, i) => { const sp = document.createElement('span'); sp.className = 'ph-l'; sp.textContent = x; if (i) h.append(' '); h.append(sp); });
+}
+// 주 메뉴 밑줄: 지금 화면의 메뉴 아래로 미끄러져 간다. 처음 그릴 때와 움직임 줄임에서는 바로 놓는다
+function gnbBar(instant) {
+  const nav = document.getElementById('gnb'), a = nav.querySelector('a[aria-current]'); if (!a) return;
+  let bar = nav.querySelector('.gnb-bar'); if (!bar) { bar = document.createElement('i'); bar.className = 'gnb-bar'; bar.setAttribute('aria-hidden', 'true'); nav.append(bar); instant = true; }
+  if (instant || reduced.matches) { bar.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = ''; })); }
+  bar.style.transform = `translateX(${a.offsetLeft}px) scaleX(${a.offsetWidth})`; nav.classList.add('has-bar');
+}
+addEventListener('resize', () => gnbBar(true)); document.fonts?.ready.then(() => gnbBar(true));
 async function route() {
   const path = location.hash.replace(/^#\/?/, '');
   const to = forward(path);
@@ -92,6 +108,7 @@ async function route() {
 
   document.querySelectorAll('#gnb a').forEach(a => a.dataset.id === g.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   document.querySelector('#gnb [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  gnbBar(firstPaint);
   page.classList.toggle('wide', !g.children);
   page.classList.toggle('home', g.id === 'home');
   if (g.children) {
@@ -106,6 +123,11 @@ async function route() {
   } catch (e) {
     view.innerHTML = `<h1 class="ph">화면을 불러오지 못했습니다</h1><p class="note">${esc(e.message)}</p>`;
   }
+  phBreak();
+  // 제목 줄 등장: 화면을 열 때 제목 줄이 40ms 간격으로 한 번 올라온다(끝까지 400ms). 본문은 기다리지 않는다
+  // 줄 사이 간격은 기준(R05)의 스태거 값. 줄 차례 × STAGGER
+  const STAGGER = 40; view.querySelectorAll('.ph-l, .hm h1, .hm .role .nw').forEach((x, i) => { x.style.animationDelay = i * STAGGER + 'ms'; });
+  if (!reduced.matches) { view.classList.remove('tl'); void view.offsetWidth; view.classList.add('tl'); clearTimeout(phBreak.t); phBreak.t = setTimeout(() => view.classList.remove('tl'), 600); }
   clearTimeout(reveal.t); reveal.t = setTimeout(reveal, 300);
   if (!firstPaint && !reduced.matches) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); clearTimeout(route.t); route.t = setTimeout(() => view.classList.remove('enter'), 400); }
   if (!firstPaint) {

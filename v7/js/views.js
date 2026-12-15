@@ -61,6 +61,8 @@ window.views = Object.assign(window.views || {}, {
   async lab(el, _, ctx) {
     const d = await ctx.load('lab'), items = ctx.visible(d.items), RM = !!ctx.reduced?.matches;
     const two = n => String(n).padStart(2, '0');
+    // 목록은 만든 방법에 따라 두 줄로 나눈다(입체 모형 / 평면 그림)
+    const kind = x => !x ? '' : /^obj3d\//.test(x.path) ? '입체' : '평면';
     el.innerHTML = `<div class="gal">
       <div class="lab-h"><h1 class="ph">${e(d.title)}</h1>${d.note ? `<p class="note">${e(d.note)}</p>` : ''}</div>
       <p class="lab-q" id="lqm"></p>
@@ -68,21 +70,25 @@ window.views = Object.assign(window.views || {}, {
       <div class="lab-core" id="lk" aria-live="polite"></div>
       <div class="lab-cap"><div id="lc" aria-live="polite"></div>
         <p class="lab-nav"><button type="button" data-go="-1" aria-label="이전 오브제"><i></i></button><span id="ln"></span><button type="button" data-go="1" aria-label="다음 오브제"><i></i></button></p></div>
-      <div class="lab-tabs" role="tablist" aria-label="오브제 목록" style="--n:${items.length}">${items.map((x, i) => `<button type="button" role="tab" data-id="${e(x.id)}"><img src="media/thumbs/${e(x.id)}.webp" alt="" width="220" height="147"><span><i>${two(i + 1)}</i>${e(x.t)}</span></button>`).join('')}</div></div>`;
+      <div class="lab-tabs" role="tablist" aria-label="오브제 목록" style="--n:${items.length}">${['입체', '평면'].map(k => { const xs = items.filter(x => kind(x) === k); return xs.length ? `<div class="lt-row" role="presentation"><span class="lt-g" role="presentation">${k}</span><div class="lt-items" role="presentation">${xs.map(x => `<button type="button" role="tab" data-id="${e(x.id)}"><img src="media/thumbs/${e(x.id)}.webp" alt="" width="220" height="147"><span>${e(x.t)}</span></button>`).join('')}</div></div>` : ''; }).join('')}</div></div>`;
     const stage = el.querySelector('#ls'), cap = el.querySelector('#lc'), hint = el.querySelector('#lh'), no = el.querySelector('#ln'), box = el.querySelector('.gal');
-    const tabs = [...el.querySelectorAll('.lab-tabs button')], poster = el.querySelector('#lp');
+    const tabs = items.map(x => el.querySelector(`.lab-tabs button[data-id="${CSS.escape(x.id)}"]`)), poster = el.querySelector('#lp');
     const wait = ms => new Promise(r => setTimeout(r, ms));
     let leave = null, turn = 0, cur = 0;
     // 누르는 순간 무대와 이름표가 함께 옅어지고, 새 오브제가 준비되면 함께 나타난다
     const pick = async id => {
       const my = ++turn, first = !leave;
       cur = Math.max(0, items.findIndex(x => x.id === id)); const x = items[cur];
-      tabs.forEach(b => { const on = b.dataset.id === x.id; on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && !first) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+      // 목록에서 골랐는데 무대 윗부분이 화면 밖이면, 바뀐 무대가 보이도록 제목 줄까지 올라간다(움직임 줄임이면 바로 이동)
+      const qEl = el.querySelector('#lqm'), anchor = qEl.offsetHeight ? qEl : stage, topH = document.querySelector('.top')?.offsetHeight || 56;
+      const up = !first && stage.getBoundingClientRect().top < topH - 8;
+      tabs.forEach(b => { const on = b.dataset.id === x.id; on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && !first && !up) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
       history.replaceState(null, '', `${ctx.base}/${x.id}`);
       // 모형이 뜨기 전에는 같은 각도의 정지 그림이 무대를 채운다
       const next = `media/posters/${x.id}${stage.clientWidth < 640 ? '-n' : ''}.webp`, th = tabs[cur].querySelector('img');
+      if (up) scrollTo({ top: Math.max(0, anchor.getBoundingClientRect().top + scrollY - topH - 24), behavior: RM ? 'instant' : 'smooth' });
       // 고른 작은 그림이 무대 자리로 커진다(화면 전환 기능이 있는 브라우저에서만. 없으면 옅어졌다 나타난다)
-      if (!first && !RM && document.startViewTransition && th.offsetWidth && stage.getBoundingClientRect().bottom > innerHeight * .4) {
+      if (!first && !up && !RM && document.startViewTransition && th.offsetWidth && stage.getBoundingClientRect().bottom > innerHeight * .4) {
         const ok = await Promise.race([new Promise(r => { const im = new Image(); im.onload = () => r(1); im.onerror = () => r(0); im.src = next; }), wait(200)]); if (my !== turn) return;
         if (ok) th.style.viewTransitionName = 'obj-fig';
         const vt = document.startViewTransition(() => { th.style.viewTransitionName = ''; poster.src = next; if (ok) poster.style.viewTransitionName = 'obj-fig'; box.classList.add('out', 'cut'); });
@@ -122,7 +128,7 @@ window.views = Object.assign(window.views || {}, {
     const step = n => pick(items[(cur + n + items.length) % items.length].id);
     tabs.forEach(b => b.addEventListener('click', () => pick(b.dataset.id)));
     el.querySelectorAll('.lab-nav button').forEach(b => b.addEventListener('click', () => step(+b.dataset.go)));
-    el.querySelector('.lab-tabs').addEventListener('keydown', ev => { if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return; ev.preventDefault(); step(ev.key === 'ArrowRight' ? 1 : -1).then(() => tabs[cur].focus()); });
+    el.querySelector('.lab-tabs').addEventListener('keydown', ev => { if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return; ev.preventDefault(); step(ev.key === 'ArrowRight' ? 1 : -1).then(() => tabs[cur].focus({ preventScroll: true })); });
     pick(items.find(x => x.id === ctx.sub) ? ctx.sub : items[0].id);
   },
 

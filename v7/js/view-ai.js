@@ -75,11 +75,7 @@
         ${board(L)}
         <dl class="facts"><div><dt>검증</dt><dd>${e(L.verify.replace(/^검증은 /, ''))}</dd></div></dl>
 
-        <h2 class="sec">${e(L.cases.title)}</h2>
-        <p class="note">${e(L.cases.note)}</p>
-        <div class="cs">${L.cases.items.map(c => `<section><h3>${e(c.kind)}</h3><p class="cs-t">${e(c.t)}</p><dl>${c.rows.map(([k, v, st]) => `<div${k === '제가 정한 것' ? ' class="me"' : ''}${st ? ` data-st="${st}"` : ''}><dt>${st ? st.split(',').map(n => `<i>${e(n)}</i>`).join('<u>–</u>') : ''}${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>${c.to ? `<p class="cs-a"><a href="${c.to[0]}">${e(c.to[1])}</a></p>` : ''}</section>`).join('')}</div>
-
-        ${sap ? `<section class="e2r"><h3>${e(sap.title)}</h3>
+        ${sap ? `<section class="e2r"><h2 class="sec">${e(sap.title)}</h2>
         <p class="note">${e(sap.evidence[0].cap)}</p>
         <figure class="shot" id="run">
           <div class="duo">${FORM}</div>
@@ -91,6 +87,11 @@
           </div>
           ${IO}
         </figure></section>` : ''}
+
+        <h2 class="sec">${e(L.cases.title)}</h2>
+        <p class="note">${e(L.cases.note)}</p>
+        <div class="cs">${L.cases.items.map(c => `<section><h3>${e(c.kind)}</h3><p class="cs-t">${e(c.t)}</p><dl>${c.rows.map(([k, v, st]) => `<div${k === '제가 정한 것' ? ' class="me"' : ''}${st ? ` data-st="${st}"` : ''}><dt>${st ? st.split(',').map(n => `<i>${e(n)}</i>`).join('<u>–</u>') : ''}${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>${c.to ? `<p class="cs-a"><a href="${c.to[0]}">${e(c.to[1])}</a></p>` : ''}</section>`).join('')}</div>
+
 
         <h2 class="sec" data-sec="concepts">AI 핵심 개념</h2>
         <p class="note">업무에서 쓰는 것만 적었습니다.</p>
@@ -106,8 +107,8 @@
       let pin = -1, auto = false;
       const next = () => { clearTimeout(tm); if (!bd.isConnected || !auto) return; if (hold) { tm = setTimeout(next, 600); return; } if (cur >= sts.length - 1) { auto = false; show(-1); return; } show(cur + 1); tm = setTimeout(next, 1400); };
       if (!ctx.reduced?.matches) {
-        const io0 = new IntersectionObserver(es => { if (es[0].isIntersecting) { io0.disconnect(); auto = true; tm = setTimeout(next, 600); } }, { threshold: .4 });
-        io0.observe(bd); ctx.onLeave(() => { clearTimeout(tm); io0.disconnect(); });
+        // 저절로 넘어가지 않는다. 단계에 올리거나 눌렀을 때만 그 단계가 짚인다
+        ctx.onLeave(() => clearTimeout(tm));
         bd.addEventListener('pointerenter', () => hold = true); bd.addEventListener('pointerleave', () => { hold = false; if (!auto) show(pin); });
         sts.forEach((li, i) => li.addEventListener('pointerenter', ev => { if (ev.pointerType !== 'mouse') return; auto = false; clearTimeout(tm); show(i); }));
       }
@@ -142,9 +143,15 @@
           const go = () => { if (playing) { tok++; } pin = pin === i + 1 ? 0 : i + 1; rest(); };
           li.addEventListener('click', go); li.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
         });
+        // 좁은 화면에서 양식이 옆으로 넘어가면 아래 가는 막대가 지금 보이는 범위를 알린다
+        const sc = document.createElement('i'); sc.className = 'fr-sc'; sc.setAttribute('aria-hidden', 'true'); sc.innerHTML = '<b></b>'; frm.after(sc);
+        const scSync = () => { const over = frm.scrollWidth - frm.clientWidth; sc.hidden = over < 8; if (over < 8) return; sc.style.setProperty('--w', frm.clientWidth / frm.scrollWidth); sc.style.setProperty('--x', frm.scrollLeft / frm.scrollWidth); };
+        frm.addEventListener('scroll', scSync, { passive: true }); addEventListener('resize', scSync); ctx.onLeave(() => removeEventListener('resize', scSync)); scSync();
         rest();
         if (!ctx.reduced?.matches) {
           run.querySelector('.run-btn').addEventListener('click', play);
+          // 양식 그림 속 [조회] 버튼 자리를 직접 눌러도 E2E 가 처음부터 다시 돈다(키보드는 「다시 보기」 버튼으로 같은 일을 한다)
+          const q = document.createElement('button'); q.type = 'button'; q.className = 'fr-go'; q.tabIndex = -1; q.setAttribute('aria-hidden', 'true'); q.addEventListener('click', play); run.querySelector('.fr-w').append(q);
           const io1 = new IntersectionObserver(es => { if (es[0].isIntersecting) { io1.disconnect(); play(); } }, { threshold: .4 });
           io1.observe(frm); ctx.onLeave(() => { tok++; io1.disconnect(); });
         } else run.querySelector('.run-btn').hidden = true;
