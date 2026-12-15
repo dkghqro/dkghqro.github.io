@@ -3,6 +3,9 @@
 // 나뉜 것: ① 도형 도우미 ② 자리 계산(layout: 기존 SCENE 의 nodes·links·zones·tall 을 3D 좌표로)
 // ③ 전시실(Stage: 렌더러, 전시대, 조명, 그림자, 돌려 보기, 이름표 투영, 누르기) ④ 모형(blocks: 상자·낮은 판·원통·벽·원판, 길, 지나가는 물건, 상태)
 // ⑤ 장면 진행(mount: 탭, 단계, 키보드, 설명 줄, 안내판, 사이트와 주고받는 메시지) ⑥ start: 작품 폴더의 model.js 가 부르는 입구
+// 장면 데이터(SCENE)의 선택 칸 — 없어도 그대로 돈다:
+//   상태 메모 {c, n, d}   n 은 그 장치가 하는 일의 이름(이름표 둘째 줄), d 는 한 줄 설명(이름표 셋째 줄. 물건이 그 장치에 있거나 그 단계에서 바뀐 장치에만 보인다. 좁은 화면에서는 판 아래 왼쪽 한 줄)
+//   step.hold             그 단계에 머무는 시간의 아래 한계(ms, +1600). 없으면 문장 길이로 정한다(readMs)
 (() => {
 const THREE = window.THREE, OrbitControls = THREE.OrbitControls;
 const Q = new URLSearchParams(location.search);
@@ -10,6 +13,13 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const INK = 0x1b1b1a, ACC = 0x0a6b45;
 const ease = t => 1 - Math.pow(1 - t, 3);
 const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+// 정해 둔 곡선 네 개(R01)를 JS 움직임에도 그대로 쓴다
+const bez = (x1, y1, x2, y2) => { const f = (t, a, b) => ((1 - 3 * b + 3 * a) * t + (3 * b - 6 * a)) * t * t + 3 * a * t;
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; f(m, x1, x2) < x ? lo = m : hi = m; } return f((lo + hi) / 2, y1, y2); }; };
+const E_MOVE = bez(.2, 0, 0, 1), E_IN = bez(.05, .7, .1, 1), E_OUT = bez(.2, 0, 1, .9), E_SMALL = bez(.23, 1, .32, 1);
+// 길 위를 가는 물건의 빠르기: 처음과 끝 25%만 가속·감속하고 가운데는 같은 빠르기(가장 빠를 때도 평균의 1.33배). 위 네 곡선은 처음에 휙 나가서 눈으로 따라가기 어렵다
+const glide = t => { const a = .25, c = 2 * a * (1 - a); return t <= 0 ? 0 : t >= 1 ? 1 : t < a ? t * t / c : t > 1 - a ? 1 - (1 - t) * (1 - t) / c : (t - a / 2) / (1 - a); };
+const HOP = [560, 800];   // 길 한 구간을 가는 시간(ms): 짧은 길 560, 긴 길 800. 구간이 여럿이면 차례로 잇는다
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /* ───────── ① 도형 도우미 ───────── */
@@ -55,6 +65,9 @@ function drum(r, h, bev = .02, grooves = 0) {
 function stack(w, d, h, n, r = .05) { const gap = Math.min(.035, h / (n * 3)), t = (h - gap * (n - 1)) / n, out = []; for (let i = 0; i < n; i++) { const g = slab(w, d, t, r, .01); g.translate(0, i * (t + gap), 0); out.push(g); } return merge(out); }
 const circle = (r, n = 48) => Array.from({ length: n }, (_, i) => [r * Math.cos(i / n * Math.PI * 2), r * Math.sin(i / n * Math.PI * 2)]);
 const rect = (w, d) => [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
+// 닫힌 테두리를 잘게 나눈다(앞쪽 모서리에서 시작). 테두리를 조금씩 그려 나가는 진행 표시에 쓴다
+const dense = (pts, max = .06) => { const i0 = pts.reduce((b, p, i) => p[0] + p[1] > pts[b][0] + pts[b][1] ? i : b, 0), P = [...pts.slice(i0), ...pts.slice(0, i0)], out = [];
+  P.forEach((a, i) => { const b = P[(i + 1) % P.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / max)); for (let k = 0; k < n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); }); return out; };
 // 돌 표면: 잔 점과 옅은 얼룩(색 위에 곱해진다). 선 무늬는 쓰지 않는다
 let _sp;
 function speckle() {
@@ -129,10 +142,11 @@ class Stage {
     { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), gr = x.createRadialGradient(128, 128, 30, 128, 128, 128); gr.addColorStop(0, 'rgba(40,36,28,.42)'); gr.addColorStop(.5, 'rgba(40,36,28,.16)'); gr.addColorStop(1, 'rgba(40,36,28,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
       const t = new THREE.CanvasTexture(c), m = new THREE.Mesh(new THREE.PlaneGeometry(board.w * 1.45, board.d * 1.9), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = fy + .004; sc.add(m); }
     const C = this.controls = new OrbitControls(cam, cv); C.enableDamping = !RM; C.dampingFactor = .2; C.enablePan = false; C.rotateSpeed = .85; C.zoomSpeed = .8; C.minPolarAngle = .12; C.maxPolarAngle = 1.46; C.target.set(0, -.15, 0);
-    C.addEventListener('change', () => { this.dirty = true; }); C.addEventListener('start', () => { this.touched = true; this._intro = false; host.classList.add('turning'); }); C.addEventListener('end', () => host.classList.remove('turning'));
+    C.addEventListener('change', () => { this.dirty = true; }); C.addEventListener('start', () => { this.touched = true; this._intro = false; host.classList.add('turning'); this.onTurn && this.onTurn(true); }); C.addEventListener('end', () => { host.classList.remove('turning'); this.onTurn && this.onTurn(false); });
     this.tweens = new Set(); this.gen = 0; this.tags = []; this.obst = []; this.picks = []; this.dirty = true; this.touched = false;
     this.ray = new THREE.Raycaster(); this._p2 = new THREE.Vector2(); this._v = new THREE.Vector3(); this._f = new THREE.Vector3();
     new ResizeObserver(() => this.resize()).observe(host); this.resize();
+    cv.addEventListener('webglcontextrestored', () => { this.dirty = true; });   // 그래픽 장치가 다시 살아나면 한 번 다시 그린다(빈 화면으로 남지 않게)
     this._press(); this._tilt(); requestAnimationFrame(t => this._loop(t));
   }
   // 처음 각도와 거리: 돌판이 화면에 다 들어오는 가장 가까운 거리. 내려다보는 각도를 정하지 않았으면 무대 비율에 맞춘다(넓고 낮은 무대일수록 눕힌다)
@@ -183,10 +197,12 @@ class Stage {
      box: 요소가 차지하는 상자 {x0,x1,z0,z1,h()} — 이름표는 이 상자의 화면 테두리 밖(up·dn·r·l)이나 윗면 가운데(c)에 놓인다.
      cands: 후보 자리를 직접 주는 이름표(구역, 길 위 동작) */
   tag({ name, sub = '', box = null, side = 'up', prio = 1, cls = '', cands = null, onClick }) {
-    const el = document.createElement('button'); el.type = 'button'; el.className = 'o3-tag ' + cls; el.innerHTML = `<b></b><i></i><s></s>`; this.tagBox.appendChild(el);
-    const it = { el, box, side, prio, cands, name, sub, st: '', dirty: true, onClick };
-    it.text = () => { el.children[0].textContent = it.name; el.children[1].textContent = it.st || it.sub; el.classList.toggle('has-st', !!it.st); el.classList.toggle('one', !(it.st || it.sub)); it.dirty = true; this.dirty = true; };
-    it.set = st => { if (it.st === (st || '')) return; it.st = st || ''; it.text(); };
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'o3-tag ' + cls; el.innerHTML = `<b></b><i></i><em></em><s></s>`; this.tagBox.appendChild(el);
+    const it = { el, box, side, prio, cands, name, sub, st: '', ds: '', dirty: true, onClick };
+    it.text = () => { el.children[0].textContent = it.name; el.children[1].textContent = it.st || it.sub; el.children[2].textContent = it.ds; el.classList.toggle('has-st', !!it.st); el.classList.toggle('has-ds', !!it.ds); el.classList.toggle('one', !(it.st || it.sub)); it.dirty = true; this.dirty = true; };
+    // st: 그 장치가 하는 일의 이름, ds: 한 줄 설명(물건이 거기 있거나 이번 단계에서 바뀐 장치에만 보인다)
+    it.set = (st, ds) => { if (it.st === (st || '') && it.ds === (ds || '')) return; it.st = st || ''; it.ds = ds || ''; it.text(); };
+    it.flag = (c, on) => { if (el.classList.contains(c) === !!on) return; el.classList.toggle(c, !!on); if (it.ds) { it.dirty = true; this.dirty = true; } };
     it.text();
     // 이름표 위에서 끌기 시작해도 모형이 돌아가게 캔버스로 넘긴다. 끌지 않고 떼면 누른 것
     el.addEventListener('pointerdown', ev => { if (ev.button !== 0) return; this._tagDown = { it, x: ev.clientX, y: ev.clientY };
@@ -205,7 +221,10 @@ class Stage {
   covered(r, own) { const y = (r[1] + r[3]) / 2, w = r[2] - r[0];
     // 윗면 이름표는 글자의 위아래 끝이 모두 그 요소의 윗면 안에 있어야 한다(눕혀 보면 옆면으로 흘러내린다)
     if (own && !this.host.classList.contains('flat')) for (const [f, yy] of [[.5, r[1] - 1], [.5, r[3] + 2], [.22, r[3] - 2], [.78, r[3] - 2]]) if (this.bodyAt(r[0] + w * f, yy, true) !== own) return true;
-    for (const f of [.5, .12, .88]) { const id = this.bodyAt(r[0] + w * f, y); if (own ? (f === .5 ? id !== own : id && id !== own) : id) return true; } return false; }
+    for (const f of [.5, .12, .88]) { const id = this.bodyAt(r[0] + w * f, y); if (own ? (f === .5 ? id !== own : id && id !== own) : id) return true; }
+    // 세 줄짜리(한 줄 설명이 붙은) 이름표는 높아서 가운데 줄만 봐서는 얇은 벽이나 모서리를 놓친다. 위아래 줄도 본다
+    if (!own && r[3] - r[1] > 44) for (const yy of [r[1] + 7, r[3] - 7]) for (const f of [.08, .3, .5, .7, .92]) if (this.bodyAt(r[0] + w * f, yy)) return true;
+    return false; }
   _tags() {
     const hb = this.avoid && this.host.getBoundingClientRect(), top = this.safeTop || 2;
     // 무대 위에 겹쳐 둔 글(장면 탭, 범례와 안내) 자리는 이름표가 피한다
@@ -214,12 +233,13 @@ class Stage {
     const hit = r => placed.some(o => lap(r, o, 3)), inside = r => r[0] > 2 && r[2] < W - 2 && r[1] > top && r[3] < H - 2;
     const obs = this.obst.map(b => { const o = this.rectOf(b); o.b = b; return o; });
     const blocked = (r, own) => obs.some(o => o.b !== own && lap(r, o.r, -2));
-    for (const it of this.tags) if (it.dirty) { it.el.classList.remove('compact'); it.w = it.el.offsetWidth; it.hh = it.el.offsetHeight; it.w1 = Math.min(it.w, it.el.firstChild.offsetWidth + 2); it.h1 = it.el.firstChild.offsetHeight; it.dirty = false; }
+    for (const it of this.tags) if (it.dirty) { const c = it.el.classList; c.remove('compact', 'nod'); it.w = it.el.offsetWidth; it.hh = it.el.offsetHeight; it.w1 = Math.min(it.w, it.el.firstChild.offsetWidth + 2); it.h1 = it.el.firstChild.offsetHeight;
+      it.full = !!it.ds && it.el.children[2].offsetHeight > 0; if (it.full) { c.add('nod'); it.w0 = it.el.offsetWidth; it.h0 = it.el.offsetHeight; c.remove('nod'); } else { it.w0 = it.w; it.h0 = it.hh; } it.dirty = false; }
     const dist = it => { if (!it.box) return 0; const b = it.box; return this._f.set((b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2).distanceTo(this.camera.position); };
     const list = this.tags.map(it => ({ it, d: dist(it) })).sort((a, b) => b.it.prio - a.it.prio || a.d - b.d);
     const G = 15;   // 위쪽 이름표와 요소 사이(지시선 길이)
     for (const { it } of list) {
-      let got = null, compact = false, side = it.side;
+      let got = null, compact = false, side = it.side, nod = false;
       if (it.el.classList.contains('gone')) { it.el.classList.add('off'); continue; }
       if (it.cands) { for (const r of it.cands(this, it)) if (inside(r) && !hit(r) && !blocked(r, null) && !this.covered(r)) { got = r; break; } }
       else { const o = obs.find(o => o.b === it.box) || this.rectOf(it.box), R = o.r, c = o.c;
@@ -228,13 +248,18 @@ class Stage {
         const others = ['up', 'r', 'l', 'dn'].filter(s => s !== it.side);
         // 윗면에 놓는 이름표는 윗면이 글자 높이만큼 보일 때만(눕혀 보면 옆면으로 흘러내린다). 두 줄이 안 들어가면 이름만
         const flat = this.host.classList.contains('flat'), fits = (h, w) => it.side !== 'c' || (flat ? w <= R[2] - R[0] + 6 : o.top >= h - 4);   // 내려다보는 좁은 화면에서는 요소 폭 안에 들어갈 때만
-        const tryAll = strict => { let r = at(it.side, it.w, it.hh); if (fits(it.hh, it.w) && ok(r, strict, it.side)) return r;
-          if (!it.st && it.sub) { r = at(it.side, it.w1, it.h1); if (fits(it.h1, it.w1) && ok(r, strict, it.side)) { compact = true; return r; } }
-          for (const sd of others) { r = at(sd, it.w, it.hh); if (ok(r, strict, sd)) { side = sd; return r; } } return null; };
-        got = tryAll(true) || tryAll(false); }
-      it.el.classList.toggle('compact', compact); it.el.classList.toggle('off', !got); it.el.classList.toggle('lead', !!got && side === 'up' && !it.cands); if (it.side === 'c') it.el.classList.toggle('moved', !!got && side !== 'c');
+        const tryAll = (strict, w, h, small) => { let r = at(it.side, w, h); if (fits(h, w) && ok(r, strict, it.side)) return r;
+          if (small && !it.st && it.sub) { r = at(it.side, it.w1, it.h1); if (fits(it.h1, it.w1) && ok(r, strict, it.side)) { compact = true; return r; } }
+          for (const sd of others) { r = at(sd, w, h); if (ok(r, strict, sd)) { side = sd; return r; } } return null; };
+        // 한 줄 설명까지 놓을 자리가 없으면 설명 없이, 그래도 없으면 이름만
+        if (it.full) got = tryAll(true, it.w, it.hh) || tryAll(false, it.w, it.hh);
+        if (!got) { nod = it.full; side = it.side; got = tryAll(true, it.w0, it.h0, true) || tryAll(false, it.w0, it.h0, true); } }
+      it.el.classList.toggle('nod', nod); it.el.classList.toggle('compact', compact);
+      // 자리가 바뀌거나 새로 나타날 때는 200ms 로 나타난다(끌어 돌리는 동안에는 바로)
+      { const key = got ? side + (nod ? 'n' : '') + (compact ? 'c' : '') + (it.full ? 'f' : '') : ''; if (key && it.key != null && key !== it.key && !this.host.classList.contains('turning')) { it.el.classList.remove('pop'); void it.el.offsetWidth; it.el.classList.add('pop'); } it.key = key; } it.el.classList.toggle('off', !got); it.el.classList.toggle('lead', !!got && side === 'up' && !it.cands); if (it.side === 'c') it.el.classList.toggle('moved', !!got && side !== 'c');
       if (got) { placed.push(got); it.el.style.transform = `translate(${Math.round(got[0])}px,${Math.round(got[1])}px)`; }
     }
+    this.onTags && this.onTags();
   }
   // 끌지 않을 때는 마우스 위치를 따라 장면이 3도까지 기운다. 터치와 움직임 줄임에서는 쓰지 않는다
   _tilt() {
@@ -257,9 +282,13 @@ class Stage {
    style 로 작품마다 생김새를 바꾼다:
      token   'page' 종이 | 'cube' 상자 | 'ball' 구슬
      paper   true 면 가는 물건(req)이 흰 종이(아니면 먹색)
+     rest    물건이 상자 곁에서 쉬는 자리: 'top' | 'back' | 'path' | 없으면 앞
      scale   좁은 화면에서 요소를 줄이는 비율
      shape(n) 요소마다 {k:'drum'|'box', r, w, d, h, stack, grooves, color} 를 덮어쓴다
-     zoneH   구역 단의 두께 */
+     zoneH   구역 단의 두께
+   물건이 장치에 닿으면: 바닥의 초록 테가 한 바퀴 그려진다(sweep). 하는 일이 적힌 장치에서는 물건이 안으로 들어가고(work),
+   일이 진행되는 동안 테가 그려졌다 지워지기를 되풀이한다(한 번에 560ms). 다음 단계에서 물건이 다시 나와 길을 간다.
+   물건이 쉬는 자리(style.rest): 원통·벽은 늘 위. 상자는 'top' 위 | 'back' 뒤 | 'path' 들어온 길 위, 장치에 붙은 자리(나갈 때는 장치를 지나 반대편으로 나간다) | 없으면 앞 */
 function blocks(style = {}) { return (stage, L) => {
   const g = stage.root, N = {}, links = [], toks = [], marks = [], tags = {}, K = L.narrow ? (style.scale || 1) : 1;
   const STONE = style.stone || 0xf3f1ea, OFF = 0xa5a299, WALL = 0x8b887f, ME = 0xd9e7dc, PATH = 0xf5f3ec, PATH_DASH = 0x77746c;
@@ -269,6 +298,7 @@ function blocks(style = {}) { return (stage, L) => {
   L.links.forEach(l => { const col = l.dash ? PATH_DASH : PATH, mat = new THREE.MeshStandardMaterial({ color: col, roughness: .9 });
     const m = new THREE.Mesh(strip(l.pts, { w: l.dash ? .03 : .075, h: .008, y: ZH + (l.dash ? .001 : 0), dash: l.ghost ? [.035, .075] : l.dash ? [.09, .075] : null }), mat); m.receiveShadow = true; m.visible = !l.ghost; g.add(m);
     links.push({ ...l, mat, mesh: m, base: new THREE.Color(col), on: false }); });
+  const tkind = style.token || 'ball', TS = L.narrow ? Math.max(.75, K) : 1;
   // 요소
   Object.values(L.N).forEach(n => {
     const o = Object.assign({ k: n.k === 'db' || n.k === 'dot' ? 'drum' : 'box', r: n.r, w: n.bw, d: n.bd, h: n.bh * (L.narrow ? 1 : n.k === 'box' ? 1.3 : n.k === 'wall' ? 1.5 : n.k === 'db' ? 1.15 : 1), grooves: n.k === 'db' ? 2 : 0 }, style.shape ? style.shape(n, L) || {} : {});
@@ -286,16 +316,15 @@ function blocks(style = {}) { return (stage, L) => {
     [ring, dash, cross].forEach(m => { m.visible = false; top.add(m); });
     const out = (m) => round ? circle(o.r + m, 64) : rect(o.w + m * 2, o.d + m * 2);
     // 「지금」 물건이 있는 자리: 바닥의 초록 테. 「제가 한 일」 블록은 늘 초록 테를 두른다
-    const nowMat = new THREE.MeshBasicMaterial({ color: ACC, transparent: true, opacity: 0 }), now = new THREE.Mesh(strip(out(.085), { w: .034, h: .004, closed: true }), nowMat); now.position.y = .002; grp.add(now);
+    const nowMat = new THREE.MeshBasicMaterial({ color: ACC, transparent: true, opacity: 0 }), nowPts = dense(out(.085)), now = new THREE.Mesh(strip(nowPts, { w: .038, h: .004, closed: true }), nowMat); now.position.y = .002; grp.add(now);
     if (me) { const m = new THREE.Mesh(strip(line, { w: .026, h: .008, closed: true }), new THREE.MeshBasicMaterial({ color: ACC })); top.add(m); }
     const pick = new THREE.Mesh(strip(out(.155), { w: .014, h: .004, closed: true }), new THREE.MeshBasicMaterial({ color: INK })); pick.position.y = .002; pick.visible = false; grp.add(pick);
     // 물건이 머무는 자리: 원통·벽·작은 받침은 위, 상자는 앞
     const onTop = round || wall || style.rest === 'top';
-    N[n.id] = { n, o, round, wall, grp, body, top, mat, ring, dash, cross, now, nowMat, pick, base, c: n.c || '', c0: n.c || '', sy: 1, col: base.clone(), onTop, cx, cz, y0,
+    N[n.id] = { n, o, round, wall, grp, body, top, mat, ring, dash, cross, now, nowMat, nowN: nowPts.length, pick, base, c: n.c || '', c0: n.c || '', note: '', sy: 1, tid: 0, col: base.clone(), onTop, cx, cz, y0,
       box: { x0: cx - o.w / 2, x1: cx + o.w / 2, z0: cz - o.d / 2, z1: cz + o.d / 2, h: () => y0 + o.h * N[n.id].sy } };
   });
   // 지나가는 물건
-  const tkind = style.token || 'ball', TS = L.narrow ? Math.max(.75, K) : 1;
   const sheet = kind => { const c = document.createElement('canvas'); c.width = 120; c.height = 160; const x = c.getContext('2d'), dark = kind === 'req' && !style.paper; x.fillStyle = dark ? '#1b1b1a' : '#fff'; x.fillRect(0, 0, 120, 160);
     x.fillStyle = dark ? '#77746c' : '#8f8c84'; x.fillRect(16, 22, 46, 7); x.fillStyle = dark ? '#55524c' : '#cfcbc1'; [48, 64, 80].forEach((y, i) => x.fillRect(16, y, [88, 88, 60][i], 4));
     if (kind === 'res') { x.strokeStyle = '#151515'; x.lineWidth = 10; x.strokeRect(5, 5, 110, 150); }
@@ -305,30 +334,61 @@ function blocks(style = {}) { return (stage, L) => {
     : new THREE.MeshStandardMaterial({ color: kind === 'res' ? 0xffffff : kind === 'bad' ? 0x9a978e : INK, roughness: kind === 'res' ? .6 : .5 }));
   const tgeo = tkind === 'page' ? new THREE.BoxGeometry(.34 * TS, .008, .45 * TS) : tkind === 'cube' ? new THREE.BoxGeometry(.2 * TS, .2 * TS, .2 * TS) : new THREE.SphereGeometry(.105 * TS, 32, 20);
   const TH = tkind === 'page' ? .03 : tkind === 'cube' ? .1 * TS + .004 : .105 * TS + .004;   // 놓였을 때 바닥에서 물건 중심까지
-  const rest = id => { const o = N[id]; return o.onTop ? new THREE.Vector3(o.n.x, o.y0 + o.o.h * o.sy + TH, o.n.z) : new THREE.Vector3(o.cx, o.y0 + TH, o.cz + (style.rest === 'back' ? -1 : 1) * (o.o.d / 2 + (tkind === 'page' ? .32 : .2) * TS)); };
-  const addTok = (id, kind) => { const m = new THREE.Mesh(tgeo, tokMat(kind)); m.castShadow = true; const p = { m, at: id, kind }; m.position.copy(rest(id)); g.add(m); toks.push(p); return p; };
+  // 쉬는 자리. 'path' 일 때는 dirs[id] (장치 가운데에서 쉬는 자리 쪽을 가리키는 축 방향)에 따라 들어온 길 위, 장치 바로 앞에 놓인다
+  const dirs = {}, GAPR = (tkind === 'page' ? .32 : .17) * TS;
+  const rest = id => { const o = N[id]; if (o.onTop) return new THREE.Vector3(o.n.x, o.y0 + o.o.h * o.sy + TH, o.n.z);
+    if (style.rest === 'path') { const d = dirs[id] || [0, 1]; return d[0] ? new THREE.Vector3(o.cx + d[0] * (o.o.w / 2 + GAPR), o.y0 + TH, o.n.z) : new THREE.Vector3(o.n.x, o.y0 + TH, o.cz + d[1] * (o.o.d / 2 + GAPR)); }
+    return new THREE.Vector3(o.cx, o.y0 + TH, o.cz + (style.rest === 'back' ? -1 : 1) * (o.o.d / 2 + GAPR)); };
+  const axis = (p, q) => Math.abs(q[0] - p[0]) >= Math.abs(q[1] - p[1]) ? [Math.sign(q[0] - p[0]) || 1, 0] : [0, Math.sign(q[1] - p[1]) || 1];
+  // b 에 닿을 물건이 쉴 쪽: a 에서 오는 길의 마지막 구간 쪽. 떠날 물건(out)은 b 로 가는 길의 첫 구간 쪽
+  const face = (id, other, out) => { if (!N[id] || !N[other]) return; const P = L.along(id, other); dirs[id] = axis(P[0], P[1]); if (out) return; const Q = L.along(other, id), n = Q.length; dirs[id] = axis(Q[n - 1], Q[n - 2]); };
+  // 장치 안쪽 자리: 하는 일이 진행되는 동안 물건이 들어가 있는 곳
+  const inner = id => { const o = N[id], r = rest(id); return o.onTop ? r.clone().setY(r.y - 2 * TH - .05) : r.clone().lerp(new THREE.Vector3(o.cx, r.y, o.cz), style.rest === 'path' ? .5 : .6); };
+  const size = (p, s) => { p.s = s; p.m.scale.setScalar(Math.max(.001, s)); p.m.visible = s > .02; };
+  const addTok = (id, kind) => { const m = new THREE.Mesh(tgeo, tokMat(kind)); m.castShadow = true; const p = { m, at: id, kind, s: 1 }; m.position.copy(rest(id)); g.add(m); toks.push(p); return p; };
+  const dropTok = p => { g.remove(p.m); const i = toks.indexOf(p); if (i >= 0) toks.splice(i, 1); };
   const clearToks = () => { toks.forEach(p => g.remove(p.m)); toks.length = 0; marks.forEach(m => g.remove(m)); marks.length = 0; };
-  const syncNow = animate => { Object.values(N).forEach(o => { const want = toks.some(p => p.at === o.n.id) ? 1 : 0; tags[o.n.id] && tags[o.n.id].el.classList.toggle('now', !!want); if (o.nowMat.opacity === want) return;
-    if (!animate || RM) { o.nowMat.opacity = want; return; } const from = o.nowMat.opacity; stage.tween(150, k => { o.nowMat.opacity = from + (want - from) * k; }); }); stage.dirty = true; };
+  /* 「지금」 테. rp 가 0→1 이면 앞에서부터 그려지고, 1→2 이면 앞에서부터 지워진다(다 지워지면 0 으로 돌아간다).
+     물건이 닿으면 한 바퀴 그려지고(560ms), 그 장치가 일하는 동안에는 그려졌다 지워지기를 되풀이하며, 물건이 떠나면 200ms 로 사라진다 */
+  const ring = (o, p) => { const n = o.nowN, g = o.now.geometry; o.rp = p; if (p <= 1) g.setDrawRange(0, p >= 1 ? Infinity : 36 * Math.round(p * n)); else { const s = Math.min(n, Math.round((p - 1) * n)); g.setDrawRange(36 * s, 36 * (n - s)); } };
+  const ringTo = (o, ms = 560) => { const my = o.sid = (o.sid || 0) + 1, from = o.rp >= 2 ? 0 : o.rp || 0; o.nowMat.opacity = 1; if (RM || from === 1) return ring(o, 1); return stage.tween(Math.max(120, ms * Math.abs(1 - from)), k => { if (o.sid === my) ring(o, from + (1 - from) * k); }, { e: glide }); };
+  const sweep = id => { const o = N[id]; if (o) ringTo(o); };
+  const spin = async id => { const o = N[id]; if (!o || RM) return; const my = o.sid = (o.sid || 0) + 1; o.nowMat.opacity = 1; o.spin = true;
+    while (o.sid === my) { const from = o.rp >= 2 ? 0 : o.rp || 0, to = from < 1 ? 1 : 2;
+      if (!await stage.tween(Math.max(120, 560 * (to - from)), k => { if (o.sid === my) ring(o, from + (to - from) * k); }, { e: glide })) break;
+      if (o.sid !== my) return; if (to === 2) ring(o, 0);
+      if (!await stage.wait(to === 1 ? 400 : 160)) break; }
+    if (o.sid === my) o.spin = false; };
+  const syncNow = (animate, later) => { Object.values(N).forEach(o => { const want = toks.some(p => p.at === o.n.id && !p.dead) ? 1 : 0, was = o.nowOn || 0; o.nowOn = want; tags[o.n.id] && tags[o.n.id].flag('now', !!want);
+    if (!animate || RM) { o.sid = (o.sid || 0) + 1; o.spin = false; o.nowMat.opacity = want; ring(o, 1); return; }
+    if (want && !was) { ring(o, 0); return ringTo(o); } if (want) { if (!(later && later.has(o.n.id)) && later) ringTo(o, 320); return; } if (!o.nowMat.opacity) return;
+    const from = o.nowMat.opacity, my = o.sid = (o.sid || 0) + 1; stage.tween(200, k => { if (o.sid === my) o.nowMat.opacity = from * (1 - k); }, { e: E_OUT }); }); stage.dirty = true; };
   // 길 위의 점(막히는 요청은 블록 앞에서 멈춘다)
-  const pathOf = (a, b, drop) => { const A = N[a], B = N[b], R = [[rest(a).x, rest(a).z], ...L.along(a, b), ...(drop ? [] : [[rest(b).x, rest(b).z]])];
+  const pathOf = (a, b, drop) => { const A = N[a], B = N[b], ra = [rest(a).x, rest(a).z], rb = [rest(b).x, rest(b).z], P = L.along(a, b).slice(), dot = (o, p, q) => (p[0] - o[0]) * (q[0] - o[0]) + (p[1] - o[1]) * (q[1] - o[1]);
+    // 쉬는 자리가 길 위에 있으면 장치 가운데까지 갔다가 되돌아오지 않는다
+    if (P.length > 1 && dot(P[0], ra, P[1]) > 1e-6) P.shift(); if (!drop && P.length > 1 && dot(P[P.length - 1], rb, P[P.length - 2]) > 1e-6) P.pop();
+    const R = [ra, ...P, ...(drop ? [] : [rb])];
     const seg = R.slice(1).map((q, i) => Math.hypot(q[0] - R[i][0], q[1] - R[i][1])), len = Math.max(.001, seg.reduce((x, y) => x + y, 0));
     let stop = 1; if (drop) { const last = R[R.length - 1], prev = R[R.length - 2], alongX = Math.abs(last[0] - prev[0]) > Math.abs(last[1] - prev[1]); stop = Math.max(0, 1 - ((alongX ? B.o.w : B.o.d) / 2 + .2) / len); }
     const at = u => { let d = u * stop * len, i = 0; while (i < seg.length - 1 && d > seg[i]) d -= seg[i++]; const t = seg[i] ? d / seg[i] : 0; return [R[i][0] + (R[i + 1][0] - R[i][0]) * t, R[i][1] + (R[i + 1][1] - R[i][1]) * t]; };
     return { at, y0: rest(a).y, y1: drop ? ZH + TH + .06 : rest(b).y }; };
-  const xMark = (x, y, z) => { const k = .11 * TS, m = new THREE.Mesh(merge([strip([[-k, -k], [k, k]], { w: .035, h: .012 }), strip([[-k, k], [k, -k]], { w: .035, h: .012 })]), new THREE.MeshBasicMaterial({ color: INK })); m.position.set(x, y, z); m.rotation.x = -.9; g.add(m); marks.push(m); stage.dirty = true; };
-  const paint = o => { o.mat.color.copy(o.col); o.mat.roughness = .93 - .38 * Math.max(0, 1 - o.col.r * 1.3); o.body.scale.y = o.sy; o.top.position.y = o.o.h * o.sy; toks.forEach(p => { if (p.at === o.n.id && !p.moving) p.m.position.copy(rest(o.n.id)); }); };
+  const xMark = (x, y, z, animate) => { const k = .11 * TS, m = new THREE.Mesh(merge([strip([[-k, -k], [k, k]], { w: .035, h: .012 }), strip([[-k, k], [k, -k]], { w: .035, h: .012 })]), new THREE.MeshBasicMaterial({ color: INK })); m.position.set(x, y, z); m.rotation.x = -.9; g.add(m); marks.push(m); stage.dirty = true;
+    if (animate && !RM) { m.scale.setScalar(.001); stage.tween(200, s => m.scale.setScalar(Math.max(.001, s)), { e: E_IN }); } };
+  const paint = o => { o.mat.color.copy(o.col); o.mat.roughness = .93 - .38 * Math.max(0, 1 - o.col.r * 1.3); o.body.scale.y = o.sy; o.top.position.y = o.o.h * o.sy; toks.forEach(p => { if (p.at === o.n.id && !p.moving && !p.in) p.m.position.copy(rest(o.n.id)); }); };
   const colorOf = (o, c) => c === 'ok' || c === 'done' ? new THREE.Color(INK) : c === 'off' ? new THREE.Color(OFF) : o.wall && c === 'ng' ? new THREE.Color(INK) : o.wall && c === 'on' ? new THREE.Color(0x66625a) : c === 'me' ? new THREE.Color(ME) : o.base.clone();
   const api = {
     tags, N,
     box: id => N[id].box,
-    reset() { Object.values(N).forEach(o => { o.c = o.c0; o.col.copy(o.base); o.sy = 1; o.ring.visible = o.dash.visible = o.cross.visible = false; paint(o); if (tags[o.n.id]) { tags[o.n.id].set(''); tags[o.n.id].el.classList.remove('inv'); } }); api.linksOff(); clearToks(); syncNow(false); stage.dirty = true; },
-    setState(id, v, animate, ms = 150) { const o = N[id]; if (!o) return; const c = (typeof v === 'string' ? v : v.c) || o.c0, nm = (typeof v === 'object' && v.n) || '';
-      o.c = c; const t = tags[id]; if (t) { t.set(nm); t.el.classList.toggle('inv', t.side === 'c' && (c === 'ok' || c === 'done' || (o.wall && (c === 'on' || c === 'ng')))); }
+    reset() { Object.values(N).forEach(o => { o.rp = 1; o.c = o.c0; o.note = ''; o.tid++; o.busy = false; o.col.copy(o.base); o.sy = 1; o.ring.visible = o.dash.visible = o.cross.visible = false; paint(o); if (tags[o.n.id]) { tags[o.n.id].set(''); tags[o.n.id].el.classList.remove('inv'); } }); api.linksOff(); clearToks(); syncNow(false); stage.dirty = true; },
+    // 상태를 바꾼다. 움직여 바꿀 때(animate) 이미 그 상태면 건드리지 않는다(단계가 바뀔 때 판을 다시 칠하지 않는다)
+    setState(id, v, animate, ms = 200) { const o = N[id]; if (!o) return; const c = (v && typeof v === 'object' ? v.c : v) || o.c0, nm = (v && typeof v === 'object' && v.n) || '', ds = (v && typeof v === 'object' && v.d) || '', note = nm + '\n' + ds;
+      if (animate && !RM && o.c === c && o.note === note && !o.busy) return;
+      o.c = c; o.note = note; const t = tags[id]; if (t) { t.set(nm, ds); t.el.classList.toggle('inv', t.side === 'c' && (c === 'ok' || c === 'done' || (o.wall && (c === 'on' || c === 'ng')))); }
       o.ring.visible = c === 'on' && !o.wall; o.dash.visible = c === 'ng'; o.cross.visible = c === 'ng' && o.n.side !== 'c';   // 이름표가 윗면에 놓인 요소는 × 없이 점선 테만
-      const to = colorOf(o, c), sy = c === 'off' ? .38 : 1, from = o.col.clone(), sy0 = o.sy;
-      if (!animate || RM) { o.col.copy(to); o.sy = sy; paint(o); stage.dirty = true; return; }
-      stage.tween(ms, k => { o.col.copy(from).lerp(to, k); o.sy = sy0 + (sy - sy0) * k; paint(o); }); },
+      const to = colorOf(o, c), sy = c === 'off' ? .38 : 1, from = o.col.clone(), sy0 = o.sy, my = ++o.tid;
+      if (!animate || RM) { o.busy = false; o.col.copy(to); o.sy = sy; paint(o); stage.dirty = true; return; }
+      o.busy = true; stage.tween(ms, k => { if (o.tid !== my) return; o.col.copy(from).lerp(to, k); o.sy = sy0 + (sy - sy0) * k; paint(o); if (k >= 1) o.busy = false; }, { e: glide }); },
+    note: id => N[id] ? N[id].note : '',
     linksOff() { links.forEach(l => { l.on = false; l.mat.color.copy(l.base); if (l.ghost) l.mesh.visible = false; l.tag && l.tag.el.classList.remove('on'); l.tag && l.tag.el.classList.toggle('gone', L.narrow); }); stage.dirty = true; },
     linkOn(a, b) { links.forEach(l => { if ((l.a === a && l.b === b) || (l.a === b && l.b === a)) { l.on = true; l.mat.color.set(INK); l.mesh.visible = true; if (l.tag) { l.tag.el.classList.add('on'); l.tag.el.classList.remove('gone'); } } }); stage.dirty = true; },
     links,
@@ -336,15 +396,40 @@ function blocks(style = {}) { return (stage, L) => {
     // 막힌 요청이 멈춘 자리에 × 를 둔다
     setDrops(list) { list.forEach(([a, b]) => { if (!N[a] || !N[b]) return; const p = pathOf(a, b, true), q = p.at(1); xMark(q[0], p.y1, q[1]); }); },
     settle() { const seen = new Set(); for (let i = toks.length - 1; i >= 0; i--) { const p = toks[i]; if (p.at == null) continue; if (seen.has(p.at)) { g.remove(p.m); toks.splice(i, 1); } else seen.add(p.at); } syncNow(true); },
+    /* 물건을 ids 자리에 맞춘다(단계가 바뀔 때). 이미 그 자리에 있는 것은 그대로 두고(장치 안에 들어가 있는 것도), 남는 것은 200ms 로 사라지고, 없던 자리에는 320ms 로 나타난다.
+       그래서 한 바퀴가 끝나 처음으로 돌아갈 때도 물건이 건너뛰지 않는다. 종류가 바뀌는 물건(요청→응답)은 제자리에서 바뀐다. later: 이번 단계에 일을 이어 갈 장치(테를 건드리지 않는다).
+       돌려주는 값: 이 전환에 걸리는 시간(ms) */
+    syncTokens(ids, kind, later) { let ms = 0; const want = new Set(ids.filter(id => N[id])), fade = p => { p.at = null; p.dead = true; const s0 = p.m.visible ? p.s : 0; if (s0 < .1) return dropTok(p); ms = Math.max(ms, 200); stage.tween(200, k => size(p, s0 * (1 - k)), { e: E_OUT, keep: true }).then(() => dropTok(p)); };
+      marks.splice(0).forEach(m => stage.tween(200, k => m.scale.setScalar(Math.max(.001, 1 - k)), { e: E_OUT, keep: true }).then(() => g.remove(m)));
+      toks.slice().forEach(p => { if (p.dead) return; if (p.moving || p.at == null || !want.has(p.at) || (!p.in && p.s < 1)) return fade(p); want.delete(p.at);
+        if (p.kind === kind) return; p.kind = kind; if (p.in && !p.m.visible) { p.m.material = tokMat(kind); return; }
+        ms = Math.max(ms, 320); stage.tween(120, k => size(p, 1 - k), { e: E_OUT }).then(ok => { p.m.material = tokMat(kind); if (ok) stage.tween(200, k => size(p, k), { e: E_IN }); else size(p, 1); }); });
+      want.forEach(id => { const p = addTok(id, kind); size(p, 0); ms = Math.max(ms, 320); stage.tween(320, k => size(p, k), { e: E_IN }); });
+      syncNow(true, later || new Set()); stage.dirty = true; return RM ? 0 : ms; },
+    has: id => toks.some(p => p.at === id && !p.moving && !p.dead),
+    sweep, spin,
+    /* 그 장치가 일을 시작한다(work): 물건이 장치 안으로 들어가고(200ms) 테가 돌기 시작한다. 벽(방화벽)은 물건이 위에 선 채로 테만 돈다.
+       leave 는 그 반대: 테가 멈추고 물건이 다시 나온다(320ms). 끝나면 true, 장면이 바뀌어 멈추면 false */
+    async work(id) { const o = N[id], ps = toks.filter(p => p.at === id && !p.moving && !p.dead); if (!o || RM || !ps.length) return true;
+      spin(id); const go = ps.filter(p => !(p.in && !p.m.visible)); if (o.wall || !go.length) return true;
+      const b = inner(id), from = go.map(p => ({ p, a: p.m.position.clone(), s: p.s })); go.forEach(p => { p.in = true; });
+      if (!await stage.tween(200, k => from.forEach(f => { f.p.m.position.lerpVectors(f.a, b, k); size(f.p, f.s + (.06 - f.s) * k); }), { e: E_OUT })) return false;
+      go.forEach(p => { p.m.visible = false; }); return true; },
+    async leave(id) { const o = N[id], ps = toks.filter(p => p.at === id && p.in && !p.dead); if (!o) return true; if (o.spin) { o.sid++; o.spin = false; } if (RM || !ps.length) return true;
+      const a = rest(id), from = ps.map(p => ({ p, b: p.m.position.clone(), s: p.m.visible ? p.s : .06 })); ps.forEach(p => { p.m.visible = true; });
+      const ok = await stage.tween(320, k => from.forEach(f => { f.p.m.position.lerpVectors(f.b, a, k); size(f.p, f.s + (1 - f.s) * k); }), { e: E_IN });
+      if (ok) ps.forEach(p => { p.in = false; size(p, 1); p.m.position.copy(rest(id)); }); return ok; },
+    hopLen(a, b, drop) { if (!N[a] || !N[b]) return 0; const P = pathOf(a, b, drop); let len = 0, q0 = P.at(0); for (let i = 1; i <= 16; i++) { const q = P.at(i / 16); len += Math.hypot(q[0] - q0[0], q[1] - q0[1]); q0 = q; } return len; },
     // 물건이 a 에서 b 로 길을 따라 간다. set(0..1) 로 자리를 옮기고 end() 로 마친다
-    hopBegin(a, b, kind, drop) { if (!N[a] || !N[b]) return { set() {}, end() {} };
-      let p = toks.find(p => p.at === a && !p.moving); if (!p) p = addTok(a, kind); p.moving = true; p.at = null; syncNow(true);
+    face,
+    hopBegin(a, b, kind, drop) { if (!N[a] || !N[b]) return { set() {}, end() {} }; if (!drop) face(b, a);
+      let p = toks.find(p => p.at === a && !p.moving && !p.dead); if (!p) p = addTok(a, kind); p.in = false; p.m.position.copy(rest(a)); if (p.kind !== kind || p.swap) { p.kind = kind; p.swap = false; p.m.material = tokMat(kind); } size(p, 1); p.moving = true; p.at = null; syncNow(true);
       const path = pathOf(a, b, drop), lift = tkind === 'page' ? .22 : .12; let done = false;
       return { set: k => { const q = path.at(k); p.m.position.set(q[0], path.y0 + (path.y1 - path.y0) * k + lift * Math.sin(Math.PI * k), q[1]); if (tkind === 'page') p.m.rotation.x = -.22 * Math.sin(Math.PI * k); },
-        end: () => { if (done) return; done = true; p.moving = false; p.m.rotation.set(0, 0, 0); if (drop) { const q = path.at(1); g.remove(p.m); toks.splice(toks.indexOf(p), 1); xMark(q[0], path.y1, q[1]); } else { p.at = b; p.m.position.copy(rest(b)); } stage.dirty = true; } }; },
-    tokens: () => toks.map(p => p.at),
+        end: () => { if (done) return; done = true; p.moving = false; p.m.rotation.set(0, 0, 0); if (drop) { const q = path.at(1); dropTok(p); xMark(q[0], path.y1, q[1], true); } else { p.at = b; p.m.position.copy(rest(b)); } stage.dirty = true; } }; },
+    tokens: () => toks.filter(p => !p.dead).map(p => p.at),
     // 처음 쓰는 재질을 미리 한 번 그려 둔다(단계 도중에 처음 그리면 그 순간 화면이 멈칫한다)
-    warm() { const id = Object.keys(N)[0]; ['req', 'res', 'bad'].forEach(k => addTok(id, k)); xMark(0, .1, 0); Object.values(N).forEach(o => { o.ring.visible = o.dash.visible = o.cross.visible = true; o.nowMat.opacity = .5; }); links.forEach(l => { l.mesh.visible = true; }); stage.renderer.render(stage.scene, stage.camera); api.reset(); },
+    warm() { const id = Object.keys(N)[0]; ['req', 'res', 'bad'].forEach(k => addTok(id, k)); xMark(0, .1, 0); Object.values(N).forEach(o => { o.ring.visible = o.dash.visible = o.cross.visible = true; o.nowMat.opacity = .5; ring(o, .5); ring(o, 1.5); }); links.forEach(l => { l.mesh.visible = true; }); stage.renderer.render(stage.scene, stage.camera); api.reset(); },
     select(id) { Object.values(N).forEach(o => { o.pick.visible = o.n.id === id; }); stage.dirty = true; },
     hover(id) { Object.values(N).forEach(o => { o.grp.position.y = o.y0 + (o.n.id === id ? .018 : 0); }); stage.dirty = true; },
   };
@@ -365,15 +450,17 @@ function mount(root, S, makeModel, opt = {}) {
       <p class="o3-key k-${tk}${paper ? ' k-paper' : ''}">${(S.key || []).map(([c, t]) => `<span><i class="${c}"></i>${esc(t)}</span>`).join('')}${S.sw ? `<span class="sw">${esc(S.sw.hint)}</span>` : ''}</p>
       <div class="o3-ctl"><span class="turn">끌어서 돌려 보기</span><button type="button" class="home">처음 각도로</button></div>
     </div>
-    <div class="o3-say"><span class="n"></span><div class="tx"><p class="p" aria-live="polite"></p><div class="info" hidden></div></div>
+    <div class="o3-say"><span class="n"><span class="t"></span><i class="bar"></i></span><div class="tx"><p class="p" aria-live="polite"></p><div class="info" hidden></div></div>
       <div class="nav"><button type="button" class="prev" aria-label="이전 단계">이전</button><button type="button" class="next" aria-label="다음 단계">다음</button><button type="button" class="auto" aria-pressed="false">자동으로 넘기기</button></div></div>
     <aside class="o3-card"><h2></h2><p class="gist"></p><h3>핵심 개념</h3><dl></dl></aside>
   </div>`;
   if (narrow) root.querySelector('.o3-say').append(root.querySelector('.o3-key'));   // 좁은 화면: 범례는 무대 밖, 단계 문장과 넘김 단추 아래
   else if (emb && !thumb) { const c = document.createElement('div'); c.className = 'o3-corner'; root.querySelector('.o3-stage').append(c); c.append(root.querySelector('.o3-key'), root.querySelector('.o3-ctl')); }   // 사이트 안: 범례, 돌려 보기 안내, 「처음 각도로」 단추를 위 오른쪽 한곳에 모은다
   const $ = s => root.querySelector(s), stageEl = $('.o3-stage'), tabs = [...root.querySelectorAll('.o3-tabs button')];
-  const sayN = $('.o3-say .n'), sayP = $('.o3-say .p'), infoEl = $('.o3-say .info'), card = $('.o3-card');
+  const sayN = $('.o3-say .n .t'), bar = $('.o3-say .n .bar'), sayP = $('.o3-say .p'), infoEl = $('.o3-say .info'), card = $('.o3-card');
   const L = layout(S, narrow);
+  // 물건이 오가는 장치(받침을 둘 곳)
+  { const v = L.visit = new Set(), eat = sts => (sts || []).forEach(st => (st.go || []).forEach(g => (Array.isArray(g[0]) ? g : [g]).forEach(h => { v.add(h[0]); v.add(h[1]); }))); plays.forEach(p => eat(p.steps)); if (S.sw) Object.values(S.sw.cases || {}).forEach(c => eat(c.steps)); }
   if (opt.side && !L.narrow) for (const id in opt.side) if (L.N[id]) L.N[id].side = opt.side[id];
   const view = (narrow ? opt.viewNarrow : opt.view) || (narrow ? { yaw: -.08, polar: .4 } : { yaw: -.27 });
   const fit = thumb ? { x: .96, top: .9, bottom: .9 } : narrow ? (opt.fit && opt.fit.narrow) || { x: .97, top: .9, bottom: .84, low: -.2 } : (opt.fit && opt.fit.wide) || { x: .95, top: emb ? .74 : .8, bottom: emb ? .98 : .9, low: emb ? -.3 : -.9 };
@@ -381,10 +468,21 @@ function mount(root, S, makeModel, opt = {}) {
   if (narrow) { stage.canvas.style.touchAction = 'pan-y'; stageEl.classList.add('flat'); }   // 좁은 화면은 위에서 내려다보는 배치라 윗면 이름표를 요소 폭에 맞추지 않는다   // 좁은 화면: 세로로 미는 것은 페이지 스크롤에 넘긴다
   if (emb && !narrow && !thumb) { stage.safeTop = 48; stage.avoid = [root.querySelector('.o3-tabs'), root.querySelector('.o3-corner')]; }
   const model = makeModel(stage, L);
+  // 좁은 무대(폭 760px 아래): 장치 옆에 한 줄 설명을 놓을 자리가 없어, 판 아래 왼쪽에 「장치 · 하는 일」과 설명을 적는다
+  let cap = null; if (!thumb) { cap = document.createElement('p'); cap.className = 'o3-cap'; cap.hidden = true; stageEl.append(cap); stage.avoid = [...(stage.avoid || []), cap]; }
+  // 넓은 무대에서도 이름표 옆에 설명을 놓을 자리가 없으면(nod) 이 줄이 대신 보여 준다
+  let capId = null;
+  const capSync = () => { if (!cap) return; const t = capId && model.tags[capId], on = !!t && (stage.tight || t.el.classList.contains('nod') || t.el.classList.contains('off')); if (cap.hidden === on) { cap.hidden = !on; stage.dirty = true; } };
+  const capSet = (id, v) => { if (!cap) return; capId = id && v && v.d && L.N[id] ? id : null; if (capId) cap.innerHTML = `<b>${esc(L.N[id].t)} · ${esc(v.n || '')}</b><span>${esc(v.d)}</span>`; capSync(); };
+  stage.onTags = capSync;
   // 좁은 화면: 내용 높이를 바깥 화면에 알려 무대 띠가 그 높이에 맞게 한다
   if (emb && narrow && 'ResizeObserver' in window) new ResizeObserver(() => post({ type: 'obj-size', h: Math.ceil(root.getBoundingClientRect().height) })).observe(root);
 
-  let lastMs = 0, pi = 0, si = 0, auto = false, timer = 0, open = null, token = 0, paused = false, own = null, cardKey = null;
+  let lastMs = 0, pi = 0, si = 0, auto = false, timer = 0, open = null, token = 0, paused = false, own = null, cardKey = null, barA = null;
+  const trace = [], holds = new Set();
+  // 머무는 시간: 문장을 읽는 데 걸리는 시간(1.2초 + 글자당 75ms, 3.2~9초). 남은 시간은 단계 번호 아래 가는 줄로 보인다
+  const readMs = say => Math.max(3200, Math.min(9000, 1200 + 75 * String(say || '').length));
+  const barRun = ms => { if (barA) barA.cancel(); barA = null; if (!auto || paused || RM || !bar.animate || ms <= 0) return; barA = bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: ms, easing: 'linear', fill: 'forwards' }); };
   const SW = S.sw || null, down = new Set(), now = () => own || plays[pi];
   const INFO = S.info || {};
   const infoHtml = (k, head) => { const v = INFO[k]; return `${head ? `<p><b>${esc(v.t || k)}</b>${esc(v.d)}</p>` : ''}${v.why ? `<p class="why"><b>왜 쓰나</b>${v.why.map(x => `<span>${esc(x)}</span>`).join('')}</p>` : ''}${v.no ? `<dl><div><dt>없을 때</dt><dd>${esc(v.no)}</dd></div><div><dt>있을 때</dt><dd>${esc(v.yes)}</dd></div></dl>` : ''}`; };
@@ -401,7 +499,7 @@ function mount(root, S, makeModel, opt = {}) {
   const flip = id => { down.has(id) ? down.delete(id) : down.add(id); const on = SW.nodes.filter(x => down.has(x)); own = on.length ? SW.cases[on.join(',')] || SW.cases[on[0]] : null; setAuto(false); enter(pi, 0, true); };
   const press = id => { const n = L.N[id]; if (!n) return; if (!n.ik && SW && SW.nodes.includes(id)) return flip(id); showNode(id); };
   stage.onPick = id => id ? press(id) : closeInfo();
-  stage.onHover = id => { model.hover(id); stage.tags.forEach(t => t.el.classList.toggle('hov', !!id && t.id === id)); };
+  stage.onHover = id => { model.hover(id); stage.tags.forEach(t => t.el.classList.toggle('hov', !!id && t.id === id)); hold('hover', !!id); };
   // 이름표: 요소, 길 위의 동작, 구역
   Object.values(L.N).forEach(n => { n.ik = INFO[n.info] ? n.info : INFO[n.t] ? n.t : null; const b = model.box(n.id); stage.obst.push(b);
     const t = stage.tag({ name: n.t, sub: n.s, box: b, side: n.side, prio: 3, cls: (n.side === 'c' ? 'on-top' : '') + (n.ik ? ' has-info' : ''), onClick: () => press(n.id) }); t.id = n.id; if (SW && SW.nodes.includes(n.id) && !n.ik) t.el.setAttribute('aria-pressed', 'false'); t.el.setAttribute('aria-label', `${n.t}. ${n.d || ''}`); model.tags[n.id] = t; });
@@ -413,7 +511,10 @@ function mount(root, S, makeModel, opt = {}) {
       return out; } }); t.info = l.act; l.tag = t; if (!has) t.el.tabIndex = -1; });
   L.zones.forEach(z => { const has = !!INFO[z.t]; const t = stage.tag({ name: z.t, prio: 1, cls: 'zone' + (has ? ' has-info' : ''), onClick: () => showInfo(z.t), cands: (st, it) => z.spots.map(s => { const p = st.px(s[0], .02, s[1]); return [p[0] - it.w / 2, p[1] - it.hh / 2, p[0] + it.w / 2, p[1] + it.hh / 2]; }) }); t.info = z.t; if (!has) t.el.tabIndex = -1; });
 
-  const apply = (set, animate, ms) => { for (const id in set || {}) if (L.N[id]) model.setState(id, set[id], animate, ms); };
+  // 한 줄 설명은 가장 최근에 바뀐 장치에만 보인다(cur). 여러 장치의 설명이 한꺼번에 떠 있지 않게
+  const apply = (set, animate, ms) => { if (Object.keys(set || {}).some(id => L.N[id] && set[id] && set[id].d)) { stage.tags.forEach(t => t.flag('cur', false)); }
+    for (const id in set || {}) if (L.N[id]) { model.setState(id, set[id], animate, ms); model.tags[id] && model.tags[id].flag('cur', true); if (set[id] && set[id].d) capSet(id, set[id]); } };
+  const memo = v => !!(v && typeof v === 'object' && v.n);
   // 한 단계의 이동: 차례로 가는 묶음들, 묶음 안은 동시에. 막히는 요청(drop)은 도착하지 않는다
   const hopsOf = st => (st.go || []).map((g, gi, all) => (Array.isArray(g[0]) ? g : [g]).map(h => ({ a: h[0], b: h[1], drop: (h[2] || (st.end && gi === all.length - 1 ? st.end : '')) === 'drop' })));
   const dests = grp => [...new Set(grp.filter(h => !h.drop).map(h => h.b))], srcs = grp => [...new Set(grp.map(h => h.a))], drops = gs => gs.flat().filter(h => h.drop).map(h => [h.a, h.b]);
@@ -428,51 +529,69 @@ function mount(root, S, makeModel, opt = {}) {
     card.querySelectorAll('dl > div').forEach(d => d.classList.toggle('now', d.dataset.at.split(',').includes(String(si + 1))));
     $('.prev').disabled = si === 0 && (pi === 0 || !!own); post({ type: 'obj-step', step: si + 1 }); };
 
-  // 단계에 들어간다. 앞 단계까지는 바로 반영하고, 지금 단계만 움직여 보여 준다
+  /* 단계에 들어간다. 앞 단계까지의 모습을 만들고 지금 단계를 움직여 보여 준다.
+     움직일 때(animate)는 판을 다시 칠하지 않는다: 지금 모습에서 달라지는 장치와 물건만 바꾼다(R17).
+     한 단계의 차례: 설명 문장이 바뀜 → ① 출발하는 장치가 하는 일(pre) → ② 길 한 구간씩 이동(구간마다 560~800ms) → ③ 도착한 장치가 하는 일(set) → 읽을 시간만큼 머묾(R19) */
   async function enter(p, s, animate = true) {
-    clearTimeout(timer); stage.cancel(); const my = ++token; pi = p; si = s; const play = now(); if (open) closeInfo();
+    clearTimeout(timer); stage.cancel(); barRun(0); const my = ++token; pi = p; si = s; const play = now(); if (open) closeInfo();
     if (cardKey !== play) { cardKey = play; paintCard(); }
-    model.reset(); apply(play.start); let at = [], kind = 'req';
-    for (let k = 0; k < s; k++) { const st = play.steps[k], gs = hopsOf(st); apply(st.pre); if (gs.length) { at = dests(gs[gs.length - 1]); kind = st.tok || 'req'; } apply(st.set); }
+    const B = {}, put = set => { for (const id in set || {}) B[id] = set[id]; }; put(play.start); let at = [], kind = 'req';
+    const came = {};   // 물건이 어느 장치에서 와서 거기 있는가(쉬는 쪽을 정한다)
+    for (let k = 0; k < s; k++) { const st = play.steps[k], gs = hopsOf(st); put(st.pre); if (gs.length) { at = dests(gs[gs.length - 1]); kind = st.tok || 'req'; gs[gs.length - 1].forEach(h => { if (!h.drop) came[h.b] = h.a; }); } put(st.set); }
     const st = play.steps[s], gs = hopsOf(st);
     if (gs.length) { at = srcs(gs[0]); kind = st.tok || 'req'; }
-    model.linksOff(); model.setTokens(at, kind); paintStep();
+    at.forEach(id => { if (came[id]) model.face(id, came[id]); else if (!model.has(id)) { const h = gs.length && gs[0].find(h => h.a === id); if (h) model.face(id, h.b, true); } });
     const lit = () => gs.flat().forEach(h => model.linkOn(h.a, h.b));
-    if (!animate || RM) { apply(st.pre); lit(); if (gs.length) { model.setTokens(dests(gs[gs.length - 1]), kind); model.setDrops(drops(gs)); } apply(st.set); }
+    stage.tags.forEach(t => t.flag('cur', false)); capSet(null);
+    if (!animate || RM) { model.reset(); apply(B); stage.tags.forEach(t => t.flag('cur', false)); capSet(null); model.linksOff(); model.setTokens(at, kind); paintStep(); apply(st.pre); lit(); if (gs.length) { gs[gs.length - 1].forEach(h => { if (!h.drop) model.face(h.b, h.a); }); model.setTokens(dests(gs[gs.length - 1]), kind); model.setDrops(drops(gs)); } apply(st.set); }
     else {
-      // 한 단계의 움직임은 800ms 안에 끝난다: 이동 한 구간 380(여러 구간이면 모두 합쳐 440) + 상태 바뀜 120. 화면이 느린 기기를 위해 240ms 를 남긴다. 이동은 시계 하나로 재서 화면이 느려도 끝나는 때가 밀리지 않는다
-      const T0 = performance.now(), MOVE = !gs.length ? 0 : gs.length === 1 ? 380 : 440; apply(st.pre, true, 120); lit();
-      if (gs.length) { let gi = -1, cur = [];
-        const fin = () => { cur.forEach(h => h.end()); model.settle(); };
-        const ok = await stage.tween(MOVE, K => { const f = Math.min(gs.length - 1e-6, K * gs.length), i = Math.floor(f); while (gi < i) { fin(); gi++; cur = gs[gi].map(h => model.hopBegin(h.a, h.b, kind, h.drop)); } const k = K >= 1 ? 1 : f - i; cur.forEach(h => h.set(easeIO(k))); if (K >= 1) fin(); }, { e: t => t });
-        if (!ok || my !== token) return; }
-      // 화면이 느려 이동이 예정보다 늦게 끝났으면 상태는 바로 바꾼다
-      const left = Math.min(120, T0 + MOVE + 120 - performance.now());
-      if (left < 50) apply(st.set); else { apply(st.set, true, left); if (!await stage.wait(left) || my !== token) return; }
+      const T0 = performance.now(), ok = v => v && my === token, all = (ids, f) => Promise.all(ids.map(f)).then(a => a.every(Boolean));
+      const pre = Object.keys(st.pre || {}).filter(id => L.N[id] && memo(st.pre[id]) && at.includes(id));   // 물건이 있는 장치가 하는 일
+      const last = gs.length ? dests(gs[gs.length - 1]) : at, post = last.filter(id => L.N[id] && (memo((st.set || {})[id]) || (memo((st.pre || {})[id]) && !pre.includes(id))));   // 물건이 닿은 장치가 하는 일
+      const hops = gs.map(grp => Math.round(Math.max(HOP[0], Math.min(HOP[1], 420 * Math.max(...grp.map(h => model.hopLen(h.a, h.b, h.drop)))))));
+      for (const id in L.N) model.setState(id, id in B ? B[id] : '', true, 320);   // 앞 단계까지의 모습: 달라진 장치만 320ms 로 바뀐다
+      model.linksOff(); paintStep(); lit();   // 문장과 길 표시는 움직임과 같은 순간에 바뀐다
+      const swapMs = model.syncTokens(at, kind, new Set(gs.length ? pre : [...pre, ...post]));
+      // 머무는 시간을 먼저 정해 둔다: 문장을 읽는 시간과 움직임이 끝난 뒤 0.9초 가운데 긴 쪽. 출발하는 장치의 일은 그 시간의 4할쯤 보여 준 뒤 길을 떠난다
+      const read = readMs(st.say), lead = pre.length && gs.length ? Math.max(1200, Math.min(3000, read * .4)) : 0;
+      const motion = swapMs + lead + (gs.length ? 320 + hops.reduce((a, b) => a + b, 0) : 0) + (post.length ? 760 : 0);
+      const total = Math.max(read, motion + 900, st.hold ? st.hold + 1600 : 0); barRun(total);
+      if (swapMs && !ok(await stage.wait(swapMs))) return;
+      apply(st.pre, true);
+      if (pre.length) { if (!ok(await all(pre, id => model.work(id)))) return; if (lead && !ok(await stage.wait(lead - 200))) return; }
+      if (gs.length && !ok(await all(srcs(gs[0]), id => model.leave(id)))) return;
+      for (let gi = 0; gi < gs.length; gi++) { const hs = gs[gi].map(h => model.hopBegin(h.a, h.b, kind, h.drop)), t1 = performance.now();
+        const done = await stage.tween(hops[gi], k => hs.forEach(h => h.set(k)), { e: glide }); if (!ok(done)) return;
+        hs.forEach(h => h.end()); model.settle(); trace.push({ k: 'hop', a: gs[gi][0].a, b: gs[gi][0].b, plan: hops[gi], ms: Math.round(performance.now() - t1) }); if (trace.length > 400) trace.shift(); }
+      apply(st.set, true);
+      if (post.length && !ok(await all(post, id => model.work(id)))) return;
       lastMs = Math.round(performance.now() - T0);
+      if (auto && !paused && my === token) timer = setTimeout(() => { if (my !== token || !auto) return; step(1, true); }, Math.max(900, T0 + total - performance.now()));
     }
-    if (auto && !paused && my === token) timer = setTimeout(() => { if (my !== token || !auto) return; step(1, true); }, (st.hold || 1500) + 1600);
   }
   // 자동 넘김은 지금 장면 안에서만 돈다(읽고 있는 글이 저절로 다른 장면으로 바뀌지 않게)
   const step = (d, byAuto) => { if (!byAuto) setAuto(false); const n = now().steps.length; let s = si + d, p = pi;
     if (byAuto || (own && s >= n)) s = (s + n) % n; else if (own && s < 0) return; else if (s >= n) { p = (pi + 1) % plays.length; s = 0; } else if (s < 0) { if (pi === 0) return; p = pi - 1; s = plays[p].steps.length - 1; }
     return enter(p, s, d > 0); };
-  const setAuto = on => { auto = on && !RM; clearTimeout(timer); const b = $('.auto'); b.setAttribute('aria-pressed', auto); if (RM) b.hidden = true; };
+  const setAuto = on => { auto = on && !RM; clearTimeout(timer); if (!auto) barRun(0); const b = $('.auto'); b.setAttribute('aria-pressed', auto); if (RM) b.hidden = true; };
   tabs.forEach(b => b.addEventListener('click', () => { setAuto(false); down.clear(); own = null; enter(+b.dataset.i, 0); }));
   $('.prev').addEventListener('click', () => step(-1)); $('.next').addEventListener('click', () => step(1));
-  $('.auto').addEventListener('click', () => { const on = !auto; setAuto(on); if (on) timer = setTimeout(() => step(1, true), 900); });
+  $('.auto').addEventListener('click', () => { const on = !auto; setAuto(on); if (on) { barRun(900); timer = setTimeout(() => step(1, true), 900); } });
   $('.home').addEventListener('click', () => stage.goHome());
   addEventListener('keydown', ev => { if (ev.altKey || ev.ctrlKey || ev.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
     if (ev.key === 'ArrowRight') { ev.preventDefault(); step(1); } else if (ev.key === 'ArrowLeft') { ev.preventDefault(); step(-1); } else if (ev.key === 'Escape') closeInfo(); });
-  const hold = on => { paused = on; clearTimeout(timer); if (!on && auto) timer = setTimeout(() => step(1, true), 1500); };
-  document.addEventListener('visibilitychange', () => hold(document.hidden));
-  addEventListener('message', ev => { const t = ev.data && ev.data.type; if (t === 'pause') hold(true); else if (t === 'resume') hold(false); });
+  // 자동 넘김을 잠시 세운다. 까닭(why)이 하나라도 남아 있으면 넘어가지 않는다: 화면 밖(host), 탭이 가려짐(hidden), 장치나 설명 위에 마우스(hover), 판을 돌리는 중(turn)
+  const hold = (why, on) => { on ? holds.add(why) : holds.delete(why); const p = holds.size > 0; if (p === paused) return; paused = p; clearTimeout(timer); barRun(0); if (!p && auto) { barRun(1500); timer = setTimeout(() => step(1, true), 1500); } };
+  document.addEventListener('visibilitychange', () => hold('hidden', document.hidden));
+  addEventListener('message', ev => { const t = ev.data && ev.data.type; if (t === 'pause') hold('host', true); else if (t === 'resume') hold('host', false); });
+  stage.onTurn = on => hold('turn', on);
+  { const say = $('.o3-say .tx'); say.addEventListener('pointerenter', ev => ev.pointerType === 'mouse' && hold('hover-say', true)); say.addEventListener('pointerleave', () => hold('hover-say', false)); }
   let wasNarrow = narrow; addEventListener('resize', () => { if ((innerWidth < 640) !== wasNarrow) location.reload(); });
 
   setAuto(opt.auto !== false && !Q.has('still') && !thumb);
   model.warm(); enter(0, 0, false); if (!thumb && !Q.has('still')) stage.intro();
-  if (auto) timer = setTimeout(() => enter(0, 0, true), 1500);
-  return { stage, model, L, enter, step, flip, get state() { return { pi, si, auto, lastMs, own: !!own, steps: now().steps.length }; } };
+  if (auto) { barRun(1500); timer = setTimeout(() => enter(0, 0, true), 1500); }
+  return { stage, model, L, enter, step, flip, trace, get state() { return { pi, si, auto, paused, lastMs, own: !!own, steps: now().steps.length }; } };
 }
 
 /* ───────── ⑥ 입구 ─────────
@@ -482,5 +601,5 @@ function start(opt = {}) {
   try { const ui = mount(document.getElementById('o'), window.SCENE, blocks(opt.style || {}), opt); window.__o3 = ui; return ui; }
   catch (e) { console.warn('3D 모형을 그릴 수 없어 평면 그림으로 바꿉니다.', e && e.message); window.o3Fallback && window.o3Fallback(); return null; }
 }
-window.KIT3D = { RM, INK, ACC, ease, easeIO, merge, strip, slab, drum, stack, circle, rect, speckle, stone, layout, Stage, blocks, mount, start };
+window.KIT3D = { RM, INK, ACC, ease, easeIO, bez, glide, HOP, merge, strip, slab, drum, stack, circle, rect, speckle, stone, layout, Stage, blocks, mount, start };
 })();
