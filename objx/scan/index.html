@@ -12,7 +12,7 @@
 <script src="../kitx.js"></script>
 <script>
 // 읽는 범위: 같은 테이블(칸 하나가 문서 한 건)을 두 번 그린다. 왼쪽은 전체를 읽던 때, 오른쪽은 현재 쪽만 읽는 지금.
-// 마우스를 올린 자리가 「보려는 쪽」이 된다. 왼쪽은 그 자리에서 물결처럼 전체가 읽히고, 오른쪽은 그 쪽만 켜진다
+// 마우스를 올린 자리가 「보려는 페이지」가 된다. 왼쪽은 그때마다 첫 칸부터 끝 칸까지 차례로 다시 읽히고(0.8초), 오른쪽은 그 페이지만 바로 켜진다
 KITX.mount({
   title: '읽는 범위', q: '목록 한 페이지를 보려고 테이블을 얼마나 읽나?',
   lead: '목록 한 페이지를 보여 주려고 테이블을 얼마나 읽는지, 고치기 전과 뒤를 나란히 그렸습니다.',
@@ -24,10 +24,10 @@ KITX.mount({
     { t: '고치기 전', say: '처음 조회할 때 사용자 문서 전체를 디스크에서 읽었습니다. 테이블이 DB 메모리보다 커서, 읽으려는 문서가 메모리에 남아 있지 않았습니다.' },
     { t: '고친 뒤', say: '좁은 인덱스로 현재 페이지의 문서 ID만 먼저 고르고, 그 ID로만 목록을 읽게 바꿨습니다.' }],
   make(x) {
-    const C = x.C, PW = 5, PH = 4;
-    let G = null, page = 0, tw = 9, tp = 9, org = [0, 0];
+    const C = x.C, PW = 5, PH = 4, READ = .8;
+    let G = null, page = 0, tw = 9, tp = 9;
     const setPage = (p, ox, oy) => { if (!G) return; p = (p + G.pc * G.pr) % (G.pc * G.pr); if (p === page && ox == null) return; page = p;
-      const pc = p % G.pc, pr = Math.floor(p / G.pc); org = ox != null ? [ox, oy] : [pc * PW + PW / 2, pr * PH + PH / 2]; tw = tp = x.RM ? 9 : 0; };
+      const pc = p % G.pc, pr = Math.floor(p / G.pc); tp = x.RM ? 9 : 0; if (x.RM) tw = 9; else if (tw >= READ) tw = 0; };   // 왼쪽이 아직 읽는 중이면 처음부터 다시 읽지 않고 이어서 읽는다
     const hit = () => { const p = x.ptr; if (!G || !p.in) return; for (const o of [G.a, G.b]) { const cx = (p.x - o[0]) / G.s, cy = (p.y - o[1]) / G.s;
       if (cx >= 0 && cy >= 0 && cx < G.cols && cy < G.rows) { const np = Math.floor(cy / PH) * G.pc + Math.floor(cx / PW); if (np !== page) setPage(np, cx, cy); return; } } };
     return {
@@ -37,17 +37,16 @@ KITX.mount({
         const cols = pc * PW, rows = pr * PH, gw = cols * s, gh = rows * s;
         const ax = n ? pad + strip : Math.round((W / 2 - pad / 2 - gw) / 2 + pad / 2), bx = n ? pad + strip : Math.round(W / 2 + strip + (W / 2 - strip - pad - gw) / 2);
         G = { s, pc, pr, cols, rows, gw, gh, a: [ax, top], b: [bx, n ? top * 2 + gh + 30 : top] }; if (T) G.a[1] = G.b[1] = Math.round((H - gh) / 2); page = Math.min(page, pc * pr - 1); if (!page) page = pc + 1 < pc * pr ? pc + 1 : 0; setPage(page, null); tw = tp = 9; },
-      step() {}, move: hit, down: hit,
+      step(i, anim) { if (!anim) return; if (i === 0) tw = 0; else tp = 0; }, move: hit, down: hit,
       key(ev) { if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'ArrowDown') { setPage(page + 1); return true; } if (ev.key === 'ArrowUp') { setPage(page - 1); return true; } },
-      tick(dt) { tw += dt; tp += dt; return tw < .8; },
+      tick(dt) { tw += dt; tp += dt; return tw < READ + .1 || tp < .5; },
       draw() { const g = x.g, d = G; if (!d) return; g.clearRect(0, 0, x.W, x.H);
-        const s = d.s, c = s - 4, pc = page % d.pc, pr = Math.floor(page / d.pc), st = x.step, far = Math.hypot(d.cols, d.rows);
+        const s = d.s, c = s - 4, pc = page % d.pc, pr = Math.floor(page / d.pc), st = x.step;
         const head = (o, t, sub, on, col) => { g.textAlign = 'left'; x.font(15, 600); g.fillStyle = col; g.fillText(t, o[0], o[1] - 30 + (x.narrow ? 12 : 0)); const w = g.measureText(t).width; if (on) g.fillRect(o[0], o[1] - 25 + (x.narrow ? 12 : 0), w, 1.5); x.font(13); g.fillStyle = C.sub; x.narrow ? g.fillText(sub, o[0] + w + 10, o[1] - 18) : g.fillText(sub, o[0], o[1] - 10); };
         if (!x.thumb) head(d.a, '고치기 전', '사용자 문서 전체를 읽음', st === 0, C.ink); if (!x.thumb) head(d.b, '고친 뒤', '현재 페이지의 문서만 읽음', st === 1, C.acc);
-        // 왼쪽: 전체가 읽힌다. 보려는 자리에서 물결이 퍼져 나가며 칸이 한 번 커졌다 돌아온다
-        g.fillStyle = C.ink;
-        for (let r = 0; r < d.rows; r++) for (let q = 0; q < d.cols; q++) { const dist = Math.hypot(q + .5 - org[0], r + .5 - org[1]) / far, w = Math.max(0, 1 - Math.abs(dist - tw / .7) * 7), e = c + w * 3;
-          g.fillRect(d.a[0] + q * s + (s - e) / 2, d.a[1] + r * s + (s - e) / 2, e, e); }
+        // 왼쪽: 전체가 읽힌다. 첫 칸부터 끝 칸까지 같은 빠르기로 읽어 내려가고, 아직 읽지 않은 칸은 테만 보인다
+        const read = tw >= READ ? d.rows * d.cols : Math.floor(tw / READ * d.rows * d.cols); g.fillStyle = C.ink; g.strokeStyle = C.line2; g.lineWidth = 1; g.beginPath();
+        for (let r = 0; r < d.rows; r++) for (let q = 0; q < d.cols; q++) { if (r * d.cols + q < read) g.fillRect(d.a[0] + q * s + 2, d.a[1] + r * s + 2, c, c); else g.rect(d.a[0] + q * s + 2.5, d.a[1] + r * s + 2.5, c - 1, c - 1); } g.stroke();
         // 오른쪽: 읽지 않은 칸은 테만, 현재 쪽만 초록
         g.strokeStyle = C.line2; g.lineWidth = 1; g.beginPath();
         for (let r = 0; r < d.rows; r++) for (let q = 0; q < d.cols; q++) { if (Math.floor(q / PW) === pc && Math.floor(r / PH) === pr) continue; g.rect(d.b[0] + q * s + 2.5, d.b[1] + r * s + 2.5, c - 1, c - 1); } g.stroke();

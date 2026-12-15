@@ -11,65 +11,82 @@
 <div id="o"></div>
 <script src="../kitx.js"></script>
 <script>
-// 이관: 문서(작은 종이)가 옛 그룹웨어 통에서 흩어진 채 나와 좁은 목을 지나 새 그룹웨어 통에 줄 맞춰 쌓인다.
-// 마우스가 지나가면 흐름이 휘저어지고, 누르고 있으면 그 자리에서 막힌다. 놓으면 제 줄로 돌아가 다시 흐른다
+// 이관: 원본은 옛 그룹웨어 통에 남고, 사본(작은 종이)이 한 건씩 나와 좁은 목을 지나 새 그룹웨어 통에 줄 맞춰 쌓인다. 다 옮기면 두 통을 비교한다.
+// 마우스가 지나가면 흐름이 휘저어지고, 누르고 있으면 그 자리에서 막힌다. 놓으면 제 길로 돌아가 다시 흐른다
 KITX.mount({
   title: '이관 흐름', q: '옛 그룹웨어의 결재 문서는 어떻게 넘어오나?',
   lead: '옛 그룹웨어의 결재 문서를 새 그룹웨어로 옮기는 흐름입니다.',
   work: '옛 그룹웨어(MSSQL)의 결재 문서 약 270만 건을 새 그룹웨어로 옮겼습니다.',
   hint: '마우스로 문서를 밀거나, 눌러서 잠깐 막아 보세요',
   key: [['old', '옮기기 전'], ['', '옮긴 뒤'], ['me', '검증 도구']],
-  narrowH: 380,
+  narrowH: 350,
   steps: [
     { t: '꺼내기', say: '옛 그룹웨어에서 결재 문서를 읽어 꺼냅니다. 원본은 읽기만 하고 고치지 않습니다.' },
     { t: '바꿔 넣기', say: '옛 양식의 칸과 옛 사용자·부서 코드를 새 그룹웨어에 맞게 바꿔 넣습니다.' },
     { t: '검증', say: '원본과 결과는 검증 도구로 양식, 결재선, 건수를 비교합니다.' }],
   make(x) {
-    const C = x.C, N = x.narrow || x.thumb ? 420 : 900, M = Math.ceil(N * .35), T = 36;
-    const px = new Float32Array(N), py = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N), ph = new Float32Array(N), hx = new Float32Array(N), hy = new Float32Array(N), ln = new Float32Array(N), rt = new Float32Array(N);
+    // 원본은 옛 그룹웨어 통에 그대로 남고(읽기만 한다), 사본이 한 건씩 나와 목에서 새 양식으로 바뀐 뒤 새 통의 제 칸에 앉는다.
+    // 다 옮기면 초록 줄이 두 통을 같은 높이로 훑고(검증), 잠시 머문 뒤 새 통을 비우고 처음부터 다시 옮긴다
+    const C = x.C, SEG = 24, S1 = SEG + 1, FILL = 18, START = .8;
+    let G = null, K = 0, A = null, mode = 'fill', tc = 0, tp = 0, fade = 1, sw = -1, ok = false, out = [0, 0];
     let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < N; i++) { ph[i] = i / N; hx[i] = rnd(); hy[i] = rnd(); ln[i] = rnd() * 2 - 1; rt[i] = (rnd() - .5) * 2.4; }
-    let G = null, out = [0, 0];
-    const target = (i, t) => { const g = G;
-      if (t < .35) { const ax = g.lx + 10 + hx[i] * (g.bw - 20), ay = g.top + 10 + hy[i] * (g.bh - 20); if (t < .31) { out[0] = ax; out[1] = ay; return; }
-        const k = x.easeIO((t - .31) / .04); out[0] = ax + (g.xa - ax) * k; out[1] = ay + (g.cy + ln[i] * g.wide - ay) * k; return; }
-      const sl = i % M, c = sl % g.cols, r = g.rows - 1 - Math.floor(sl / g.cols), sx = g.gx + (c + .5) * g.cell, sy = g.gy + (r + .5) * g.cell;
-      if (t < .65) { const u = (t - .35) / .3;   // 목을 지나기 전에는 흩어진 채 모이고, 지난 뒤에는 제 줄 높이로 갈라져 들어간다
-        if (u < .5) { out[0] = g.xa + u * (g.xb - g.xa); out[1] = g.cy + ln[i] * (g.neck + (g.wide - g.neck) * Math.pow(.5 + .5 * Math.cos(2 * Math.PI * u), 1.4)); return; }
-        const k = x.easeIO((u - .5) * 2), e = k * k; out[0] = g.xa + u * (g.xb - g.xa) + (sx - g.xb) * e; out[1] = g.cy + ln[i] * g.neck + (sy - g.cy - ln[i] * g.neck) * k; return; }
-      out[0] = sx; out[1] = sy; };
+    const bez = (p0, p1, p2, p3, t) => { const u = 1 - t; return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3; };
+    // 길 위의 자리: 길이를 고르게 나눈 표에서 찾는다(빠르기가 구간마다 달라지지 않게)
+    const at = (i, f) => { const o = i * S1; let k = 1; while (k < SEG && A.L[o + k] < f) k++; const l0 = A.L[o + k - 1], l1 = A.L[o + k], u = l1 > l0 ? (f - l0) / (l1 - l0) : 0;
+      out[0] = A.X[o + k - 1] + (A.X[o + k] - A.X[o + k - 1]) * u; out[1] = A.Y[o + k - 1] + (A.Y[o + k] - A.Y[o + k - 1]) * u; };
+    const settle = () => { for (let i = 0; i < K; i++) { at(i, x.glide(x.clamp(A.ph[i], 0, 1))); A.tx[i] = out[0]; A.px[i] = out[0] + A.ox[i]; A.py[i] = out[1] + A.oy[i]; } };
+    const begin = t => { tc = t; tp = 0; mode = 'fill'; fade = 1; ok = false; for (let i = 0; i < K; i++) { A.ph[i] = x.clamp((t - A.t0[i]) / A.dur[i], 0, 1); A.ox[i] = A.oy[i] = A.vx[i] = A.vy[i] = 0; } settle(); };
     return {
-      resize() { const W = x.W, H = x.H, T = x.thumb, bw = Math.round(W * (T ? .31 : .26)), bh = Math.round(H * (T ? .7 : x.narrow ? .5 : .56)), lx = Math.round(W * .04), rx = W - lx - bw, cy = Math.round(H * (T ? .48 : x.narrow ? .5 : .54)), top = cy - bh / 2;
-        const cell = Math.sqrt((bw - 16) * (bh - 16) / M), cols = Math.max(4, Math.floor((bw - 16) / cell)), rows = Math.ceil(M / cols), cl = Math.min((bw - 16) / cols, (bh - 16) / rows);
-        const first = !G; G = { lx, rx, bw, bh, cy, top, xa: lx + bw, xb: rx, wide: bh * .34, neck: 7, cols, rows, cell: cl, gx: rx + (bw - cols * cl) / 2, gy: top + bh - 8 - rows * cl };
-        for (let i = 0; i < N; i++) { target(i, ph[i]); px[i] = out[0]; py[i] = out[1]; vx[i] = vy[i] = 0; } if (first) this.draw(); },
-      tick(dt) { if (x.RM) return false; const p = x.ptr, R = 84, R2 = 70, adv = dt / T;
-        for (let i = 0; i < N; i++) { target(i, ph[i]); let dx = out[0] - px[i], dy = out[1] - py[i];
-          if (dx * dx + dy * dy < 900) { ph[i] += adv; if (ph[i] >= 1) { ph[i] -= 1; target(i, ph[i]); px[i] = out[0]; py[i] = out[1]; vx[i] = vy[i] = 0; continue; } }   // 제자리에서 멀리 밀려난 문서는 나아가지 않는다(막힘)
-          let ax = dx * 26, ay = dy * 26;
-          if (p.in) { const qx = px[i] - p.x, qy = py[i] - p.y, d = Math.hypot(qx, qy) || 1;
+      get dbg() { return { mode, tc, fade, sw, n: K, ph: Array.from(A.ph), px: Array.from(A.px), py: Array.from(A.py), t0: Array.from(A.t0) }; },
+      resize() { const W = x.W, H = x.H, T = x.thumb, n = x.narrow, bw = Math.round(W * (T ? .31 : .26)), bh = Math.round(H * (T ? .7 : n ? .5 : .56)), lx = Math.round(W * .04), rx = W - lx - bw, cy = Math.round(H * (T ? .48 : n ? .5 : .54)), top = cy - bh / 2;
+        const want = T ? 14 : n ? 12 : 16, cols = Math.max(4, Math.floor((bw - 16) / want)), rows = Math.max(4, Math.floor((bh - 16) / want)), cell = Math.min((bw - 16) / cols, (bh - 16) / rows);
+        const first = !G, keep = G && K === cols * rows ? tc : -1, xa = lx + bw, xb = rx, mx = (xa + xb) / 2, neck = T ? 5 : 7, V = Math.max(W / 10, 64), gate = xb - 2;
+        G = { lx, rx, bw, bh, cy, top, xa, xb, mx, neck, cols, rows, cell, gx: rx + (bw - cols * cell) / 2, gy: top + (bh - rows * cell) / 2 };
+        K = cols * rows; const F = n => new Float32Array(n);
+        A = { hx: F(K), hy: F(K), rt: F(K), t0: F(K), dur: F(K), ph: F(K), ox: F(K), oy: F(K), vx: F(K), vy: F(K), px: F(K), py: F(K), tx: F(K), X: F(K * S1), Y: F(K * S1), L: F(K * S1) }; s = 11;
+        for (let i = 0; i < K; i++) { const hx = lx + 10 + rnd() * (bw - 20), hy = top + 10 + rnd() * (bh - 20), ny = cy + (rnd() * 2 - 1) * neck; A.hx[i] = hx; A.hy[i] = hy; A.rt[i] = (rnd() - .5) * 2.4;
+          // 새 통은 맨 아랫줄부터 한 줄씩, 줄 안에서는 먼 칸부터 찬다. 뒤에 오는 문서가 먼저 앉은 문서 위를 지나가지 않는다
+          const c = cols - 1 - i % cols, r = rows - 1 - Math.floor(i / cols), sx = G.gx + (c + .5) * cell, sy = G.gy + (r + .5) * cell, o = i * S1; let len = 0;
+          // 길 세 토막: 제자리에서 목까지 모이고, 목에서 새 통 입구까지 제 줄 높이로 갈라지고, 그 줄을 따라 제 칸까지 곧게 간다
+          for (let k = 0; k <= SEG; k++) { const t = k / SEG * 3, px = t <= 1 ? bez(hx, hx + (mx - hx) * .5, xa + (mx - xa) * .45, mx, t) : t <= 2 ? bez(mx, mx + (gate - mx) * .45, mx + (gate - mx) * .55, gate, t - 1) : gate + (sx - gate) * (t - 2), py = t <= 1 ? bez(hy, hy, ny, ny, t) : t <= 2 ? bez(ny, ny, sy, sy, t - 1) : sy;
+            if (k) len += Math.hypot(px - A.X[o + k - 1], py - A.Y[o + k - 1]); A.X[o + k] = px; A.Y[o + k] = py; A.L[o + k] = len; }
+          for (let k = 0; k <= SEG; k++) A.L[o + k] /= len; A.dur[i] = len / V; A.t0[i] = i / K * FILL; }
+        begin(keep >= 0 ? keep : FILL * (T ? .86 : START)); if (first) this.draw(); },
+      step(i, anim) { if (i === 2 && anim && sw < 0) sw = 0; },
+      tick(dt) { if (x.RM) return false; const p = x.ptr, R = 84, R2 = 70, damp = Math.exp(-dt * 7);
+        if (sw >= 0) { sw += dt / .8; if (sw >= 1) { sw = -1; if (mode === 'check') ok = true; } }
+        if (mode === 'fill') { tc += dt; let done = true;
+          for (let i = 0; i < K; i++) { if (tc < A.t0[i]) { done = false; continue; }
+            // 제자리에서 멀리 밀려난 문서는 나아가지 않는다(막힘)
+            if (A.ph[i] < 1 && A.ox[i] * A.ox[i] + A.oy[i] * A.oy[i] < 900) A.ph[i] = Math.min(1, A.ph[i] + dt / A.dur[i]); if (A.ph[i] < 1) done = false; }
+          if (done) { mode = 'check'; tp = 0; } }
+        else { tp += dt; if (mode === 'check' && tp > .6 && sw < 0 && !ok) sw = 0;
+          if (mode === 'check' && ok) { mode = 'hold'; tp = 0; } else if (mode === 'hold' && tp > 2) { mode = 'out'; tp = 0; }
+          else if (mode === 'out') { fade = Math.max(0, 1 - tp / .2); if (tp >= .2) begin(0); } }
+        for (let i = 0; i < K; i++) { if (tc < A.t0[i]) continue; at(i, x.glide(A.ph[i])); let ax = -A.ox[i] * 26, ay = -A.oy[i] * 26;
+          if (p.in) { const qx = out[0] + A.ox[i] - p.x, qy = out[1] + A.oy[i] - p.y, d = Math.hypot(qx, qy) || 1;
             if (p.down && d < R2) { const f = (1 - d / R2) * 5200; ax += qx / d * f; ay += qy / d * f; }
-            else if (!p.down && d < R) { const f = (1 - d / R); ax += p.vx * f * 5 + qx / d * f * 260; ay += p.vy * f * 5 + qy / d * f * 260; } }
-          vx[i] = (vx[i] + ax * dt) * Math.exp(-dt * 7); vy[i] = (vy[i] + ay * dt) * Math.exp(-dt * 7); px[i] += vx[i] * dt; py[i] += vy[i] * dt; }
+            else if (!p.down && d < R) { const f = 1 - d / R; ax += p.vx * f * 5 + qx / d * f * 260; ay += p.vy * f * 5 + qy / d * f * 260; } }
+          A.vx[i] = (A.vx[i] + ax * dt) * damp; A.vy[i] = (A.vy[i] + ay * dt) * damp; A.ox[i] += A.vx[i] * dt; A.oy[i] += A.vy[i] * dt; A.tx[i] = out[0]; A.px[i] = out[0] + A.ox[i]; A.py[i] = out[1] + A.oy[i]; }
         return true; },
       draw() { const g = x.g, d = G; if (!d) return; g.setTransform(x.dpr, 0, 0, x.dpr, 0, 0); g.clearRect(0, 0, x.W, x.H);
         const st = x.step, lab = (t, sub, cx, y, on, col) => { g.textAlign = 'center'; x.font(15, 600); g.fillStyle = col || C.ink; g.fillText(t, cx, y); if (on) { const w = g.measureText(t).width; g.fillRect(cx - w / 2, y + 5, w, 1.5); } if (sub) { x.font(13); g.fillStyle = C.sub; g.fillText(sub, cx, y + 21); } };
         // 통 두 개와 가운데 목
         g.lineWidth = x.thumb ? 2 : 1; g.strokeStyle = C.g3; g.strokeRect(d.lx + .5, d.top + .5, d.bw, d.bh); g.strokeStyle = C.ink; g.strokeRect(d.rx + .5, d.top + .5, d.bw, d.bh);
-        const mx = (d.xa + d.xb) / 2; g.strokeStyle = C.ink; g.beginPath(); g.moveTo(mx, d.cy - d.neck - 22); g.lineTo(mx, d.cy - d.neck - 5); g.moveTo(mx, d.cy + d.neck + 5); g.lineTo(mx, d.cy + d.neck + 22); g.stroke();
-        // 검증: 두 통을 아래로 잇는 초록 점선
-        const by = d.top + d.bh, vy0 = by + 18; g.strokeStyle = C.acc; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(d.lx + d.bw / 2, by + 4); g.lineTo(d.lx + d.bw / 2, vy0); g.lineTo(d.rx + d.bw / 2, vy0); g.lineTo(d.rx + d.bw / 2, by + 4); g.stroke(); g.setLineDash([]);
+        const mx = Math.round(d.mx) + .5; g.strokeStyle = C.ink; g.beginPath(); g.moveTo(mx, d.cy - d.neck - 22); g.lineTo(mx, d.cy - d.neck - 6); g.moveTo(mx, d.cy + d.neck + 6); g.lineTo(mx, d.cy + d.neck + 22); g.stroke();
+        // 검증: 두 통을 아래로 잇는 초록 선. 비교를 마치면 점선이 실선이 된다
+        const by = d.top + d.bh, vy0 = Math.round(by + 18) + .5, done = ok && mode !== 'fill'; g.strokeStyle = C.acc; g.lineWidth = x.thumb ? 2 : done ? 1.5 : 1; g.setLineDash(done ? [] : [5, 4]); g.beginPath(); g.moveTo(d.lx + d.bw / 2, by + 4); g.lineTo(d.lx + d.bw / 2, vy0); g.lineTo(d.rx + d.bw / 2, vy0); g.lineTo(d.rx + d.bw / 2, by + 4); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
         if (!x.thumb) {   // 작은 그림에는 글자를 넣지 않는다
-        const vt = x.narrow ? '양식 · 결재선 · 건수 비교' : '검증 도구로 양식 · 결재선 · 건수 비교'; x.font(13, st === 2 ? 600 : 400); const vw = g.measureText(vt).width + 16; g.fillStyle = C.bg; g.fillRect(x.W / 2 - vw / 2, vy0 - 10, vw, 20); g.fillStyle = C.acc; g.textAlign = 'center'; g.fillText(vt, x.W / 2, vy0 + 5);
+        const hot = st === 2 || sw >= 0 || done, vt = x.narrow ? '양식 · 결재선 · 건수 비교' : '검증 도구로 양식 · 결재선 · 건수 비교'; x.font(13, hot ? 600 : 400); const vw = g.measureText(vt).width + 16; g.fillStyle = C.bg; g.fillRect(x.W / 2 - vw / 2, vy0 - 10, vw, 20); g.fillStyle = C.acc; g.textAlign = 'center'; g.fillText(vt, x.W / 2, vy0 + 4.5);
         lab('옛 그룹웨어', 'MSSQL', d.lx + d.bw / 2, d.top - 34, st === 0); lab('새 그룹웨어', 'MariaDB', d.rx + d.bw / 2, d.top - 34, false);
-        lab('결재 문서 약 270만 건', '', x.W / 2, d.top - 34, false); x.font(13, st === 1 ? 600 : 400); g.fillStyle = st === 1 ? C.ink : C.sub; g.fillText(x.narrow ? '맞게 바꿈' : '새 그룹웨어에 맞게 바꿈', mx, d.cy + d.neck + 42); }
-        // 문서
-        const w = Math.max(3, d.cell * .46), h = Math.max(4, d.cell * .62), k = x.dpr;
-        for (let pass = 0; pass < 2; pass++) { g.fillStyle = pass ? C.ink : C.g3;
-          for (let i = 0; i < N; i++) { const t = ph[i], u = (t - .35) / .3, dark = t >= .5; if (dark !== !!pass) continue;
-            const al = t < .02 ? t / .02 : t > .98 ? (1 - t) / .02 : 1, r = t < .35 ? rt[i] : t < .5 ? rt[i] * (1 - u * 2) : 0;
-            g.globalAlpha = al; const c = Math.cos(r), sn = Math.sin(r); g.setTransform(k * c, k * sn, -k * sn, k * c, k * px[i], k * py[i]); g.fillRect(-w / 2, -h / 2, w, h); } }
+        lab('결재 문서 약 270만 건', '', x.W / 2, d.top - 34, false); x.font(13, st === 1 ? 600 : 400); g.fillStyle = st === 1 ? C.ink : C.sub; g.fillText(x.narrow ? '맞게 바꿈' : '새 그룹웨어에 맞게 바꿈', d.mx, d.cy + d.neck + 42); }
+        // 문서: 원본(회색, 제자리)을 먼저 그리고 그 위에 사본을 그린다. 사본은 목을 지나며 검게 바뀌고 반듯해진다
+        const w = Math.max(3, d.cell * .46), h = Math.max(4, d.cell * .62), k = x.dpr, rect = (px, py, r) => { const c = Math.cos(r), sn = Math.sin(r); g.setTransform(k * c, k * sn, -k * sn, k * c, k * px, k * py); g.fillRect(-w / 2, -h / 2, w, h); };
+        g.fillStyle = C.g3; for (let i = 0; i < K; i++) rect(A.hx[i], A.hy[i], A.rt[i]);
+        for (let i = 0; i < K; i++) { if (tc < A.t0[i]) continue; const al = Math.min(1, A.ph[i] * A.dur[i] / .32) * fade, ink = x.clamp((A.tx[i] - d.mx + 10) / 20, 0, 1), r = A.rt[i] * x.clamp((d.mx - 16 - A.tx[i]) / (d.mx - 16 - d.xa), 0, 1);
+          if (ink < 1) { g.globalAlpha = al; g.fillStyle = C.g3; rect(A.px[i], A.py[i], r); } if (ink > 0) { g.globalAlpha = al * ink; g.fillStyle = C.ink; rect(A.px[i], A.py[i], r); } }
         g.globalAlpha = 1; g.setTransform(k, 0, 0, k, 0, 0);
+        if (sw >= 0) { const y = Math.round(d.top + d.bh * x.glide(sw)) + .5; g.strokeStyle = C.acc; g.lineWidth = 2; g.beginPath(); g.moveTo(d.lx - 6, y); g.lineTo(d.lx + d.bw + 6, y); g.moveTo(d.rx - 6, y); g.lineTo(d.rx + d.bw + 6, y); g.stroke(); }
         if (x.ptr.in && x.ptr.down) { g.strokeStyle = C.ink; g.lineWidth = 1; g.beginPath(); g.arc(x.ptr.x, x.ptr.y, 14, 0, 7); g.stroke(); } },
     };
   },

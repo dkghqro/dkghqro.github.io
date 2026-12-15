@@ -37,6 +37,15 @@
 .rail button[aria-selected=true]{color:var(--ink);font-weight:600}
 .rail button[aria-selected=true]>span{border-bottom-color:var(--ink)}
 .rail .s{display:none}
+/* 회사 줄: 같은 회사를 다닌 해를 한 줄로 묶어 연도 막대 위에 적는다. 고른 해의 회사만 진하게 */
+.cos{position:absolute;left:32px;right:32px;bottom:64px;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));font-size:13px;line-height:20px;color:var(--sub)}
+.cos span{margin:0 2px;padding-bottom:5px;border-bottom:1px solid var(--g3);white-space:nowrap;overflow:hidden;transition:color .2s cubic-bezier(.23,1,.32,1),border-color .2s cubic-bezier(.23,1,.32,1)}
+.cos .none{border-bottom-color:transparent}
+.cos .on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+@media (max-width:899px),(max-height:469px){.cos{display:none}}
+@media (min-width:900px) and (min-height:470px){.yb{top:44px;bottom:116px}}
+/* 넓은 화면: 프로젝트 이름과 개발 환경을 한 줄에 */
+@media (min-width:900px){.card li{display:flex;justify-content:space-between;align-items:baseline;gap:24px}.card li i{flex:none}}
 @media (max-width:639px){
   .yb{top:12px;bottom:76px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:14px;align-items:start;padding:0 16px}
   .board{--tw:52px;--th:74px;--fs:56px;gap:6px}
@@ -45,7 +54,7 @@
   .rail .l{display:none}.rail .s{display:inline}
 }
 .thumb .yb{top:14px;bottom:84px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);justify-items:center;align-items:center;padding:0}
-.thumb .card{display:none}
+.thumb .card,.thumb .cos{display:none}
 .thumb .board{--tw:88px;--th:124px;--fs:96px;gap:10px}
 .thumb .rail{left:26px;right:26px;bottom:28px}.thumb .rail i{height:16px}.thumb .rail button>span{display:none}
 </style>
@@ -54,8 +63,8 @@
 <div id="o"></div>
 <script src="../kitx.js"></script>
 <script>
-// 한 해씩 넘겨 보는 경력: 숫자판이 한 장씩 넘어가고, 떨어진 판이 한 번 튀었다 멎는다. 넘기는 것은 보는 사람이다(끌기, ←→, 아래 연도 누르기).
-// 판은 마우스 위치를 따라 조금 기운다. 프로젝트는 이름과 기간, 언어와 DB 만 적는다
+// 한 해씩 넘겨 보는 경력: 숫자판이 한 장씩 넘어간다. 넘기는 것은 보는 사람이다(끌기, ←→, 아래 연도 누르기).
+// 아래 줄에는 열다섯 해와 그해에 다닌 회사가 늘 보인다. 판은 마우스 위치를 따라 조금 기운다. 프로젝트는 이름과 개발 환경만 적는다
 const F = '파인드정보기술', HN = '에이치엔이노밸리', CV = '코비젼', MES = 'C# · MS-SQL · PLC';
 const P = {
   m300: ['M300 BEV 조립 라인 시스템 구축', MES], fcm: ['FCM MES 구축', MES], qc: ['공정 품질 관리 시스템 구축', 'C# · MySQL · PLC'], wheel: ['휠타이어 MES 구축', MES],
@@ -84,27 +93,30 @@ KITX.mount({
   nav: ['이전 해', '다음 해'], narrowH: 440,
   say: '제조 업무 시스템 8년, 그룹웨어 전자결재 4년을 일했습니다. 프로젝트는 이름과 개발 환경만 적었습니다.',
   make(x) {
-    let cur = Y.length - 1; const e = x.esc, last = Y.length - 1;
+    let cur = Y.length - 1; const e = x.esc, last = Y.length - 1, CO = [];   // CO: 같은 회사가 이어지는 해를 한 묶음으로(이름, 첫 해 자리, 끝 해 자리)
+    Y.forEach((y, i) => { const l = CO[CO.length - 1]; l && l[0] === y[1] ? l[2] = i : CO.push([y[1], i, i]); });
     x.over.innerHTML = `<div class="yb"><div class="board hit" aria-hidden="true">${[0, 1, 2, 3].map(() => `<div class="tile"><div class="half t"><span></span></div><div class="half b"><span></span></div><div class="flap"><div class="ff"><span></span></div><div class="fb"><span></span></div></div></div>`).join('')}</div>
       <div class="card" aria-live="polite"></div></div>
+      <div class="cos" aria-hidden="true">${CO.map(c => `<span style="grid-column:${c[1] + 1} / ${c[2] + 2}"${c[0] ? '' : ' class="none"'}>${e(c[0])}</span>`).join('')}</div>
       <div class="rail" role="tablist" aria-label="연도">${Y.map((y, i) => `<button type="button" role="tab" data-i="${i}" class="${y[3].length ? '' : 'rest'}${i === last ? ' now' : ''}" aria-label="${y[0]}년"><i></i><span><span class="l">${y[0]}</span><span class="s">${String(y[0]).slice(2)}</span></span></button>`).join('')}</div>`;
-    const board = x.over.querySelector('.board'), card = x.over.querySelector('.card'), tiles = [...board.children], tabs = [...x.over.querySelectorAll('.rail button')];
+    const board = x.over.querySelector('.board'), card = x.over.querySelector('.card'), tiles = [...board.children], tabs = [...x.over.querySelectorAll('.rail button')], cos = [...x.over.querySelectorAll('.cos span')];
     const part = t => ({ t: t.children[0].firstChild, b: t.children[1].firstChild, f: t.children[2], ff: t.children[2].children[0].firstChild, fb: t.children[2].children[1].firstChild });
     const T = tiles.map(part);
-    // 숫자 한 칸 넘기기. 앞으로 갈 때는 윗판이 아래로 떨어지고, 뒤로 갈 때는 아랫판이 위로 올라간다. 끝에서 두 번 작게 튄다
+    // 숫자 한 칸 넘기기. 앞으로 갈 때는 윗판이 아래로 넘어가고, 뒤로 갈 때는 아랫판이 위로 올라간다. 끝에서 튀지 않고 멎는다
     const flip = (o, from, to, dir, delay) => { o.an && o.an.cancel(); o.f.style.visibility = 'hidden';
       if (x.RM || from === to) { o.t.textContent = o.b.textContent = to; return; }
       const dn = dir > 0; o.t.textContent = dn ? to : from; o.b.textContent = dn ? from : to; o.ff.textContent = dn ? from : to; o.fb.textContent = dn ? to : from;
-      const r = d => ({ transform: `rotateX(${d}deg)` }), A = dn ? 0 : -180, B = dn ? -180 : 0, s = dn ? 1 : -1;
+      const r = d => ({ transform: `rotateX(${d}deg)` }), A = dn ? 0 : -180, B = dn ? -180 : 0;
       o.f.style.visibility = 'visible';
-      o.an = o.f.animate([{ ...r(A), easing: 'cubic-bezier(.2,0,1,.9)' }, { ...r(B), offset: .56, easing: 'cubic-bezier(.23,1,.32,1)' }, { ...r(B + 15 * s), offset: .72, easing: 'cubic-bezier(.2,0,1,.9)' }, { ...r(B), offset: .86, easing: 'cubic-bezier(.23,1,.32,1)' }, { ...r(B + 5 * s), offset: .93, easing: 'cubic-bezier(.2,0,1,.9)' }, r(B)], { duration: 560, delay, fill: 'both' });
+      o.an = o.f.animate([r(A), r(B)], { duration: 320, delay, easing: 'cubic-bezier(.2,0,0,1)', fill: 'both' });
       o.an.onfinish = () => { o.t.textContent = o.b.textContent = to; o.f.style.visibility = 'hidden'; o.an = null; }; };
-    const paint = () => { const y = Y[cur];
+    const paint = fade => { const y = Y[cur];
       card.innerHTML = `<p class="co">${y[1] ? `<b>${e(y[1])}</b>${e(y[2])}` : `<b>${y[0]}년</b>`}${cur === last ? '<span class="now">지금</span>' : ''}</p><ul>${y[3].map(k => `<li><b>${e(P[k][0])}</b><i>${e(P[k][1])}</i></li>`).join('')}</ul>${y[4] ? `<p class="nt">${e(y[4])}</p>` : ''}`;
-      tabs.forEach((b, i) => { b.setAttribute('aria-selected', i === cur); b.tabIndex = i === cur ? 0 : -1; }); };
+      tabs.forEach((b, i) => { b.setAttribute('aria-selected', i === cur); b.tabIndex = i === cur ? 0 : -1; }); cos.forEach((c, i) => c.classList.toggle('on', cur >= CO[i][1] && cur <= CO[i][2]));
+      if (!x.RM && fade) card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.05,.7,.1,1)' }); };
     const show = (i, anim = true) => { i = x.clamp(i, 0, last); const a = String(Y[cur][0]), b = String(Y[i][0]), dir = i > cur ? 1 : -1; if (i === cur && anim) return; cur = i; let n = 0;
-      for (let k = 3; k >= 0; k--) flip(T[k], anim ? a[k] : b[k], b[k], dir, a[k] !== b[k] ? 45 * n++ : 0);
-      paint(); const pv = x.root.querySelector('.prev'), nx = x.root.querySelector('.next'); pv.disabled = cur === 0; nx.disabled = cur === last; };
+      for (let k = 3; k >= 0; k--) flip(T[k], anim ? a[k] : b[k], b[k], dir, a[k] !== b[k] ? 40 * n++ : 0);
+      paint(anim); const pv = x.root.querySelector('.prev'), nx = x.root.querySelector('.next'); pv.disabled = cur === 0; nx.disabled = cur === last; };
     tabs.forEach(b => b.addEventListener('click', () => show(+b.dataset.i)));
     let drag = null; const tl = { x: 0, y: 0, tx: 0, ty: 0 };
     return {
@@ -116,7 +128,7 @@ KITX.mount({
       up() { drag = null; board.style.cursor = ''; }, leave() { tl.tx = tl.ty = 0; },
       resize() { show(cur, false); },
       tick(dt) { if (!x.ptr.in) tl.tx = tl.ty = 0; const k = 1 - Math.exp(-dt * 9); tl.x += (tl.tx - tl.x) * k; tl.y += (tl.ty - tl.y) * k;
-        board.style.transform = `perspective(900px) rotateY(${(tl.x * 9).toFixed(2)}deg) rotateX(${(-tl.y * 6).toFixed(2)}deg)`;
+        board.style.transform = `perspective(900px) rotateY(${(tl.x * 6).toFixed(2)}deg) rotateX(${(-tl.y * 4).toFixed(2)}deg)`;
         return Math.abs(tl.tx - tl.x) + Math.abs(tl.ty - tl.y) > .003; },
       draw() {},
     };

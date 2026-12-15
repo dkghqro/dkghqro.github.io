@@ -59,7 +59,7 @@ KITX.mount({
         mids.forEach((m, i) => { const r = 9 * K * Math.max(0, m.s); g.fillStyle = C.white; g.strokeStyle = C.ink; g.lineWidth = (i === hov || m === drag ? 2.5 : 1.5) * K; g.beginPath(); g.arc(m.x, m.y, r, 0, 7); g.fill(); g.stroke(); lab('결재자 ' + (i + 1), m.x, m.y + 30); });
         // 가고 있는 문서
         const f = q * (pts.length - 1), i = Math.floor(f), t = f - i, p = pts[i], n = pts[Math.min(pts.length - 1, i + 1)], dx = p[0] + (n[0] - p[0]) * t, dy = p[1] + (n[1] - p[1]) * t;
-        g.save(); g.translate(dx, dy); g.scale(K, K); g.translate(-dx, -dy);
+        g.save(); g.globalAlpha = x.RM ? 1 : x.clamp(Math.min(q / .023, (1 - q) / .0143), 0, 1); g.translate(dx, dy); g.scale(K, K); g.translate(-dx, -dy);   // 완료에 닿으면 사라졌다가(0.2초) 기안에서 다시 나타난다(0.32초)
         g.fillStyle = C.white; g.strokeStyle = C.acc; g.lineWidth = 2; g.fillRect(dx - 8, dy - 11, 16, 22); g.strokeRect(dx - 8, dy - 11, 16, 22);
         g.strokeStyle = C.g3; g.lineWidth = 1.5; g.beginPath(); g.moveTo(dx - 4, dy - 5); g.lineTo(dx + 4, dy - 5); g.moveTo(dx - 4, dy); g.lineTo(dx + 4, dy); g.moveTo(dx - 4, dy + 5); g.lineTo(dx + 1, dy + 5); g.stroke(); g.restore(); },
     };

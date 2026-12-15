@@ -8,6 +8,8 @@ const FONT = '"Pretendard Sub","Pretendard Variable",Pretendard,-apple-system,sy
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+// 길 위를 가는 물건: 처음과 끝 25%만 가속·감속하고 가운데는 같은 빠르기
+const glide = t => t <= 0 ? 0 : t >= 1 ? 1 : t < .25 ? t * t / .375 : t > .75 ? 1 - (1 - t) * (1 - t) / .375 : (t - .125) / .75;
 
 function mount(opt) {
   const root = document.getElementById('o'), H = document.documentElement;
@@ -25,9 +27,10 @@ function mount(opt) {
   const $ = s => root.querySelector(s), stage = $('.ox-stage'), cv = $('canvas'), g = cv.getContext('2d'), sayN = $('.ox-say .n'), sayP = $('.ox-say .p');
   if (narrow) $('.ox-say').append($('.ox-corner'));
   const ptr = { x: 0, y: 0, vx: 0, vy: 0, in: false, down: false, t: 0 };
-  const x = { root, stage, over: $('.ox-over'), cv, g, W: 0, H: 0, dpr: 1, RM, narrow, emb, thumb, C, FONT, ptr, steps, step: 0, clamp, easeIO, esc,
+  const x = { root, stage, over: $('.ox-over'), cv, g, W: 0, H: 0, dpr: 1, RM, narrow, emb, thumb, C, FONT, ptr, steps, step: 0, clamp, easeIO, glide, esc,
     font: (px, w = 400) => { g.font = `${w} ${px}px ${FONT}`; },
-    say: (t, head) => { sayP.innerHTML = (head ? `<b>${esc(head)}</b>` : '') + esc(t); },
+    say: (t, head) => { const h = (head ? `<b>${esc(head)}</b>` : '') + esc(t), was = sayP.innerHTML; sayP.innerHTML = h;   // 문장이 바뀌면 200ms 로 나타난다(처음 한 번과 움직임 줄임에서는 그대로)
+      if (was && was !== sayP.innerHTML && !RM && sayP.animate) sayP.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.05,.7,.1,1)' }); },
     wake: () => wake(), go: (i, anim) => go(i, anim) };
   const piece = opt.make(x);
 
@@ -80,5 +83,5 @@ function mount(opt) {
   window.__ox = { x, piece, get running() { return !!raf; } };
   return x;
 }
-window.KITX = { mount, RM, C, FONT, clamp, easeIO };
+window.KITX = { mount, RM, C, FONT, clamp, easeIO, glide };
 })();
