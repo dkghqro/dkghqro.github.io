@@ -50,6 +50,11 @@ async function mountObject(box, ctx, id, extra = '', opt = {}) {
 
 const DEMO = {};
 window.mountObject = mountObject;
+// 오브제 화면에서 쓰는 큰 파일은 한가할 때나 메뉴에 마우스를 올렸을 때 미리 받아 둔다
+let warmed = false;
+const warm3d = () => { if (warmed) return; warmed = true; ['obj3d/vendor/three/three.bundle.min.js', 'obj3d/kit3d.js', 'obj3d/kit3d.css'].forEach(h => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = h; document.head.append(l); }); };
+'requestIdleCallback' in window ? requestIdleCallback(warm3d, { timeout: 4000 }) : setTimeout(warm3d, 2000);
+document.getElementById('gnb')?.addEventListener('pointerover', ev => { if (ev.target.closest?.('a[data-id="objects"]')) warm3d(); });
 window.views = Object.assign(window.views || {}, {
 
   // 오브제: 위에 작품 이름과 질문·설명, 화면 폭 가득한 옅은 띠가 무대, 그 아래에 오브제 목록과 개념
@@ -59,13 +64,13 @@ window.views = Object.assign(window.views || {}, {
     el.innerHTML = `<div class="gal">
       <div class="lab-h"><h1 class="ph">${e(d.title)}</h1>${d.note ? `<p class="note">${e(d.note)}</p>` : ''}</div>
       <p class="lab-q" id="lqm"></p>
-      <div class="lab-stage" id="ls"><p class="lab-hint" id="lh" aria-hidden="true"></p></div>
+      <div class="lab-stage" id="ls"><img class="lab-poster" id="lp" alt=""><p class="lab-hint" id="lh" aria-hidden="true"></p></div>
       <div class="lab-core" id="lk" aria-live="polite"></div>
       <div class="lab-cap"><div id="lc" aria-live="polite"></div>
         <p class="lab-nav"><button type="button" data-go="-1" aria-label="이전 오브제"><i></i></button><span id="ln"></span><button type="button" data-go="1" aria-label="다음 오브제"><i></i></button></p></div>
-      <div class="lab-tabs" role="tablist" aria-label="오브제 목록" style="--n:${items.length}">${items.map((x, i) => `<button type="button" role="tab" data-id="${e(x.id)}"><img src="media/thumbs/${e(x.id)}.webp" alt="" width="160" height="90"><span><i>${two(i + 1)}</i>${e(x.t)}</span></button>`).join('')}</div></div>`;
+      <div class="lab-tabs" role="tablist" aria-label="오브제 목록" style="--n:${items.length}">${items.map((x, i) => `<button type="button" role="tab" data-id="${e(x.id)}"><img src="media/thumbs/${e(x.id)}.webp" alt="" width="220" height="147"><span><i>${two(i + 1)}</i>${e(x.t)}</span></button>`).join('')}</div></div>`;
     const stage = el.querySelector('#ls'), cap = el.querySelector('#lc'), hint = el.querySelector('#lh'), no = el.querySelector('#ln'), box = el.querySelector('.gal');
-    const tabs = [...el.querySelectorAll('.lab-tabs button')];
+    const tabs = [...el.querySelectorAll('.lab-tabs button')], poster = el.querySelector('#lp');
     const wait = ms => new Promise(r => setTimeout(r, ms));
     let leave = null, turn = 0, cur = 0;
     // 누르는 순간 무대와 이름표가 함께 옅어지고, 새 오브제가 준비되면 함께 나타난다
@@ -74,10 +79,12 @@ window.views = Object.assign(window.views || {}, {
       cur = Math.max(0, items.findIndex(x => x.id === id)); const x = items[cur];
       tabs.forEach(b => { const on = b.dataset.id === x.id; on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && !first) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
       history.replaceState(null, '', `${ctx.base}/${x.id}`);
+      // 모형이 뜨기 전에는 같은 각도의 정지 그림이 무대를 채운다
+      poster.src = `media/posters/${x.id}${stage.clientWidth < 640 ? '-n' : ''}.webp`;
       if (!first && !RM) { box.classList.add('out'); await wait(120); if (my !== turn) return; }
       if (leave) { leave(); leave = null; }
       const local = [], off = () => local.forEach(f => f());
-      hint.classList.remove('used'); stage.classList.toggle('tall', !!x.tall);
+      hint.classList.remove('used'); stage.classList.toggle('tall', !!x.tall); stage.style.height = '';
       const r = await mountObject(stage, { ...ctx, onLeave: f => local.push(f) }, x.id, '', { min: x.tall ? 0 : 700, delay: first ? undefined : 0, demo: DEMO[x.id], onTouch: () => hint.classList.add('used') });
       if (my !== turn) { off(); return; }
       leave = off;
@@ -94,6 +101,7 @@ window.views = Object.assign(window.views || {}, {
     let stepNo = 0;
     const onCore = ev => { const m = ev.data; if (ev.origin !== location.origin || !m) return;
       if (m.type === 'obj-step') { stepNo = m.step; return mark(stepNo); }
+      if (m.type === 'obj-size') { if (stage.classList.contains('tall') && stage.clientWidth < 640 && m.h > 200) stage.style.height = m.h + 12 + 'px'; return; }
       if (m.type !== 'obj-core') return;
       try { ev.source.document.documentElement.classList.add('emb', 'wall'); } catch (x) {}
       if (m.gist) core.innerHTML = `<p class="lk-h"><b>${e(m.q || m.play)}</b></p><p class="lk-g">${e(m.gist)}</p>

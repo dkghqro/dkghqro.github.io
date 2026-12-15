@@ -26,13 +26,21 @@ html{overflow-x:clip}
 .nt .ph,.lb .ph{max-width:14em}
 .foot{border-top:2px solid var(--ink);color:var(--sub)}
 .hm .cs img,.dr img{mix-blend-mode:multiply}
-@media (min-width:1241px){.hm.va .sx{grid-template-columns:minmax(0,1fr)!important;row-gap:14px}.hm.va .sx li{grid-template-columns:minmax(0,46%) minmax(0,1fr) auto!important;column-gap:0}.hm.va .sx li p{text-align:left;justify-self:start}}
-@media (min-width:901px) and (max-width:1240px){.hm.va .sx{grid-template-columns:minmax(0,1fr)!important;row-gap:14px}}
+@media (min-width:901px){.hm.va .sx{grid-template-columns:minmax(0,1fr)!important;row-gap:14px}
+  .hm.va .sx li{display:grid;grid-template-columns:minmax(0,1fr) 96px auto!important;column-gap:24px;align-items:center;padding:10px 0!important}
+  .hm.va .sx li b,.hm.va .sx li p{grid-column:1}.hm.va .sx li p{font-size:15px;line-height:24px}
+  .hm.va .sx li .pv{grid-column:2;grid-row:1/3;width:96px;height:58px;object-fit:contain;opacity:0;transition:opacity var(--d-state) var(--ease)}
+  .hm.va .sx li a{grid-column:3;grid-row:1/3;margin-left:0}
+  .hm.va .sx li:hover .pv,.hm.va .sx li:focus-within .pv{opacity:1}}
+@media (max-width:900px),(hover:none){.hm .sx li .pv{display:none}}
 @media (max-width:900px){:root{--gap-top:48px;--gap-sec:80px}.hm .say{font-size:17px;line-height:28px}.ph+.note{font-size:17px;line-height:28px}}
 .hm .cs,.foot{position:relative;isolation:isolate;--bg:#161614;--paper:#1f1f1c;--ink:#f4f3ee;--sub:#b4b3ab;--mute:#b4b3ab;--line:#34342f;--line2:#4a4a44;--acc:#58c896;color:var(--ink)}
 .hm .cs::before,.foot::before{content:"";position:absolute;z-index:-1;inset:0;background:#161614;box-shadow:0 0 0 100vmax #161614;clip-path:inset(0 -100vmax)}
 .hm .cs{border-top:0!important;padding:48px 0 64px;margin-bottom:-96px}
 .hm .cs img{mix-blend-mode:normal;filter:invert(1) hue-rotate(180deg);opacity:.92}
+.hm .cs img[src$=".webp"]{filter:none;opacity:1;object-fit:contain;object-position:50% 50%}
+.hm .cs img,.hm .cs a:hover img,.hm .cs a:focus-visible img{background:none}
+.hm .cs img[src$=".svg"]{filter:invert(1);opacity:1}
 .foot{border-top:0}
 .hm .sx ol{position:relative;isolation:isolate}
 .hm .sx ol::before{content:"";position:absolute;z-index:-1;left:-16px;right:-16px;top:0;height:1px;transform-origin:0 0;transform:translateY(var(--hy,0)) scaleY(var(--hs,0));background:var(--paper);opacity:0;transition:transform var(--d-move) var(--ease),opacity var(--d-state)}

@@ -53,16 +53,19 @@
           ['모르는 것은 「확인 필요」로 남깁니다', 1, '보안 점검 도구는 기준을 확인하지 못한 항목을 「안전」이 아니라 「확인 필요」로 표시합니다.']]]
       ];
       // SAP 양식 한 건: 왼쪽은 그 실행의 양식 화면 캡처(조회 전·후 두 장), 오른쪽은 [조회]를 눌렀을 때의 요청과 응답. data-tc 는 그 자리를 보는 결과서 항목 번호
-      const FORM = `<div class="frm" data-tc="5" data-ph="after" role="img" aria-label="E2E가 연 결재 양식 작성 창 캡처. 기준일을 넣고 조회를 누르면 수주 현황과 매출 현황 표에 지역별, 주차별 금액이 채워집니다."><div class="fr-w">
-          <img class="fr-i" src="media/e2e/form-before.webp" width="1200" height="1186" alt="" decoding="async">
-          <img class="fr-i af" src="media/e2e/form-after.webp" width="1200" height="1186" alt="" decoding="async">
-          <i data-tc="1" style="top:35.2%;height:4.2%"></i><i data-tc="3" style="top:49.1%;height:21%"></i><i data-tc="3" style="top:77.7%;height:21%"></i>
-          <i data-tc="4" style="top:49.1%;height:2.8%"></i><i data-tc="4" style="top:77.7%;height:2.8%"></i>
+      const FORM = `<div class="frm" data-ph="after" role="img" aria-label="E2E가 연 결재 양식 작성 창 캡처. 기준일을 넣고 조회를 누르면 수주 현황과 매출 현황 표에 지역별, 주차별 금액이 채워집니다."><p class="fr-h"><b>SAP 주간 업무 보고서(해외영업)</b><span>결재 양식 작성 창 · 개발 서버</span><em class="tcm ng" data-tc="5"><i class="mk" aria-hidden="true"></i>TC-5 실패</em></p><div class="fr-w">
+          <img class="fr-i" src="media/e2e/form-before.webp" width="1600" height="1043" alt="" decoding="async" loading="lazy">
+          <img class="fr-i af" src="media/e2e/form-after.webp" width="1600" height="1043" alt="" decoding="async" loading="lazy">
+          <i data-tc="1" style="top:1%;height:6.6%"></i><i data-tc="3" style="top:17.8%;height:37%"></i><i data-tc="3" style="top:62%;height:36.9%"></i>
+          <i data-tc="4" style="top:22.8%;height:4%"></i><i data-tc="4" style="top:67%;height:4%"></i>
+          <em class="tcm" data-tc="1" style="top:1.6%;left:36%"><i class="mk" aria-hidden="true"></i>TC-1 통과</em>
+          <em class="tcm" data-tc="3" style="top:13%;left:36%"><i class="mk" aria-hidden="true"></i>TC-3 통과</em><em class="tcm" data-tc="4" style="top:13%;left:48%"><i class="mk" aria-hidden="true"></i>TC-4 통과</em>
+          <em class="tcm" data-tc="3" style="top:57.2%;left:36%"><i class="mk" aria-hidden="true"></i>TC-3 통과</em><em class="tcm" data-tc="4" style="top:57.2%;left:48%"><i class="mk" aria-hidden="true"></i>TC-4 통과</em>
         </div></div>`;
       const IO = `<ol class="io" aria-label="조회를 눌렀을 때의 요청과 응답">
           <li><b>화면 → 그룹웨어 서버</b><code>POST 조회 주소 (수주, 매출 한 번씩)</code><code>기준일: "2026-01-31"</code></li>
           <li data-tc="2"><b>그룹웨어 서버 → SAP</b><code>OData 호출</code><code>기준일 = 2026-01-31</code></li>
-          <li data-tc="2"><b>SAP → 그룹웨어 서버</b><code>수주 6행, 매출 2행 (아래는 수주 두 행)</code><code>지역, 주차, 통화, 금액</code><code>유럽, 1월 1주차, KRW, 5851438</code><code>유럽, 1월 2주차, KRW, 8187289</code></li>
+          <li data-tc="2"><b>SAP → 그룹웨어 서버</b><em class="tcm"><i class="mk" aria-hidden="true"></i>TC-2 통과</em><code>수주 6행, 매출 2행 (아래는 수주 두 행)</code><code>지역, 주차, 통화, 금액</code><code>유럽, 1월 1주차, KRW, 5851438</code><code>유럽, 1월 2주차, KRW, 8187289</code></li>
           <li data-tc="3"><b>그룹웨어 서버 → 화면</b><code>XML  msg: "" (오류 없음)</code><code>     rows: 지역, 주차, 통화, 금액</code><small>화면 스크립트가 받은 금액을 지역과 주차에 맞는 칸에 채웁니다.</small></li>
         </ol>`;
       el.innerHTML = `<div class="aiw">
@@ -76,17 +79,18 @@
         <p class="note">${e(L.cases.note)}</p>
         <div class="cs">${L.cases.items.map(c => `<section><h3>${e(c.kind)}</h3><p class="cs-t">${e(c.t)}</p><dl>${c.rows.map(([k, v, st]) => `<div${k === '제가 정한 것' ? ' class="me"' : ''}${st ? ` data-st="${st}"` : ''}><dt>${st ? st.split(',').map(n => `<i>${e(n)}</i>`).join('<u>–</u>') : ''}${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>${c.to ? `<p class="cs-a"><a href="${c.to[0]}">${e(c.to[1])}</a></p>` : ''}</section>`).join('')}</div>
 
-        ${sap ? `<details class="cs-more"><summary>${e(sap.title)}</summary>
+        ${sap ? `<section class="e2r"><h3>${e(sap.title)}</h3>
         <p class="note">${e(sap.evidence[0].cap)}</p>
         <figure class="shot" id="run">
-          <div class="duo">${FORM}</div>${IO}
+          <div class="duo">${FORM}</div>
           <div class="side">
-            <div class="run-h"><b>${e(sap.report.title)}</b><button type="button" class="run-btn"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>다시 보기</button></div>
+            <div class="run-h"><b>${e(sap.report.title)}</b><i class="run-p" aria-hidden="true"></i><button type="button" class="run-btn"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>다시 보기</button></div>
             <ol class="run-l">${sap.report.rows.map(([no, t, r], i) => `<li class="${r === '실패' ? 'ng' : 'ok'}"><i class="n" aria-hidden="true">${i + 1}</i><span class="no">${e(no)}</span><span class="t">${e(t)}${r === '실패' ? ' <small>E2E가 잡아낸 오류</small>' : ''}</span><span class="r"><i class="mk" aria-hidden="true"></i>${e(r)}</span></li>`).join('')}</ol>
             <p class="run-me"><i class="n" aria-hidden="true"></i><span class="no"></span><span class="t">제가 결과서를 보고 다음 수정을 정합니다</span></p>
             <p class="cap io-n">OData는 SAP의 데이터를 웹 주소로 조회하는 방식이고, TC는 결과서의 확인 항목 번호입니다. 표에는 여섯 항목 중 다섯 항목을 실었습니다. 싣지 않은 한 항목은 로그인이고, 통과했습니다.</p>
           </div>
-        </figure></details>` : ''}
+          ${IO}
+        </figure></section>` : ''}
 
         <h2 class="sec" data-sec="concepts">AI 핵심 개념</h2>
         <p class="note">업무에서 쓰는 것만 적었습니다.</p>
@@ -111,25 +115,39 @@
 
       // E2E가 한 번 실행되는 모습: 결과서 항목이 차례로 실행되고, 양식 화면과 요청·응답에서 그 항목이 보는 자리가 짚인다. 재생하지 않아도 끝난 상태가 그대로 보인다
       const run = el.querySelector('#run');
-      if (run && !ctx.reduced?.matches) {
-        const frm = run.querySelector('.frm'), lis = [...run.querySelectorAll('.run-l li')], me = run.querySelector('.run-me'), hot = k => run.querySelectorAll('[data-tc]').forEach(x => x.classList.toggle('hot', x.dataset.tc === String(k)));
+      if (run) {
+        const frm = run.querySelector('.frm'), lis = [...run.querySelectorAll('.run-l li')], me = run.querySelector('.run-me'), bar = run.querySelector('.run-p');
+        const hot = k => run.querySelectorAll('[data-tc]').forEach(x => x.classList.toggle('hot', x.dataset.tc === String(k)));
         const wait = ms => new Promise(r => setTimeout(r, ms));
-        let tok = 0;
+        let tok = 0, playing = false, pin = 0;
+        const rest = () => { playing = false; run.dataset.run = 'done'; lis.forEach(li => li.dataset.s = 'done'); me.dataset.s = 'done'; frm.dataset.ph = 'after'; bar.style.transform = 'scaleX(1)'; hot(pin); lis.forEach((li, i) => li.classList.toggle('pin', pin === i + 1)); };
         const play = async () => {
           const my = ++tok, live = () => my === tok && run.isConnected;
-          lis.forEach(li => li.dataset.s = 'wait'); hot(0); me.dataset.s = 'wait'; frm.dataset.ph = 'before';
-          await wait(560);
+          playing = true; pin = 0; run.dataset.run = 'play'; lis.forEach(li => { li.dataset.s = 'wait'; li.classList.remove('pin'); }); hot(0); run.querySelectorAll('.tcm.seen').forEach(x => x.classList.remove('seen')); me.dataset.s = 'wait'; frm.dataset.ph = 'before'; bar.style.transform = 'scaleX(0)';
+          await wait(480);
           for (let i = 0; i < lis.length; i++) {
             if (!live()) return;
-            lis[i].dataset.s = 'run'; hot(i + 1); if (i >= 2) frm.dataset.ph = 'after';
-            await wait(1200); if (!live()) return;
-            lis[i].dataset.s = 'done'; await wait(320);
+            lis[i].dataset.s = 'run'; hot(i + 1); if (i >= 2) frm.dataset.ph = 'after'; bar.style.transform = `scaleX(${(i + 1) / lis.length})`;
+            await wait(720); if (!live()) return;
+            lis[i].dataset.s = 'done'; run.querySelectorAll(`.tcm[data-tc="${i + 1}"], li[data-tc="${i + 1}"] .tcm`).forEach(x => x.classList.add('seen')); await wait(180);
           }
-          if (live()) { hot(0); me.dataset.s = 'done'; frm.dataset.ph = 'after'; }
+          if (live()) rest();
         };
-        run.querySelector('.run-btn').addEventListener('click', play);
-        run.closest('details').addEventListener('toggle', ev => { if (ev.target.open) play(); else { tok++; frm.dataset.ph = 'after'; } });
-        ctx.onLeave(() => { tok++; });
+        // 결과서 줄에 올리거나 초점이 가면 그 항목이 본 자리가 짚이고, 누르면 고정된다
+        lis.forEach((li, i) => {
+          li.tabIndex = 0;
+          const on = () => { if (!playing) hot(i + 1); }, off = () => { if (!playing) hot(pin); };
+          li.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') on(); }); li.addEventListener('pointerleave', off);
+          li.addEventListener('focus', on); li.addEventListener('blur', off);
+          const go = () => { if (playing) { tok++; } pin = pin === i + 1 ? 0 : i + 1; rest(); };
+          li.addEventListener('click', go); li.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+        });
+        rest();
+        if (!ctx.reduced?.matches) {
+          run.querySelector('.run-btn').addEventListener('click', play);
+          const io1 = new IntersectionObserver(es => { if (es[0].isIntersecting) { io1.disconnect(); play(); } }, { threshold: .4 });
+          io1.observe(frm); ctx.onLeave(() => { tok++; io1.disconnect(); });
+        } else run.querySelector('.run-btn').hidden = true;
       }
     }
   });

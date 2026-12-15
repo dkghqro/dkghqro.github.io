@@ -141,3 +141,5 @@
 @media (min-width:1101px){.tm-flow{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}}
 @media (min-width:901px) and (max-width:1100px){.tm-flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:701px) and (max-width:900px){.tm-flow{grid-template-columns:minmax(0,1fr)}}
+.tm-fig{display:none}
+@media (min-width:1101px){.tm-detail .tm-fig{display:flex;max-width:264px;margin-top:16px;padding:0!important;border-top:0!important}}

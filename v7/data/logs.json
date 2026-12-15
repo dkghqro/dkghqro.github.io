@@ -86,7 +86,7 @@
       "id": "sap-form",
       "date": "2026",
       "project": "dine",
-      "title": "연동 양식 E2E 실행 모습 보기",
+      "title": "SAP 연동 양식의 E2E 실행 모습",
       "symptom": "SAP에서 값을 가져와 칸에 채우는 결재 양식입니다.",
       "cause": "",
       "decision": "E2E가 작성 창을 열고, SAP가 보낸 값과 화면의 값이 같은지 확인하게 했습니다.",

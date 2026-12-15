@@ -128,12 +128,12 @@ class Stage {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.ShadowMaterial({ opacity: .3 })); floor.rotation.x = -Math.PI / 2; floor.position.y = fy; floor.receiveShadow = true; sc.add(floor);
     { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), gr = x.createRadialGradient(128, 128, 30, 128, 128, 128); gr.addColorStop(0, 'rgba(40,36,28,.42)'); gr.addColorStop(.5, 'rgba(40,36,28,.16)'); gr.addColorStop(1, 'rgba(40,36,28,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
       const t = new THREE.CanvasTexture(c), m = new THREE.Mesh(new THREE.PlaneGeometry(board.w * 1.45, board.d * 1.9), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = fy + .004; sc.add(m); }
-    const C = this.controls = new OrbitControls(cam, cv); C.enableDamping = !RM; C.dampingFactor = .14; C.enablePan = false; C.rotateSpeed = .85; C.zoomSpeed = .8; C.minPolarAngle = .12; C.maxPolarAngle = 1.46; C.target.set(0, -.15, 0);
+    const C = this.controls = new OrbitControls(cam, cv); C.enableDamping = !RM; C.dampingFactor = .2; C.enablePan = false; C.rotateSpeed = .85; C.zoomSpeed = .8; C.minPolarAngle = .12; C.maxPolarAngle = 1.46; C.target.set(0, -.15, 0);
     C.addEventListener('change', () => { this.dirty = true; }); C.addEventListener('start', () => { this.touched = true; this._intro = false; host.classList.add('turning'); }); C.addEventListener('end', () => host.classList.remove('turning'));
     this.tweens = new Set(); this.gen = 0; this.tags = []; this.obst = []; this.picks = []; this.dirty = true; this.touched = false;
     this.ray = new THREE.Raycaster(); this._p2 = new THREE.Vector2(); this._v = new THREE.Vector3(); this._f = new THREE.Vector3();
     new ResizeObserver(() => this.resize()).observe(host); this.resize();
-    this._press(); requestAnimationFrame(t => this._loop(t));
+    this._press(); this._tilt(); requestAnimationFrame(t => this._loop(t));
   }
   // 처음 각도와 거리: 돌판이 화면에 다 들어오는 가장 가까운 거리. 내려다보는 각도를 정하지 않았으면 무대 비율에 맞춘다(넓고 낮은 무대일수록 눕힌다)
   _home() {
@@ -164,6 +164,8 @@ class Stage {
   _loop(now) {
     requestAnimationFrame(t => this._loop(t));
     for (const t of this.tweens) { const k = Math.min(1, (now - t.t0) / t.ms); t.fn(t.e(k)); this.dirty = true; if (k >= 1) { this.tweens.delete(t); t.res(true); } }
+    const T = this.tl, dt = now - (T.t || now); T.t = now;
+    if (Math.abs(T.tx - T.x) > .002 || Math.abs(T.ty - T.y) > .002) { const k = 1 - Math.exp(-dt / 120); T.x += (T.tx - T.x) * k; T.y += (T.ty - T.y) * k; this.scene.rotation.set(T.y * .052, T.x * .052, 0); this.scene.updateMatrixWorld(true); this.dirty = true; }
     this.controls.update();
     if (this.dirty) { this.dirty = false; this.renderer.render(this.scene, this.camera); this._tags(); }
   }
@@ -192,7 +194,7 @@ class Stage {
     if (onClick) el.addEventListener('click', () => { if (performance.now() - (this._tagAt || 0) > 500) onClick(it); });   // 키보드로 누른 경우
     this.tags.push(it); return it;
   }
-  px(x, y, z) { const v = this._v.set(x, y, z).project(this.camera); return [(v.x * .5 + .5) * this.W, (-v.y * .5 + .5) * this.H]; }
+  px(x, y, z) { const v = this._v.set(x, y, z).applyMatrix4(this.scene.matrixWorld).project(this.camera); return [(v.x * .5 + .5) * this.W, (-v.y * .5 + .5) * this.H]; }
   // 상자의 화면 테두리 [x0,y0,x1,y1] 와 윗면 가운데 [cx,cy]
   rectOf(b) { const h = b.h(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const x of [b.x0, b.x1]) for (const z of [b.z0, b.z1]) for (const y of [0, h]) { const p = this.px(x, y, z); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
     const c = this.px((b.x0 + b.x1) / 2, h, (b.z0 + b.z1) / 2); let t0 = 1e9, t1 = -1e9; for (const x of [b.x0, b.x1]) for (const z of [b.z0, b.z1]) { const p = this.px(x, h, z); t0 = Math.min(t0, p[1]); t1 = Math.max(t1, p[1]); }
@@ -205,9 +207,11 @@ class Stage {
     if (own && !this.host.classList.contains('flat')) for (const [f, yy] of [[.5, r[1] - 1], [.5, r[3] + 2], [.22, r[3] - 2], [.78, r[3] - 2]]) if (this.bodyAt(r[0] + w * f, yy, true) !== own) return true;
     for (const f of [.5, .12, .88]) { const id = this.bodyAt(r[0] + w * f, y); if (own ? (f === .5 ? id !== own : id && id !== own) : id) return true; } return false; }
   _tags() {
-    const placed = [], W = this.W, H = this.H;
+    const hb = this.avoid && this.host.getBoundingClientRect(), top = this.safeTop || 2;
+    // 무대 위에 겹쳐 둔 글(장면 탭, 범례와 안내) 자리는 이름표가 피한다
+    const placed = (this.avoid || []).map(el => { const a = el.getBoundingClientRect(); return [a.left - hb.left, a.top - hb.top, a.right - hb.left, a.bottom - hb.top]; }).filter(r => r[2] > r[0]), W = this.W, H = this.H;
     const lap = (a, b, m = 0) => a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m;
-    const hit = r => placed.some(o => lap(r, o, 3)), inside = r => r[0] > 2 && r[2] < W - 2 && r[1] > 2 && r[3] < H - 2;
+    const hit = r => placed.some(o => lap(r, o, 3)), inside = r => r[0] > 2 && r[2] < W - 2 && r[1] > top && r[3] < H - 2;
     const obs = this.obst.map(b => { const o = this.rectOf(b); o.b = b; return o; });
     const blocked = (r, own) => obs.some(o => o.b !== own && lap(r, o.r, -2));
     for (const it of this.tags) if (it.dirty) { it.el.classList.remove('compact'); it.w = it.el.offsetWidth; it.hh = it.el.offsetHeight; it.w1 = Math.min(it.w, it.el.firstChild.offsetWidth + 2); it.h1 = it.el.firstChild.offsetHeight; it.dirty = false; }
@@ -231,6 +235,12 @@ class Stage {
       it.el.classList.toggle('compact', compact); it.el.classList.toggle('off', !got); it.el.classList.toggle('lead', !!got && side === 'up' && !it.cands); if (it.side === 'c') it.el.classList.toggle('moved', !!got && side !== 'c');
       if (got) { placed.push(got); it.el.style.transform = `translate(${Math.round(got[0])}px,${Math.round(got[1])}px)`; }
     }
+  }
+  // 끌지 않을 때는 마우스 위치를 따라 장면이 3도까지 기운다. 터치와 움직임 줄임에서는 쓰지 않는다
+  _tilt() {
+    const T = this.tl = { x: 0, y: 0, tx: 0, ty: 0, t: 0 }, h = this.host; if (RM || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    h.addEventListener('pointermove', ev => { if (ev.pointerType !== 'mouse') return; const b = h.getBoundingClientRect(), on = !ev.buttons; T.tx = on ? ((ev.clientX - b.left) / b.width - .5) * 2 : 0; T.ty = on ? ((ev.clientY - b.top) / b.height - .5) * 2 : 0; });
+    h.addEventListener('pointerleave', () => { T.tx = T.ty = 0; });
   }
   _press() {
     const cv = this.canvas; let d = null;
@@ -360,6 +370,7 @@ function mount(root, S, makeModel, opt = {}) {
     <aside class="o3-card"><h2></h2><p class="gist"></p><h3>핵심 개념</h3><dl></dl></aside>
   </div>`;
   if (narrow) root.querySelector('.o3-say').append(root.querySelector('.o3-key'));   // 좁은 화면: 범례는 무대 밖, 단계 문장과 넘김 단추 아래
+  else if (emb && !thumb) { const c = document.createElement('div'); c.className = 'o3-corner'; root.querySelector('.o3-stage').append(c); c.append(root.querySelector('.o3-key'), root.querySelector('.o3-ctl')); }   // 사이트 안: 범례, 돌려 보기 안내, 「처음 각도로」 단추를 위 오른쪽 한곳에 모은다
   const $ = s => root.querySelector(s), stageEl = $('.o3-stage'), tabs = [...root.querySelectorAll('.o3-tabs button')];
   const sayN = $('.o3-say .n'), sayP = $('.o3-say .p'), infoEl = $('.o3-say .info'), card = $('.o3-card');
   const L = layout(S, narrow);
@@ -368,7 +379,10 @@ function mount(root, S, makeModel, opt = {}) {
   const fit = thumb ? { x: .96, top: .9, bottom: .9 } : narrow ? (opt.fit && opt.fit.narrow) || { x: .97, top: .9, bottom: .84, low: -.2 } : (opt.fit && opt.fit.wide) || { x: .95, top: emb ? .74 : .8, bottom: emb ? .98 : .9, low: emb ? -.3 : -.9 };
   const stage = new Stage(stageEl, { board: L.board, label: S.title, view, fit });
   if (narrow) { stage.canvas.style.touchAction = 'pan-y'; stageEl.classList.add('flat'); }   // 좁은 화면은 위에서 내려다보는 배치라 윗면 이름표를 요소 폭에 맞추지 않는다   // 좁은 화면: 세로로 미는 것은 페이지 스크롤에 넘긴다
+  if (emb && !narrow && !thumb) { stage.safeTop = 48; stage.avoid = [root.querySelector('.o3-tabs'), root.querySelector('.o3-corner')]; }
   const model = makeModel(stage, L);
+  // 좁은 화면: 내용 높이를 바깥 화면에 알려 무대 띠가 그 높이에 맞게 한다
+  if (emb && narrow && 'ResizeObserver' in window) new ResizeObserver(() => post({ type: 'obj-size', h: Math.ceil(root.getBoundingClientRect().height) })).observe(root);
 
   let lastMs = 0, pi = 0, si = 0, auto = false, timer = 0, open = null, token = 0, paused = false, own = null, cardKey = null;
   const SW = S.sw || null, down = new Set(), now = () => own || plays[pi];

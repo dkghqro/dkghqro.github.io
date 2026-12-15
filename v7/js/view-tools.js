@@ -125,8 +125,9 @@ window.views.toolsmap = async function (el, _data, ctx) {
 
   const detail = el.querySelector('#tm-detail'), cards = [...el.querySelectorAll('.tg-c')], calm = !!ctx.reduced?.matches;
   const render = x => {
-    detail.innerHTML = `<div class="tm-hd"><h2 class="tm-t">${e(x.t)}</h2>${x.where ? `<p class="cap">${e(x.where)}</p>` : ''}</div>
+    detail.innerHTML = `<div class="tm-hd"><h2 class="tm-t">${e(x.t)}</h2>${x.where ? `<p class="cap">${e(x.where)}</p>` : ''}<span class="tg-fig tm-fig" aria-hidden="true">${FIG[x.id].html}</span></div>
       ${body(x)}`;
+    detail.querySelectorAll('.tm-fig .q').forEach(q => q.classList.add('on'));
     if (!calm) { detail.classList.remove('tm-in'); void detail.offsetWidth; detail.classList.add('tm-in'); }
   };
   // 고른 카드 아래로 판의 꼭지가 따라간다

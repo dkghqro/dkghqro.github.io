@@ -11,10 +11,12 @@ window.views = Object.assign(window.views || {}, {
       ['반복되는 일을 찾아 자동화하는 능력', '개발 환경 구성 도구와 PC 보안 점검 도구를 만들었습니다.', '#/bbs/tools', '업무 도구'],
       ['고객의 요구를 듣고 방안을 협의하는 커뮤니케이션 능력', '전자결재 파트 PL로 고객사와 직접 소통하며 요구사항을 정리합니다.'],
       ['증상이 아닌 원인을 찾아내는 문제 해결 능력', '이관 문서함 첫 조회가 느린 원인을 찾아 조회 방식을 바꿨습니다.', '#/lab/tuning', 'RDB 성능 튜닝']];
-    const CS = [['#/ai', 'ai', 'AI와 일하는 방식', '오류·수정 요청 한 건을 처리하는 여섯 단계'],
-      ['#/bbs/tools', 'tools', '업무 도구', '직접 만들거나 기능을 더한 도구와 작성한 문서'],
-      ['#/lab/tuning', 'tuning', 'RDB 성능 튜닝', '조회가 느렸던 원인과 고친 방법'],
-      ['#/objects', 'objects', '오브제', '결재선, 문서 이관, 배포 같은 구조와 순서를 움직이는 그림으로 옮긴 것 여섯 개']];
+    // 강점 줄에 마우스를 올리면 보이는, 이어지는 화면의 그림
+    const PV = { '#/ai': 'ai-s.svg', '#/bbs/tools': 'tools-s.svg', '#/lab/tuning': 'tuning-s.svg' };
+    const CS = [['#/ai', 'ai.svg', 'AI와 일하는 방식', '오류·수정 요청 한 건을 처리하는 여섯 단계'],
+      ['#/bbs/tools', 'tools.svg', '업무 도구', '직접 만들거나 기능을 더한 도구와 작성한 문서'],
+      ['#/lab/tuning', 'tuning.svg', 'RDB 성능 튜닝', '조회가 느렸던 원인과 고친 방법'],
+      ['#/objects', 'objects.webp', '오브제', '결재선, 문서 이관, 배포 같은 구조와 순서를 움직이는 그림으로 옮긴 것 여섯 개']];
     // 경력 차트 맨 위 줄: 시기마다 만든 시스템
     const ERA = [['2012.03', '2017.06', '자동차 부품사 MES'], ['2019.03', '2022.01', '제조 업무 시스템'], ['2023.01', null, '그룹웨어 전자결재', 1]];
     el.innerHTML = `<div class="hm va">
@@ -38,7 +40,7 @@ window.views = Object.assign(window.views || {}, {
 
   <section class="sx" aria-labelledby="sth">
     <div class="head"><b id="sth">강점</b></div>
-    <ol>${ST.map(([t, d, h, l], i) => `<li data-i="${i}"><b>${t}</b><p>${d}</p>${h ? `<a href="${h}">${l}</a>` : ''}</li>`).join('')}</ol>
+    <ol>${ST.map(([t, d, h, l], i) => `<li data-i="${i}"><b>${t}</b><p>${d}</p>${h ? `<img class="pv" src="media/home/${PV[h]}" width="96" height="58" alt="" loading="lazy"><a href="${h}">${l}</a>` : ''}</li>`).join('')}</ol>
   </section>
 
   <section class="yr" id="yr" aria-label="경력 12년"></section>
@@ -61,7 +63,7 @@ window.views = Object.assign(window.views || {}, {
 
   <section class="cs" aria-labelledby="csh">
     <div class="head"><b id="csh">더 보기</b></div>
-    <ul>${CS.map(([h, m, t, d]) => `<li><a href="${h}"><img src="media/home/${m}.webp" width="640" height="400" alt=""><b>${t}</b><p>${d}</p></a></li>`).join('')}</ul>
+    <ul>${CS.map(([h, m, t, d]) => `<li><a href="${h}"><img src="media/home/${m}" width="640" height="384" alt=""><b>${t}</b><p>${d}</p></a></li>`).join('')}</ul>
   </section>
 
 
@@ -290,7 +292,12 @@ function wire() {
       <div class="yr-ax">${ax}</div>
     </div>
     <div class="yr-r" id="yrr" aria-live="polite"></div>`;
-  const s = $('#yrs'), rd = $('#yrr'), cur = $('#yrc'); let pin = Y1, at = null;
+  const s = $('#yrs'), rd = $('#yrr'), cur = $('#yrc'); let pin = Y1, at = null, mx = 0, hold = false, measuring = false;
+  // 읽기 줄 높이가 달라질 때 아래 구역은 자리만 바로 옮기고, 눈에는 200ms 동안 미끄러져 보이게 한다
+  const slide = d => { if (!d || RM || measuring) return; const a = []; for (let x = yr.nextElementSibling; x; x = x.nextElementSibling) a.push(x); const f = document.getElementById('foot'); if (f) a.push(f);
+    a.forEach(x => x.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,0,0,1)' })); };
+  // 마우스로 해를 훑는 동안에만 가장 긴 해의 높이를 잡아 둔다(훑는 동안 아래가 출렁이지 않게). 손을 떼면 고른 해의 높이로 돌아간다
+  const reserve = on => { if (hold === on) return; hold = on; const h0 = rd.offsetHeight; rd.style.minHeight = on ? mx + 'px' : ''; slide(h0 - rd.offsetHeight); };
   const uniq = a => [...new Set(a.filter(Boolean))];
   function set(y) {
     if (y === at) return; const first = at == null; at = y; const a = y * 12, b = a + 11, hit = x => x.s <= b && x.e - 1 >= a;
@@ -302,10 +309,12 @@ function wire() {
     const part = cs.filter(c => (c.total ?? c.items.length) > c.items.length).map(c => `${e(c.n)} 프로젝트 ${c.total}건 중 ${c.items.length}건을 적었습니다.`).join(' ');
     const pl = ps.length ? `<ul>${ps.map(x => `<li${x.p[2] ? '' : ' class="now"'}>${e(x.p[0])}</li>`).join('')}</ul>${part ? `<small>${part}</small>` : ''}` : `이 해에는 표시한 프로젝트가 없습니다.${part ? ` ${part}` : ''}`;
     const tech = uniq(ps.flatMap(x => [x.p[3], x.p[4]])).join(', ');
+    const h0 = first ? 0 : rd.offsetHeight;
     rd.innerHTML = `<p class="y">${y}${y === Y1 ? '<span>지금</span>' : ''}</p>
       <dl><dt>회사</dt><dd>${cs.map(c => e(c.n)).join(' · ')}<small>${uniq(cs.map(c => c.r)).map(e).join(' · ')}</small></dd></dl>
       <dl><dt>프로젝트</dt><dd>${pl}</dd></dl>
       <dl><dt>만든 시스템</dt><dd>${es.map(x => e(x.t)).join(' · ')}</dd>${tech ? `<dt>개발 환경 · DB</dt><dd>${e(tech)}</dd>` : ''}</dl>`;
+    if (!first) slide(h0 - rd.offsetHeight);
     s.setAttribute('aria-valuenow', y); s.setAttribute('aria-valuetext', `${y}년 ${cs.map(c => c.n).join(', ')}`);
     if (!first && !RM) { rd.classList.remove('sw'); void rd.offsetWidth; rd.classList.add('sw'); }
   }
@@ -315,14 +324,15 @@ function wire() {
   ['pointerup', 'pointercancel'].forEach(t => s.addEventListener(t, () => { drag = false; }));
   s.addEventListener('pointermove', ev => { const y = yAt(ev); if (!has(y)) return; if (ev.pointerType === 'mouse') set(y); else if (drag) { pin = y; set(y); } });
   $('#yrgo').addEventListener('click', () => { const g = el.querySelector('.gt'); g.scrollIntoView({ block: 'start' }); });
-  s.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') set(pin); });
+  s.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') reserve(true); });
+  s.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') { set(pin); reserve(false); } });
   s.addEventListener('click', ev => { const y = yAt(ev); if (has(y)) { pin = y; set(y); } });
   s.addEventListener('keydown', ev => { const d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
     if (ev.key === 'Home') pin = Y0; else if (ev.key === 'End') pin = Y1; else if (!d) return;
     else { let y = pin + d; while (y >= Y0 && y <= Y1 && !has(y)) y += d; if (y < Y0 || y > Y1) { ev.preventDefault(); return; } pin = y; }
     ev.preventDefault(); set(pin); });
-  // 해마다 읽기 줄 높이가 달라 아래가 출렁이지 않게, 가장 긴 해의 높이로 맞춘다
-  const fit = () => { const keep = at; rd.style.minHeight = ''; let mx = 0; for (let y = Y0; y <= Y1; y++) if (has(y)) { at = null; set(y); mx = Math.max(mx, rd.offsetHeight); } rd.style.minHeight = mx + 'px'; at = null; set(keep ?? Y1); rd.classList.remove('sw'); };
+  // 가장 긴 해의 높이를 재 둔다
+  const fit = () => { const keep = at; measuring = true; rd.style.minHeight = ''; mx = 0; for (let y = Y0; y <= Y1; y++) if (has(y)) { at = null; set(y); mx = Math.max(mx, rd.offsetHeight); } at = null; set(keep ?? Y1); measuring = false; rd.style.minHeight = hold ? mx + 'px' : ''; rd.classList.remove('sw'); };
   set(Y1); fit(); document.fonts?.ready.then(() => { if (yr.isConnected) fit(); }); let fw = innerWidth; addEventListener('resize', () => { if (!yr.isConnected || innerWidth === fw) return; fw = innerWidth; fit(); });
 }
 
