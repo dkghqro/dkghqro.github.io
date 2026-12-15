@@ -84,7 +84,7 @@ window.views = Object.assign(window.views || {}, {
       if (!first && !RM) { box.classList.add('out'); await wait(120); if (my !== turn) return; }
       if (leave) { leave(); leave = null; }
       const local = [], off = () => local.forEach(f => f());
-      hint.classList.remove('used'); stage.classList.toggle('tall', !!x.tall); stage.style.height = '';
+      hint.classList.remove('used'); stage.classList.toggle('tall', !!x.tall); stage.style.height = stage.style.aspectRatio = '';
       const r = await mountObject(stage, { ...ctx, onLeave: f => local.push(f) }, x.id, '', { min: x.tall ? 0 : 700, delay: first ? undefined : 0, demo: DEMO[x.id], onTouch: () => hint.classList.add('used') });
       if (my !== turn) { off(); return; }
       leave = off;
@@ -101,7 +101,7 @@ window.views = Object.assign(window.views || {}, {
     let stepNo = 0;
     const onCore = ev => { const m = ev.data; if (ev.origin !== location.origin || !m) return;
       if (m.type === 'obj-step') { stepNo = m.step; return mark(stepNo); }
-      if (m.type === 'obj-size') { if (stage.classList.contains('tall') && stage.clientWidth < 640 && m.h > 200) stage.style.height = m.h + 12 + 'px'; return; }
+      if (m.type === 'obj-size') { if (stage.classList.contains('tall') && stage.clientWidth < 640 && m.h > 200) { stage.style.aspectRatio = 'auto'; stage.style.height = m.h + 12 + 'px'; } return; }
       if (m.type !== 'obj-core') return;
       try { ev.source.document.documentElement.classList.add('emb', 'wall'); } catch (x) {}
       if (m.gist) core.innerHTML = `<p class="lk-h"><b>${e(m.q || m.play)}</b></p><p class="lk-g">${e(m.gist)}</p>
