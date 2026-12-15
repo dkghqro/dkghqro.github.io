@@ -522,13 +522,13 @@ function rebuildBase2D() {
   x.setTransform(s, 0, 0, s, 0, 0);
   x.fillStyle = '#f1f1ef'; x.fillRect(0, 0, W, H);
   const [l, t, r, b] = sheet;
-  x.save(); x.shadowColor = 'rgba(0,0,0,0.10)'; x.shadowBlur = 22 * s; x.shadowOffsetY = 6 * s;
+  x.save(); x.shadowColor = 'transparent'; x.shadowBlur = 22 * s; x.shadowOffsetY = 6 * s;
   x.fillStyle = '#f6f3ec'; x.fillRect(l, t, r - l, b - t); x.restore();
   x.save(); x.beginPath(); x.rect(l, t, r - l, b - t); x.clip();
   x.scale(0.75, 0.75); x.fillStyle = x.createPattern(tile, 'repeat'); x.fillRect(l / 0.75, t / 0.75, (r - l) / 0.75, (b - t) / 0.75);
   x.restore();
   const g = x.createLinearGradient(l, t, r, b);
-  g.addColorStop(0, 'rgba(255,255,255,0.10)'); g.addColorStop(1, 'rgba(0,0,0,0.035)');
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   x.fillStyle = g; x.fillRect(l, t, r - l, b - t);
 }
 function draw2D(now) {

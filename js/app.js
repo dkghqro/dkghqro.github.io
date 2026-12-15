@@ -1,4 +1,5 @@
 // 틀: 상단 메뉴(큰 메뉴)와 좌측 메뉴(하위 메뉴)를 그리고, 주소 #/큰메뉴/하위메뉴/항목 에 맞는 화면을 부릅니다.
+// 하위 메뉴가 없는 큰 메뉴(소개, AI와 일하는 방식, 업무 도구)는 좌측 메뉴 없이 한 화면입니다. 주소는 #/큰메뉴/항목
 // 내용은 data/*.json, 화면 모양은 views.js 에 있습니다.
 (async () => {
 const views = window.views;
@@ -28,9 +29,9 @@ const label = '메일 주소 복사';
 const wireCopy = b => {
   b.textContent = label;
   b.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(mail); b.textContent = '복사했습니다'; b.dataset.done = ''; }
-    catch { b.textContent = `${site.contact.user} [at] ${site.contact.domain}`; }
-    setTimeout(() => { b.textContent = label; delete b.dataset.done; }, 2400);
+    try { await navigator.clipboard.writeText(mail); b.textContent = '복사했습니다'; b.dataset.done = '';
+      setTimeout(() => { b.textContent = label; delete b.dataset.done; }, 2400); }
+    catch { b.textContent = mail; }   // 복사가 막힌 브라우저에서는 주소를 그대로 보여 주고 그대로 둠(직접 선택해 복사)
   });
 };
 wireCopy($('#copy'));
@@ -41,50 +42,71 @@ wireCopy($('#copy2'));
 const first = m => m.children ? `#/${m.id}/${m.children[0].id}` : `#/${m.id}`;
 $('#gnb').innerHTML = menu.map(m => `${m.side ? '<span class="div" aria-hidden="true"></span>' : ''}<a href="${first(m)}" data-id="${m.id}">${esc(m.name)}</a>`).join('');
 
-// 결재함 건수(데이터에서 자동으로)
-const counts = {};
-const P = await load('projects');
-const boxOf = p => /중$/.test(p.period) ? 'doing' : 'done';
-for (const p of visible(P.items)) counts[boxOf(p)] = (counts[boxOf(p)] || 0) + 1;
-counts.todo = 0;
-const L = await load('logs'); counts.log = visible(L.items).length;
+// 없앤 화면의 옛 주소는 site.json 의 moved 표를 보고 새 주소로 바꿉니다(가장 길게 맞는 것 먼저)
+const moved = Object.entries(site.moved || {}).sort((a, b) => b[0].length - a[0].length);
+const forward = path => {
+  const hit = moved.find(([from]) => path === from || path.startsWith(from + '/'));
+  if (!hit || (!hit[0].includes('/') && menu.some(m => m.id === path.split('/')[0]))) return null;
+  const rest = path.slice(hit[0].length);
+  return hit[1] + ((hit[1] === 'tools' && hit[0] === 'bbs/tools') || hit[1] === 'objects' ? rest : '');
+};
 
 const view = $('#view'), lnb = $('#lnb'), page = $('#page');
 const listScroll = {};
 let prev = { key: '', sub: '' }, firstPaint = true;
 
+// 화면에서 쓰는 데이터를 한가할 때 미리 받아 둔다(화면을 옮길 때 본문이 비는 순간이 없게)
+const warm = () => ['logs', 'projects', 'tools', 'lab', 'notes', 'making', 'libs'].forEach(n => load(n).catch(() => {}));
+'requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 1500 }) : setTimeout(warm, 600);
+// 스크롤 등장. 화면을 열었을 때는 아무것도 숨기지 않는다(스크립트가 멈추거나 전체 캡처·인쇄를 해도 내용이 다 보인다).
+// 처음 스크롤하는 순간 화면 아래에 있는 구역만 숨겼다가, 화면에 들어올 때 한 번 올린다. 다시 지나가도 반복하지 않는다
+let rvIO = null;
+function reveal() {
+  rvIO?.disconnect(); rvIO = null;
+  if (reduced.matches || !('IntersectionObserver' in window)) return;
+  const arm = () => {
+    const els = [...view.querySelectorAll('.hm>section, h2.sec, h2.sec+*')].filter(x => x.getBoundingClientRect().top > innerHeight);
+    if (!els.length) return;
+    rvIO = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      en.target.classList.replace('rv', 'rv-in'); rvIO.unobserve(en.target);
+    }), { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(x => { x.classList.add('rv'); rvIO.observe(x); });
+  };
+  addEventListener('scroll', arm, { once: true, passive: true });
+  cleanups.push(() => removeEventListener('scroll', arm));
+}
+addEventListener('beforeprint', () => { rvIO?.disconnect(); view.querySelectorAll('.rv').forEach(x => x.classList.remove('rv')); });
 async function route() {
-  const [gid = 'home', lid = '', ...rest] = location.hash.replace(/^#\/?/, '').split('/');
+  const path = location.hash.replace(/^#\/?/, '');
+  const to = forward(path);
+  if (to) { location.replace('#/' + to); return; }
+  const [gid = 'home', lid = '', ...rest] = path.split('/');
   const g = menu.find(x => x.id === gid) || menu[0];
   const l = g.children ? (g.children.find(x => x.id === lid) || g.children[0]) : null;
-  const m = l || { id: g.id, name: g.name, view: g.id };
-  const sub = decodeURIComponent(rest.join('/'));
+  const m = l || { id: g.id, name: g.name, view: g.view || g.id };
+  const sub = decodeURIComponent((l ? rest : [lid, ...rest]).filter(Boolean).join('/'));
   const key = `${g.id}/${m.id}`;
   if (prev.key === key && !prev.sub) listScroll[key] = scrollY;
   const back = prev.key === key && prev.sub && !sub ? prev.sub : null;
 
   document.querySelectorAll('#gnb a').forEach(a => a.dataset.id === g.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.querySelector('#gnb [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   page.classList.toggle('wide', !g.children);
+  page.classList.toggle('home', g.id === 'home');
   if (g.children) {
-    let grp = null;
-    lnb.innerHTML = g.children.map(c => {
-      const head = c.group && c.group !== grp ? `<p class="g">${esc(c.group)}</p>` : ''; grp = c.group || grp;
-      const n = c.box ? counts[c.box] : c.id === 'log' ? counts.log : null;
-      return `${head}<a href="#/${g.id}/${c.id}" data-id="${c.id}"${c.id === m.id ? ' aria-current="page"' : ''}>${esc(c.name)}${n != null ? `<small>${n}</small>` : ''}</a>`;
-    }).join('');
+    lnb.innerHTML = g.children.map(c => `<a href="#/${g.id}/${c.id}" data-id="${c.id}"${c.id === m.id ? ' aria-current="page"' : ''}>${esc(c.name)}</a>`).join('');
     lnb.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   } else lnb.innerHTML = '';
 
-  const ctx = { site, menu, g, m, sub, base: `#/${g.id}/${m.id}`, href: (gi, li, s) => `#/${gi}/${li}${s ? '/' + s : ''}`,
-    load, esc, visible, onLeave, reduced, counts, boxOf, setAside() {} };
+  const ctx = { site, menu, g, m, sub, base: l ? `#/${g.id}/${m.id}` : `#/${g.id}`, load, esc, visible, onLeave, reduced };
   cleanups.forEach(f => { try { f(); } catch {} }); cleanups = [];
   try {
-    view.innerHTML = '';
     await views[m.view](view, null, ctx);
-    if (g.side) view.insertAdjacentHTML('afterbegin', `<p class="personal">${esc(site.personal)}</p>`);
   } catch (e) {
     view.innerHTML = `<h1 class="ph">화면을 불러오지 못했습니다</h1><p class="note">${esc(e.message)}</p>`;
   }
+  clearTimeout(reveal.t); reveal.t = setTimeout(reveal, 300);
   if (!firstPaint && !reduced.matches) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); clearTimeout(route.t); route.t = setTimeout(() => view.classList.remove('enter'), 400); }
   if (!firstPaint) {
     if (back) {
@@ -101,4 +123,15 @@ async function route() {
 }
 addEventListener('hashchange', route);
 route();
+})();
+
+// 좁은 칸 줄바꿈: 괄호 풀이가 앞말이나 뒤 조사와 줄 사이에서 갈리지 않게 보이지 않는 붙임 문자(U+2060)를 넣는다. 글자는 바뀌지 않는다
+(() => {
+  const host = document.getElementById('view'); if (!host || !('MutationObserver' in window)) return;
+  const A = /([가-힣A-Za-z0-9」])(\((?=[^()]{1,14}\))|「)/g, B = /([)」])([가-힣])/g, C = /([가-힣])·([가-힣])/g;
+  const glue = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const xs = [];
+    while ((n = w.nextNode())) if (/[()「」·]/.test(n.data) && !n.parentElement.closest('code,pre,script,style,textarea')) xs.push(n);
+    xs.forEach(n => { const t = n.data.replace(/\(([^()]{1,14})\)/g, (m, x) => '(' + x.replace(/ /g, '\u00a0') + ')').replace(/([A-Za-z]{2,}) ([A-Za-z]{2,})\(/g, '$1\u00a0$2(').replace(A, '$1\u2060$2').replace(B, '$1\u2060$2').replace(C, '$1\u2060·\u2060$2'); if (t !== n.data) n.data = t; }); };
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(x => x.nodeType === 1 ? glue(x) : x.nodeType === 3 && x.parentElement && glue(x.parentElement)))).observe(host, { childList: true, subtree: true });
+  glue(host);
 })();

@@ -315,7 +315,7 @@ function bakeBack() {
 
   // 1. shadows (only here, once)
   g.save();
-  g.shadowColor = 'rgba(40,40,30,0.17)';
+  g.shadowColor = 'transparent';
   g.shadowBlur = 16 * dpr * S / 1.3;
   g.shadowOffsetX = 5 * dpr * S; g.shadowOffsetY = 11 * dpr * S;
   g.strokeStyle = '#ffffff'; g.fillStyle = '#ffffff';
@@ -327,7 +327,7 @@ function bakeBack() {
   g.restore();
   // contact shadow under the plinth
   g.save();
-  g.shadowColor = 'rgba(40,40,30,0.22)'; g.shadowBlur = 5 * dpr * S; g.shadowOffsetY = 2 * dpr * S;
+  g.shadowColor = 'transparent'; g.shadowBlur = 5 * dpr * S; g.shadowOffsetY = 2 * dpr * S;
   g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(baseX0, L.baseY, baseX1 - baseX0, baseH, 2); g.fill();
   g.restore();
 
@@ -569,7 +569,7 @@ function render(alpha) {
     const x = b.px + (b.x - b.px) * alpha, y = b.py + (b.y - b.py) * alpha;
     const em = (y - L.spawnY) / 16;
     ctx.globalAlpha = em < 0 ? 0 : em > 1 ? 1 : em;
-    ctx.drawImage(IMG.sh, x + 3.5 - sw / 2, y + 7 - sw / 2, sw, sw);
+    // flat: ctx.drawImage(IMG.sh, x + 3.5 - sw / 2, y + 7 - sw / 2, sw, sw);
     ctx.globalAlpha = 1;
     ctx.drawImage(IMG.ball, x - BR, y - BR, bw, bw);
   }

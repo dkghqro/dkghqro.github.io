@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>문서 이관</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../kit3d.css">
+</head>
+<body>
+<!-- data-flat: 3D 를 그릴 수 없을 때 대신 보여 줄 기존 평면 그림(이 폴더 기준 상대 경로) -->
+<div id="o" data-flat="../../objects/mig/index.html"></div>
+<script>
+// WebGL 이 없거나 스크립트를 읽지 못하면 기존 평면 그림으로 바꾼다
+window.o3Fallback = function () {
+  if (window.__o3flat) return; window.__o3flat = true;
+  var o = document.getElementById('o'), f = document.createElement('iframe');
+  o.className = 'o3-fallback'; o.innerHTML = ''; f.src = o.dataset.flat + location.search; f.title = document.title; o.appendChild(f);
+  // 사이트 안에 실려 있으면 기존 그림과 바깥 화면 사이의 메시지를 그대로 이어 준다
+  if (parent !== window) addEventListener('message', function (ev) {
+    var d = ev.data || {}; if (ev.origin !== location.origin) return;
+    if (ev.source === f.contentWindow) { if (d.type === 'obj-core') f.contentDocument.documentElement.classList.add('emb', 'wall'); parent.postMessage(d, location.origin); }
+    else if (ev.source === parent && f.contentWindow) f.contentWindow.postMessage(d, location.origin);
+  });
+};
+if (/[?&]nogl\b/.test(location.search)) window.o3Fallback();
+else addEventListener('load', function () { setTimeout(function () { if (!window.__o3) window.o3Fallback(); }, 4000); });
+</script>
+<script src="scene.js"></script>
+<script src="../vendor/three/three.bundle.min.js"></script>
+<script src="../kit3d.js"></script>
+<script src="model.js"></script>
+</body>
+</html>

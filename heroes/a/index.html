@@ -68,27 +68,27 @@ h1{text-wrap:balance}
 @keyframes blink{from{opacity:.25}to{opacity:1}}
 .lid .glow{background:rgba(10,107,69,.12);box-shadow:inset 0 0 0 2px rgba(10,107,69,.5)}
 
-.shd{background:radial-gradient(closest-side,rgba(20,20,18,.17),rgba(20,20,18,.05) 62%,transparent);pointer-events:none;animation:shd var(--bd,2.8s) ease-in-out var(--bdl,0s) infinite alternate}
+.shd{background:none;pointer-events:none;animation:shd var(--bd,2.8s) ease-in-out var(--bdl,0s) infinite alternate}
 @keyframes shd{to{opacity:.75}}
 .rm .shd{animation:none}
 .zone{border:1px dashed #a9a497;border-radius:10px;pointer-events:none}
 
 /* 재질 */
-.pc .lid{background:linear-gradient(150deg,#ededea,#e2e2de)}
+.pc .lid{background:linear-gradient(#ededea,#ededea)}
 .pc .fr{background:#d3d3ce}.pc .lf{background:#c6c6c1}
-.web .lid{background:linear-gradient(150deg,#ecece9,#e1e1dd)}
+.web .lid{background:linear-gradient(#ecece9,#ecece9)}
 .web .lid::after{content:"";position:absolute;inset:14%;border:1px solid rgba(0,0,0,.07);background:repeating-linear-gradient(90deg,transparent 0 18%,rgba(0,0,0,.05) 18% calc(18% + 1px))}
 .web .fr,.was .fr{background:#d9d9d4 repeating-linear-gradient(to bottom,transparent 0 8px,rgba(0,0,0,.055) 8px 9px)}
 .web .fr::after,.was .fr::after{content:"";position:absolute;left:8%;top:0;bottom:0;width:3px;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(10,107,69,.7) 3px 5px,transparent 5px 9px)}
 .web .lf,.was .lf{background:#c8c8c3 repeating-linear-gradient(to bottom,transparent 0 8px,rgba(0,0,0,.045) 8px 9px)}
 .was .lid{background:#e9e9e5}
-.was .lid::before{content:"";position:absolute;inset:12%;border-radius:4px;background:linear-gradient(150deg,#0e7c51,#0a6b45 60%,#085c3b);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.db .lid{background:linear-gradient(150deg,#353634,#262725)}
+.was .lid::before{content:"";position:absolute;inset:12%;border-radius:4px;background:linear-gradient(#0e7c51,#0e7c51);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.db .lid{background:linear-gradient(#353634,#353634)}
 .db .lid::after{content:"";position:absolute;inset:16%;border-radius:50%;border:1px solid rgba(255,255,255,.12)}
 .db .fr{background:#1f201e repeating-linear-gradient(to bottom,transparent 0 7px,rgba(255,255,255,.07) 7px 8px)}
 .db .lf{background:#171816 repeating-linear-gradient(to bottom,transparent 0 7px,rgba(255,255,255,.05) 7px 8px)}
 .db .lid .glow{background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
-.erp .lid{background:linear-gradient(150deg,#efe9de,#e3dccf)}
+.erp .lid{background:linear-gradient(#efe9de,#efe9de)}
 .erp .fr{background:#d9d1c2 repeating-linear-gradient(90deg,transparent 0 6px,rgba(0,0,0,.06) 6px 7px)}
 .erp .lf{background:#cbc2b2 repeating-linear-gradient(90deg,transparent 0 6px,rgba(0,0,0,.05) 6px 7px)}
 .erp .lid .glow{background:rgba(138,109,59,.14);box-shadow:inset 0 0 0 2px rgba(138,109,59,.5)}
@@ -101,18 +101,18 @@ h1{text-wrap:balance}
 .wall{background:#bdbdb8}
 .db .wall{background:#0e0f0e}
 .inner{background:#c9c9c4}
-.was .inner{background:linear-gradient(150deg,#0b7149,#085c3b)}
+.was .inner{background:linear-gradient(#0b7149,#0b7149)}
 .was .inner::before{content:"";position:absolute;left:20%;right:20%;top:50%;height:1px;background:rgba(255,255,255,.4)}
 .node{position:absolute;top:50%;width:20%;aspect-ratio:1;margin:-10% 0 0 -10%;border-radius:50%;border:1px solid rgba(255,255,255,.65);background:#0a6b45}
-.node b{position:absolute;inset:18%;border-radius:50%;background:#fff;box-shadow:0 0 10px 2px rgba(255,255,255,.6);opacity:0;transform:scale(.4);transition:opacity .25s var(--ease),transform .35s var(--spring)}
+.node b{position:absolute;inset:18%;border-radius:50%;background:#fff;box-shadow:none;opacity:0;transform:scale(.4);transition:opacity .25s var(--ease),transform .35s var(--spring)}
 .node.on b{opacity:1;transform:none}
 .db .inner{background:#191a18}
-.rec{position:absolute;left:12%;right:12%;height:9%;border-radius:2px;background:#3a3b38;box-shadow:0 1px 0 rgba(255,255,255,.08) inset}
+.rec{position:absolute;left:12%;right:12%;height:9%;border-radius:2px;background:#3a3b38;box-shadow:none}
 .rec:nth-child(1){top:14%}.rec:nth-child(2){top:30%}.rec:nth-child(3){top:46%}.rec:nth-child(4){top:62%}.rec:nth-child(5){top:78%;background:#0a6b45;opacity:0;transform:translateY(-20%);transition:opacity .3s var(--ease),transform .4s var(--spring)}
 .db.saved .rec:nth-child(5){opacity:1;transform:none}
 
 /* 기안자 문서(화면을 향해 선 판) */
-.panel{position:absolute;left:0;top:0;width:var(--pw);height:var(--ph);margin:calc(var(--ph) * -.5) 0 0 calc(var(--pw) * -.5);transform-origin:50% 50%;border-radius:4px;font-size:calc(var(--pw) / 24);background:linear-gradient(165deg,#fefefd 0%,#f8f8f5 60%,#f1f1ed 100%);box-shadow:0 1px 0 rgba(0,0,0,.05),0 18px 40px -18px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.05);padding:1.6em 1.5em;overflow:hidden}
+.panel{position:absolute;left:0;top:0;width:var(--pw);height:var(--ph);margin:calc(var(--ph) * -.5) 0 0 calc(var(--pw) * -.5);transform-origin:50% 50%;border-radius:4px;font-size:calc(var(--pw) / 24);background:linear-gradient(#fefefd,#fefefd);box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);padding:1.6em 1.5em;overflow:hidden}
 .p-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1em}
 .p-title{flex:1;padding-top:.4em}
 .p-title i{display:block;height:.6em;width:84%;background:#2a2a28;border-radius:1px}
@@ -415,7 +415,7 @@ function drawCables(){
 /* ── 움직이는 것(앞 캔버스에 그림). 스프라이트는 한 번만 만든다 ── */
 function sprite(w,h,draw){const c=document.createElement('canvas'),s=2;c.width=w*s;c.height=h*s;const g=c.getContext('2d');g.scale(s,s);draw(g);c._w=w;c._h=h;return c}
 const SP={
-  card:sprite(40,48,g=>{g.shadowColor='rgba(0,0,0,.22)';g.shadowBlur=8;g.shadowOffsetY=2;g.fillStyle='#fbfbfa';g.fillRect(4,4,32,40);g.shadowColor='transparent';g.strokeStyle='rgba(0,0,0,.1)';g.strokeRect(4.5,4.5,31,39);g.fillStyle='#2a2a28';g.fillRect(9,10,14,3);g.fillStyle='#cfcfc9';g.fillRect(9,18,22,2.5);g.fillRect(9,24,20,2.5);g.fillRect(9,30,13,2.5)}),
+  card:sprite(40,48,g=>{g.shadowColor='transparent';g.shadowBlur=8;g.shadowOffsetY=2;g.fillStyle='#fbfbfa';g.fillRect(4,4,32,40);g.shadowColor='transparent';g.strokeStyle='rgba(0,0,0,.1)';g.strokeRect(4.5,4.5,31,39);g.fillStyle='#2a2a28';g.fillRect(9,10,14,3);g.fillStyle='#cfcfc9';g.fillRect(9,18,22,2.5);g.fillRect(9,24,20,2.5);g.fillRect(9,30,13,2.5)}),
   sq:sprite(30,30,g=>{g.fillStyle='rgba(21,21,21,.12)';g.fillRect(4,4,22,22);g.fillStyle='#2a2a28';g.fillRect(7,7,16,16)}),
   gr:sprite(44,44,g=>{const r=g.createRadialGradient(22,22,0,22,22,22);r.addColorStop(0,'rgba(18,162,106,.55)');r.addColorStop(1,'rgba(18,162,106,0)');g.fillStyle=r;g.fillRect(0,0,44,44);g.fillStyle='#12a26a';g.beginPath();g.arc(22,22,10.5,0,7);g.fill();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(19,19,3.5,0,7);g.fill()})
 };

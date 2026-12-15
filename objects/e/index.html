@@ -29,38 +29,38 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--ink);font-fami
 .fp{left:0;top:0;width:380px;height:328px;transform:translateZ(160px);background:#3a3834}
 .fp i{background:#dfdcd6 var(--noise)}
 .top{left:-6px;top:-342px;width:392px;height:332px;transform-origin:50% 100%;transform:translateZ(166px) rotateX(90deg);
-  background:var(--noise),linear-gradient(170deg,#eeede9,#e3e1dc)}
-.tedge{left:-6px;top:-10px;width:392px;height:10px;transform:translateZ(166px);background:#e6e4df var(--noise);box-shadow:inset 0 -1px 0 rgba(0,0,0,.05)}
+  background:var(--noise),linear-gradient(#eeede9,#eeede9)}
+.tedge{left:-6px;top:-10px;width:392px;height:10px;transform:translateZ(166px);background:#e6e4df var(--noise);box-shadow:none}
 .tside{left:386px;top:-10px;width:332px;height:10px;transform-origin:0 50%;transform:translateZ(166px) rotateY(90deg);background:#cfccc6 var(--noise)}
 .rs{left:380px;top:0;width:320px;height:328px;transform-origin:0 50%;transform:translateZ(160px) rotateY(90deg);
-  background:var(--noise),linear-gradient(90deg,#cdc9c2,#c3bfb8 70%,#bdb9b2)}
+  background:var(--noise),linear-gradient(#cdc9c2,#cdc9c2)}
 .ls{left:-320px;top:0;width:320px;height:328px;transform-origin:100% 50%;transform:translateZ(160px) rotateY(-90deg);background:#c8c4bd}
 .leg{top:328px;width:14px;height:24px;background:#d6d3cd var(--noise)}
 .legs{top:328px;width:14px;height:24px;transform-origin:0 50%;background:#b9b5ae}
 .floor{left:-110px;top:162px;width:600px;height:380px;transform:rotateX(90deg);
-  background:radial-gradient(194px 160px at 50% 50%,rgba(30,27,22,.20),rgba(30,27,22,0)),radial-gradient(closest-side,rgba(40,36,30,.16),rgba(40,36,30,.06) 55%,rgba(40,36,30,0))}
+  background:none,none}
 .contact{left:-4px;top:192px;width:388px;height:320px;transform:rotateX(90deg);
-  background:radial-gradient(closest-side,rgba(30,27,22,.22),rgba(30,27,22,0))}
-.fsh{left:22px;top:352px;width:336px;height:232px;transform-origin:50% 0;transform:translateZ(160px) rotateX(90deg) scaleY(0);opacity:0;background:linear-gradient(rgba(30,27,22,.20),rgba(30,27,22,.04))}
+  background:none}
+.fsh{left:22px;top:352px;width:336px;height:232px;transform-origin:50% 0;transform:translateZ(160px) rotateX(90deg) scaleY(0);opacity:0;background:none}
 
 /* 서랍 */
 .dr{left:16px;width:348px;height:92px;transform:translateZ(161px)}
 .df{left:3px;top:3px;width:342px;height:86px;cursor:grab;touch-action:none;outline:none;
-  background:var(--noise),linear-gradient(#e7e5e0,#dedbd5);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.05)}
+  background:var(--noise),linear-gradient(#e7e5e0,#e7e5e0);
+  box-shadow:none}
 .df:active{cursor:grabbing}
-.df:focus-visible{box-shadow:inset 0 0 0 2px var(--green),inset 0 1px 0 rgba(255,255,255,.55)}
+.df:focus-visible{box-shadow:inset 0 0 0 2px var(--green)}
 .lab{position:absolute;left:20px;top:13px;line-height:1.2;font-size:calc(var(--lab) * 1px);font-weight:500;letter-spacing:0;color:rgba(21,21,21,.72);white-space:nowrap;pointer-events:none}
 .hd{position:absolute;left:50%;top:58%;width:76px;height:6px;margin:-3px 0 0 -38px;border-radius:1px;
-  background:linear-gradient(#3a3936,#151515);box-shadow:0 3px 3px -1px rgba(0,0,0,.22),0 1px 0 rgba(0,0,0,.18)}
+  background:linear-gradient(#3a3936,#3a3936);box-shadow:none}
 .hd::before{content:"";position:absolute;left:-22px;right:-22px;top:-18px;bottom:-18px}
-.sh{position:absolute;left:0;top:0;width:100%;height:46px;opacity:0;pointer-events:none;background:linear-gradient(rgba(25,22,18,.16),rgba(25,22,18,0))}
+.sh{position:absolute;left:0;top:0;width:100%;height:46px;opacity:0;pointer-events:none;background:none}
 .dtop{left:3px;top:-13px;width:342px;height:16px;transform-origin:50% 100%;transform:rotateX(90deg);background:#ebe9e5}
 .dside{left:345px;top:3px;width:16px;height:86px;transform-origin:0 50%;transform:rotateY(90deg);background:#c9c5be}
 .wl,.wr{top:30px;width:290px;height:54px;transform-origin:0 50%;transform:translateZ(-16px) rotateY(90deg);background:#d9d5ce;backface-visibility:visible}
 .wl{left:8px}.wr{left:340px;background:#cbc7c0}
 .fl{left:8px;top:-206px;width:332px;height:290px;transform-origin:50% 100%;transform:translateZ(-16px) rotateX(90deg);
-  background:linear-gradient(#d2cec6,#c4bfb6)}
+  background:linear-gradient(#d2cec6,#d2cec6)}
 .bk{left:8px;top:30px;width:332px;height:54px;transform:translateZ(-306px);background:#c7c2b9}
 .cd{left:22px;top:-12px;width:304px;height:96px;transform-origin:50% 100%;
   transform:translateZ(var(--z)) rotateX(var(--a)) translateY(0);transition:transform .45s cubic-bezier(.2,.8,.2,1);
@@ -68,7 +68,7 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--ink);font-fami
   background-image:linear-gradient(#c9c8c4,#c9c8c4),linear-gradient(#dad9d5,#dad9d5),linear-gradient(#dad9d5,#dad9d5),linear-gradient(#dad9d5,#dad9d5),linear-gradient(#dad9d5,#dad9d5),linear-gradient(#e2e1dd,#e2e1dd);
   background-size:var(--w1) 4px,var(--w2) 3px,var(--w3) 3px,var(--w4) 3px,var(--w5) 3px,64px 16px;
   background-position:16px 13px,16px 30px,16px 39px,16px 48px,16px 57px,16px 72px;
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.05),inset 0 1px 0 #fff}
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
 .cd:hover{transform:translateZ(var(--z)) rotateX(var(--a)) translateY(-26px)}
 .st{position:absolute;right:26px;top:16px;width:31px;height:31px;border-radius:50%;border:2px solid var(--green);transform:rotate(-14deg);opacity:.86;
   -webkit-mask-image:var(--ink-mask);mask-image:var(--ink-mask);-webkit-mask-size:60px;mask-size:60px}

@@ -1,7 +1,8 @@
-// 도구 지도: 일에 쓴 도구(에이전트로 만든 도구 2, 이관·검증 도구 2, E2E)가 일의 흐름(구축 → 이관 → 검증 → 오픈 → 운영 → 보안) 어디에 붙는지 한 장으로.
-// 도구를 누르면 「문제 → 도구가 한 일 → 제가 판단한 것 → 남은 것」과 실물 캡처, 결과 수치가 열립니다.
-// views.js 다음에 불러옵니다(일반 스크립트). 도구 이름은 data/tools.json, 월별 E2E 는 data/timeline.json, SAP 양식 캡처는 data/logs.json 에서 가져옵니다.
-// 아래 MAP 의 문장과 수치는 drafts/content.txt 와 도구 저장소 문서에 있는 것만 씁니다(근거: drafts/v7-review/사실검토.md).
+// 업무 도구: 일에 쓴 도구 다섯(에이전트로 만든 도구 2, 이관·검증 도구 2, E2E)을 전시물 다섯 점처럼 늘어놓는다.
+// 도구마다 「이 도구가 하는 일」을 작은 움직이는 그림으로 보여 주고, 쓴 단계(구축 → 이관 → 검증 → 오픈 → 안정화 → 보안)를 띠로 찍는다.
+// 도구를 누르면 「문제 → 도구가 한 일 → 제가 판단한 것 → 남은 것」이 아래 판에 열립니다. 그 아래에는 작성한 문서를 분류별로 한 줄씩.
+// 도구·문서 이름은 data/tools.json. E2E 실행 횟수와 화면은 「AI와 일하는 방식」에만 둡니다.
+// 아래 MAP 의 문장과 수치는 사실 원본에 있는 것만 씁니다.
 (() => {
 const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -10,149 +11,167 @@ const STAGES = [
   { t: '이관', s: '옛 문서' },
   { t: '검증', s: '같은지 확인' },
   { t: '오픈', s: '11월 30일' },
-  { t: '운영', s: '요청 처리' },
+  { t: '안정화', s: '요청 처리' },
   { t: '보안', s: 'PC 점검' }
 ];
 
-// on: 도구가 붙는 단계(STAGES 순번), judge: 초록 점을 찍을 단계(제가 판단한 지점)
+// on: 도구를 쓴 단계(STAGES 순번), judge: 초록 점을 찍을 단계(제가 판단한 지점)
 const MAP = [
   {
-    id: 'localsetup', on: [0], judge: 0, short: '28단계 · 2시간',
-    problem: '그룹웨어 개발 환경 구성은 반복되는 일입니다.',
-    auto: '개발 환경 구성을 28단계로 자동 진행합니다.',
-    judge_t: 'STS 화면 조작처럼 자동으로 못 하는 단계는 사람이 진행하고, 확인만 도구가 하게 정했습니다.',
-    result: '2시간이면 개발 환경 구성이 끝납니다.',
-    nums: [['28단계', '자동으로 진행'], ['2시간', '구성이 끝나기까지']],
-    media: []
+    id: 'localsetup', on: [0], judge: 0, short: '개발 환경 구성 자동 진행',
+    auto: '그룹웨어 개발 환경 구성을 28단계로 나눠 자동으로 진행합니다.',
+    made: '무엇을 만들지부터 생각해, 에이전트로 만들었습니다.',
+    judge_t: '자동으로 못 하는 단계는 사람이 하고, 도구는 확인만 하게 했습니다.'
   },
   {
-    id: 'mig', on: [1, 4], judge: 1, short: '결재 문서 약 270만 건',
-    where: '다인그룹 EP 구축(2026)',
-    problem: '옛 그룹웨어(MSSQL)의 결재 문서를 새 그룹웨어로 옮겨야 했습니다.',
-    auto: '결재 문서, 개인 서명, 개인문서함 문서를 옮겼습니다. 오픈 뒤에는 증분 이관 기능으로 이어서 옮겼습니다.',
-    judge_t: '운영 DB에 쓰는 SQL은 개발 DB에서 시험한 뒤 제가 직접 실행합니다.',
-    result: '결재 문서 약 270만 건이 새 그룹웨어로 옮겨졌습니다.',
-    nums: [['약 270만 건', '결재 문서'], ['1,362건', '개인 서명'], ['22,564건', '개인문서함 문서'], ['54개 양식', '자동 참조·합의 설정, 364명분']],
-    media: []
+    id: 'mig', on: [1, 4], judge: 1, short: '결재 문서 · 개인 서명 · 개인문서함',
+    where: '다인그룹 EP 구축, 2026',
+    auto: '옛 그룹웨어(MSSQL)의 결재 문서를 새 그룹웨어로 옮깁니다.',
+    made: '원래 있던 이관 프로그램에 증분 이관(한 번 옮긴 뒤 바뀐 문서만 다시 옮기기)을 만들어 더했습니다. 개인 서명·개인문서함 이관은 에이전트로 만들었습니다.',
+    judge_t: '운영 DB의 데이터를 바꾸는 SQL은 개발 DB에서 시험한 뒤 제가 직접 실행하기로 했습니다.'
   },
   {
     id: 'verify', on: [2], judge: 2, short: '양식 · 결재선 · 건수',
-    where: '다인그룹 EP 구축(2026)',
-    problem: '옮긴 문서가 원본과 같은지 확인해야 했습니다.',
-    auto: '원본과 이관 결과를 양식, 결재선, 건수로 비교합니다. 결과 화면은 5초마다 새로 고칩니다.',
-    judge_t: '「실패」와 「확인 필요」로 나뉜 건은 제가 봅니다.',
-    result: '양식별 비교 결과가 한 화면에 남습니다.',
-    nums: [],
-    media: []
+    where: '다인그룹 EP 구축, 2026',
+    auto: '원본과 이관 결과를 비교해 정상, 확인 필요, 실패로 표시합니다.',
+    made: '옮긴 문서가 원본과 같은지 확인하려고 만들었습니다.',
+    judge_t: '「실패」나 「확인 필요」로 나온 건은 제가 직접 보기로 했습니다.'
   },
   {
-    id: 'e2e', on: [2, 3, 4], judge: 3, short: '2026년 8~12월 508회',
-    where: '다인그룹 EP 구축(2026)',
-    problem: '수정할 때마다 기안부터 완료까지 화면이 제대로 도는지 확인해야 했습니다.',
-    auto: '에이전트가 실제 사용자처럼 화면을 조작해 기안부터 완료까지 확인하고 결과서를 남깁니다.',
-    judge_t: '결과서는 제가 봅니다. 결과서를 보고 다음 수정을 정합니다.',
-    result: '2026년 8~12월에 결과서 508건이 남았습니다.',
-    nums: [['508회', 'E2E 실행 결과서'], ['8,295', '확인한 항목'], ['100', '테스트한 화면·기능 묶음']],
-    runs: true,
-    media: [
-      { log: 'sap-form', w: 0, h: 0, cap: '' },
-    ],
-    after: '같은 실행의 결과서는 41초가 걸렸습니다. 실패한 항목은 화면 스크립트 오류를 E2E가 잡아낸 것입니다.'
+    id: 'e2e', on: [2, 3, 4], judge: 3, short: '기안부터 완료까지 화면 확인',
+    where: '다인그룹 EP 구축, 2026',
+    more: true
   },
   {
     id: 'seccare', on: [5], judge: 5, short: 'KISA 보안공지 기준',
-    problem: 'KISA 보안공지에 나온 취약한 버전이 PC에 남아 있는지 확인해야 했습니다.',
-    auto: 'KISA 보안공지를 기준으로 PC의 취약한 버전을 찾아 일괄 패치합니다.',
-    judge_t: '기준을 확인하지 못한 항목은 「안전」이 아니라 「확인 필요」로 두게 정했습니다.',
-    result: '바꾸기 전에 원본을 백업해 둡니다. [되돌리기]로 원래대로 돌릴 수 있습니다.',
-    nums: [],
-    media: []
+    auto: 'KISA(한국인터넷진흥원) 보안공지를 기준으로 PC에서 취약한 버전을 찾아 한꺼번에 업데이트합니다.',
+    made: '무엇을 만들지부터 생각해, 에이전트로 만들었습니다.',
+    judge_t: '기준을 확인하지 못한 항목은 「안전」이 아니라 「확인 필요」로 표시하게 했습니다.'
   }
 ];
 
-const FLOW = [['problem', '문제'], ['auto', '도구가 한 일'], ['judge_t', '제가 판단한 것'], ['result', '남은 것']];
-
-const fig = m => `<figure class="tm-fig"><a href="${e(m.src)}" target="_blank" rel="noopener" aria-label="${e(m.cap)} 원본 크기로 보기"><img src="${e(m.src)}" alt="${e(m.cap)}"${m.w ? ` width="${m.w}" height="${m.h}"` : ''} loading="lazy" decoding="async"></a><figcaption>${e(m.cap)}</figcaption></figure>`;
+const FLOW = [['auto', '하는 일'], ['made', '제가 만든 것'], ['judge_t', '제가 정한 것']];
+// 도구가 하는 일의 그림. 오브제와 같은 등각 블록(윗면 흰색, 옆면 회색 두 단, 켜지면 검정). .q 가 붙은 조각이 차례로 켜진다(재생하지 않으면 모두 켜진 끝 상태).
+// 그림 아래 글자는 MAP 과 tools.json 에 있는 낱말만
+const ISO = (ox, oy) => {
+  const P = (x, y, z = 0) => [(ox + (x - y) * .866).toFixed(1), (oy + (x + y) * .5 - z).toFixed(1)].join(',');
+  const quad = (c, ...ps) => `<polygon class="${c}" points="${ps.join(' ')}"/>`;
+  // 상자: 윗면(t), 왼쪽 옆면(l), 오른쪽 옆면(r)
+  const cub = (x, y, z, w, d, h) => quad('l', P(x, y + d, z + h), P(x + w, y + d, z + h), P(x + w, y + d, z), P(x, y + d, z))
+    + quad('r', P(x + w, y, z + h), P(x + w, y + d, z + h), P(x + w, y + d, z), P(x + w, y, z))
+    + quad('t', P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h));
+  // 윗면에 놓는 얇은 줄(문서의 글줄)
+  const bar = (c, x, y, z, w, d) => quad(c, P(x, y, z), P(x + w, y, z), P(x + w, y + d, z), P(x, y + d, z));
+  // 원통의 한 층
+  const disk = (x, y, z, r, h) => { const [cx, cy] = P(x, y, z).split(',').map(Number), rx = r * 1.2247, ry = r * .7071;
+    return `<path class="l" d="M${cx - rx},${cy - h}V${cy}A${rx},${ry} 0 0 0 ${cx + rx},${cy}V${cy - h}Z"/><ellipse class="t" cx="${cx}" cy="${cy - h}" rx="${rx}" ry="${ry}"/>`; };
+  return { P, cub, bar, disk, quad };
+};
+const svg = (h, body) => `<svg class="fx" viewBox="30 2 180 ${h}" aria-hidden="true">${body}</svg>`;
+const g = (c, body) => `<g class="${c}">${body}</g>`;
+const FIG = {
+  // 28단계: 타일 스물여덟 장이 한 장씩 켜진다
+  localsetup: { ms: 120, html: (() => { const o = ISO(99, 12); let b = '';
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 7; x++) b += g('q ink', o.cub(x * 16, y * 16, 0, 12, 12, 4));
+    return svg(108, b) + '<span class="f-cap">환경 구성 28단계</span>'; })() },
+  // 이관: 왼쪽 통(옛 DB)에서 오른쪽 통(새 DB)으로 문서가 건너가고 오른쪽 통이 층층이 찬다
+  mig: { ms: 560, html: (() => { const o = ISO(120, 46); let b = '';
+    for (let k = 0; k < 3; k++) b += g('src', o.disk(0, 60, k * 13, 17, 12));
+    b += '<path class="way" d="M94,68H142m-6,-5l6,5l-6,5"/>' + `<g class="doc">${ISO(92, 60).cub(0, 0, 0, 10, 10, 3)}</g>`;
+    for (let k = 0; k < 3; k++) b += g('q ink', o.disk(60, 0, k * 13, 17, 12));
+    return svg(108, b) + '<span class="f-cap"><em>MSSQL → MariaDB</em> <em>약 270만 건</em></span>'; })() },
+  // 검증: 원본과 이관 결과 두 장을 줄마다 맞대어 본다
+  verify: { ms: 800, html: (() => { const o = ISO(120, 22); let b = '';
+    const A = [-4, 40], B = [40, -4];
+    b += o.cub(A[0], A[1], 0, 44, 56, 3) + o.cub(B[0], B[1], 0, 44, 56, 3);
+    for (let k = 0; k < 3; k++) { const y = 10 + k * 15, [x1, y1] = o.P(A[0] + 38, A[1] + y + 2, 3).split(','), [x2] = o.P(B[0] + 6, B[1] + y + 2, 3).split(',');
+      b += g('q ln', o.bar('m', A[0] + 6, A[1] + y, 3, 32, 4) + o.bar('m', B[0] + 6, B[1] + y, 3, 32, 4) + `<path class="eq" d="M${+x1 + 4},${y1}H${+x2 - 4}"/>`); }
+    return svg(108, b) + '<span class="f-cap"><em>원본과 이관 결과 비교</em> <em>양식, 결재선, 건수</em></span>'; })() },
+  // E2E: 화면 위에서 기안, 결재, 완료를 차례로 지나고 결과서가 남는다
+  e2e: { ms: 800, html: (() => { const o = ISO(92, 26); let b = o.cub(0, 0, 0, 96, 60, 4);
+    const [ax, ay] = o.P(16, 30, 4).split(','), [bx, by] = o.P(80, 30, 4).split(',');
+    b += `<path class="way" d="M${ax},${ay}L${bx},${by}"/>`;
+    for (let k = 0; k < 3; k++) { const [cx, cy] = o.P(16 + k * 32, 30, 4).split(','); b += `<g class="q nd"><ellipse cx="${cx}" cy="${cy}" rx="8.6" ry="5"/></g>`; }
+    b += g('q ln', o.cub(108, 8, 0, 28, 40, 3) + o.bar('m', 113, 16, 3, 18, 4) + o.bar('m', 113, 26, 3, 18, 4) + o.bar('m', 113, 36, 3, 12, 4));
+    return svg(108, b) + '<span class="f-cap"><em>기안 → 결재 → 완료</em> <em>끝나면 결과서를 남깁니다</em></span>'; })() },
+  // 보안 점검: 네 항목 가운데 취약한 것은 업데이트(검정), 기준을 확인하지 못한 것은 「확인 필요」(점선)
+  seccare: { ms: 800, html: (() => { const o = ISO(62, 28); let b = '';
+    ['ok', 'ink', 'ok', 'ask'].forEach((c, k) => { b += g('q ' + c, o.cub(k * 36, 0, 0, 24, 24, 24)); });
+    return svg(108, b) + '<span class="f-key"><em><i class="ok"></i>안전</em><em><i class="ink"></i>업데이트</em><em><i class="ask"></i>확인 필요</em></span>'; })() }
+};
 
 window.views = window.views || {};
 window.views.toolsmap = async function (el, _data, ctx) {
-  const [T, L, TL] = await Promise.all([
-    ctx.load('tools').catch(() => ({ items: [] })),
-    ctx.load('logs').catch(() => ({ items: [] })),
-    ctx.load('timeline').catch(() => ({}))
-  ]);
-  const named = new Map((T.items || []).map(x => [x.id, x]));
-  const sap = (L.items || []).find(x => x.id === 'sap-form');
-  const sapFig = sap && sap.evidence && sap.evidence.find(x => x.type === 'img');
-  const tools = MAP.map(x => ({ ...x, t: named.get(x.id)?.t || x.id, media: x.media.map(m => m.log ? (sapFig ? { src: sapFig.src, cap: sapFig.cap + '. ' + x.after } : null) : m).filter(Boolean) }));
-  const runs = TL.runs;
-
-  const track = x => STAGES.map((s, i) => {
-    const on = x.on.includes(i);
-    const l = on && x.on.includes(i - 1), r = on && x.on.includes(i + 1);
-    return `<span class="c${on ? ' on' : ''}${l ? ' l' : ''}${r ? ' r' : ''}">${on ? '<i></i>' : ''}${x.judge === i ? '<b class="dot"></b>' : ''}</span>`;
-  }).join('');
+  const T = await ctx.load('tools');
+  const named = new Map(T.items.map(x => [x.id, x]));
+  const tools = MAP.map(x => ({ ...x, t: named.get(x.id)?.t || x.id }));
+  const docs = ctx.visible(T.items).filter(x => x.k === '문서');
   const where = x => x.on.map(i => STAGES[i].t).join(', ');
 
-  el.innerHTML = `<p class="docno">${e(ctx.m?.group ? ctx.m.group + ' · ' + ctx.m.name : ctx.m?.name || '도구 지도')}</p>
-    <h1>반복되는 일은 도구에 맡겼습니다</h1>
-    <p class="lead">구축부터 보안까지, 어느 단계에 어떤 도구를 붙였는지 한 장에 그렸습니다. 도구를 누르면 실제 화면과 결과가 열립니다.</p>
-    <div class="tm-map">
-      <div class="tm-head" aria-hidden="true"><span class="tm-k">도구</span>${STAGES.map(s => `<span class="c"><b>${e(s.t)}</b><small>${e(s.s)}</small></span>`).join('')}</div>
-      <ul class="tm-rows">${tools.map(x => `<li><button type="button" class="tm-row" data-id="${e(x.id)}" aria-expanded="false" aria-controls="tm-detail">
-        <span class="tm-k"><b>${e(x.t)}</b><small>${e(x.short)}</small></span>
-        <span class="tm-track" aria-hidden="true">${track(x)}</span>
-        <span class="sr">붙는 단계: ${e(where(x))}. 제가 판단한 지점: ${e(STAGES[x.judge].t)}</span>
-      </button></li>`).join('')}</ul>
-      <p class="tm-key cap"><span class="k-bar" aria-hidden="true"></span>도구가 붙는 단계<span class="k-dot" aria-hidden="true"></span>제가 판단한 지점</p>
-    </div>
-    <section class="tm-detail" id="tm-detail" aria-live="polite" tabindex="-1"></section>`;
+  // 상세 판의 알맹이. 넓은 화면은 고른 카드 하나만, 좁은 화면(700 이하)은 카드마다 처음부터 펼쳐 둔다
+  const body = x => `${x.more ? `<p class="tm-one">수정할 때마다 화면에서 기안부터 완료까지 확인하는 자동 테스트입니다. 이 테스트는 제가 만들었습니다. 실행 순서와 결과서는 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : `<ol class="tm-flow">${FLOW.filter(([k]) => x[k]).map(([k, lab]) => `<li class="${k === 'judge_t' || k === 'made' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p>${k === 'auto' && x.scope ? `<p class="scope">${e(x.scope)}</p>` : ''}</li>`).join('')}</ol>`}`;
+  el.innerHTML = `<div class="tmw">
+    <h1 class="ph">직접 만들거나 기능을 더한 도구 다섯 가지입니다</h1>
+    <p class="note">네 가지는 제가 만들었고, 이관 프로그램은 원래 있던 것에 기능을 더했습니다. <span class="hint">카드를 누르면 도구가 하는 일과 제가 정한 것이 나옵니다.</span></p>
+    <ul class="tg">${tools.map((x, i) => `<li><button type="button" class="tg-c" data-id="${e(x.id)}" aria-expanded="false" aria-controls="tm-detail">
+      <span class="tg-fig" aria-hidden="true">${FIG[x.id].html}</span>
+      <span class="tg-tx"><span class="tg-n">0${i + 1}</span><b>${e(x.t)}</b><small>${e(x.short)}</small>
+      ${x.on[0] === STAGES.length - 1 ? '' : `<span class="tg-w"><span>사용한 단계: ${e(where(x))}</span></span>`}</span>
+    </button><div class="tm-st">${body(x)}</div></li>`).join('')}</ul>
+    <section class="tm-detail" id="tm-detail" aria-live="polite" tabindex="-1"></section>
+    <h2 class="sec">${e(T.docs.title)}</h2><p class="note">${e(T.docs.note)}</p>
+    <div class="docs">${[...new Set(docs.map(x => x.g))].map(g => { const xs = docs.filter(x => x.g === g); return `<section><h3>${e(g)}</h3><ul>${xs.map(x => `<li>${e(x.t)}${x.d ? `<p>${e(x.d)}</p>` : ''}</li>`).join('')}</ul></section>`; }).join('')}</div>
+  </div>`;
 
-  const detail = el.querySelector('#tm-detail');
-  const runsHtml = () => {
-    if (!runs || !runs.months) return '';
-    const max = Math.max(...runs.months.map(m => m.n));
-    return `<h3 class="tm-h3">월별 실행 · 2026년 8~12월 합계 ${e(runs.total)}회</h3>
-      <div class="tm-runs" role="img" aria-label="월별 실행 비율. 11월이 가장 많음. 합계 ${e(runs.total)}회">${runs.months.map(m => `<div class="bar${m.n === max ? ' max' : ''}"><span>${e(m.m)}</span><i style="--w:${(m.n / max).toFixed(4)}"></i><b></b></div>`).join('')}</div>
-      <p class="cap">막대 길이는 월별 실행 비율입니다. 11월 30일 오픈 직전에 가장 많이 돌렸습니다.</p>`;
-  };
+  const detail = el.querySelector('#tm-detail'), cards = [...el.querySelectorAll('.tg-c')], calm = !!ctx.reduced?.matches;
   const render = x => {
-    detail.innerHTML = `<p class="docno">붙는 단계 · ${e(where(x))}${x.where ? ` · ${e(x.where)}` : ''}</p>
-      <h2 class="tm-t">${e(x.t)}</h2>
-      <ol class="tm-flow">${FLOW.map(([k, lab]) => `<li class="${k === 'judge_t' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p></li>`).join('')}</ol>
-      ${x.nums.length ? `<dl class="tm-nums">${x.nums.map(([n, d]) => `<div><dt>${e(d)}</dt><dd>${e(n)}</dd></div>`).join('')}</dl>` : ''}
-      ${x.runs ? runsHtml() : ''}
-      ${x.media.length ? `<h3 class="tm-h3">실제 화면</h3>${x.media.map(fig).join('')}` : '<p class="cap tm-none">실제 화면은 정리하고 있습니다.</p>'}`;
-    if (!ctx.reduced?.matches) { detail.classList.remove('tm-in'); void detail.offsetWidth; detail.classList.add('tm-in'); }
+    detail.innerHTML = `<div class="tm-hd"><h2 class="tm-t">${e(x.t)}</h2>${x.where ? `<p class="cap">${e(x.where)}</p>` : ''}<span class="tg-fig tm-fig" aria-hidden="true">${FIG[x.id].html}</span></div>
+      ${body(x)}`;
+    detail.querySelectorAll('.tm-fig .q').forEach(q => q.classList.add('on'));
+    if (!calm) { detail.classList.remove('tm-in'); void detail.offsetWidth; detail.classList.add('tm-in'); }
   };
+  // 고른 카드 아래로 판의 꼭지가 따라간다
+  const notch = () => { const b = el.querySelector('.tg-c[aria-expanded="true"]'); if (!b || !detail.isConnected) return; { const one = matchMedia('(max-width:700px)').matches, ul = el.querySelector('.tg'); if (one) { if (detail.parentElement !== b.parentElement) b.parentElement.appendChild(detail); } else if (detail.previousElementSibling !== ul) ul.after(detail); } const r = b.getBoundingClientRect(), o = detail.getBoundingClientRect(); detail.style.setProperty('--cx', (r.left + r.width / 2 - o.left).toFixed(1) + 'px'); };
 
-  const rows = [...el.querySelectorAll('.tm-row')];
+  // 그림 재생: 조각(.q)이 하나씩 켜진다. 처음에는 고른 카드만, 그 뒤로는 올리거나 초점이 가거나 누른 카드만 돈다
+  let tm = 0, at = 0, alive = true;
+  const playFig = (b, done) => {
+    const f = FIG[b.dataset.id], qs = [...b.querySelectorAll('.q')], doc = b.querySelector('.doc');
+    qs.forEach(q => q.classList.remove('on')); b.classList.add('playing');
+    let k = 0;
+    const step = () => {
+      if (!alive || !b.isConnected) return;
+      if (k >= qs.length) { b.classList.remove('playing'); qs.forEach(q => q.classList.add('on')); tm = setTimeout(done, 1600); return; }
+      if (doc) doc.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(48px)', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)' });
+      const q = qs[k++]; tm = setTimeout(() => { q.classList.add('on'); step(); }, f.ms);
+    };
+    step();
+  };
+  // 한 번에 한 그림만 돈다: 나머지는 다 켜진 끝 모습으로 멈춘다
+  const only = b => { clearTimeout(tm); cards.forEach(c => { c.classList.remove('playing'); c.querySelectorAll('.q').forEach(q => q.classList.add('on')); }); at = cards.length; playFig(b, () => {}); };
   const pick = (id, user) => {
     const x = tools.find(t => t.id === id) || tools[0];
-    rows.forEach(b => b.setAttribute('aria-expanded', String(b.dataset.id === x.id)));
-    render(x);
-    asideSync(x.id);
+    cards.forEach(b => b.setAttribute('aria-expanded', String(b.dataset.id === x.id)));
+    render(x); notch();
     if (user) {
       try { if (ctx.base) history.replaceState(null, '', `${ctx.base}/${x.id}`); } catch {}
-      const top = detail.getBoundingClientRect().top;
-      if (top > innerHeight * .6) detail.scrollIntoView({ behavior: ctx.reduced?.matches ? 'auto' : 'smooth', block: 'start' });
+      if (!calm) only(cards[tools.indexOf(x)]);
     }
   };
-  rows.forEach(b => b.addEventListener('click', () => pick(b.dataset.id, true)));
-  el.querySelector('.tm-rows').addEventListener('keydown', ev => {
-    const i = rows.indexOf(document.activeElement);
-    if (i < 0 || !['ArrowDown', 'ArrowUp'].includes(ev.key)) return;
+  cards.forEach(b => { b.querySelectorAll('.q').forEach(q => q.classList.add('on')); b.addEventListener('click', () => pick(b.dataset.id, true));
+    b.addEventListener('pointerenter', ev => { if (!calm && ev.pointerType === 'mouse' && !b.classList.contains('playing')) only(b); });
+    b.addEventListener('focus', () => { if (!calm && b.matches(':focus-visible') && !b.classList.contains('playing')) only(b); }); });
+  el.querySelector('.tg').addEventListener('keydown', ev => {
+    const i = cards.indexOf(document.activeElement);
+    if (i < 0 || !['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(ev.key)) return;
     ev.preventDefault();
-    rows[(i + (ev.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length].focus();
+    cards[(i + (/Right|Down/.test(ev.key) ? 1 : -1) + cards.length) % cards.length].focus();
   });
-
-  ctx.setAside(`<div class="box"><h3>도구 ${tools.length}</h3><ul class="tm-side">${tools.map(x => `<li><button type="button" data-go="${e(x.id)}">${e(x.t)}<small>${e(where(x))}</small></button></li>`).join('')}</ul></div>
-    <div class="box"><h3>읽는 법</h3><p class="cap">검은 선은 도구가 붙는 단계입니다. 초록 점은 도구 결과를 보고 제가 판단한 지점입니다.</p></div>`);
-  const side = [...document.querySelectorAll('.tm-side [data-go]')];
-  side.forEach(b => b.addEventListener('click', () => pick(b.dataset.go, true)));
-  function asideSync(id) { side.forEach(b => b.toggleAttribute('aria-current', b.dataset.go === id)); }
-
-  pick(tools.some(t => t.id === ctx.sub) ? ctx.sub : 'e2e', false);
-  ctx.onLeave?.(() => { detail.innerHTML = ''; });
+  let rt; const onR = () => { clearTimeout(rt); rt = setTimeout(notch, 120); };
+  addEventListener('resize', onR);
+  pick(tools.some(t => t.id === ctx.sub) ? ctx.sub : 'mig', false); requestAnimationFrame(notch);
+  // 처음 열면 고른 카드의 그림만 한 번 돈다. 나머지는 끝 모습 그대로
+  if (!calm) tm = setTimeout(() => { const b = el.querySelector('.tg-c[aria-expanded="true"]'); if (alive && b) only(b); }, 600);
+  ctx.onLeave?.(() => { alive = false; clearTimeout(tm); removeEventListener('resize', onR); detail.innerHTML = ''; });
 };
 })();
