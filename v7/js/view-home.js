@@ -8,7 +8,7 @@ window.views = Object.assign(window.views || {}, {
     // 강점 다섯 줄(사용자가 정한 문장 그대로)과 그 근거 한 줄, 근거가 있는 화면. 근거는 사실 원본에 있는 것만
     const ST = [['여러 산업의 업무 시스템을 구축하며 쌓은 분석·설계 역량', 'MES와 제조 업무 시스템 8년, 그룹웨어 전자결재 4년'],
       ['AI 에이전트에 일을 맡기고 결과를 검증해 쓰는 능력', '수정 방향은 제가 정하고, 에이전트가 고친 코드와 자동 테스트 결과서를 확인합니다.', '#/ai', 'AI와 일하는 방식'],
-      ['반복되는 일을 찾아 자동화하는 능력', '개발 환경 구성 도구와 PC 보안 점검 도구를 만들었습니다.', '#/bbs/tools', '업무 도구'],
+      ['반복되는 일을 찾아 자동화하는 능력', '개발 환경 구성 도구와 PC 보안 점검·패치 도구를 만들었습니다.', '#/bbs/tools', '업무 도구'],
       ['고객의 요구를 듣고 방안을 협의하는 커뮤니케이션 능력', '전자결재 파트 PL로 고객사와 직접 소통하며 요구사항을 정리합니다.'],
       ['증상이 아닌 원인을 찾아내는 문제 해결 능력', '이관 문서함 첫 조회가 느린 원인을 찾아 조회 방식을 바꿨습니다.', '#/lab/tuning', 'RDB 성능 튜닝']];
     // 강점 줄에 마우스를 올리면 보이는, 이어지는 화면의 그림
@@ -35,6 +35,10 @@ window.views = Object.assign(window.views || {}, {
         <p>고객사가 쓰던 결재 시스템을 분석해 결재 기능과 프로세스를 설계하고 개발합니다.</p>
         <p>기존 결재 문서는 새 그룹웨어로 이관합니다.</p>
       </div>
+    </div>
+    <div class="e3" role="group" aria-label="경력 12년, 세 시기">
+      <div class="e3-b" aria-hidden="true">${ERA.map(([s, e2, t, a], i) => { const f = v => { const [y, m] = v.split('.').map(Number); return y + (m - 1) / 12; }, O = f(ERA[0][0]), x0 = f(s), x1 = e2 ? f(e2) + 1 / 12 : 2027; return `<i data-i="${i}" class="${a ? 'now' : ''}" style="left:${((x0 - O) / (2027 - O) * 100).toFixed(2)}%;width:${((x1 - x0) / (2027 - O) * 100).toFixed(2)}%"></i>`; }).join('')}</div>
+      <ol>${ERA.map(([s, e2, t, a], i) => `<li><button type="button" data-i="${i}" class="${a ? 'now' : ''}"><span>${s} – ${e2 || '지금'}</span><b>${t}</b></button></li>`).join('')}</ol>
     </div>
   </section>
 
