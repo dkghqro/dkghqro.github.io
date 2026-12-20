@@ -18,32 +18,42 @@ const STAGES = [
 // on: 도구를 쓴 단계(STAGES 순번), judge: 초록 점을 찍을 단계(제가 판단한 지점)
 const MAP = [
   {
-    id: 'localsetup', on: [0], judge: 0, short: '개발 환경 구성 자동 진행',
+    id: 'localsetup', tech: 'PowerShell',
+    how: ['프로젝트를 고르면 접속정보 문서와 개발 서버에서 JDK, Tomcat, Redis 버전을 확인합니다.', '그 버전에 맞춰 개발 도구를 설치하고 소스를 받습니다. 설정 파일은 PC에 맞게 고칩니다.', '단계마다 실행한 뒤 결과를 확인하고, 실패하면 그 단계에서 멈춥니다.', '다시 실행하면 이미 설치된 것은 건너뛰고, 멈춘 단계부터 이어서 할 수 있습니다.'],
+    on: [0], judge: 0, short: '개발 환경 구성 자동 진행',
     auto: '그룹웨어 개발 환경 구성을 28단계로 나눠 자동으로 진행합니다.',
     made: '무엇을 만들지부터 생각해, 에이전트로 만들었습니다.',
     judge_t: '자동으로 못 하는 단계는 사람이 하고, 도구는 확인만 하게 했습니다.'
   },
   {
-    id: 'mig', on: [1, 4], judge: 1, short: '결재 문서 · 개인 서명 · 개인문서함',
+    id: 'mig', tech: 'C#, .NET Framework',
+    how: ['증분 이관은 옛 그룹웨어에서 지난번 실행 뒤에 결재가 끝난 문서를 찾습니다.', '옛 문서 번호와 새 문서 번호를 짝지은 표가 있습니다. 찾은 문서 가운데 이 표에 없는 것만 추가합니다.', '표에서 아직 옮기지 않은 문서만 첨부 파일까지 옮기고, 문서마다 성공인지 실패인지 기록합니다.', '옮긴 문서는 표에 남아 있어, 여러 번 실행해도 같은 문서가 두 번 들어가지 않습니다.'],
+    on: [1, 4], judge: 1, short: '결재 문서 · 개인 서명 · 개인문서함',
     where: '다인그룹 EP 구축, 2026',
     auto: '옛 그룹웨어(MSSQL)의 결재 문서를 새 그룹웨어로 옮깁니다.',
-    made: '원래 있던 이관 프로그램에 증분 이관(한 번 옮긴 뒤 바뀐 문서만 다시 옮기기)을 만들어 더했습니다. 개인 서명·개인문서함 이관은 에이전트로 만들었습니다.',
+    made: '증분 이관 기능을 만들었습니다. 지난번 이관 뒤에 결재가 끝난 문서만 옮기는 기능입니다. 개인 서명·개인문서함 이관은 에이전트로 만들었습니다.',
     judge_t: '운영 DB의 데이터를 바꾸는 SQL은 개발 DB에서 시험한 뒤 제가 직접 실행하기로 했습니다.'
   },
   {
-    id: 'verify', on: [2], judge: 2, short: '양식 · 결재선 · 건수',
+    id: 'verify', tech: 'Python',
+    how: ['원본 DB와 새 DB를 조회만 합니다. 데이터는 바꾸지 않습니다.', '이관할 때 남긴 옛 문서 번호와 새 문서 번호로 원본 문서와 옮긴 문서를 짝짓습니다.', '전체 건수를 비교합니다. 일부 문서는 골라서 본문, 첨부, 결재선, 회람을 항목별로 비교합니다.', '원본에 있던 것이 빠졌으면 「실패」, 값이 다르면 「확인 필요」로 표시합니다.'],
+    on: [2], judge: 2, short: '본문 · 첨부 · 결재선 · 건수',
     where: '다인그룹 EP 구축, 2026',
     auto: '원본과 이관 결과를 비교해 정상, 확인 필요, 실패로 표시합니다.',
     made: '옮긴 문서가 원본과 같은지 확인하려고 만들었습니다.',
     judge_t: '「실패」나 「확인 필요」로 나온 건은 제가 직접 보기로 했습니다.'
   },
   {
-    id: 'e2e', on: [2, 3, 4], judge: 3, short: '기안부터 완료까지 화면 확인',
+    id: 'e2e', tech: 'Python, Playwright',
+    how: ['실제 브라우저 창에서 로그인하고, 사람이 하듯 메뉴를 눌러 확인할 화면으로 이동합니다.', '화면에 있어야 할 글자와 요소가 있는지, 화면 스크립트 오류나 경고창이 없는지 확인해 통과와 실패를 가립니다.', '실행할 때마다 화면 캡처와 결과 파일을 남깁니다.'],
+    on: [2, 3, 4], judge: 3, short: '기안부터 완료까지 화면 확인',
     where: '다인그룹 EP 구축, 2026',
     more: true
   },
   {
-    id: 'seccare', on: [5], judge: 5, short: 'KISA 보안공지 기준',
+    id: 'seccare', tech: 'C#, WPF',
+    how: ['KISA 보안공지 하나마다 기준 파일을 하나씩 만들어 둡니다. 제품별로 취약점이 고쳐진 버전을 적은 파일입니다.', 'PC에 설치된 프로그램 목록과 파일 버전을 읽어 점검할 제품을 찾습니다.', '설치된 버전을 고쳐진 버전과 비교해 취약한지 판정합니다.', '점검할 때마다 KISA 보안공지 목록을 다시 읽습니다. 기준 파일을 아직 만들지 않은 공지가 있으면, 그 공지의 제품은 「안전」으로 나와도 「확인 필요」로 바꿉니다.', '취약한 제품은 한꺼번에 업데이트하고 다시 판정합니다.'],
+    on: [5], judge: 5, short: 'KISA 보안공지 기준',
     auto: 'KISA(한국인터넷진흥원) 보안공지를 기준으로 PC에서 취약한 버전을 찾아 한꺼번에 업데이트합니다.',
     made: '무엇을 만들지부터 생각해, 에이전트로 만들었습니다.',
     judge_t: '기준을 확인하지 못한 항목은 「안전」이 아니라 「확인 필요」로 표시하게 했습니다.'
@@ -86,7 +96,7 @@ const FIG = {
     b += o.cub(A[0], A[1], 0, 44, 56, 3) + o.cub(B[0], B[1], 0, 44, 56, 3);
     for (let k = 0; k < 3; k++) { const y = 10 + k * 15, [x1, y1] = o.P(A[0] + 38, A[1] + y + 2, 3).split(','), [x2] = o.P(B[0] + 6, B[1] + y + 2, 3).split(',');
       b += g('q ln', o.bar('m', A[0] + 6, A[1] + y, 3, 32, 4) + o.bar('m', B[0] + 6, B[1] + y, 3, 32, 4) + `<path class="eq" d="M${+x1 + 4},${y1}H${+x2 - 4}"/>`); }
-    return svg(108, b) + '<span class="f-cap"><em>원본과 이관 결과 비교</em> <em>양식, 결재선, 건수</em></span>'; })() },
+    return svg(108, b) + '<span class="f-cap"><em>원본과 이관 결과 비교</em> <em>본문, 첨부, 결재선, 건수</em></span>'; })() },
   // E2E: 화면 위에서 기안, 결재, 완료를 차례로 지나고 결과서가 남는다
   e2e: { ms: 800, html: (() => { const o = ISO(92, 26); let b = o.cub(0, 0, 0, 96, 60, 4);
     const [ax, ay] = o.P(16, 30, 4).split(','), [bx, by] = o.P(80, 30, 4).split(',');
@@ -109,10 +119,10 @@ window.views.toolsmap = async function (el, _data, ctx) {
   const where = x => x.on.map(i => STAGES[i].t).join(', ');
 
   // 상세 판의 알맹이. 넓은 화면은 고른 카드 하나만, 좁은 화면(700 이하)은 카드마다 처음부터 펼쳐 둔다
-  const body = x => `${x.more ? `<p class="tm-one">수정할 때마다 화면에서 기안부터 완료까지 확인하는 자동 테스트입니다. 이 테스트는 제가 만들었습니다. 실행 순서와 결과서는 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : `<ol class="tm-flow">${FLOW.filter(([k]) => x[k]).map(([k, lab]) => `<li class="${k === 'judge_t' || k === 'made' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p>${k === 'auto' && x.scope ? `<p class="scope">${e(x.scope)}</p>` : ''}</li>`).join('')}</ol>`}`;
+  const body = x => `${x.more ? `<p class="tm-one">수정할 때마다 화면에서 기안부터 완료까지 확인하는 자동 테스트입니다. 이 테스트는 제가 만들었습니다. 실행 순서와 결과서는 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : `<ol class="tm-flow">${FLOW.filter(([k]) => x[k]).map(([k, lab]) => `<li class="${k === 'judge_t' || k === 'made' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p>${k === 'auto' && x.scope ? `<p class="scope">${e(x.scope)}</p>` : ''}</li>`).join('')}</ol>`}<div class="tm-how"><p class="lab">동작 원리<span>${e(x.tech)}</span></p><ol>${x.how.map(h => `<li><p>${e(h)}</p></li>`).join('')}</ol></div>`;
   el.innerHTML = `<div class="tmw">
-    <h1 class="ph">직접 만들거나 기능을 더한 도구 다섯 가지입니다</h1>
-    <p class="note">네 가지는 제가 만들었고, 이관 프로그램은 원래 있던 것에 기능을 더했습니다. <span class="hint">카드를 누르면 도구가 하는 일과 제가 정한 것이 나옵니다.</span></p>
+    <h1 class="ph">직접 만든 도구 다섯 가지입니다</h1>
+    <p class="note"><span class="hint">카드를 누르면 도구가 하는 일과 동작 원리가 나옵니다.</span></p>
     <ul class="tg">${tools.map((x, i) => `<li><button type="button" class="tg-c" data-id="${e(x.id)}" aria-expanded="false" aria-controls="tm-detail">
       <span class="tg-fig" aria-hidden="true">${FIG[x.id].html}</span>
       <span class="tg-tx"><span class="tg-n">0${i + 1}</span><b>${e(x.t)}</b><small>${e(x.short)}</small>

@@ -46,3 +46,16 @@ h2.sec{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.015em}
 .tg-fig .f-key em{height:20px}
 .e3 button span{white-space:nowrap}
 @media (max-width:900px){.e3 button{grid-template-columns:152px minmax(0,1fr)}}
+
+/* 업무 도구: 상세 판의 동작 원리(번호 단계) */
+.tm-how{margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
+.tm-how .lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin:0 0 12px;font-size:var(--f-cap);line-height:20px;font-weight:600;color:var(--ink)}
+.tm-how .lab span{font-weight:400;color:var(--sub)}
+.tm-how ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px 32px;counter-reset:how}
+.tm-how li{counter-increment:how;min-width:0;border-top:1px solid var(--line2);padding-top:10px}
+.tm-how li::before{content:counter(how);display:block;font-size:var(--f-cap);line-height:20px;color:var(--sub);font-variant-numeric:tabular-nums;margin-bottom:4px}
+.tm-how li p{margin:0;font-size:var(--f-body);line-height:24px}
+.tm-one+.tm-how{margin-top:24px}
+@media (max-width:700px){.tm-how{margin-top:20px}.tm-how ol{grid-template-columns:minmax(0,1fr);gap:12px}}
+/* 넓은 화면: 동작 원리는 오른쪽 칸(하는 일 아래)에, 왼쪽 머리는 두 줄에 걸친다 */
+@media (min-width:1101px){.tm-detail .tm-hd{grid-row:1/span 2}.tm-detail .tm-how{grid-column:2;margin-top:32px}.tm-detail .tm-one+.tm-how{margin-top:28px}.tm-how ol{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:48px}}

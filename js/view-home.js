@@ -14,7 +14,7 @@ window.views = Object.assign(window.views || {}, {
     // 강점 줄에 마우스를 올리면 보이는, 이어지는 화면의 그림
     const PV = { '#/ai': 'ai-s.svg', '#/bbs/tools': 'tools-s.svg', '#/lab/tuning': 'tuning-s.svg' };
     const CS = [['#/ai', 'ai.svg', 'AI와 일하는 방식', '오류·수정 요청 한 건을 처리하는 여섯 단계'],
-      ['#/bbs/tools', 'tools.svg', '업무 도구', '직접 만들거나 기능을 더한 도구와 작성한 문서'],
+      ['#/bbs/tools', 'tools.svg', '업무 도구', '직접 만든 도구와 작성한 문서'],
       ['#/lab/tuning', 'tuning.svg', 'RDB 성능 튜닝', '조회가 느렸던 원인과 고친 방법'],
       ['#/objects', 'objects.webp', '오브제', '결재 프로세스, 문서 이관, 배포 같은 구조와 순서를 움직이는 그림으로 옮긴 것 열여섯 개']];
     // 경력 차트 맨 위 줄: 시기마다 만든 시스템

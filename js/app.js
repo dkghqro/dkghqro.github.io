@@ -79,7 +79,7 @@ function reveal() {
 addEventListener('beforeprint', () => { rvIO?.disconnect(); view.querySelectorAll('.rv').forEach(x => x.classList.remove('rv')); });
 // 화면 제목이 두 줄로 넘어갈 때 끊는 자리. 글자는 그대로 두고 덩어리로만 묶는다(「|」가 끊는 자리)
 const PH = ['운영 테이블을 잠그지 않고|이관 문서 조회 시간을 줄였습니다', '화면과 움직임을 만들 때 본|사이트와 영상', '공개 라이브러리를 써 보고,|넣을지 정했습니다',
-  '직접 만들거나 기능을 더한|도구 다섯 가지입니다'];
+  '직접 만든|도구 다섯 가지입니다'];
 function phBreak() {
   const h = view.querySelector('h1.ph'); if (!h || h.children.length) return;
   const t = h.textContent.replace(/\u2060/g, ''), parts = (PH.find(x => x.replace('|', ' ') === t) || t).split('|');
