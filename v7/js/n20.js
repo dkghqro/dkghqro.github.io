@@ -29,3 +29,9 @@
   };
   addEventListener('hashchange', sync); sync();
 })();
+// 지금 보고 있는 화면의 메뉴를 다시 누르면 주소가 그대로라 아무 일도 없거나 중간에 멈춘다. 맨 위로 올린다
+document.addEventListener('click', ev => {
+  const a = ev.target.closest && ev.target.closest('#gnb a, #brand, #lnb a'); if (!a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey) return;
+  const h = a.getAttribute('href') || ''; if (!h || h !== (location.hash || '#/home')) return;
+  ev.preventDefault(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+});

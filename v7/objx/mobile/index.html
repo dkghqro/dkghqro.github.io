@@ -13,8 +13,9 @@
 <script>
 // 결재선 모빌: 결재선을 한 점에 매단 모빌로 만들었다. 결재자는 원판, 부서와 문서함은 네모판. 막대마다 양쪽 무게가 맞는 자리에 줄을 맸다.
 // 단계를 넘기면 문서가 지나간 판이 검게 바뀌고, 지금 문서를 가진 판에 초록 테가 생긴다. 판을 잡아당겼다 놓거나 마우스로 스치면 모빌이 흔들린다.
-const leaf = (name, sub, ord, box) => ({ name, sub, ord, box, psi: 0, vpsi: 0 });
-const bar = (L, l, r, str = .5) => ({ L, l, r, str, phi: 0, vphi: 0, psi: 0, vpsi: 0 });
+// 좁은 화면에서는 줄을 길게 늘여(tall) 판이 계단처럼 한 층씩 내려가게 단다. 옆으로 넓힐 수 없으니 아래로 채우고, 이름표가 서로 다른 높이에 놓인다
+const leaf = (name, sub, ord, box, tall) => ({ name, sub, ord, box, tall, psi: 0, vpsi: 0 });
+const bar = (L, l, r, str = .5, tall) => ({ L, l, r, str, tall, phi: 0, vphi: 0, psi: 0, vpsi: 0 });
 KITX.mount({
   title: '결재선 모빌', q: '결재 문서는 누구를 거쳐 가나?',
   lead: '결재선을 한 점에 매단 모빌로 만들었습니다. 문서가 거쳐 가는 순서대로 위에서부터 달았습니다.',
@@ -30,13 +31,13 @@ KITX.mount({
     { t: '완료', say: '결재가 끝난 문서는 완료함으로 갑니다. 수신처를 지정한 문서는 수신 부서에도 갑니다.' },
   ],
   make(x) {
-    const C = x.C, R = .3;
-    const b5 = bar(1.3, leaf('완료함', '', 4, true), leaf('수신 부서', '', 4, true), .6), b4 = bar(1.7, leaf('결재자 2', '최종 결재', 3), b5, .5), b3 = bar(1.3, leaf('합의자 A', '', 2), Object.assign(leaf('합의자 B', '', 2), { str: .98 }), .7);
-    const tree = bar(3.9, leaf('기안자', '', 0), bar(3.5, leaf('결재자 1', '검토', 1), bar(3.0, b3, b4, .5), .6), .6);
+    const C = x.C, N = x.narrow, R = N ? .36 : .3;
+    const b5 = bar(N ? 1.6 : 1.3, leaf('완료함', '', 4, true, 1.24), leaf('수신 부서', '', 4, true, 1.24), .6, 1.7), b4 = bar(1.7, leaf('결재자 2', '최종 결재', 3, false, 1.32), b5, .5, 2.6), b3 = bar(N ? 1.7 : 1.3, leaf('합의자 A', '', 2, false, 1.48), Object.assign(leaf('합의자 B', '', 2, false, 1.18), { str: .98 }), .7, .7);
+    const tree = bar(3.9, leaf('기안자', '', 0, false, 1.2), bar(3.5, leaf('결재자 1', '검토', 1, false, 1.64), bar(3.0, b3, b4, .5, 1.6), .6, 1.4), .6, .6);
     const all = [], leaves = [];
     const wt = n => n.w = n.L ? wt(n.l) + wt(n.r) : 1;
     const walk = (n, p, side) => { n.p = p; n.side = side; all.push(n); if (n.L) { n.a = n.L * n.r.w / n.w; walk(n.l, n, -1); walk(n.r, n, 1); } else { n.str = n.str || .62; leaves.push(n); } };
-    wt(tree); walk(tree, null, 0); all.forEach((n, i) => { n.ph = i * 1.7; n.om = .5 + (i % 5) * .11; });
+    wt(tree); walk(tree, null, 0); all.forEach((n, i) => { n.ph = i * 1.7; n.om = .5 + (i % 5) * .11; n.s0 = n.str; });
     let U = 60, OX = 0, OY = 0, step = 0, grab = null, time = 0;
     const place = (n, px, py) => { n.ax = px; n.ay = py; const hx = px + n.str * U * Math.sin(n.psi), hy = py + n.str * U * Math.cos(n.psi);
       if (!n.L) { n.hx = hx; n.hy = hy; n.x = hx + R * U * Math.sin(n.psi); n.y = hy + R * U * Math.cos(n.psi); return; }
@@ -44,9 +45,12 @@ KITX.mount({
     const kick = (n, j) => { n.vpsi += j; let k = .4; for (let c = n, p = n.p; p; c = p, p = p.p) { p.vphi += c.side * j * k; k *= .45; } };
     const near = () => { const p = x.ptr; let best = null, bd = 1e9; leaves.forEach(n => { const d = Math.hypot(p.x - n.x, p.y - n.y); if (d < bd) { bd = d; best = n; } }); return bd < R * U + 26 ? best : null; };
     return {
-      resize() { const t = x.thumb, n = x.narrow; all.forEach(m => { m.psi = m.vpsi = 0; if (m.L) m.phi = m.vphi = 0; }); U = 1; place(tree, 0, 0);
-        let x0 = 1e9, x1 = -1e9, y1 = 0; leaves.forEach(m => { x0 = Math.min(x0, m.x - .7); x1 = Math.max(x1, m.x + .7); y1 = Math.max(y1, m.y + R); });
-        const mx = t ? 12 : 16, top = t ? 10 : n ? 20 : 26, lab = t ? 8 : 50; U = Math.min((x.W - 2 * mx) / (x1 - x0), (x.H - top - lab - 10) / y1, 130);
+      resize() { const t = x.thumb, n = x.narrow; all.forEach(m => { m.psi = m.vpsi = 0; if (m.L) m.phi = m.vphi = 0; });
+        const mx = t ? 12 : 16, top = t ? 10 : n ? 20 : 26, lab = t ? 8 : n ? 34 : 50; let x0, x1, y1;
+        const span = k => { all.forEach(m => { m.str = m.s0 + (m.tall - m.s0) * k; }); U = 1; place(tree, 0, 0); x0 = 1e9; x1 = -1e9; y1 = 0; leaves.forEach(m => { x0 = Math.min(x0, m.x - .7); x1 = Math.max(x1, m.x + .7); y1 = Math.max(y1, m.y + R); }); return y1; };
+        // 좁은 화면: 폭으로 정한 크기에서 무대 높이가 남으면 남는 만큼만 줄을 늘인다(0 = 원래 길이, 1 = 가장 긴 길이)
+        const ya = span(0); if (n) { const yb = span(1), want = (x.H - top - lab - 10) / ((x.W - 2 * mx) / (x1 - x0)); span(x.clamp((want - ya) / (yb - ya), 0, 1)); }
+        U = Math.min((x.W - 2 * mx) / (x1 - x0), (x.H - top - lab - 10) / y1, 130);
         OX = (x.W - (x1 + x0) * U) / 2; OY = top + Math.max(0, (x.H - top - lab - y1 * U) * .35); if (t) step = 2; },
       step(i, anim) { step = i; if (anim) leaves.forEach(n => { if (n.ord === i) kick(n, (n.side || 1) * 1.1); }); },
       down() { grab = near(); if (grab) x.stage.style.cursor = 'grabbing'; },

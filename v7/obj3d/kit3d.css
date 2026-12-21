@@ -127,7 +127,7 @@ html.thumb,html.thumb body{background:transparent}
   .o3-say .info dl{grid-template-columns:minmax(0,1fr)}
   .emb .o3{display:block;height:auto}
   .emb .o3-main{display:block}
-  .emb .o3-stage{height:368px}
+  .emb .o3-stage{height:calc(348px + var(--o3-band,58px))}
   .emb .o3-tabs{position:static;padding:0 12px;max-width:none;gap:0 16px}.emb .o3-tabs button{padding:4px 0 3px}
   .emb .o3-say{padding:8px 12px 0}.emb .o3-say .tx{min-height:75px}.emb .o3-say .nav{margin:6px 0 0}
   .emb .o3-say>.o3-key{justify-content:flex-start;max-width:none}.emb .o3-ctl{right:12px}

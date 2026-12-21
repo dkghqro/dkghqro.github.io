@@ -44,8 +44,21 @@
 .cos .on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
 @media (max-width:899px),(max-height:469px){.cos{display:none}}
 @media (min-width:900px) and (min-height:470px){.yb{top:44px;bottom:116px}}
-/* 넓은 화면: 프로젝트 이름과 개발 환경을 한 줄에 */
-@media (min-width:900px){.card li{display:flex;justify-content:space-between;align-items:baseline;gap:24px}.card li i{flex:none}}
+/* 프로젝트 이름과 개발 환경을 한 줄에. 줄이 너무 길면 이름과 환경을 눈으로 잇기 어려우니 목록 폭을 묶는다 */
+@media (min-width:640px){.card{max-width:776px}.card li{display:flex;justify-content:space-between;align-items:baseline;gap:24px}.card li i{flex:none}}
+/* 중간 폭: 숫자판을 위에, 목록을 그 아래 온 폭으로 둔다. 옆에 나란히 두면 프로젝트가 네 건인 해에 목록이 무대를 넘친다 */
+@media (min-width:640px) and (max-width:899px){
+  :root:not(.thumb) .yb{top:12px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;row-gap:16px}
+  :root:not(.thumb) .board{--tw:72px;--th:102px;--fs:78px;gap:8px;justify-self:start}
+}
+/* 중간 폭인데 무대가 낮을 때: 숫자판과 줄 간격을 좁은 화면 값으로 줄인다 */
+@media (min-width:640px) and (max-width:899px) and (max-height:529px){
+  :root:not(.thumb) .yb{row-gap:10px}
+  :root:not(.thumb) .board{--tw:52px;--th:74px;--fs:56px;gap:6px}
+  :root:not(.thumb) .card li{padding:5px 0}
+}
+/* 아주 넓은 화면: 무대가 비지 않게 숫자판을 키운다 */
+@media (min-width:1500px) and (min-height:600px){.board{--tw:132px;--th:188px;--fs:144px;gap:12px}}
 @media (max-width:639px){
   .yb{top:12px;bottom:76px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:14px;align-items:start;padding:0 16px}
   .board{--tw:52px;--th:74px;--fs:56px;gap:6px}

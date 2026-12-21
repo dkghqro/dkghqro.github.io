@@ -174,7 +174,9 @@ class Stage {
     const cam = this.camera, b = this.board, t = this.controls.target, pts = [], yaw = this.view.yaw;
     const polar = this.view.polar != null ? this.view.polar : Math.max(.8, Math.min(1.1, .78 + .19 * (this.W / this.H - 1.3)));
     for (const i of [-1, 1]) for (const j of [-1, 1]) { pts.push(new THREE.Vector3(i * b.w / 2, .75, j * b.d / 2), new THREE.Vector3(i * b.w / 2, this.fitMargin.low || -.3, j * b.d / 2)); }
-    const dir = new THREE.Vector3().setFromSphericalCoords(1, polar, yaw), m = this.fitMargin;
+    // 무대 폭이 1100px 아래로 좁아질수록 좌우를 더 비운다(xs: 받침 옆면과 그림자가 무대 끝에서 잘리지 않게). 좁은 화면은 아래 띠(padB: 설명 상자와 「처음 각도로」 단추 자리)만큼 판을 올린다
+    const dir = new THREE.Vector3().setFromSphericalCoords(1, polar, yaw), m0 = this.fitMargin,
+      m = { x: m0.x - (m0.xs || 0) * Math.max(0, Math.min(1, (1100 - this.W) / 340)), top: m0.top, bottom: this.padB ? Math.min(m0.bottom, 1 - 2 * this.padB / this.H) : m0.bottom };
     let lo = 3, hi = 90;
     for (let k = 0; k < 26; k++) { const d = (lo + hi) / 2; cam.position.copy(t).addScaledVector(dir, d); cam.lookAt(t); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
       let ok = true; for (const p of pts) { const q = this._v.copy(p).project(cam); if (Math.abs(q.x) > m.x || q.y > m.top || q.y < -m.bottom) { ok = false; break; } } ok ? hi = d : lo = d; }
@@ -182,7 +184,10 @@ class Stage {
   }
   resize() {
     const w = this.host.clientWidth || 600, h = this.host.clientHeight || 400; this.W = w; this.H = h;
-    this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w, h, false); this.camera.aspect = w / h;
+    // 아래 띠(padB)를 비울 때는 그 절반만큼 그림을 위로 올려, 판이 띠 위 남은 자리의 가운데에 오게 한다
+    if (this.padB) this.camera.setViewOffset(w, h, 0, this.padB / 2, w, h); else if (this.camera.view) this.camera.clearViewOffset();
+    this.camera.updateProjectionMatrix();
     const hm = this._home(); this.home = hm; this.controls.minDistance = hm.d * .42; this.controls.maxDistance = hm.d * (w < 640 ? 1.9 : 1.35);
     if (!this.touched) { this.camera.position.copy(hm.pos); this.camera.lookAt(this.controls.target); }
     const tight = w < 760; if (tight !== this.tight) { this.tight = tight; this.host.classList.toggle('tight', tight); (this.tags || []).forEach(t => { t.dirty = true; }); }
@@ -233,8 +238,8 @@ class Stage {
   px(x, y, z) { const v = this._v.set(x, y, z).applyMatrix4(this.scene.matrixWorld).project(this.camera); return [(v.x * .5 + .5) * this.W, (-v.y * .5 + .5) * this.H]; }
   // 상자의 화면 테두리 [x0,y0,x1,y1] 와 윗면 가운데 [cx,cy]
   rectOf(b) { const h = b.h(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const x of [b.x0, b.x1]) for (const z of [b.z0, b.z1]) for (const y of [0, h]) { const p = this.px(x, y, z); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
-    const c = this.px((b.x0 + b.x1) / 2, h, (b.z0 + b.z1) / 2); let t0 = 1e9, t1 = -1e9; for (const x of [b.x0, b.x1]) for (const z of [b.z0, b.z1]) { const p = this.px(x, h, z); t0 = Math.min(t0, p[1]); t1 = Math.max(t1, p[1]); }
-    return { r: [x0, y0, x1, y1], c, top: t1 - t0 }; }   // top: 윗면이 화면에서 차지하는 높이
+    const c = this.px((b.x0 + b.x1) / 2, h, (b.z0 + b.z1) / 2); let t0 = 1e9, t1 = -1e9, u0 = 1e9, u1 = -1e9; for (const x of [b.x0, b.x1]) for (const z of [b.z0, b.z1]) { const p = this.px(x, h, z); t0 = Math.min(t0, p[1]); t1 = Math.max(t1, p[1]); u0 = Math.min(u0, p[0]); u1 = Math.max(u1, p[0]); }
+    return { r: [x0, y0, x1, y1], c, top: t1 - t0, tw: u1 - u0 }; }   // top·tw: 윗면이 화면에서 차지하는 높이와 폭
   // 화면의 한 점에 보이는 덩어리(요소)의 id. 없으면 null
   bodyAt(x, y, top) { this.ray.setFromCamera(this._p2.set(x / this.W * 2 - 1, -(y / this.H) * 2 + 1), this.camera); const h = this.ray.intersectObjects(this.picks, false)[0]; return !h ? null : top && !(h.face && h.face.normal.y > .5) ? '' : h.object.userData.id; }
   // 이름표 자리 r 이 다른 덩어리(벽 포함)에 얹히거나 가려지는가. own 을 주면 그 요소 윗면에 놓이는 이름표: 가운데에서 그 요소가 보여야 한다
@@ -253,6 +258,12 @@ class Stage {
     const hit = r => placed.some(o => lap(r, o, 3)), inside = r => r[0] > 2 && r[2] < W - 2 && r[1] > top && r[3] < H - 2;
     const obs = this.obst.map(b => { const o = this.rectOf(b); o.b = b; return o; });
     const blocked = (r, own) => obs.some(o => o.b !== own && lap(r, o.r, -2));
+    // 판 윗면(네 모서리를 이은 볼록 사각형) 안에 상자 r 의 네 귀가 모두 들어가는가
+    const bq = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => this.px(i * this.board.w / 2, 0, j * this.board.d / 2));
+    const inQuad = (x, y) => { let s = 0; for (let k = 0; k < 4; k++) { const a = bq[k], b = bq[(k + 1) % 4], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (Math.abs(c) < 1e-6) continue; if (s && Math.sign(c) !== s) return false; s = Math.sign(c); } return true; };
+    const onBoard = r => inQuad(r[0], r[1]) && inQuad(r[2], r[1]) && inQuad(r[2], r[3]) && inQuad(r[0], r[3]);
+    // 판 모서리에 걸친 자리는 판 가운데 쪽으로(위나 아래로) 40px 까지 당겨 본다. 그 자리가 막혀 있으면 좌우로 60px 까지 옮겨 다시 당겨 본다
+    const bcy = (bq[0][1] + bq[1][1] + bq[2][1] + bq[3][1]) / 4, nudge = r => { const sg = (r[1] + r[3]) / 2 > bcy ? -1 : 1; for (let d = 2; d <= 40; d += 2) { const n = [r[0], r[1] + sg * d, r[2], r[3] + sg * d]; if (onBoard(n)) return n; } return null; };
     for (const it of this.tags) if (it.dirty) { const c = it.el.classList; c.remove('compact', 'nod'); it.w = it.el.offsetWidth; it.hh = it.el.offsetHeight; it.w1 = Math.min(it.w, it.el.firstChild.offsetWidth + 2); it.h1 = it.el.firstChild.offsetHeight;
       it.full = !!it.ds && it.el.children[2].offsetHeight > 0; if (it.full) { c.add('nod'); it.w0 = it.el.offsetWidth; it.h0 = it.el.offsetHeight; c.remove('nod'); } else { it.w0 = it.w; it.h0 = it.hh; } it.dirty = false; }
     const dist = it => { if (!it.box) return 0; const b = it.box; return this._f.set((b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2).distanceTo(this.camera.position); };
@@ -261,19 +272,25 @@ class Stage {
     for (const { it } of list) {
       let got = null, compact = false, side = it.side, nod = false;
       if (it.el.classList.contains('gone')) { it.el.classList.add('off'); continue; }
-      if (it.cands) { for (const r of it.cands(this, it)) if (inside(r) && !hit(r) && !blocked(r, null) && !this.covered(r)) { got = r; break; } }
+      // 길 위 동작·구역 이름표: 무대 폭이 1100px 아래면 판 윗면 안에 다 들어가는 자리를 먼저 고른다(판 모서리에 걸치면 글자가 흐려 보인다). 그런 자리가 없으면 예전처럼 첫 빈자리
+      if (it.cands) { let alt = null; const free = r => inside(r) && !hit(r) && !blocked(r, null) && !this.covered(r);
+        for (const r of it.cands(this, it)) { if (W >= 1100) { if (free(r)) { got = r; break; } continue; }   // 넓은 무대는 예전 그대로 첫 빈자리
+          if (onBoard(r)) { if (free(r)) { got = r; break; } continue; }
+          for (const dx of [0, -20, 20, -40, 40, -60, 60]) { const n = nudge([r[0] + dx, r[1], r[2] + dx, r[3]]); if (n && free(n)) { got = n; break; } } if (got) break; if (!alt && free(r)) alt = r; } got = got || alt; }
       else { const o = obs.find(o => o.b === it.box) || this.rectOf(it.box), R = o.r, c = o.c;
         const at = (sd, w, h) => sd === 'c' ? [c[0] - w / 2, c[1] - h / 2, c[0] + w / 2, c[1] + h / 2] : sd === 'up' ? [c[0] - w / 2, R[1] - G - h, c[0] + w / 2, R[1] - G] : sd === 'dn' ? [c[0] - w / 2, R[3] + 6, c[0] + w / 2, R[3] + 6 + h] : sd === 'r' ? [R[2] + 8, (R[1] + R[3]) / 2 - h / 2, R[2] + 8 + w, (R[1] + R[3]) / 2 + h / 2] : [R[0] - 8 - w, (R[1] + R[3]) / 2 - h / 2, R[0] - 8, (R[1] + R[3]) / 2 + h / 2];
         const ok = (r, strict, sd) => inside(r) && !hit(r) && (sd === 'c' ? !this.covered(r, it.id) : !this.covered(r) && (!strict || !blocked(r, it.box)));
         const others = ['up', 'r', 'l', 'dn'].filter(s => s !== it.side);
         // 윗면에 놓는 이름표는 윗면이 글자 높이만큼 보일 때만(눕혀 보면 옆면으로 흘러내린다). 두 줄이 안 들어가면 이름만
-        const flat = this.host.classList.contains('flat'), fits = (h, w) => it.side !== 'c' || (flat ? w <= R[2] - R[0] + 6 : o.top >= h - 4);   // 내려다보는 좁은 화면에서는 요소 폭 안에 들어갈 때만
+        const flat = this.host.classList.contains('flat'), fits = (h, w, loose) => it.side !== 'c' || (flat ? (loose ? w <= R[2] - R[0] + 6 : w <= o.tw - 6 && h <= o.top - 2) : o.top >= h - 4);   // 내려다보는 좁은 화면에서는 윗면(상태 테 안쪽)에 폭과 높이가 다 들어갈 때만. 아니면 요소 바깥에 놓는다
         const tryAll = (strict, w, h, small) => { let r = at(it.side, w, h); if (fits(h, w) && ok(r, strict, it.side)) return r;
-          if (small && !it.st && it.sub) { r = at(it.side, it.w1, it.h1); if (fits(it.h1, it.w1) && ok(r, strict, it.side)) { compact = true; return r; } }
+          if (small && (it.st ? flat : it.sub)) { r = at(it.side, it.w1, it.h1); if (fits(it.h1, it.w1) && ok(r, strict, it.side)) { compact = true; return r; } }
           for (const sd of others) { r = at(sd, w, h); if (ok(r, strict, sd)) { side = sd; return r; } } return null; };
         // 한 줄 설명까지 놓을 자리가 없으면 설명 없이, 그래도 없으면 이름만
         if (it.full) got = tryAll(true, it.w, it.hh) || tryAll(false, it.w, it.hh);
-        if (!got) { nod = it.full; side = it.side; got = tryAll(true, it.w0, it.h0, true) || tryAll(false, it.w0, it.h0, true); } }
+        if (!got) { nod = it.full; side = it.side; got = tryAll(true, it.w0, it.h0, true) || tryAll(false, it.w0, it.h0, true); }
+        // 좁은 화면에서 바깥에도 자리가 없으면 숨기지 않고 이름만 윗면 가운데에 둔다
+        if (!got && flat && it.side === 'c') { const r = at('c', it.w1, it.h1); if (fits(it.h1, it.w1, true) && ok(r, false, 'c')) { got = r; side = 'c'; compact = !!(it.st || it.sub); } } }
       it.el.classList.toggle('nod', nod); it.el.classList.toggle('compact', compact);
       // 자리가 바뀌거나 새로 나타날 때는 200ms 로 나타난다(끌어 돌리는 동안에는 바로)
       { const key = got ? side + (nod ? 'n' : '') + (compact ? 'c' : '') + (it.full ? 'f' : '') : ''; if (key && it.key != null && key !== it.key && !this.host.classList.contains('turning')) { it.el.classList.remove('pop'); void it.el.offsetWidth; it.el.classList.add('pop'); } it.key = key; } it.el.classList.toggle('off', !got); it.el.classList.toggle('lead', !!got && side === 'up' && !it.cands); if (it.side === 'c') it.el.classList.toggle('moved', !!got && side !== 'c');
@@ -483,9 +500,9 @@ function mount(root, S, makeModel, opt = {}) {
   { const v = L.visit = new Set(), eat = sts => (sts || []).forEach(st => (st.go || []).forEach(g => (Array.isArray(g[0]) ? g : [g]).forEach(h => { v.add(h[0]); v.add(h[1]); }))); plays.forEach(p => eat(p.steps)); if (S.sw) Object.values(S.sw.cases || {}).forEach(c => eat(c.steps)); }
   if (opt.side && !L.narrow) for (const id in opt.side) if (L.N[id]) L.N[id].side = opt.side[id];
   const view = thumb ? { yaw: -.62, polar: 1.02 } : (narrow ? opt.viewNarrow : opt.view) || (narrow ? { yaw: -.08, polar: .4 } : { yaw: -.27 });
-  const fit = thumb ? { x: .78, top: .8, bottom: .6 } : narrow ? (opt.fit && opt.fit.narrow) || { x: .97, top: .9, bottom: .84, low: -.2 } : (opt.fit && opt.fit.wide) || { x: .95, top: emb ? .74 : .8, bottom: emb ? .98 : .9, low: emb ? -.3 : -.9 };
+  const fit = thumb ? { x: .78, top: .8, bottom: .6 } : narrow ? (opt.fit && opt.fit.narrow) || { x: .97, top: .9, bottom: .84, low: -.2 } : (opt.fit && opt.fit.wide) || { x: .95, xs: emb ? .11 : 0, top: emb ? .74 : .8, bottom: emb ? .98 : .9, low: emb ? -.3 : -.9 };
   const stage = new Stage(stageEl, { board: L.board, label: S.title, view, fit, form: opt.form, bare: thumb });   // 목록의 작은 그림은 바닥 그림자 없이 물체만
-  if (narrow) { stage.canvas.style.touchAction = 'pan-y'; stageEl.classList.add('flat'); }   // 좁은 화면은 위에서 내려다보는 배치라 윗면 이름표를 요소 폭에 맞추지 않는다   // 좁은 화면: 세로로 미는 것은 페이지 스크롤에 넘긴다
+  if (narrow) { stage.canvas.style.touchAction = 'pan-y'; stageEl.classList.add('flat'); stage.avoid = [root.querySelector('.o3-ctl')]; }   // 좁은 화면은 위에서 내려다보는 배치라 윗면 이름표를 요소 폭에 맞추지 않는다   // 좁은 화면: 세로로 미는 것은 페이지 스크롤에 넘긴다
   if (emb && !narrow && !thumb) { stage.safeTop = 48; stage.avoid = [root.querySelector('.o3-tabs'), root.querySelector('.o3-corner')]; }
   const model = makeModel(stage, L);
   // 좁은 무대(폭 760px 아래): 장치 옆에 한 줄 설명을 놓을 자리가 없어, 판 아래 왼쪽에 「장치 · 하는 일」과 설명을 적는다
@@ -497,6 +514,14 @@ function mount(root, S, makeModel, opt = {}) {
   stage.onTags = capSync;
   // 좁은 화면: 내용 높이를 바깥 화면에 알려 무대 띠가 그 높이에 맞게 한다
   if (emb && narrow && 'ResizeObserver' in window) new ResizeObserver(() => post({ type: 'obj-size', h: Math.ceil(root.getBoundingClientRect().height) })).observe(root);
+  /* 좁은 화면(단계 문장 아래에 넘김 단추가 놓이는 폭): 단계마다 문장 줄 수가 달라도 높이와 단추 자리가 바뀌지 않게, 가장 긴 문장의 높이만큼 자리를 미리 잡는다.
+     판 아래 설명 상자(.o3-cap)도 가장 긴 것의 높이를 재어, 무대 아래쪽에 그만큼의 띠를 비우고 판을 그 위에 맞춘다(설명 상자와 「처음 각도로」 단추가 모형을 가리지 않게) */
+  const reserve = () => { if (thumb || !(narrow || (emb && innerWidth < 860))) return;
+    const tx = $('.o3-say .tx'), sts = [...plays, ...(SW ? Object.values(SW.cases || {}) : [])], probe = (el, host) => { const c = el.cloneNode(false); c.removeAttribute('aria-live'); c.setAttribute('aria-hidden', 'true'); c.hidden = false; c.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none'; host.append(c); return c; };
+    if (!root.classList.contains('info-open')) { tx.style.position = 'relative'; const c = probe(sayP, tx); c.style.left = c.style.right = '0'; let h = 0; sts.forEach(p => p.steps.forEach(st => { c.textContent = st.say; h = Math.max(h, c.getBoundingClientRect().height); })); c.remove(); if (h) tx.style.minHeight = Math.ceil(h) + 'px'; }
+    if (cap && narrow) { const c = probe(cap, stageEl); let h = 0; const eat = set => { for (const id in set || {}) { const v = set[id]; if (v && v.d && L.N[id]) { c.innerHTML = `<b>${esc(L.N[id].t)} · ${esc(v.n || '')}</b><span>${esc(v.d)}</span>`; h = Math.max(h, c.offsetHeight); } } };
+      sts.forEach(p => { eat(p.start); p.steps.forEach(st => { eat(st.pre); eat(st.set); }); }); c.remove(); h = Math.max(h, 44) + 6;
+      if (stage.padB !== h) { stage.padB = h; stageEl.style.setProperty('--o3-band', h + 'px'); stage.resize(); } } };
 
   let lastMs = 0, pi = 0, si = 0, auto = false, timer = 0, open = null, token = 0, paused = false, own = null, cardKey = null, barA = null;
   const trace = [], holds = new Set();
@@ -606,7 +631,8 @@ function mount(root, S, makeModel, opt = {}) {
   addEventListener('message', ev => { const t = ev.data && ev.data.type; if (t === 'pause') hold('host', true); else if (t === 'resume') hold('host', false); });
   stage.onTurn = on => hold('turn', on);
   { const say = $('.o3-say .tx'); say.addEventListener('pointerenter', ev => ev.pointerType === 'mouse' && hold('hover-say', true)); say.addEventListener('pointerleave', () => hold('hover-say', false)); }
-  let wasNarrow = narrow; addEventListener('resize', () => { if ((innerWidth < 640) !== wasNarrow) location.reload(); });
+  let wasNarrow = narrow, wasW = innerWidth; addEventListener('resize', () => { if ((innerWidth < 640) !== wasNarrow) return location.reload(); if (innerWidth !== wasW) { wasW = innerWidth; reserve(); } });
+  reserve(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserve);
 
   setAuto(opt.auto !== false && !Q.has('still') && !thumb);
   model.warm(); enter(0, 0, false); if (!thumb && !Q.has('still')) stage.intro();

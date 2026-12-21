@@ -42,7 +42,9 @@ async function mountObject(box, ctx, id, extra = '', opt = {}) {
   const vc = () => { vis = !document.hidden; sync(); }; document.addEventListener('visibilitychange', vc);
   ctx.onLeave(() => {
     gone = true; io.disconnect(); ro?.disconnect(); document.removeEventListener('visibilitychange', vc); done();
-    if (KEEP && f.isConnected && f.getAttribute('src') && box.clientWidth) { post('pause'); if (!opt.min) { f.style.width = box.clientWidth + 'px'; f.style.height = box.clientHeight + 'px'; } poolEl().moveBefore(f, null); pool.map.set(key, f); }
+    if (KEEP && f.isConnected && f.getAttribute('src') && box.clientWidth) { post('pause'); if (!opt.min) { f.style.width = box.clientWidth + 'px'; f.style.height = box.clientHeight + 'px'; } poolEl().moveBefore(f, null); pool.map.set(key, f);
+      // 보관은 최근 넷까지만. 오브제를 스무 개 다 넘겨 보면 입체 여섯 개의 그리기 자원까지 계속 쥐고 있게 된다
+      while (pool.map.size > 4) { const [k, old] = pool.map.entries().next().value; pool.map.delete(k); old.src = 'about:blank'; old.remove(); } }
     else { f.src = 'about:blank'; f.remove(); }
   });
   return { o, ready };

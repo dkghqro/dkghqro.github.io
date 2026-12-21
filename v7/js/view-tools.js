@@ -215,7 +215,7 @@ window.views.toolsmap = async function (el, _data, ctx) {
   el.querySelector('.dx-go')?.addEventListener('click', () => { const d = el.querySelector('#tm-docs'), y = d.getBoundingClientRect().top + scrollY - (document.querySelector('.top')?.offsetHeight || 56) - 24; scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' }); d.focus({ preventScroll: true }); });
   // 상세 판 높이를 가장 긴 도구에 맞춰 둔다. 도구를 바꿔도 아래 구역이 오르내리지 않는다
   const fitH = () => { const cur = tools.find(t => t.id === el.querySelector('.tg-c[aria-expanded="true"]')?.dataset.id) || tools[0]; detail.style.minHeight = '';
-    if (getComputedStyle(detail).display === 'none' || !matchMedia('(min-width:701px)').matches) return;
+    if (getComputedStyle(detail).display === 'none' || !matchMedia('(min-width:1101px)').matches) return;   // 좁은 폭은 내용을 세로로 쌓아 도구마다 높이 차가 커서, 맞춰 두면 짧은 도구 아래가 크게 빈다
     let m = 0; tools.forEach(t => { render(t); m = Math.max(m, detail.offsetHeight); }); render(cur); detail.style.minHeight = m + 'px'; };
   let rt; const onR = () => { clearTimeout(rt); rt = setTimeout(() => { fitH(); notch(); }, 120); };
   addEventListener('resize', onR);

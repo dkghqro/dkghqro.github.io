@@ -28,7 +28,7 @@ window.views = Object.assign(window.views || {}, {
 
     </div>
     <div class="r">
-      <p class="role"><span class="nw">경력 12년 개발자 ·</span><span class="nw">그룹웨어 전자결재 파트 PL</span></p>
+      <p class="role"><span class="nw">경력 12년 개발자<i class="rd"> ·</i></span><span class="nw">그룹웨어 전자결재 파트 PL</span></p>
       <div class="say">
         <p>그룹웨어 솔루션 구축 프로젝트에서 전자결재 파트를 담당합니다.</p>
         <p>프로젝트 기간 동안 고객사의 요구사항에 따라 시스템을 커스터마이징합니다.</p>

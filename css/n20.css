@@ -152,3 +152,31 @@ h2.sec{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.015em}
 .mk-next{margin-top:16px;font-size:var(--f-cap);line-height:20px;color:var(--mute)}
 @media (max-width:900px){.mk-loop{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 24px}.mk-loop li:nth-child(2)::after{content:none}}
 @media (max-width:560px){.mk-loop{grid-template-columns:minmax(0,1fr);gap:16px}.mk-loop li::after{content:none!important}.mk-loop .vl{margin-top:4px}}
+
+/* 12-21 전 폭 재검토 반영(홈) */
+/* 연도 읽기 줄: 높이를 잡아 둘 때 남는 자리가 줄 사이로 퍼지지 않게 위로 붙인다 */
+.yr-r{align-content:start}
+/* 태블릿 폭: 프로젝트 칸을 넓혀 긴 해의 높이를 줄인다 */
+@media (min-width:701px) and (max-width:900px){.yr-r{grid-template-columns:minmax(0,.8fr) minmax(0,1.7fr) minmax(0,1fr)}}
+/* 좁은 화면: 펼친 회사 칸의 글이 오른쪽 「지금」 세로선에 닿지 않게 */
+@media (max-width:700px){.hm .gt .det .di{padding-right:20px}}
+
+/* 12-21 전 폭 재검토 반영(업무 도구) */
+/* 태블릿 폭: 고른 카드의 굵은 윗줄(4px)만큼 안쪽 여백을 줄여 다른 카드와 높이를 맞춘다(1+24 = 4+21) */
+@media (min-width:701px) and (max-width:1023px){.tg-c[aria-expanded="true"] .tg-fig{padding-top:21px!important}}
+/* 좁은 화면: 카드를 모두 펼쳐 쌓으므로 고른 카드의 굵은 윗줄을 긋지 않는다(구분선과 겹쳐 이중선이 됨) */
+@media (max-width:700px){.tmw .tg>li .tg-c[aria-expanded="true"] .tg-fig{border-top-width:0!important;padding-top:17px!important}}
+
+/* 12-21 전 폭 재검토 반영(라이브러리): 좁은 화면 순서 목록에서 번호 원을 설명 줄 수와 상관없이 제목 줄 높이에 둔다 */
+@media (max-width:900px){.hw .c.has{align-items:start;padding-top:14px}}
+.hm .role .rd{font-style:normal}
+/* 좁은 화면: 머리글이 두 줄로 나뉠 때 줄 끝에 가운뎃점만 남지 않게, 강점 제목은 한 낱말만 넘어가지 않게 */
+@media (max-width:560px){.hm .role .rd{display:none}.hm .role .nw{display:block;margin-right:0}.hm li[data-i]>b{text-wrap:balance}}
+/* 태블릿 이하: 「지금」 세로선을 학력 줄 위에서 끝낸다(학력 줄 구분선에 끊겨 아래로 삐져나와 보였음) */
+@media (max-width:900px){.hm .gt .now{bottom:37px}}
+/* 손가락으로 누르는 화면: 작은 단추의 누르는 범위만 44px로 넓힌다(모양은 그대로) */
+@media (max-width:900px),(pointer:coarse){
+  .dx-go,.gal .lab-q .lq-all,.e3 button{position:relative}
+  .dx-go::before,.aiw .fr-go::before,.gal .lab-q .lq-all::before,.e3 button::before{content:"";position:absolute;left:-6px;right:-6px;top:calc(50% - 22px);bottom:calc(50% - 22px)}
+  .e3 button::before{top:0;bottom:0}
+}
