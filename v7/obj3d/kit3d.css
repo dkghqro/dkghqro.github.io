@@ -135,3 +135,6 @@ html.thumb,html.thumb body{background:transparent}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.o3-say .n .bar{display:none}}
 .o3-stage:has(.o3-cap:not([hidden])) .o3-tag.now.has-st i{display:none}
+
+.o3-ctl .zk{display:none}
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){.o3-ctl .zk{display:inline}}

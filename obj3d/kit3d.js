@@ -159,6 +159,8 @@ class Stage {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.ShadowMaterial({ opacity: .3 })); floor.rotation.x = -Math.PI / 2; floor.position.y = fy; floor.receiveShadow = true; floor.visible = !bare; sc.add(floor);
     { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), gr = x.createRadialGradient(128, 128, 30, 128, 128, 128); gr.addColorStop(0, 'rgba(40,36,28,.42)'); gr.addColorStop(.5, 'rgba(40,36,28,.16)'); gr.addColorStop(1, 'rgba(40,36,28,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
       const t = new THREE.CanvasTexture(c), m = new THREE.Mesh(new THREE.PlaneGeometry(board.w * 1.45, board.d * 1.9), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = fy + .004; m.visible = !bare; sc.add(m); }
+    /* 사이트 안에 실렸을 때 그냥 굴린 휠은 화면을 내리는 데 쓰고, Ctrl(맥은 ⌘)과 함께 굴릴 때만 확대한다 */
+    if (parent !== window) addEventListener('wheel', ev => { if (ev.target === cv && !ev.ctrlKey && !ev.metaKey) ev.stopPropagation(); }, { capture: true, passive: true });
     const C = this.controls = new OrbitControls(cam, cv); C.enableDamping = !RM; C.dampingFactor = .2; C.enablePan = false; C.rotateSpeed = .6; C.zoomSpeed = .8; C.minPolarAngle = .12; C.maxPolarAngle = 1.32; C.target.set(0, -.15, 0);
     C.addEventListener('change', () => { this.dirty = true; }); C.addEventListener('start', () => { this.touched = true; this._intro = false; host.classList.add('turning'); this.onTurn && this.onTurn(true); }); C.addEventListener('end', () => { host.classList.remove('turning'); this.onTurn && this.onTurn(false); });
     this.tweens = new Set(); this.gen = 0; this.tags = []; this.obst = []; this.picks = []; this.dirty = true; this.touched = false;
@@ -466,7 +468,7 @@ function mount(root, S, makeModel, opt = {}) {
   <div class="o3-main">
     <div class="o3-stage">
       <p class="o3-key k-${tk}${paper ? ' k-paper' : ''}">${(S.key || []).map(([c, t]) => `<span><i class="${c}"></i>${esc(t)}</span>`).join('')}${S.sw ? `<span class="sw">${esc(S.sw.hint)}</span>` : ''}</p>
-      <div class="o3-ctl"><span class="turn">끌어서 돌려 보기</span><button type="button" class="home">처음 각도로</button></div>
+      <div class="o3-ctl"><span class="turn">끌어서 돌려 보기</span>${parent !== window ? '<span class="zk">Ctrl + 휠로 크게 보기</span>' : ''}<button type="button" class="home">처음 각도로</button></div>
     </div>
     <div class="o3-say"><span class="n"><span class="t"></span><i class="bar"></i></span><div class="tx"><p class="p" aria-live="polite"></p><div class="info" hidden></div></div>
       <div class="nav"><button type="button" class="prev" aria-label="이전 단계">이전</button><button type="button" class="next" aria-label="다음 단계">다음</button><button type="button" class="auto" aria-pressed="false">자동으로 넘기기</button></div></div>
