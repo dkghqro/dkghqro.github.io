@@ -80,3 +80,5 @@
 @media (max-width:900px){.hw .tx p{display:none}}
 .hw .dot.lead{width:20px;height:20px;font-size:var(--f-cap);line-height:20px}.hw .why{left:calc(50% + 14px)}
 .lb .steps pre .cm{font-family:var(--sans);color:var(--sub)}
+@media (min-width:1101px){.lb .steps .r{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.lb .steps .r:not(:has(>pre,>dl))>p{grid-column:1/-1}}
+.lb .steps pre{font-family:ui-monospace,"Cascadia Mono",Consolas,"D2Coding",var(--sans),monospace}
