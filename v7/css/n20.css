@@ -116,3 +116,6 @@ h2.sec{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.015em}
 .gal .lab-q .lq-all{min-height:28px;padding:0 10px;border:1px solid var(--line2);font-size:var(--f-cap);color:var(--ink);transition:border-color var(--t-hov)}
 .gal .lab-q .lq-all:hover,.gal .lab-q .lq-all:focus-visible{border-color:var(--ink)}
 .lab-tabs{scroll-margin-top:72px}
+
+/* 동작 원리가 네 단계인 도구는 3+1로 떨어지지 않게 두 칸씩 */
+@media (min-width:701px){.tm-how ol:has(li:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
