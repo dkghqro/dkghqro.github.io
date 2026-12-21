@@ -136,11 +136,23 @@ window.views = Object.assign(window.views || {}, {
   // 노트 > 만드는 과정
   async making(el, _, ctx) {
     const d = await ctx.load('making'), vs = ctx.visible(d.versions);
+    // 버전마다 화면 구조를 선 몇 개로 줄인 그림(120×75). 실제 캡처가 아니라 틀만 보여 준다
+    const L = (x, y, w, c = 'g') => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="2"/>`, rows = (x, y, ws, c) => ws.map((w, i) => L(x, y + i * 6, w, c)).join('');
+    const SK = {
+      v2: `<rect class="k" x="12" y="10" width="38" height="5"/>${rows(12, 23, [96, 88, 96, 70])}<rect class="k" x="12" y="49" width="24" height="3"/>${rows(12, 57, [96, 80])}`,
+      v3: `${L(8, 7, 14, 'k')}${rows(84, 7, [28])}<rect class="f" x="8" y="15" width="104" height="32"/><path class="s" d="M22 39 40 27 58 34 76 23 98 30"/>${rows(8, 54, [44, 36])}${rows(66, 54, [46, 30])}`,
+      v4: `<rect class="k" x="10" y="30" width="34" height="4"/><rect class="k" x="10" y="38" width="26" height="4"/>${rows(10, 49, [30])}<path class="p" d="M58 46 86 33 112 44 84 57Z"/><path class="p k" d="M58 38 86 25 112 36 84 49Z"/><path class="p" d="M58 30 86 17 112 28 84 41Z"/>`,
+      v5: `<rect class="f" x="1" y="1" width="26" height="73"/>${rows(6, 12, [14, 16, 12, 16, 13], 'k')}<rect class="k" x="36" y="11" width="40" height="4"/><rect class="s" x="36.5" y="23.5" width="46" height="40"/>${rows(90, 24, [22, 18, 22, 16, 20])}`,
+      v6: `<rect class="f" x="1" y="1" width="26" height="73"/>${rows(6, 12, [14, 16, 12], 'k')}${rows(6, 38, [16, 13, 15], 'k')}<rect class="k" x="92" y="5" width="22" height="5" rx="2.5"/><rect class="k" x="36" y="13" width="40" height="4"/><rect class="s" x="36.5" y="25.5" width="36" height="38"/><rect class="s" x="78.5" y="25.5" width="36" height="38"/>`,
+      v7: `${L(8, 7, 12, 'k')}${[40, 54, 68, 82].map(x => L(x, 7, 9, 'k')).join('')}<rect class="g" x="1" y="13" width="118" height="1"/>${rows(8, 24, [15, 17, 13, 16])}<rect class="k" x="34" y="23" width="52" height="5"/>${rows(34, 35, [70, 58])}<rect class="g" x="34" y="54" width="78" height="2"/><rect class="a" x="92" y="54" width="20" height="2"/>`,
+    };
+    const sk = v => SK[v] ? `<svg class="vs" viewBox="0 0 120 75" aria-hidden="true" focusable="false"><rect class="fr" x=".5" y=".5" width="119" height="74"/>${SK[v]}</svg>` : '<span class="vs"></span>';
     el.innerHTML = `<h1 class="ph">${e(d.title)}</h1>${d.note ? `<p class="note">${e(d.note)}</p>` : ''}
       ${d.draftsLink ? `<p class="mk-to"><button type="button">${e(d.draftsLink)}</button></p>` : ''}
+      ${d.loop ? `<h2 class="sec">${e(d.loopTitle)}</h2><ol class="mk-loop">${d.loop.map((x, i) => `<li${x.me ? ' class="me"' : ''}><b><i>${i + 1}</i>${e(x.t)}</b><span class="vl">${e(x.who)}</span><p>${e(x.d)}</p></li>`).join('')}</ol>${d.loopNext ? `<p class="mk-next">${e(d.loopNext)}</p>` : ''}` : ''}
       <h2 class="sec">지킨 기준</h2><ol class="rules">${d.rules.map(r => `<li>${e(r)}</li>`).join('')}</ol>
       <h2 class="sec">버전 기록</h2>
-      <ul class="ver">${vs.map(v => `<li><b>${e(v.v)}</b><span>${e(v.t)}${v.review ? `<br><span class="cap">지적 · ${e(v.review)}</span>` : ''}</span><span class="cap">고친 것 · ${e(v.fix)}</span></li>`).join('')}</ul>
+      <ul class="ver vx">${vs.map((v, i) => `<li${i === vs.length - 1 ? ' class="now"' : ''}><b>${e(v.v)}</b>${sk(v.v)}<strong class="vt">${e(v.t)}</strong>${v.review ? `<p class="vr"><span class="vl">지적</span>${e(v.review)}</p>` : ''}<p class="vf"><span class="vl">고친 것</span>${e(v.fix)}</p></li>`).join('')}</ul>
       <h2 class="sec" id="mkdr" tabindex="-1">${e(d.draftsTitle)}</h2><p class="note">${e(d.draftsNote)}</p>
       <div class="nt"><ul class="dr">${d.drafts.map(x => `<li${x.pick ? ' class="pick"' : ''}><img src="media/drafts/${e(x.k)}.webp" alt="시안 ${e(x.k)} ${e(x.t)} 화면" width="960" height="600" loading="lazy">
         <b><span>${e(x.k)}</span>${e(x.t)}</b><p>${e(x.d)}</p></li>`).join('')}</ul></div>`;

@@ -119,3 +119,36 @@ h2.sec{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.015em}
 
 /* 동작 원리가 네 단계인 도구는 3+1로 떨어지지 않게 두 칸씩 */
 @media (min-width:701px){.tm-how ol:has(li:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 만드는 과정 > 버전 기록: 버전마다 화면 구조 그림 + 지적과 고친 것을 나란히 */
+.ver.vx li{grid-template-columns:56px 120px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"v p t t" "v p r f";gap:6px 24px;padding:20px 0;align-items:start}
+.ver.vx li>b{grid-area:v;line-height:24px}
+.ver.vx .vs{grid-area:p;display:block;width:120px;height:75px;margin-top:4px}
+.ver.vx .vt{grid-area:t;font-weight:600;line-height:24px}
+.ver.vx .vr{grid-area:r}
+.ver.vx li>.vf{grid-area:f;margin-top:0}
+.ver.vx p{line-height:24px;color:var(--ink)}
+.ver.vx .vl{display:block;font-size:var(--f-cap);line-height:20px;color:var(--mute)}
+.ver.vx .vs .fr{fill:var(--bg);stroke:var(--line2)}
+.ver.vx .vs .g{fill:var(--g1)}.ver.vx .vs .k{fill:var(--ink)}.ver.vx .vs .f{fill:var(--paper)}.ver.vx .vs .a{fill:var(--acc)}
+.ver.vx .vs .s,.ver.vx .vs .p{fill:none;stroke:var(--ink);stroke-width:1}
+.ver.vx .vs .p{fill:var(--bg);stroke-linejoin:round}.ver.vx .vs .p.k{fill:var(--ink)}
+.ver.vx li.now .vs .fr{stroke:var(--acc)}
+.ver.vx li.now>b::after{content:"지금";display:block;font-size:var(--f-cap);line-height:20px;font-weight:400;color:var(--acc)}
+@media (max-width:900px){.ver.vx li{grid-template-columns:56px 120px minmax(0,1fr);grid-template-areas:"v p t" "v p r" "v p f";gap:6px 20px}}
+@media (max-width:560px){.ver.vx li{grid-template-columns:44px minmax(0,1fr);grid-template-areas:"v t" "v p" "v r" "v f";gap:8px 12px}.ver.vx .vs{margin:2px 0 4px}}
+
+/* 만드는 과정 > 한 버전을 만드는 순서: 네 단계를 한 줄로. 초록은 제가 정하는 단계 */
+.mk-loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin-top:24px;counter-reset:none}
+.mk-loop li{position:relative;padding-top:14px;border-top:1px solid var(--ink)}
+.mk-loop li.me{border-top-color:var(--acc)}
+.mk-loop b{display:flex;align-items:center;gap:8px;font-weight:600;line-height:24px}
+.mk-loop b i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-style:normal;font-size:var(--f-cap);line-height:20px;text-align:center;font-weight:600}
+.mk-loop li.me b i{background:var(--acc)}
+.mk-loop .vl{display:block;margin-top:10px;font-size:var(--f-cap);line-height:20px;color:var(--mute)}
+.mk-loop li.me .vl{color:var(--acc)}
+.mk-loop p{line-height:24px}
+.mk-loop li:not(:last-child)::after{content:"";position:absolute;right:-16px;top:-4px;width:7px;height:7px;border-top:1px solid var(--ink);border-right:1px solid var(--ink);transform:rotate(45deg);background:none}
+.mk-next{margin-top:16px;font-size:var(--f-cap);line-height:20px;color:var(--mute)}
+@media (max-width:900px){.mk-loop{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 24px}.mk-loop li:nth-child(2)::after{content:none}}
+@media (max-width:560px){.mk-loop{grid-template-columns:minmax(0,1fr);gap:16px}.mk-loop li::after{content:none!important}.mk-loop .vl{margin-top:4px}}
