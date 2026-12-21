@@ -167,7 +167,7 @@ function build() {
     c.items.forEach((p, pi) => {
       const k = ci + '-' + pi, cls = c.apv ? (p[2] ? ' apv' : ' cur') : '';
       nh += `<div class="row pj${c.dim ? ' dim' : ''}" role="button" tabindex="0" data-k="${k}">${p[0]}</div>`;
-      th += `<div class="row${c.dim ? ' dim' : ''}" data-k="${k}">${tk(c, p)}<button type="button" class="bar pj${cls}" data-k="${k}" data-s="${M(p[1])}" data-e="${M(p[2] ?? NOW)}" style="left:${X(p[1])}px;width:${W(p[1], p[2])}px;transition-delay:${RM ? 0 : 160 + Math.min(180, pi * 30)}ms" aria-label="${p[0]} ${ym(p[1])} – ${ym(p[2], '안정화 중')}"></button></div>`;
+      th += `<div class="row${c.dim ? ' dim' : ''}" data-k="${k}">${tk(c, p)}<button type="button" tabindex="-1" class="bar pj${cls}" data-k="${k}" data-s="${M(p[1])}" data-e="${M(p[2] ?? NOW)}" style="left:${X(p[1])}px;width:${W(p[1], p[2])}px;transition-delay:${RM ? 0 : 160 + Math.min(180, pi * 30)}ms" aria-label="${p[0]} ${ym(p[1])} – ${ym(p[2], '안정화 중')}"></button></div>`;
     });
     if (c.more) { nh += `<div class="row pj more">${c.more}</div>`; th += '<div class="row more"></div>'; }
     nh += '</div>'; th += '</div>';
@@ -309,8 +309,9 @@ function wire() {
   // 읽기 줄 높이가 달라질 때 아래 구역은 자리만 바로 옮기고, 눈에는 200ms 동안 미끄러져 보이게 한다
   const slide = d => { if (!d || RM || measuring) return; const a = []; for (let x = yr.nextElementSibling; x; x = x.nextElementSibling) a.push(x); const f = document.getElementById('foot'); if (f) a.push(f);
     a.forEach(x => x.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,0,0,1)' })); };
-  // 마우스로 해를 훑는 동안에만 가장 긴 해의 높이를 잡아 둔다(훑는 동안 아래가 출렁이지 않게). 손을 떼면 고른 해의 높이로 돌아간다
-  const reserve = on => { if (hold === on) return; hold = on; const h0 = rd.offsetHeight; rd.style.minHeight = on ? mx + 'px' : ''; slide(h0 - rd.offsetHeight); };
+  // 좁은 화면이나 터치 화면에서는 마우스로 해를 훑는 동안에만 가장 긴 해의 높이를 잡아 둔다(훑는 동안 아래가 출렁이지 않게). 마우스가 띠를 벗어나면 고른 해의 높이로 돌아간다
+  const fixH = () => matchMedia('(hover:hover) and (pointer:fine) and (min-width:901px)').matches;   // 마우스를 쓰는 넓은 화면에서는 띠에 마우스를 올리고 내려도 아래 구역이 움직이지 않게 높이를 늘 잡아 둔다
+  const reserve = on => { if (!on && fixH()) return; if (hold === on) return; hold = on; const h0 = rd.offsetHeight; rd.style.minHeight = on ? mx + 'px' : ''; slide(h0 - rd.offsetHeight); };
   const uniq = a => [...new Set(a.filter(Boolean))];
   function set(y) {
     if (y === at) return; const first = at == null; at = y; const a = y * 12, b = a + 11, hit = x => x.s <= b && x.e - 1 >= a;
@@ -339,7 +340,7 @@ function wire() {
   // 일한 기록이 없는 해: 내용은 그대로 두고 빈 테두리만 그 해로 옮겨 가 「여기는 비어 있다」를 알린다
   const ghost = y => { cur.style.transform = `translateX(${(y - Y0) * 100}%)`; cur.classList.add('nil'); gh = true; };
   s.addEventListener('pointermove', ev => { const y = yAt(ev); if (!has(y)) { if (ev.pointerType === 'mouse') ghost(y); return; } if (gh) { gh = false; if (y === at) { cur.style.transform = `translateX(${(y - Y0) * 100}%)`; cur.classList.remove('nil'); } } if (ev.pointerType === 'mouse') set(y); else if (drag) { pin = y; set(y); } });
-  $('#yrgo').addEventListener('click', () => { const g = el.querySelector('.gt'); g.scrollIntoView({ block: 'start' }); });
+  $('#yrgo').addEventListener('click', () => { const g = el.querySelector('.gt'); g.scrollIntoView({ block: 'start' }); const h = g.querySelector('h2, .head b') || g; h.tabIndex = -1; h.focus({ preventScroll: true }); });
   s.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') reserve(true); });
   s.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') { if (gh) { gh = false; cur.style.transform = `translateX(${(at - Y0) * 100}%)`; cur.classList.remove('nil'); } set(pin); reserve(false); } });
   s.addEventListener('click', ev => { const y = yAt(ev); if (has(y)) { pin = y; set(y); } });
@@ -348,7 +349,7 @@ function wire() {
     else { let y = pin + d; while (y >= Y0 && y <= Y1 && !has(y)) y += d; if (y < Y0 || y > Y1) { ev.preventDefault(); return; } pin = y; }
     ev.preventDefault(); set(pin); });
   // 가장 긴 해의 높이를 재 둔다
-  const fit = () => { const keep = at; measuring = true; rd.style.minHeight = ''; mx = 0; for (let y = Y0; y <= Y1; y++) if (has(y)) { at = null; set(y); mx = Math.max(mx, rd.offsetHeight); } at = null; set(keep ?? Y1); measuring = false; rd.style.minHeight = hold ? mx + 'px' : ''; rd.classList.remove('sw'); };
+  const fit = () => { const keep = at; measuring = true; rd.style.minHeight = ''; mx = 0; for (let y = Y0; y <= Y1; y++) if (has(y)) { at = null; set(y); mx = Math.max(mx, rd.offsetHeight); } at = null; set(keep ?? Y1); measuring = false; hold = hold || fixH(); rd.style.minHeight = hold ? mx + 'px' : ''; rd.classList.remove('sw'); };
   set(Y1); fit(); document.fonts?.ready.then(() => { if (yr.isConnected) fit(); }); let fw = innerWidth; addEventListener('resize', () => { if (!yr.isConnected || innerWidth === fw) return; fw = innerWidth; fit(); });
 }
 

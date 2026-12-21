@@ -35,3 +35,14 @@ document.addEventListener('click', ev => {
   const h = a.getAttribute('href') || ''; if (!h || h !== (location.hash || '#/home')) return;
   ev.preventDefault(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 });
+// 「본문으로 건너뛰기」: 주소를 바꾸지 않고 본문 제목으로 초점만 옮긴다(주소가 #view 로 바뀌면 소개 화면으로 가 버림)
+document.addEventListener('click', ev => {
+  const a = ev.target.closest && ev.target.closest('a.skip'); if (!a) return; ev.preventDefault();
+  const v = document.getElementById('view'), h = v.querySelector('h1') || v; h.tabIndex = -1; h.focus({ preventScroll: true });
+  const top = document.querySelector('.top'); scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + scrollY - (top ? top.offsetHeight : 0) - 24), behavior: 'instant' });
+});
+// 소개 첫 화면의 세 시기 줄을 눌러 내려가면 초점도 경력 띠로 옮긴다
+document.getElementById('view').addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('.e3 button'); if (!b || ev.detail !== 0) return;
+  const t = document.querySelector('#yrs [tabindex="0"], #yrs'); if (t) { if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus({ preventScroll: true }); }
+});

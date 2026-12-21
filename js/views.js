@@ -78,12 +78,13 @@ window.views = Object.assign(window.views || {}, {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     let leave = null, turn = 0, cur = 0;
     // 누르는 순간 무대와 이름표가 함께 옅어지고, 새 오브제가 준비되면 함께 나타난다
+    let keep = false;   // 목록에서 화살표 키로 넘길 때는 무대 쪽으로 화면을 올리지 않는다(초점이 있는 목록이 화면 밖으로 밀려나지 않게)
     const pick = async id => {
       const my = ++turn, first = !leave;
       cur = Math.max(0, items.findIndex(x => x.id === id)); const x = items[cur];
       // 목록에서 골랐는데 무대 윗부분이 화면 밖이면, 바뀐 무대가 보이도록 제목 줄까지 올라간다(움직임 줄임이면 바로 이동)
       const qEl = el.querySelector('#lqm'), anchor = qEl.offsetHeight ? qEl : stage, topH = document.querySelector('.top')?.offsetHeight || 56;
-      const up = !first && stage.getBoundingClientRect().top < topH - 8;
+      const up = !keep && !first && stage.getBoundingClientRect().top < topH - 8;
       tabs.forEach(b => { const on = b.dataset.id === x.id; on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && !first && !up && b.getBoundingClientRect().top < innerHeight - 40) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
       history.replaceState(null, '', `${ctx.base}/${x.id}`);
       // 모형이 뜨기 전에는 같은 각도의 정지 그림이 무대를 채운다
@@ -129,9 +130,9 @@ window.views = Object.assign(window.views || {}, {
     addEventListener('message', onCore);
     ctx.onLeave(() => { turn++; leave && leave(); removeEventListener('message', onCore); });
     const step = n => pick(items[(cur + n + items.length) % items.length].id);
-    tabs.forEach(b => b.addEventListener('click', () => pick(b.dataset.id)));
+    tabs.forEach(b => b.addEventListener('click', ev => { const kb = ev.detail === 0; pick(b.dataset.id).then(() => { if (!kb) return; const h = el.querySelector('#lqm'); const t = h && h.offsetHeight ? h : stage; t.tabIndex = -1; t.focus({ preventScroll: true }); }); }));
     el.querySelectorAll('.lab-nav button').forEach(b => b.addEventListener('click', () => step(+b.dataset.go)));
-    el.querySelector('.lab-tabs').addEventListener('keydown', ev => { if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return; ev.preventDefault(); step(ev.key === 'ArrowRight' ? 1 : -1).then(() => tabs[cur].focus({ preventScroll: true })); });
+    el.querySelector('.lab-tabs').addEventListener('keydown', ev => { if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return; ev.preventDefault(); keep = true; step(ev.key === 'ArrowRight' ? 1 : -1).then(() => { keep = false; tabs[cur].focus(); }, () => { keep = false; }); });
     pick(items.find(x => x.id === ctx.sub) ? ctx.sub : items[0].id);
   },
 

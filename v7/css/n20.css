@@ -180,3 +180,13 @@ h2.sec{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.015em}
   .dx-go::before,.aiw .fr-go::before,.gal .lab-q .lq-all::before,.e3 button::before{content:"";position:absolute;left:-6px;right:-6px;top:calc(50% - 22px);bottom:calc(50% - 22px)}
   .e3 button::before{top:0;bottom:0}
 }
+
+/* 12-21 밤 중간 폭 재검토 반영 */
+/* AI 핵심 개념, 한 단으로 쌓이는 폭: 묶음 이름을 왼쪽 칸에 두어 오른쪽이 비지 않게 하고, 묶음 사이 줄은 옅게 해서 별도 큰 구역처럼 읽히지 않게 한다 */
+@media (min-width:701px) and (max-width:1100px){
+  .aiw .cpt section{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:32px;align-items:start}
+  .aiw .cpt h3{border-bottom:0;padding-bottom:0;padding-top:12px}
+  .aiw .cpt section+section{border-top-color:var(--line)}
+}
+/* 홈 회사별 경력, 901~1100px: 이름 칸을 넓혀 가장 긴 프로젝트 이름이 말줄임으로 잘리지 않게 */
+@media (min-width:901px) and (max-width:1100px){.hm .gt .chart{grid-template-columns:376px minmax(0,1fr)}}

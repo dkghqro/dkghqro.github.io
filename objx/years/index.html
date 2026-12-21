@@ -125,7 +125,7 @@ KITX.mount({
       o.an.onfinish = () => { o.t.textContent = o.b.textContent = to; o.f.style.visibility = 'hidden'; o.an = null; }; };
     const paint = fade => { const y = Y[cur];
       card.innerHTML = `<p class="co">${y[1] ? `<b>${e(y[1])}</b>${e(y[2])}` : `<b>${y[0]}년</b>`}${cur === last ? '<span class="now">지금</span>' : ''}</p><ul>${y[3].map(k => `<li><b>${e(P[k][0])}</b><i>${e(P[k][1])}</i></li>`).join('')}</ul>${y[4] ? `<p class="nt">${e(y[4])}</p>` : ''}`;
-      tabs.forEach((b, i) => { b.setAttribute('aria-selected', i === cur); b.tabIndex = i === cur ? 0 : -1; }); cos.forEach((c, i) => c.classList.toggle('on', cur >= CO[i][1] && cur <= CO[i][2]));
+      const fo = [...tabs].includes(document.activeElement); tabs.forEach((b, i) => { b.setAttribute('aria-selected', i === cur); b.tabIndex = i === cur ? 0 : -1; }); if (fo) tabs[cur].focus({ preventScroll: true }); cos.forEach((c, i) => c.classList.toggle('on', cur >= CO[i][1] && cur <= CO[i][2]));
       if (!x.RM && fade) card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.05,.7,.1,1)' }); };
     const show = (i, anim = true) => { i = x.clamp(i, 0, last); const a = String(Y[cur][0]), b = String(Y[i][0]), dir = i > cur ? 1 : -1; if (i === cur && anim) return; cur = i; let n = 0;
       for (let k = 3; k >= 0; k--) flip(T[k], anim ? a[k] : b[k], b[k], dir, a[k] !== b[k] ? 40 * n++ : 0);
