@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>한 건에서 약 270만 건까지</title>
+<link rel="stylesheet" href="../kitx.css">
+</head>
+<body>
+<div id="o"></div>
+<script src="../kitx.js"></script>
+<script>
+// 한 건에서 약 270만 건까지: 결재 문서 한 건에서 시작해 물러나면 100건, 1만 건, 약 270만 건이 차례로 보인다.
+// 네모 한 칸이 문서 한 건이고, 10×10 칸이 100건, 그것이 다시 10×10 으로 모여 1만 건, 1만 건짜리 칸 270개가 약 270만 건이다. 처음 본 한 건은 끝까지 초록으로 남는다.
+KITX.mount({
+  title: '한 건에서 약 270만 건까지', q: '결재 문서 약 270만 건은 얼마나 많은가?',
+  lead: '문서 한 건에서 시작해 뒤로 물러나면, 새 그룹웨어로 옮긴 문서 전체가 보입니다.',
+  work: '옛 그룹웨어(MSSQL)의 결재 문서 약 270만 건을 새 그룹웨어로 옮겼습니다.',
+  hint: '옆으로 끌어서 가까이 가거나 물러나 보세요',
+  key: [['now', '처음 본 문서 한 건'], ['', '다른 문서']],
+  narrowH: 420,
+  steps: [
+    { t: '1건', say: '결재 문서 한 건입니다.' },
+    { t: '100건', say: '뒤로 물러나면 이 한 건은 100건 가운데 한 칸이 됩니다.' },
+    { t: '1만 건', say: '100건 묶음 100개가 모이면 1만 건입니다.' },
+    { t: '약 270만 건', say: '1만 건짜리 칸 270개가 모이면 옮긴 결재 문서 약 270만 건입니다.' },
+  ],
+  make(x) {
+    const C = x.C, P1 = 1.25, S1 = 12.5, P2 = 14, S2 = 140, P3 = 154, NAME = ['1건', '100건', '1만 건', '약 270만 건'];
+    let z = 0, zg = 0, cols = 27, rows = 10, cam = [], drag = null, WW = 0, WH = 0;
+    const view = () => { const k = Math.min(2, Math.floor(z)), u = z - k, a = cam[k], b = cam[k + 1]; if (u <= 0) return a; const s = Math.exp(Math.log(a.s) + (Math.log(b.s) - Math.log(a.s)) * u), w = (1 / s - 1 / a.s) / (1 / b.s - 1 / a.s);
+      return { s, cx: a.cx + (b.cx - a.cx) * w, cy: a.cy + (b.cy - a.cy) * w }; };
+    return {
+      resize() { const t = x.thumb, tall = x.H > x.W * 1.05; cols = tall ? 10 : 27; rows = tall ? 27 : 10; WW = cols * P3 - 14; WH = rows * P3 - 14;
+        const top = t ? 0 : x.narrow ? 56 : 80, aw = x.W, ah = x.H - top, m = Math.min(aw, ah), ox = aw / 2, oy = top + ah / 2;
+        cam = [{ s: m * .5, cx: .5, cy: .5 }, { s: m * .82 / S1, cx: S1 / 2 - .125, cy: S1 / 2 - .125 }, { s: m * .86 / S2, cx: S2 / 2 - .75, cy: S2 / 2 - .75 }, { s: Math.min(aw * (t ? .92 : .9) / WW, ah * (t ? .9 : .86) / WH), cx: WW / 2, cy: WH / 2 }];
+        cam.ox = ox; cam.oy = oy; if (t) z = zg = 3; },
+      step(i, anim) { zg = i; if (!anim) z = i; },
+      down() { drag = { x: x.ptr.x, z }; }, move() { if (!drag || !x.ptr.down) return; z = zg = x.clamp(drag.z + (x.ptr.x - drag.x) / x.W * -3.2, 0, 3); },
+      up() { if (!drag) return; const moved = Math.abs(z - drag.z) > .02; drag = null; if (moved) x.go(Math.round(z)); },
+      tick(dt) { if (drag) return true; const d = zg - z; if (Math.abs(d) < .002) { z = zg; return false; } z += d * (1 - Math.exp(-dt * 2.4)); return true; },
+      draw() { const g = x.g, t = x.thumb, v = x.RM && !t ? cam[Math.round(zg)] : view(), s = v.s, X = wx => (wx - v.cx) * s + cam.ox, Y = wy => (wy - v.cy) * s + cam.oy; g.clearRect(0, 0, x.W, x.H);
+        const vis = (a, b, w, h) => a + w > -2 && b + h > -2 && a < x.W + 2 && b < x.H + 2;
+        const F = [1, S1, S2, 1e9][Math.round(z)], out = (wx, wy) => wx > F - .01 || wy > F - .01;   // 지금 단계의 묶음 밖은 옅게
+        const box = (a, b, w, h, first, dm) => { g.fillStyle = first ? C.acc : dm ? C.g1 : C.ink; g.fillRect(Math.round(a), Math.round(b), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
+        const doc = (wx, wy, first) => { const a = X(wx), b = Y(wy), w = s; if (!vis(a, b, w, w)) return; const dm = out(wx, wy); if (w < 26) return box(a, b, w, w, first, dm);
+          g.fillStyle = C.white; g.fillRect(a, b, w, w); g.lineWidth = first ? Math.max(2, w * .012) : 1.5; g.strokeStyle = first ? C.acc : dm ? C.line2 : C.ink; g.strokeRect(a, b, w, w);
+          if (w < 60 || dm) return; g.fillStyle = C.ink; g.fillRect(a + w * .12, b + w * .14, w * .42, Math.max(2, w * .045)); for (let i = 0; i < 3; i++) { g.strokeStyle = C.ink; g.lineWidth = 1.5; g.strokeRect(a + w * (.58 + i * .11), b + w * .11, w * .08, w * .1); }
+          g.fillStyle = C.g1; for (let i = 0; i < 5; i++) g.fillRect(a + w * .12, b + w * (.36 + i * .1), w * [.76, .68, .72, .5, .62][i], Math.max(2, w * .028)); };
+        const b1 = (wx, wy, first) => { const a = X(wx), b = Y(wy), w = S1 * s; if (!vis(a, b, w, w)) return; if (s * P1 < 2.4) { box(a, b, w - .25 * s, w - .25 * s, false, out(wx, wy)); if (first) box(a, b, Math.max(8, s), Math.max(8, s), true); return; }
+          for (let j = 0; j < 10; j++) for (let i = 0; i < 10; i++) doc(wx + i * P1, wy + j * P1, first && !i && !j); };
+        const b2 = (wx, wy, first) => { const a = X(wx), b = Y(wy), w = S2 * s; if (!vis(a, b, w, w)) return; if (s * P2 < 2.4) { box(a, b, w - 1.5 * s, w - 1.5 * s, false, out(wx, wy)); if (first) box(a, b, Math.max(8, P2 * s), Math.max(8, P2 * s), true); return; }
+          for (let j = 0; j < 10; j++) for (let i = 0; i < 10; i++) b1(wx + i * P2, wy + j * P2, first && !i && !j); };
+        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) b2(i * P3, j * P3, !i && !j);
+        if (t) return; const k = Math.round(z), bx = x.narrow ? 16 : Math.max(40, x.W * .06), by = x.narrow ? 40 : 60; g.fillStyle = C.bg; x.font(x.narrow ? 30 : 44, 600); const tw = g.measureText(NAME[k]).width; g.fillRect(bx - 10, by - (x.narrow ? 34 : 48), tw + 20, x.narrow ? 46 : 62);
+        g.fillStyle = C.ink; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(NAME[k], bx, by); },
+    };
+  },
+});
+// 처음에는 스스로 한 단계씩 물러난다. 사람이 누르면 그만둔다
+addEventListener('load', () => { const o = window.__ox; if (!o || o.x.RM) return; let mine = true; ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { mine = false; }, true));
+  [1, 2, 3].forEach(i => setTimeout(() => { if (mine) o.x.go(i); }, 1400 + (i - 1) * 2600)); });
+</script>
+</body>
+</html>

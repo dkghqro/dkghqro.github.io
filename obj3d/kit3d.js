@@ -115,7 +115,7 @@ function layout(S, narrow) {
 
 /* ───────── ③ 전시실 ───────── */
 class Stage {
-  constructor(host, { board, view, label, fit }) {
+  constructor(host, { board, view, label, fit, form, bare }) {
     const probe = document.createElement('canvas'); if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) throw new Error('no-webgl');
     this.host = host; this.board = board; this.view = view; this.fitMargin = fit || { x: .94, top: .7, bottom: .9 };
     const cv = this.canvas = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', label || ''); host.appendChild(cv);
@@ -133,14 +133,32 @@ class Stage {
     // 전시대: 흰 받침 덩어리, 어두운 틈, 그 위 돌판(윗면이 y=0)
     const BT = .2, GAP = .05, PH = this.plinthH = 1.2;
     const g = this.root = new THREE.Group(); sc.add(g);
-    const bm = stone(0xdad3c5); bm.map = bm.map.clone(); bm.map.needsUpdate = true; bm.map.repeat.set(board.w / 2.2, board.d / 2.2);
-    const boardM = this.boardMesh = new THREE.Mesh(slab(board.w, board.d, BT, .03, .014), bm); boardM.position.y = -BT; boardM.castShadow = boardM.receiveShadow = true; g.add(boardM);
-    const gap = new THREE.Mesh(new THREE.BoxGeometry(board.w - .24, GAP, board.d - .24), new THREE.MeshStandardMaterial({ color: 0x4f4d48, roughness: 1 })); gap.position.y = -BT - GAP / 2; g.add(gap);
-    const pl = new THREE.Mesh(slab(board.w - .1, board.d - .1, PH, .012, .008), new THREE.MeshStandardMaterial({ color: 0xf4f1e9, roughness: 1 })); pl.position.y = -BT - GAP - PH; pl.castShadow = pl.receiveShadow = true; g.add(pl);
-    const fy = this.floorY = -BT - GAP - PH;
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.ShadowMaterial({ opacity: .3 })); floor.rotation.x = -Math.PI / 2; floor.position.y = fy; floor.receiveShadow = true; sc.add(floor);
+    // 전시대의 생김새(form): 'rect' 네모 덩어리 | 'round' 모서리가 둥근 판과 받침 | 'split' 둘로 갈라진 판(왼쪽이 어둡다) | 'tall' 좁고 높은 받침 | 'layers' 얇은 판을 쌓은 받침 | 'posts' 기둥 여러 개
+    const F = this.form = form || 'rect', RR = F === 'round' ? Math.min(board.w, board.d) * (board.w > board.d ? .46 : .16) : .03;
+    const bmat = (col, w) => { const m = stone(col); m.map = m.map.clone(); m.map.needsUpdate = true; m.map.repeat.set(w / 2.2, board.d / 2.2); return m; };
+    const put = (geo, mat, x, y, sh = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, 0); m.castShadow = m.receiveShadow = sh; g.add(m); return m; };
+    const dark = new THREE.MeshStandardMaterial({ color: 0x4f4d48, roughness: 1 }), white = () => new THREE.MeshStandardMaterial({ color: 0xf4f1e9, roughness: 1 });
+    if (F === 'tall') this.plinthH = 2.1;
+    const P = this.plinthH;
+    if (F === 'split') { const SG = .16, V = board.d > board.w, len = (V ? board.d : board.w) * .5 - SG / 2;   // 긴 쪽을 가운데에서 가른다
+      [[-1, 0xc9c1b1], [1, 0xdad3c5]].forEach(([sgn, col]) => { const o = sgn * (len / 2 + SG / 2), w = V ? board.w : len, d = V ? len : board.d;
+        const at = m => { if (V) { m.position.z = o; m.position.x = 0; } return m; };
+        const b = at(put(slab(w, d, BT, .03, .014), bmat(col, w), o, -BT)); if (sgn < 0) this.boardMesh = b;
+        at(put(new THREE.BoxGeometry(w - .24, GAP, d - .24), dark, o, -BT - GAP / 2, false)); at(put(slab(w - .1, d - .1, P, .012, .008), white(), o, -BT - GAP - P)); });
+    } else {
+      this.boardMesh = put(slab(board.w, board.d, BT, RR, .014), bmat(0xdad3c5, board.w), 0, -BT);
+      if (F === 'round') { put(slab(board.w - .24, board.d - .24, GAP, RR, .001), dark, 0, -BT - GAP, false); put(slab(board.w - .1, board.d - .1, P, RR, .008), white(), 0, -BT - GAP - P); }
+      else if (F === 'tall') { put(new THREE.BoxGeometry(board.w * .56, GAP, board.d * .56), dark, 0, -BT - GAP / 2, false); put(slab(board.w * .6, board.d * .6, P, .012, .008), white(), 0, -BT - GAP - P); }
+      else if (F === 'layers') { const n = 6, lg = .045, lh = (P + GAP - lg * n) / n;
+        for (let k = 0; k < n; k++) { const inset = k % 2 ? .34 : .1; put(slab(board.w - inset, board.d - inset, lh, .012, .008), white(), 0, -BT - (k + 1) * (lh + lg)); } }
+      else if (F === 'posts') { const V = board.d > board.w, LN = V ? board.d : board.w, SH = V ? board.w : board.d, nx = 4, r = Math.min(SH * .16, LN / nx * .2);
+        for (let a = 0; a < nx; a++) for (let c = 0; c < 2; c++) { const m = put(drum(r, P + GAP, .012), white(), 0, -BT - GAP - P), u = (a - (nx - 1) / 2) * (LN - r * 3.2) / (nx - 1), v = (c - .5) * (SH - r * 3.2); m.position.x = V ? v : u; m.position.z = V ? u : v; } }
+      else { put(new THREE.BoxGeometry(board.w - .24, GAP, board.d - .24), dark, 0, -BT - GAP / 2, false); put(slab(board.w - .1, board.d - .1, P, .012, .008), white(), 0, -BT - GAP - P); }
+    }
+    const fy = this.floorY = -BT - GAP - P;
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.ShadowMaterial({ opacity: .3 })); floor.rotation.x = -Math.PI / 2; floor.position.y = fy; floor.receiveShadow = true; floor.visible = !bare; sc.add(floor);
     { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), gr = x.createRadialGradient(128, 128, 30, 128, 128, 128); gr.addColorStop(0, 'rgba(40,36,28,.42)'); gr.addColorStop(.5, 'rgba(40,36,28,.16)'); gr.addColorStop(1, 'rgba(40,36,28,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
-      const t = new THREE.CanvasTexture(c), m = new THREE.Mesh(new THREE.PlaneGeometry(board.w * 1.45, board.d * 1.9), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = fy + .004; sc.add(m); }
+      const t = new THREE.CanvasTexture(c), m = new THREE.Mesh(new THREE.PlaneGeometry(board.w * 1.45, board.d * 1.9), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = fy + .004; m.visible = !bare; sc.add(m); }
     const C = this.controls = new OrbitControls(cam, cv); C.enableDamping = !RM; C.dampingFactor = .2; C.enablePan = false; C.rotateSpeed = .85; C.zoomSpeed = .8; C.minPolarAngle = .12; C.maxPolarAngle = 1.46; C.target.set(0, -.15, 0);
     C.addEventListener('change', () => { this.dirty = true; }); C.addEventListener('start', () => { this.touched = true; this._intro = false; host.classList.add('turning'); this.onTurn && this.onTurn(true); }); C.addEventListener('end', () => { host.classList.remove('turning'); this.onTurn && this.onTurn(false); });
     this.tweens = new Set(); this.gen = 0; this.tags = []; this.obst = []; this.picks = []; this.dirty = true; this.touched = false;
@@ -462,9 +480,9 @@ function mount(root, S, makeModel, opt = {}) {
   // 물건이 오가는 장치(받침을 둘 곳)
   { const v = L.visit = new Set(), eat = sts => (sts || []).forEach(st => (st.go || []).forEach(g => (Array.isArray(g[0]) ? g : [g]).forEach(h => { v.add(h[0]); v.add(h[1]); }))); plays.forEach(p => eat(p.steps)); if (S.sw) Object.values(S.sw.cases || {}).forEach(c => eat(c.steps)); }
   if (opt.side && !L.narrow) for (const id in opt.side) if (L.N[id]) L.N[id].side = opt.side[id];
-  const view = (narrow ? opt.viewNarrow : opt.view) || (narrow ? { yaw: -.08, polar: .4 } : { yaw: -.27 });
-  const fit = thumb ? { x: .96, top: .9, bottom: .9 } : narrow ? (opt.fit && opt.fit.narrow) || { x: .97, top: .9, bottom: .84, low: -.2 } : (opt.fit && opt.fit.wide) || { x: .95, top: emb ? .74 : .8, bottom: emb ? .98 : .9, low: emb ? -.3 : -.9 };
-  const stage = new Stage(stageEl, { board: L.board, label: S.title, view, fit });
+  const view = thumb ? { yaw: -.62, polar: 1.02 } : (narrow ? opt.viewNarrow : opt.view) || (narrow ? { yaw: -.08, polar: .4 } : { yaw: -.27 });
+  const fit = thumb ? { x: .78, top: .8, bottom: .6 } : narrow ? (opt.fit && opt.fit.narrow) || { x: .97, top: .9, bottom: .84, low: -.2 } : (opt.fit && opt.fit.wide) || { x: .95, top: emb ? .74 : .8, bottom: emb ? .98 : .9, low: emb ? -.3 : -.9 };
+  const stage = new Stage(stageEl, { board: L.board, label: S.title, view, fit, form: opt.form, bare: thumb });   // 목록의 작은 그림은 바닥 그림자 없이 물체만
   if (narrow) { stage.canvas.style.touchAction = 'pan-y'; stageEl.classList.add('flat'); }   // 좁은 화면은 위에서 내려다보는 배치라 윗면 이름표를 요소 폭에 맞추지 않는다   // 좁은 화면: 세로로 미는 것은 페이지 스크롤에 넘긴다
   if (emb && !narrow && !thumb) { stage.safeTop = 48; stage.avoid = [root.querySelector('.o3-tabs'), root.querySelector('.o3-corner')]; }
   const model = makeModel(stage, L);

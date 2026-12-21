@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>결재선 모빌</title>
+<link rel="stylesheet" href="../kitx.css">
+</head>
+<body>
+<div id="o"></div>
+<script src="../kitx.js"></script>
+<script>
+// 결재선 모빌: 결재선을 한 점에 매단 모빌로 만들었다. 결재자는 원판, 부서와 문서함은 네모판. 막대마다 양쪽 무게가 맞는 자리에 줄을 맸다.
+// 단계를 넘기면 문서가 지나간 판이 검게 바뀌고, 지금 문서를 가진 판에 초록 테가 생긴다. 판을 잡아당겼다 놓거나 마우스로 스치면 모빌이 흔들린다.
+const leaf = (name, sub, ord, box) => ({ name, sub, ord, box, psi: 0, vpsi: 0 });
+const bar = (L, l, r, str = .5) => ({ L, l, r, str, phi: 0, vphi: 0, psi: 0, vpsi: 0 });
+KITX.mount({
+  title: '결재선 모빌', q: '결재 문서는 누구를 거쳐 가나?',
+  lead: '결재선을 한 점에 매단 모빌로 만들었습니다. 문서가 거쳐 가는 순서대로 위에서부터 달았습니다.',
+  work: '2023년부터 그룹웨어 구축 6건에서 전자결재 모듈을 맡았습니다.',
+  hint: '판을 잡아당겼다 놓아 보세요',
+  key: [['', '문서가 지나간 곳'], ['me', '지금 문서가 있는 곳'], ['off', '아직 문서가 가지 않은 곳']],
+  narrowH: 420, touch: 'none',
+  steps: [
+    { t: '기안', say: '기안자가 결재선을 정하고 문서를 올립니다.' },
+    { t: '검토', say: '결재자 1이 문서를 읽고 승인합니다.' },
+    { t: '합의', say: '합의자 두 명이 문서를 동시에 받습니다. 두 명이 모두 의견을 내야 다음 결재자에게 넘어갑니다.' },
+    { t: '최종 결재', say: '결재자 2가 최종 결재합니다.' },
+    { t: '완료', say: '결재가 끝난 문서는 완료함으로 갑니다. 수신처를 지정한 문서는 수신 부서에도 갑니다.' },
+  ],
+  make(x) {
+    const C = x.C, R = .3;
+    const b5 = bar(1.3, leaf('완료함', '', 4, true), leaf('수신 부서', '', 4, true), .6), b4 = bar(1.7, leaf('결재자 2', '최종 결재', 3), b5, .5), b3 = bar(1.3, leaf('합의자 A', '', 2), Object.assign(leaf('합의자 B', '', 2), { str: .98 }), .7);
+    const tree = bar(3.9, leaf('기안자', '', 0), bar(3.5, leaf('결재자 1', '검토', 1), bar(3.0, b3, b4, .5), .6), .6);
+    const all = [], leaves = [];
+    const wt = n => n.w = n.L ? wt(n.l) + wt(n.r) : 1;
+    const walk = (n, p, side) => { n.p = p; n.side = side; all.push(n); if (n.L) { n.a = n.L * n.r.w / n.w; walk(n.l, n, -1); walk(n.r, n, 1); } else { n.str = n.str || .62; leaves.push(n); } };
+    wt(tree); walk(tree, null, 0); all.forEach((n, i) => { n.ph = i * 1.7; n.om = .5 + (i % 5) * .11; });
+    let U = 60, OX = 0, OY = 0, step = 0, grab = null, time = 0;
+    const place = (n, px, py) => { n.ax = px; n.ay = py; const hx = px + n.str * U * Math.sin(n.psi), hy = py + n.str * U * Math.cos(n.psi);
+      if (!n.L) { n.hx = hx; n.hy = hy; n.x = hx + R * U * Math.sin(n.psi); n.y = hy + R * U * Math.cos(n.psi); return; }
+      const c = Math.cos(n.phi), s = Math.sin(n.phi), b = n.L - n.a; n.hx = hx; n.hy = hy; n.lx = hx - n.a * U * c; n.ly = hy - n.a * U * s; n.rx = hx + b * U * c; n.ry = hy + b * U * s; place(n.l, n.lx, n.ly); place(n.r, n.rx, n.ry); };
+    const kick = (n, j) => { n.vpsi += j; let k = .4; for (let c = n, p = n.p; p; c = p, p = p.p) { p.vphi += c.side * j * k; k *= .45; } };
+    const near = () => { const p = x.ptr; let best = null, bd = 1e9; leaves.forEach(n => { const d = Math.hypot(p.x - n.x, p.y - n.y); if (d < bd) { bd = d; best = n; } }); return bd < R * U + 26 ? best : null; };
+    return {
+      resize() { const t = x.thumb, n = x.narrow; all.forEach(m => { m.psi = m.vpsi = 0; if (m.L) m.phi = m.vphi = 0; }); U = 1; place(tree, 0, 0);
+        let x0 = 1e9, x1 = -1e9, y1 = 0; leaves.forEach(m => { x0 = Math.min(x0, m.x - .7); x1 = Math.max(x1, m.x + .7); y1 = Math.max(y1, m.y + R); });
+        const mx = t ? 12 : 16, top = t ? 10 : n ? 20 : 26, lab = t ? 8 : 50; U = Math.min((x.W - 2 * mx) / (x1 - x0), (x.H - top - lab - 10) / y1, 130);
+        OX = (x.W - (x1 + x0) * U) / 2; OY = top + Math.max(0, (x.H - top - lab - y1 * U) * .35); if (t) step = 2; },
+      step(i, anim) { step = i; if (anim) leaves.forEach(n => { if (n.ord === i) kick(n, (n.side || 1) * 1.1); }); },
+      down() { grab = near(); if (grab) x.stage.style.cursor = 'grabbing'; },
+      up() { grab = null; x.stage.style.cursor = ''; },
+      move() { if (grab || x.RM) return; const n = near(), p = x.ptr; if (n) kick(n, x.clamp(p.vx / 900, -.5, .5)); x.stage.style.cursor = n ? 'grab' : ''; },
+      tick(dt) { if (x.RM) return false; time += dt;
+        all.forEach(n => { if (n === grab) return; n.vpsi += (-16 * n.psi - 1.3 * n.vpsi + .05 * Math.sin(time * n.om + n.ph)) * dt; n.psi += n.vpsi * dt;
+          if (n.L) { n.vphi += (-9 * n.phi - 1.1 * n.vphi) * dt; n.phi = x.clamp(n.phi + n.vphi * dt, -.7, .7); } });
+        if (grab) { const want = x.clamp((x.ptr.x - grab.ax) / ((grab.str + R) * U), -1.15, 1.15), d = want - grab.psi; grab.psi = want; grab.vpsi = 0; if (grab.p) grab.p.vphi += grab.side * d * 2.2; }
+        return true; },
+      draw() { const g = x.g, t = x.thumb; g.clearRect(0, 0, x.W, x.H); place(tree, OX, OY);
+        g.strokeStyle = C.ink; g.lineCap = 'round'; g.fillStyle = C.ink; g.fillRect(Math.round(OX - 14), Math.round(tree.ay) - 2, 28, 2.5);
+        all.forEach(n => { g.lineWidth = 1; g.beginPath(); g.moveTo(n.ax, n.ay); g.lineTo(n.hx, n.hy); g.stroke(); if (n.L) { g.lineWidth = t ? 2.5 : 3; g.beginPath(); g.moveTo(n.lx, n.ly); g.lineTo(n.rx, n.ry); g.stroke(); g.beginPath(); g.arc(n.hx, n.hy, 3, 0, 7); g.fill(); } });
+        leaves.forEach(n => { const r = R * U, done = n.ord < step || (step === 4 && n.ord === 4), now = n.ord === step && !done;
+          g.save(); g.translate(n.x, n.y); g.rotate(-n.psi); g.beginPath(); if (n.box) g.rect(-r * .88, -r * .88, r * 1.76, r * 1.76); else g.arc(0, 0, r, 0, 7);
+          g.fillStyle = done ? C.ink : C.white; g.fill(); g.lineWidth = now ? 3 : 1.5; g.strokeStyle = now ? C.acc : done ? C.ink : C.g3; g.stroke(); g.restore();
+          if (t) return; g.fillStyle = now || done ? C.ink : C.sub; x.font(x.narrow ? 14 : 15, now ? 600 : 500); g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(n.name, n.x, n.y + r + 8);
+          if (n.sub && !x.narrow) { x.font(14, 400); g.fillStyle = C.sub; g.fillText(n.sub, n.x, n.y + r + 28); } }); },
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -52,7 +52,7 @@ const MAP = [
   },
   {
     id: 'seccare', tech: 'C#, WPF',
-    how: ['KISA 보안공지 하나마다 기준 파일을 하나씩 만들어 둡니다. 제품별로 취약점이 고쳐진 버전을 적은 파일입니다.', 'PC에 설치된 프로그램 목록과 파일 버전을 읽어 점검할 제품을 찾습니다.', '설치된 버전을 고쳐진 버전과 비교해 취약한지 판정합니다.', '점검할 때마다 KISA 보안공지 목록을 다시 읽습니다. 기준 파일을 아직 만들지 않은 공지가 있으면, 그 공지의 제품은 「안전」으로 나와도 「확인 필요」로 바꿉니다.', '취약한 제품은 한꺼번에 업데이트하고 다시 판정합니다.'],
+    how: ['KISA 보안공지 하나마다 기준 파일을 하나씩 만들어 둡니다. 제품별로 취약점이 고쳐진 버전을 적은 파일입니다.', '새 공지의 기준 파일은 에이전트가 초안을 만듭니다. 사람이 검토해 승인한 것만 배포합니다.', 'PC에 설치된 프로그램 목록과 파일 버전을 읽어 점검할 제품을 찾습니다.', '설치된 버전을 고쳐진 버전과 비교해 취약한지 판정합니다.', '점검할 때마다 KISA 보안공지 목록을 다시 읽습니다. 기준 파일을 아직 만들지 않은 공지가 있으면, 그 공지의 제품은 「안전」으로 나와도 「확인 필요」로 바꿉니다.', '취약한 제품은 한꺼번에 업데이트하고 다시 판정합니다.'],
     on: [5], judge: 5, short: 'KISA 보안공지 기준',
     auto: 'KISA(한국인터넷진흥원) 보안공지를 기준으로 PC에서 취약한 버전을 찾아 한꺼번에 업데이트합니다.',
     made: '무엇을 만들지부터 생각해, 에이전트로 만들었습니다.',
@@ -107,7 +107,24 @@ const FIG = {
   // 보안 점검: 네 항목 가운데 취약한 것은 업데이트(검정), 기준을 확인하지 못한 것은 「확인 필요」(점선)
   seccare: { ms: 800, html: (() => { const o = ISO(62, 28); let b = '';
     ['ok', 'ink', 'ok', 'ask'].forEach((c, k) => { b += g('q ' + c, o.cub(k * 36, 0, 0, 24, 24, 24)); });
+    { const s = ISO(172, 8), [kx, ky] = s.P(16, 22, 2).split(',').map(Number); b += g('std', s.cub(0, 0, 0, 22, 28, 2) + s.bar('m', 4, 5, 2, 14, 3) + s.bar('m', 4, 11, 2, 14, 3) + s.bar('m', 4, 17, 2, 9, 3) + `<path class="ck" d="M${kx - 4},${ky}l3,3l6,-6"/>`); }
     return svg(108, b) + '<span class="f-key"><em><i class="ok"></i>안전</em><em><i class="ink"></i>업데이트</em><em><i class="ask"></i>확인 필요</em></span>'; })() }
+};
+
+// 작성한 문서: 분류마다 문서 수만큼 쌓인 종이. 문서 이름을 가리키면 그 장이 켜진다
+const pile = n => { const o = ISO(120 - ((n - 1) * 10 - 12) * .433, 30 + n * 2.5); let b = '';
+  for (let k = 0; k < n; k++) { const x = (n - 1 - k) * 10, z = k * 5; b += g('q sh', o.cub(x, 0, z, 40, 52, 2) + (k === n - 1 ? o.bar('m', x + 6, 9, z + 2, 28, 4) + o.bar('m', x + 6, 21, z + 2, 28, 4) + o.bar('m', x + 6, 33, z + 2, 18, 4) : '')); }
+  return svg(108, b); };
+// 상세 판의 그림은 동작 원리 단계를 따라 바뀐다. k 가 null 이면 다 켜진 끝 모습
+const LIT = { localsetup: [4, 18, 22, 28], mig: [0, 0, 2, 3], verify: [0, 3, 3, 3], e2e: [1, 3, 4], seccare: [0, 0, 0, 3, 4, 4] };
+const HALT = { localsetup: [2, 22], verify: [3, 2] }, FIXED = { seccare: [5, 1] };
+const stage = (fig, id, k) => {
+  if (!fig) return;
+  const qs = [...fig.querySelectorAll('.q')], n = k == null ? qs.length : LIT[id][k];
+  if (k == null) delete fig.dataset.s; else fig.dataset.s = k;
+  qs.forEach((q, i) => { q.classList.toggle('on', i < n);
+    q.classList.toggle('halt', !!HALT[id] && HALT[id][0] === k && HALT[id][1] === i);
+    q.classList.toggle('fixed', !!FIXED[id] && FIXED[id][0] === k && FIXED[id][1] === i); });
 };
 
 window.views = window.views || {};
@@ -117,27 +134,42 @@ window.views.toolsmap = async function (el, _data, ctx) {
   const tools = MAP.map(x => ({ ...x, t: named.get(x.id)?.t || x.id }));
   const docs = ctx.visible(T.items).filter(x => x.k === '문서');
   const where = x => x.on.map(i => STAGES[i].t).join(', ');
+  const groups = [...new Set(docs.map(x => x.g))].map(gn => { const xs = docs.filter(x => x.g === gn); return [gn, xs, xs.reduce((t, x) => t + (x.n || 1), 0)]; }), total = groups.reduce((t, x) => t + x[2], 0);
 
   // 상세 판의 알맹이. 넓은 화면은 고른 카드 하나만, 좁은 화면(700 이하)은 카드마다 처음부터 펼쳐 둔다
   const body = x => `${x.more ? `<p class="tm-one">수정할 때마다 화면에서 기안부터 완료까지 확인하는 자동 테스트입니다. 이 테스트는 제가 만들었습니다. 실행 순서와 결과서는 <a href="#/ai">AI와 일하는 방식</a>에 있습니다.</p>` : `<ol class="tm-flow">${FLOW.filter(([k]) => x[k]).map(([k, lab]) => `<li class="${k === 'judge_t' || k === 'made' ? 'me' : ''}"><span class="lab">${e(lab)}</span><p>${e(x[k])}</p>${k === 'auto' && x.scope ? `<p class="scope">${e(x.scope)}</p>` : ''}</li>`).join('')}</ol>`}<div class="tm-how"><p class="lab">동작 원리<span>${e(x.tech)}</span></p><ol>${x.how.map(h => `<li><p>${e(h)}</p></li>`).join('')}</ol></div>`;
   el.innerHTML = `<div class="tmw">
     <h1 class="ph">직접 만든 도구 다섯 가지입니다</h1>
-    <p class="note"><span class="hint">카드를 누르면 도구가 하는 일과 동작 원리가 나옵니다.</span></p>
+    <p class="note"><span class="hint">카드를 누르면 도구가 하는 일과 동작 원리가 나옵니다.</span> <button type="button" class="dx-go">아래에 ${e(T.docs.title)} ${total}건이 있습니다 ↓</button></p>
     <ul class="tg">${tools.map((x, i) => `<li><button type="button" class="tg-c" data-id="${e(x.id)}" aria-expanded="false" aria-controls="tm-detail">
       <span class="tg-fig" aria-hidden="true">${FIG[x.id].html}</span>
       <span class="tg-tx"><span class="tg-n">0${i + 1}</span><b>${e(x.t)}</b><small>${e(x.short)}</small>
       ${x.on[0] === STAGES.length - 1 ? '' : `<span class="tg-w"><span>사용한 단계: ${e(where(x))}</span></span>`}</span>
     </button><div class="tm-st">${body(x)}</div></li>`).join('')}</ul>
     <section class="tm-detail" id="tm-detail" aria-live="polite" tabindex="-1"></section>
-    <h2 class="sec">${e(T.docs.title)}</h2><p class="note">${e(T.docs.note)}</p>
-    <div class="docs">${[...new Set(docs.map(x => x.g))].map(g => { const xs = docs.filter(x => x.g === g); return `<section><h3>${e(g)}</h3><ul>${xs.map(x => `<li>${e(x.t)}${x.d ? `<p>${e(x.d)}</p>` : ''}</li>`).join('')}</ul></section>`; }).join('')}</div>
+    <section class="dx" id="tm-docs" tabindex="-1">
+      <h2 class="dx-h">${e(T.docs.title)} ${total}건입니다</h2>
+      <p class="note">${e(T.docs.note)}</p>
+      <ul class="dx-g">${groups.map(([gn, xs, n]) => { let a = 0; return `<li class="dx-c"><span class="tg-fig dx-fig" aria-hidden="true">${pile(n)}</span>
+        <h3>${e(gn)}<span>${n}건</span></h3>
+        <ul>${xs.map(x => { const k = x.n || 1, r = `<li data-a="${a}" data-n="${k}"><b>${e(x.t)}</b>${x.d ? `<p>${e(x.d)}</p>` : ''}</li>`; a += k; return r; }).join('')}</ul></li>`; }).join('')}</ul>
+    </section>
   </div>`;
 
   const detail = el.querySelector('#tm-detail'), cards = [...el.querySelectorAll('.tg-c')], calm = !!ctx.reduced?.matches;
+  let go = () => {}, steps = 0, st = 0;
+  // 카드를 고르면 단계가 한 번 차례로 지나간다
+  const walk = () => { clearTimeout(st); let k = 0; const f = () => { if (!alive) return; if (k >= steps) { go(null); return; } go(k++); st = setTimeout(f, 800); }; st = setTimeout(f, 320); };
   const render = x => {
-    detail.innerHTML = `<div class="tm-hd"><h2 class="tm-t">${e(x.t)}</h2>${x.where ? `<p class="cap">${e(x.where)}</p>` : ''}<span class="tg-fig tm-fig" aria-hidden="true">${FIG[x.id].html}</span></div>
+    detail.innerHTML = `<div class="tm-hd"><h2 class="tm-t">${e(x.t)}</h2>${x.where ? `<p class="cap">${e(x.where)}</p>` : ''}<span class="tg-fig tm-fig" data-id="${e(x.id)}" aria-hidden="true">${FIG[x.id].html}</span></div>
       ${body(x)}`;
     detail.querySelectorAll('.tm-fig .q').forEach(q => q.classList.add('on'));
+    const fig = detail.querySelector('.tm-fig'), ol = detail.querySelector('.tm-how ol'), lis = [...detail.querySelectorAll('.tm-how li')];
+    go = k => { stage(fig, x.id, k); lis.forEach((li, i) => li.classList.toggle('cur', i === k)); };
+    steps = lis.length;
+    lis.forEach((li, i) => { li.tabIndex = 0;
+      ['pointerenter', 'focus', 'click'].forEach(t => li.addEventListener(t, () => { clearTimeout(st); go(i); })); li.addEventListener('blur', () => go(null)); });
+    ol?.addEventListener('pointerleave', () => go(null));
     if (!calm) { detail.classList.remove('tm-in'); void detail.offsetWidth; detail.classList.add('tm-in'); }
   };
   // 고른 카드 아래로 판의 꼭지가 따라간다
@@ -165,7 +197,7 @@ window.views.toolsmap = async function (el, _data, ctx) {
     render(x); notch();
     if (user) {
       try { if (ctx.base) history.replaceState(null, '', `${ctx.base}/${x.id}`); } catch {}
-      if (!calm) only(cards[tools.indexOf(x)]);
+      if (!calm) { only(cards[tools.indexOf(x)]); if (matchMedia('(min-width:1101px)').matches) walk(); }
     }
   };
   cards.forEach(b => { b.querySelectorAll('.q').forEach(q => q.classList.add('on')); b.addEventListener('click', () => pick(b.dataset.id, true));
@@ -177,11 +209,15 @@ window.views.toolsmap = async function (el, _data, ctx) {
     ev.preventDefault();
     cards[(i + (/Right|Down/.test(ev.key) ? 1 : -1) + cards.length) % cards.length].focus();
   });
+  // 문서 이름을 가리키면 더미에서 그 장이 켜진다. 종이는 아래에서부터 센다
+  el.querySelectorAll('.dx-c').forEach(c => { const sh = [...c.querySelectorAll('.q.sh')], lit = li => sh.forEach((q, i) => q.classList.toggle('on', !!li && i >= sh.length - +li.dataset.a - +li.dataset.n && i < sh.length - +li.dataset.a));
+    c.querySelectorAll('li[data-a]').forEach(li => ['pointerenter', 'click'].forEach(t => li.addEventListener(t, () => lit(li)))); c.addEventListener('pointerleave', () => lit(null)); });
+  el.querySelector('.dx-go')?.addEventListener('click', () => { const d = el.querySelector('#tm-docs'), y = d.getBoundingClientRect().top + scrollY - (document.querySelector('.top')?.offsetHeight || 56) - 24; scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' }); d.focus({ preventScroll: true }); });
   let rt; const onR = () => { clearTimeout(rt); rt = setTimeout(notch, 120); };
   addEventListener('resize', onR);
   pick(tools.some(t => t.id === ctx.sub) ? ctx.sub : 'mig', false); requestAnimationFrame(notch);
   // 처음 열면 고른 카드의 그림만 한 번 돈다. 나머지는 끝 모습 그대로
   if (!calm) tm = setTimeout(() => { const b = el.querySelector('.tg-c[aria-expanded="true"]'); if (alive && b) only(b); }, 600);
-  ctx.onLeave?.(() => { alive = false; clearTimeout(tm); removeEventListener('resize', onR); detail.innerHTML = ''; });
+  ctx.onLeave?.(() => { alive = false; clearTimeout(tm); clearTimeout(st); removeEventListener('resize', onR); detail.innerHTML = ''; });
 };
 })();

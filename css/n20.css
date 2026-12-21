@@ -59,3 +59,60 @@ h2.sec{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.015em}
 @media (max-width:700px){.tm-how{margin-top:20px}.tm-how ol{grid-template-columns:minmax(0,1fr);gap:12px}}
 /* 넓은 화면: 동작 원리는 오른쪽 칸(하는 일 아래)에, 왼쪽 머리는 두 줄에 걸친다 */
 @media (min-width:1101px){.tm-detail .tm-hd{grid-row:1/span 2}.tm-detail .tm-how{grid-column:2;margin-top:32px}.tm-detail .tm-one+.tm-how{margin-top:28px}.tm-how ol{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:48px}}
+/* 동작 원리: 가리킨 단계는 윗선과 번호가 진해진다 */
+.tm-how li{transition:border-color var(--t-hov)}
+.tm-how li::before{transition:color var(--t-hov)}
+@media (hover:hover){.tm-how li:hover{border-top-color:var(--ink)}.tm-how li:hover::before{color:var(--ink)}}
+/* 상세 판 그림: 동작 원리 단계를 가리키면 그 단계의 모습으로 바뀐다 */
+.fx .std{display:none}
+.tm-fig .fx .std{display:inline}
+.fx .ck{fill:none;stroke:var(--ink);stroke-width:1.6;opacity:0}
+.tm-fig .fx polygon,.tm-fig .fx path,.tm-fig .fx ellipse{transition:fill var(--d-state),stroke var(--d-state),opacity var(--d-state)}
+.tm-fig .fx .doc{transition:opacity var(--d-state),transform var(--d-state)}
+.tm-fig[data-s="0"] .std .m,.tm-fig[data-s="1"] .std .m{fill:var(--ink)}
+.tm-fig[data-s="0"] .std .t,.tm-fig[data-s="1"] .std .t{stroke:var(--ink)}
+.tm-fig[data-s="1"] .ck{opacity:1}
+.tm-fig[data-id="seccare"][data-s="2"] .q .t,.tm-fig[data-id="seccare"][data-s="2"] .q .l,.tm-fig[data-id="seccare"][data-s="2"] .q .r{stroke:var(--ink)}
+.tm-fig .fx .q.ink.fixed.on .t{fill:#fff}.tm-fig .fx .q.ink.fixed.on .l{fill:var(--g1)}.tm-fig .fx .q.ink.fixed.on .r{fill:var(--g2)}
+.tm-fig .fx .q.halt .t{fill:var(--bg);stroke:var(--ink);stroke-dasharray:3 2}
+.tm-fig .fx .q.halt .l,.tm-fig .fx .q.halt .r{stroke:var(--ink);stroke-dasharray:3 2}
+.tm-fig .fx .q.ln.halt .m{fill:var(--bg);stroke:var(--ink);stroke-width:1;stroke-dasharray:3 2}
+.tm-fig .fx .q.ln.halt .eq{stroke-dasharray:3 2}
+.tm-fig[data-id="mig"][data-s="0"] .src .t,.tm-fig[data-id="mig"][data-s="0"] .src .l{stroke:var(--ink)}
+.tm-fig[data-id="mig"][data-s="1"] .doc{opacity:1;transform:translateX(24px)}
+.tm-fig[data-id="mig"][data-s="2"] .doc{opacity:1;transform:translateX(48px)}
+.tm-fig[data-id="verify"][data-s="1"] .q.ln.on .m{fill:var(--g1)}
+.tm-how li{cursor:default;outline-offset:4px}
+.tm-how li.cur{border-top-color:var(--ink)}.tm-how li.cur::before{color:var(--ink)}
+@media (max-width:1100px){.tm-how li{pointer-events:none}}
+/* 업무 도구: 직접 쓴 문서. 도구와 같은 무게의 제목, 분류 네 칸(49·425·763·1101), 칸마다 문서 수만큼 쌓인 종이 */
+.dx{margin-top:96px;border-top:1px solid var(--ink);padding-top:40px;outline:none}
+.dx-h{margin:0;font-size:var(--f-d2);line-height:1.3;font-weight:600;letter-spacing:-.03em}
+.dx-h+.note{margin-top:12px;color:var(--sub)}
+.dx-g{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 32px}
+.dx-c{min-width:0}
+.dx-fig{display:block!important;height:auto!important;padding:0 0 12px!important;border-top:0!important;max-width:220px}
+.dx-fig svg.fx{max-height:132px}
+.dx-fig .fx polygon{transition:fill var(--d-state),stroke var(--d-state)}
+.dx-fig .fx .q.sh.on .t{fill:var(--ink);stroke:var(--ink)}
+.dx-fig .fx .q.sh.on .l{fill:#55554f;stroke:var(--ink)}.dx-fig .fx .q.sh.on .r{fill:#3a3a36;stroke:var(--ink)}
+.dx-fig .fx .q.sh.on .m{fill:#fff}
+.dx-c h3{margin:0;display:flex;align-items:baseline;gap:10px;border-top:1px solid var(--ink);padding-top:12px;font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.015em}
+.dx-c h3 span{font-size:var(--f-cap);line-height:20px;font-weight:400;color:var(--sub);letter-spacing:0}
+.dx-c ul{list-style:none;margin:12px 0 0;padding:0}
+.dx-c ul li{padding:10px 0;border-top:1px solid var(--line);transition:border-color var(--t-hov)}
+.dx-c ul li:first-child{border-top:0;padding-top:0}
+.dx-c ul li b{display:block;font-size:var(--f-body);line-height:24px;font-weight:600}
+.dx-c ul li p{margin:2px 0 0;font-size:var(--f-cap);line-height:20px;color:var(--sub)}
+.dx-go{appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--line2);transition:text-decoration-color var(--t-hov)}
+.dx-go:hover{text-decoration-color:var(--ink)}
+.tmw .ph+.note .dx-go{display:block;margin-top:6px;font-size:var(--f-body);line-height:24px}
+@media (min-width:1241px){.dx-g{grid-template-columns:328px repeat(3,minmax(0,1fr));column-gap:48px}}
+@media (max-width:700px){.dx{margin-top:64px;padding-top:28px}.dx-g{grid-template-columns:minmax(0,1fr);gap:32px;margin-top:28px}.dx-fig{max-width:180px}}
+@media print{.dx-go{display:none}}
+
+/* 오브제: 이름 옆에 몇 번째인지와 목록으로 가는 단추. 첫 화면에서 오브제가 여러 점이라는 것이 보인다 */
+.gal .lab-q .lq-n{display:inline-flex;align-items:center;gap:12px;margin-left:16px;font-style:normal;font-size:var(--f-cap);font-weight:400;color:var(--sub);font-variant-numeric:tabular-nums;vertical-align:1px}
+.gal .lab-q .lq-all{min-height:28px;padding:0 10px;border:1px solid var(--line2);font-size:var(--f-cap);color:var(--ink);transition:border-color var(--t-hov)}
+.gal .lab-q .lq-all:hover,.gal .lab-q .lq-all:focus-visible{border-color:var(--ink)}
+.lab-tabs{scroll-margin-top:72px}

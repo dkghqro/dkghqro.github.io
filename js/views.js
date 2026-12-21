@@ -101,7 +101,8 @@ window.views = Object.assign(window.views || {}, {
       const r = await mountObject(stage, { ...ctx, onLeave: f => local.push(f) }, x.id, '', { min: x.tall ? 0 : 700, delay: first ? undefined : 0, demo: DEMO[x.id], onTouch: () => hint.classList.add('used') });
       if (my !== turn) { off(); return; }
       leave = off;
-      el.querySelector('#lqm').innerHTML = x.q ? `<span>${e(x.t)}</span>${e(x.q)}` : '';
+      el.querySelector('#lqm').innerHTML = x.q ? `<span>${e(x.t)}<em class="lq-n">${two(cur + 1)} / ${two(items.length)}<button type="button" class="lq-all">목록 보기 ↓</button></em></span>${e(x.q)}` : '';
+      el.querySelector('.lq-all')?.addEventListener('click', () => el.querySelector('.lab-tabs').scrollIntoView({ block: 'start', behavior: RM ? 'instant' : 'smooth' }));
       cap.innerHTML = `<b>${e(x.t)}</b>${x.q ? `<p class="lq">${e(x.q)}</p>` : ''}${x.work ? `<p class="wk">${e(x.work)}</p>` : ''}<p>${e(x.d)}</p><dl><div><dt>만든 방법</dt><dd>${e(x.mat)}</dd></div></dl>`;
       hint.innerHTML = `<svg viewBox="0 0 20 20" width="20" height="20"><circle cx="10" cy="10" r="2.5" fill="currentColor"/><path d="M6 6.5 2.5 10 6 13.5M14 6.5 17.5 10 14 13.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>${e(x.act)}`;
       no.textContent = `${two(cur + 1)} / ${two(items.length)}`;
