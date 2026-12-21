@@ -20,7 +20,7 @@
 .nt .sz i,.nt .tm i{transform-origin:left;transition:transform var(--d-scene) cubic-bezier(.2,0,0,1)}
 .nt .sz>div+div i,.nt .tm i.now{transition-delay:var(--d-move)}
 .nt .pre.sz i,.nt .pre.tm i{transform:scaleX(0)}
-.nt .bl i.on{transition:background-color var(--d-state) calc(var(--d,0)*var(--d-state)/20)}
+.nt .bl i.on{transition:background-color var(--d-state) calc(var(--d,0)*var(--d-state)/80)}
 .nt .bk>div+div .bl i.on{transition-delay:var(--d-scene)}
 .nt .tm{display:grid;align-items:center;column-gap:12px;row-gap:8px;}
 .nt .tm span{color:var(--sub);font-size:var(--f-cap)}.nt .tm i{display:block;height:4px;background:var(--g2);min-width:2px}.nt .tm i.now{background:var(--acc)}
