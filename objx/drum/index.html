@@ -67,7 +67,7 @@ KITX.mount({
         // 연도: 앞쪽 다섯 해만 적고 나머지는 눈금만
         g.textAlign = 'center'; g.textBaseline = 'alphabetic';
         for (let i = 0; i < NY; i++) { const a = ang(i); if (Math.abs(a) > Math.PI / 2 - .05) continue; const px = cx + R * Math.sin(a), py = bot + ry * Math.cos(a), k = Math.abs(i - pos) % NY, near = Math.min(k, NY - k);
-          if (near < 2.4) { const on = i === f; x.font(on ? 15 : 13, on ? 700 : 400); g.fillStyle = i === NOW ? C.acc : on ? C.ink : C.sub; g.fillText(Y0 + i, px, py + (on ? 26 : 24)); }
+          if (near < (x.narrow ? 1.4 : 2.4)) { const on = i === f; x.font(on ? 15 : 13, on ? 700 : 400); g.fillStyle = i === NOW ? C.acc : on ? C.ink : C.sub; g.fillText(Y0 + i, px, py + (on ? 26 : 24)); }
           else { g.strokeStyle = C.g3; g.lineWidth = 1; g.beginPath(); g.moveTo(px, py + 8); g.lineTo(px, py + 14); g.stroke(); } }
         // 줄 이름: 앞에 온 해에 쓴 것은 진하게
         g.textAlign = 'right'; g.textBaseline = 'middle';

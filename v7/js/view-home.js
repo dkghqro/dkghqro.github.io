@@ -16,7 +16,7 @@ window.views = Object.assign(window.views || {}, {
     const CS = [['#/ai', 'ai.svg', 'AI와 일하는 방식', '오류·수정 요청 한 건을 처리하는 여섯 단계'],
       ['#/bbs/tools', 'tools.svg', '업무 도구', '직접 만든 도구와 작성한 문서'],
       ['#/lab/tuning', 'tuning.svg', 'RDB 성능 튜닝', '조회가 느렸던 원인과 고친 방법'],
-      ['#/objects', 'objects.webp', '오브제', '결재 프로세스, 문서 이관, 배포 같은 구조와 순서를 움직이는 그림으로 옮긴 것 열여섯 개']];
+      ['#/objects', 'objects.webp', '오브제', '결재 프로세스, 문서 이관, 배포 같은 구조와 순서를 움직이는 그림으로 옮긴 것 스무 개']];
     // 경력 차트 맨 위 줄: 시기마다 만든 시스템
     const ERA = [['2012.03', '2017.06', '자동차 부품사 MES'], ['2019.03', '2022.01', '제조 업무 시스템'], ['2023.01', null, '그룹웨어 전자결재', 1]];
     el.innerHTML = `<div class="hm va">
@@ -251,7 +251,7 @@ $('#tfb').addEventListener('click', ev => { const b = ev.target.closest('button'
 function wire() {
   names.querySelectorAll('.co').forEach(h => {
     const i = +h.dataset.c;
-    h.onclick = () => { const open = h.getAttribute('aria-expanded') !== 'true'; CO.forEach((_, j) => j !== i && toggle(j, false)); toggle(i, open);
+    h.onclick = () => { const open = h.getAttribute('aria-expanded') !== 'true'; CO.forEach((_, j) => j !== i && tech == null && toggle(j, false)); toggle(i, open);
       // 접으면 업무 설명도 함께 접는다
       if (open) show(i); else { el.querySelectorAll('.on').forEach(x => x.classList.remove('on')); chart.querySelectorAll('.det').forEach(d => d.remove()); sel = null; band.classList.remove('on'); } };
     h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.onclick(); } };

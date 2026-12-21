@@ -42,7 +42,7 @@ KITX.mount({
         thc = Math.asin((s - th) / h); thf = thc + .52;
         const top = t ? 20 : n ? 60 : 96, gap = (x.H - top - (t ? 20 : 40)) / rows; ys = Array.from({ length: rows }, (_, r) => Math.round(top + gap * (r + 1) - gap * (n || t ? .18 : .2)));
         if (t) { st.forEach((d, i) => { d.out = i === 17; if (i < 17) { start(i); finish(i); } else { d.a = 0; d.t = -1; } }); } },
-      down() { if (x.thumb) return; const p = x.ptr; for (let i = 0; i < N; i++) { const d = st[i]; if (d.t >= 0) continue; if (Math.abs(p.x - (px(i) + th / 2)) < s / 2 && p.y > py(i) - h - 14 && p.y < py(i) + 14) { d.out = !d.out; tell(); return; } } },
+      down() { if (x.thumb) return; const p = x.ptr; for (let i = 0; i < N; i++) { const d = st[i]; if (d.t >= 0) continue; if (Math.abs(p.x - (px(i) + th / 2)) < s / 2 && p.y > py(i) - h - 14 && p.y < py(i) + 14) { d.out = !d.out; msg = ''; if (d.out && done() < i) { msg = 'out' + i; x.say(`${i + 1}단계를 실패로 바꿨습니다. 「실행」을 누르면 ${i + 1}단계에서 멈춥니다.`); } else tell(); return; } } },
       nav(d) { d < 0 ? reset() : run(); },
       key(ev) { if (ev.key === 'Enter' || ev.key === ' ') { run(); return true; } },
       tick(dt) { let more = false; st.forEach((d, i) => { if (d.t < 0 || d.t >= T) return; d.t = Math.min(T, d.t + dt); const u = d.t / T; d.a = d.to * u * u; more = true;

@@ -50,12 +50,12 @@ KITX.mount({
         OX = (x.W - (x1 + x0) * U) / 2; OY = top + Math.max(0, (x.H - top - lab - y1 * U) * .35); if (t) step = 2; },
       step(i, anim) { step = i; if (anim) leaves.forEach(n => { if (n.ord === i) kick(n, (n.side || 1) * 1.1); }); },
       down() { grab = near(); if (grab) x.stage.style.cursor = 'grabbing'; },
-      up() { grab = null; x.stage.style.cursor = ''; },
+      up() { if (grab) { grab.vpsi = x.clamp(grab.v || 0, -9, 9); grab.v = 0; } grab = null; x.stage.style.cursor = ''; },
       move() { if (grab || x.RM) return; const n = near(), p = x.ptr; if (n) kick(n, x.clamp(p.vx / 900, -.5, .5)); x.stage.style.cursor = n ? 'grab' : ''; },
       tick(dt) { if (x.RM) return false; time += dt;
         all.forEach(n => { if (n === grab) return; n.vpsi += (-16 * n.psi - 1.3 * n.vpsi + .05 * Math.sin(time * n.om + n.ph)) * dt; n.psi += n.vpsi * dt;
           if (n.L) { n.vphi += (-9 * n.phi - 1.1 * n.vphi) * dt; n.phi = x.clamp(n.phi + n.vphi * dt, -.7, .7); } });
-        if (grab) { const want = x.clamp((x.ptr.x - grab.ax) / ((grab.str + R) * U), -1.15, 1.15), d = want - grab.psi; grab.psi = want; grab.vpsi = 0; if (grab.p) grab.p.vphi += grab.side * d * 2.2; }
+        if (grab) { const want = x.clamp((x.ptr.x - grab.ax) / ((grab.str + R) * U), -1.15, 1.15), d = want - grab.psi; grab.psi = want; grab.vpsi = 0; grab.v = (grab.v || 0) * .5 + d / dt * .5; if (grab.p) grab.p.vphi += grab.side * d * 2.2; }
         return true; },
       draw() { const g = x.g, t = x.thumb; g.clearRect(0, 0, x.W, x.H); place(tree, OX, OY);
         g.strokeStyle = C.ink; g.lineCap = 'round'; g.fillStyle = C.ink; g.fillRect(Math.round(OX - 14), Math.round(tree.ay) - 2, 28, 2.5);

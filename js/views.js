@@ -82,7 +82,7 @@ window.views = Object.assign(window.views || {}, {
       // 목록에서 골랐는데 무대 윗부분이 화면 밖이면, 바뀐 무대가 보이도록 제목 줄까지 올라간다(움직임 줄임이면 바로 이동)
       const qEl = el.querySelector('#lqm'), anchor = qEl.offsetHeight ? qEl : stage, topH = document.querySelector('.top')?.offsetHeight || 56;
       const up = !first && stage.getBoundingClientRect().top < topH - 8;
-      tabs.forEach(b => { const on = b.dataset.id === x.id; on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && !first && !up) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+      tabs.forEach(b => { const on = b.dataset.id === x.id; on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && !first && !up && b.getBoundingClientRect().top < innerHeight - 40) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
       history.replaceState(null, '', `${ctx.base}/${x.id}`);
       // 모형이 뜨기 전에는 같은 각도의 정지 그림이 무대를 채운다
       const next = `media/posters/${x.id}${stage.clientWidth < 640 ? '-n' : ''}.webp`, th = tabs[cur].querySelector('img');

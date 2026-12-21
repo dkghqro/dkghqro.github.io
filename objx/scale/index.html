@@ -37,9 +37,9 @@ KITX.mount({
         cam = [{ s: m * .5, cx: .5, cy: .5 }, { s: m * .82 / S1, cx: S1 / 2 - .125, cy: S1 / 2 - .125 }, { s: m * .86 / S2, cx: S2 / 2 - .75, cy: S2 / 2 - .75 }, { s: Math.min(aw * (t ? .92 : .9) / WW, ah * (t ? .9 : .86) / WH), cx: WW / 2, cy: WH / 2 }];
         cam.ox = ox; cam.oy = oy; if (t) z = zg = 3; },
       step(i, anim) { zg = i; if (!anim) z = i; },
-      down() { drag = { x: x.ptr.x, z }; }, move() { if (!drag || !x.ptr.down) return; z = zg = x.clamp(drag.z + (x.ptr.x - drag.x) / x.W * -3.2, 0, 3); },
-      up() { if (!drag) return; const moved = Math.abs(z - drag.z) > .02; drag = null; if (moved) x.go(Math.round(z)); },
-      tick(dt) { if (drag) return true; const d = zg - z; if (Math.abs(d) < .002) { z = zg; return false; } z += d * (1 - Math.exp(-dt * 2.4)); return true; },
+      down() { drag = { x: x.ptr.x, z }; }, move() { if (!drag || !x.ptr.down) return; const k0 = Math.round(z); z = zg = x.clamp(drag.z + (x.ptr.x - drag.x) / x.W * -3.2, 0, 3); const k = Math.round(z); if (k !== k0) x.say(x.steps[k].say, x.steps[k].t); },   // 끄는 동안에도 문장이 화면을 따라간다
+      up() { if (!drag) return; const moved = Math.abs(z - drag.z) > .02; drag = null; if (moved) x.go(x.clamp(Math.round(z - x.clamp(x.ptr.vx / 1600, -.45, .45)), 0, 3)); },   // 놓는 빠르기만큼 그 방향의 단계로 간다
+      tick(dt) { if (drag) return true; const d = zg - z; if (Math.abs(d) < .002) { z = zg; return false; } z += d * (1 - Math.exp(-dt * 7)); return true; },
       draw() { const g = x.g, t = x.thumb, v = x.RM && !t ? cam[Math.round(zg)] : view(), s = v.s, X = wx => (wx - v.cx) * s + cam.ox, Y = wy => (wy - v.cy) * s + cam.oy; g.clearRect(0, 0, x.W, x.H);
         const vis = (a, b, w, h) => a + w > -2 && b + h > -2 && a < x.W + 2 && b < x.H + 2;
         const F = [1, S1, S2, 1e9][Math.round(z)], out = (wx, wy) => wx > F - .01 || wy > F - .01;   // 지금 단계의 묶음 밖은 옅게

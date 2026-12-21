@@ -213,9 +213,13 @@ window.views.toolsmap = async function (el, _data, ctx) {
   el.querySelectorAll('.dx-c').forEach(c => { const sh = [...c.querySelectorAll('.q.sh')], lit = li => sh.forEach((q, i) => q.classList.toggle('on', !!li && i >= sh.length - +li.dataset.a - +li.dataset.n && i < sh.length - +li.dataset.a));
     c.querySelectorAll('li[data-a]').forEach(li => ['pointerenter', 'click'].forEach(t => li.addEventListener(t, () => lit(li)))); c.addEventListener('pointerleave', () => lit(null)); });
   el.querySelector('.dx-go')?.addEventListener('click', () => { const d = el.querySelector('#tm-docs'), y = d.getBoundingClientRect().top + scrollY - (document.querySelector('.top')?.offsetHeight || 56) - 24; scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' }); d.focus({ preventScroll: true }); });
-  let rt; const onR = () => { clearTimeout(rt); rt = setTimeout(notch, 120); };
+  // 상세 판 높이를 가장 긴 도구에 맞춰 둔다. 도구를 바꿔도 아래 구역이 오르내리지 않는다
+  const fitH = () => { const cur = tools.find(t => t.id === el.querySelector('.tg-c[aria-expanded="true"]')?.dataset.id) || tools[0]; detail.style.minHeight = '';
+    if (getComputedStyle(detail).display === 'none' || !matchMedia('(min-width:701px)').matches) return;
+    let m = 0; tools.forEach(t => { render(t); m = Math.max(m, detail.offsetHeight); }); render(cur); detail.style.minHeight = m + 'px'; };
+  let rt; const onR = () => { clearTimeout(rt); rt = setTimeout(() => { fitH(); notch(); }, 120); };
   addEventListener('resize', onR);
-  pick(tools.some(t => t.id === ctx.sub) ? ctx.sub : 'mig', false); requestAnimationFrame(notch);
+  pick(tools.some(t => t.id === ctx.sub) ? ctx.sub : 'mig', false); fitH(); requestAnimationFrame(notch); document.fonts?.ready.then(() => { if (alive) { fitH(); notch(); } });
   // 처음 열면 고른 카드의 그림만 한 번 돈다. 나머지는 끝 모습 그대로
   if (!calm) tm = setTimeout(() => { const b = el.querySelector('.tg-c[aria-expanded="true"]'); if (alive && b) only(b); }, 600);
   ctx.onLeave?.(() => { alive = false; clearTimeout(tm); clearTimeout(st); removeEventListener('resize', onR); detail.innerHTML = ''; });
