@@ -198,3 +198,7 @@ h2.sec{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.015em}
 .tm-detail .tm-fig[data-id="e2e"] .f-cap{margin-top:12px}
 /* 12-22: 1101px 이상에서 연도 읽기 줄의 프로젝트 칸이 좁아 이름이 두 줄씩 꺾이고, 가장 긴 해에 맞춘 높이 때문에 아래가 크게 비었다. 회사·만든 시스템 칸을 줄이고 프로젝트 칸을 넓힌다 */
 @media (min-width:1101px){.yr-r{grid-template-columns:328px minmax(0,.62fr) minmax(0,1.6fr) minmax(0,.78fr)!important}}
+/* 12-22: 901~1040px에서 시기 이름표 「제조 업무 시스템」과 「그룹웨어 전자결재」가 겹치고 오른쪽이 잘렸다. 이 폭에서는 이름표를 시기 폭 안에서 두 줄로 */
+@media (min-width:901px) and (max-width:1040px){.hm .gt .eras,.hm .gt .names .eh{height:48px}.hm .gt .eras span{white-space:normal;height:auto;min-width:52px;line-height:17px;padding-top:5px}}
+/* 901~1100px 연도 읽기 줄도 같은 까닭으로 프로젝트 칸을 넓힌다 */
+@media (min-width:901px) and (max-width:1100px){.yr-r{grid-template-columns:232px minmax(0,.72fr) minmax(0,1.6fr) minmax(0,.9fr)!important;column-gap:28px}}
