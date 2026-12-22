@@ -190,3 +190,11 @@ h2.sec{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.015em}
 }
 /* 홈 회사별 경력, 901~1100px: 이름 칸을 넓혀 가장 긴 프로젝트 이름이 말줄임으로 잘리지 않게 */
 @media (min-width:901px) and (max-width:1100px){.hm .gt .chart{grid-template-columns:376px minmax(0,1fr)}}
+/* 12-22: 1101~1240px에서 상세 판이 격자가 아니어서 이름·그림·설명이 겹쳤다. 이 폭에서도 왼쪽 머리 + 오른쪽 내용 두 칸으로 */
+@media (min-width:1101px) and (max-width:1240px){.tm-detail{display:grid;grid-template-columns:264px minmax(0,1fr);column-gap:40px;align-items:start}.tm-detail .tm-hd{grid-column:1;display:block}.tm-detail .tm-hd .cap{margin:4px 0 0}.tm-detail .tm-flow,.tm-detail .tm-one{grid-column:2;margin-top:0}.tm-detail .tm-flow{column-gap:32px}.tm-how ol{column-gap:32px}}
+/* 왼쪽 머리가 두 줄에 걸쳐 있어 남는 높이가 첫 줄에도 나뉘던 것: 남는 높이는 아래 줄로만 */
+@media (min-width:1101px){.tm-detail{grid-template-rows:auto 1fr}}
+/* E2E 그림의 결과서 종이가 그림 틀 아래로 나와 설명 줄과 닿던 것 */
+.tm-detail .tm-fig[data-id="e2e"] .f-cap{margin-top:12px}
+/* 12-22: 1101px 이상에서 연도 읽기 줄의 프로젝트 칸이 좁아 이름이 두 줄씩 꺾이고, 가장 긴 해에 맞춘 높이 때문에 아래가 크게 비었다. 회사·만든 시스템 칸을 줄이고 프로젝트 칸을 넓힌다 */
+@media (min-width:1101px){.yr-r{grid-template-columns:328px minmax(0,.62fr) minmax(0,1.6fr) minmax(0,.78fr)!important}}

@@ -138,3 +138,5 @@ html.thumb,html.thumb body{background:transparent}
 
 .o3-ctl .zk{display:none}
 @media (hover:hover) and (pointer:fine) and (min-width:1000px){.o3-ctl .zk{display:inline}}
+
+@media (min-width:640px) and (max-width:860px){html:not(.emb):not(.thumb) .o3-stage .o3-key{bottom:auto;top:10px;left:auto;right:16px;max-width:70%;justify-content:flex-end}}
