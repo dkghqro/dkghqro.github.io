@@ -43,14 +43,14 @@ window.views = Object.assign(window.views || {}, {
   </section>
 
   <section class="sx" aria-labelledby="sth">
-    <div class="head"><b id="sth">강점</b></div>
+    <div class="head"><b id="sth" role="heading" aria-level="2">강점</b></div>
     <ol>${ST.map(([t, d, h, l], i) => `<li data-i="${i}"><b>${t}</b><p>${d}</p>${h ? `<img class="pv" src="media/home/${PV[h]}" width="96" height="58" alt="" loading="lazy"><a href="${h}">${l}</a>` : ''}</li>`).join('')}</ol>
   </section>
 
   <section class="yr" id="yr" aria-label="경력 12년"></section>
 
   <section class="gt" aria-labelledby="gth">
-    <div class="head"><b id="gth">회사별 경력</b></div>
+    <div class="head"><b id="gth" role="heading" aria-level="2">회사별 경력</b></div>
     <p class="tf" id="tf"><span class="tfl">기술로 보기</span><span class="tfb" id="tfb"></span><span class="tfn" id="tfn" aria-live="polite"></span></p>
     <div class="chart pre" id="chart">
       <div class="names" id="names"></div>
@@ -61,12 +61,12 @@ window.views = Object.assign(window.views || {}, {
   </section>
 
   <section class="pfs" aria-labelledby="pfh">
-    <div class="head"><b id="pfh">${e(P.profile.title)}</b></div>
+    <div class="head"><b id="pfh" role="heading" aria-level="2">${e(P.profile.title)}</b></div>
     <dl class="pfl">${P.profile.rows.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${k === '학력' ? e(v).replace(/\), /g, ')<br>') : e(v)}${k === '서버와 배포' ? '<p>다인그룹 EP 구축에서 웹 서버와 DB 설치는 인프라 담당이 맡았습니다. 저는 웹 서버 설정, 전자결재 모듈 배포, 쿼리 튜닝을 했습니다.</p>' : ''}</dd></div>`).join('')}</dl>
   </section>
 
   <section class="cs" aria-labelledby="csh">
-    <div class="head"><b id="csh">더 보기</b></div>
+    <div class="head"><b id="csh" role="heading" aria-level="2">더 보기</b></div>
     <ul>${CS.map(([h, m, t, d]) => `<li><a href="${h}"><img src="media/home/${m}" width="640" height="384" alt=""><b>${t}</b><p>${d}</p></a></li>`).join('')}</ul>
   </section>
 
@@ -295,7 +295,7 @@ function wire() {
   const cos = CO.map(c => ({ c, s: M(c.s), e: c.e ? M(c.e) + 1 : nowM }));
   const has = y => cos.some(x => x.s <= y * 12 + 11 && x.e - 1 >= y * 12);
   let ax = ''; for (let y = Y0; y <= Y1; y++) ax += `<span data-y="${y}" class="${(y - Y0) % 4 === 0 ? 'k' : ''}${has(y) ? '' : ' off'}" style="left:${L(y * 12)}">${y}</span>`;
-  yr.innerHTML = `<div class="yr-h"><b>경력 12년</b><span class="yr-lg"><i class="b"></i>만든 시스템<i class="p"></i>프로젝트</span><button type="button" class="yr-go" id="yrgo">회사별 경력</button></div>
+  yr.innerHTML = `<div class="yr-h"><b role="heading" aria-level="2">경력 12년</b><span class="yr-lg"><i class="b"></i>만든 시스템<i class="p"></i>프로젝트</span><button type="button" class="yr-go" id="yrgo">회사별 경력</button></div>
     <div class="yr-s" id="yrs" tabindex="0" role="slider" aria-label="연도" aria-valuemin="${Y0}" aria-valuemax="${Y1}" aria-valuenow="${Y1}">
       <i class="yr-cur" id="yrc"></i>
       <div class="yr-era">${eras.map((x, i) => `<span data-i="${i}" style="left:${L(x.s)};--w:${Wd(x.s, x.e)}">${x.t}</span>`).join('')}</div>

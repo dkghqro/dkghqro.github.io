@@ -202,3 +202,11 @@ h2.sec{font-size:22px;line-height:30px;font-weight:600;letter-spacing:-.015em}
 @media (min-width:901px) and (max-width:1040px){.hm .gt .eras,.hm .gt .names .eh{height:48px}.hm .gt .eras span{white-space:normal;height:auto;min-width:52px;line-height:17px;padding-top:5px}}
 /* 901~1100px 연도 읽기 줄도 같은 까닭으로 프로젝트 칸을 넓힌다 */
 @media (min-width:901px) and (max-width:1100px){.yr-r{grid-template-columns:232px minmax(0,.72fr) minmax(0,1.6fr) minmax(0,.9fr)!important;column-gap:28px}}
+/* 12-23: 기준 대조(research/standards/quality-*.md). 문단 마지막 줄에 「했습니다.」 한 낱말만 남던 곳: p 말고 목록·설명 칸에도 pretty */
+li,dd{text-wrap:pretty}
+/* 홈 용어 줄이 한 줄 75자로 길었다. 다른 화면의 안내 문단과 같은 폭으로 */
+@media (min-width:901px){.hm .gt .gp.tmh{max-width:720px}}
+/* 경력 축에서 쉰 해 숫자가 바탕과 2.16:1 이었다(WCAG 1.4.3 은 4.5:1). 흐린 느낌은 두되 읽히는 색으로 */
+.yr-ax span.off{color:#6c685e}
+/* 390px 경력 줄: 높이를 못 박아 글자 간격을 넓히면 잘렸다(1.4.12). 최소 높이로 */
+@media (max-width:900px){.hm .gt .row.co{height:auto!important;min-height:56px}}
