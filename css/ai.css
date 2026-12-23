@@ -95,7 +95,6 @@
   .aiw .fs>.ln[data-e=start]::before{top:20px}
   .aiw .fs>.out[data-e=end]::before{bottom:auto;height:13px}
   .aiw .fs>.ln[data-j]::after{content:"";position:absolute;z-index:1;top:0;left:calc(var(--la) - .5px);width:calc(var(--lm) - var(--la) + 2px);border-top:2px solid var(--ink)}
-  .aiw .fs>.ln.m[data-j]::after{border-color:var(--acc)}
   .aiw .fs>.ln>.nd{top:14px;left:calc(var(--la) - 6px)}
   .aiw .fs>.ln.m>.nd{left:calc(var(--lm) - 6px)}
   

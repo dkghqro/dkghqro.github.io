@@ -20,17 +20,17 @@
   // 넓은 화면은 가로(선은 SVG 한 장, 마디는 칸 왼쪽 세로선 위), 좁은 화면은 세로(선은 줄마다 CSS로 잇는다). 글자는 조작하지 않아도 전부 보인다
   const board = L => {
     const seq = [];
-    L.steps.forEach((s, i) => { const A = ART[i], mine = s.who.startsWith('나'); (mine ? ['m', 'a'] : ['a', 'm']).forEach(l => { if (A[l]) seq.push({ i, l, t: A[l][0], key: mine && !A.a }); }); });
-    // 마디의 가로 자리: 모두 그 단계 칸의 왼쪽 세로선 위(글이 시작하는 자리). 한 단계에 두 줄의 일이 다 있으면 선이 그 세로선을 따라 줄을 건넌다
-    seq.forEach((r, k) => { r.x = r.i; r.jog = k > 0 && seq[k - 1].l !== r.l; });
+    L.steps.forEach((s, i) => { const A = ART[i], mine = s.who.startsWith('나'); (mine ? ['m', 'a'] : ['a', 'm']).forEach(l => { if (A[l]) seq.push({ i, l, t: A[l][0], key: mine && l === 'm' }); }); });
+    // 마디의 가로 자리: 단계의 첫 일은 칸의 왼쪽 세로선 위, 같은 단계의 둘째 일은 칸 가운데(먼저 한 일이 왼쪽). 줄을 건너는 곳은 어디서나 같은 곡선
+    // 색: 초록은 제 줄 위에 놓인 구간과 마디에만. 줄을 건너는 곡선과 AI 줄은 검정. 겹고리는 제가 시작하는 단계의 첫 마디
+    seq.forEach((r, k) => { r.x = r.i + (k > 0 && seq[k - 1].i === r.i ? .5 : 0); r.jog = k > 0 && seq[k - 1].l !== r.l; });
     const Y = l => l === 'a' ? 0 : 100, P = { a: '', m: '' };
     for (let k = 1; k < seq.length; k++) {
       const p = seq[k - 1], q = seq[k], x0 = p.x * 100, x1 = q.x * 100;
       if (p.l === q.l) { P[q.l] += `M${x0},${Y(p.l)}H${x1}`; continue; }
-      if (x0 === x1) { P[q.l] += `M${x0},${Y(p.l)}V${Y(q.l)}`; continue; }
       const xs = Math.max(x0, x1 - 60), xm = (xs + x1) / 2;
       if (xs > x0) P[p.l] += `M${x0},${Y(p.l)}H${xs}`;
-      P[q.l] += `M${xs},${Y(p.l)}C${xm},${Y(p.l)} ${xm},${Y(q.l)} ${x1},${Y(q.l)}`;
+      P.a += `M${xs},${Y(p.l)}C${xm},${Y(p.l)} ${xm},${Y(q.l)} ${x1},${Y(q.l)}`;
     }
     const n = L.steps.length;
     const route = `<div class="flw-r" aria-hidden="true"><div class="flw-w"><svg viewBox="0 0 ${n * 100} 100" preserveAspectRatio="none" focusable="false"><path class="k" d="${P.a}"/><path class="g" d="${P.m}"/></svg>${seq.map(r => `<i class="nd ${r.l}${r.key ? ' key' : ''}" data-i="${r.i}" style="left:${(r.x / n * 100).toFixed(3)}%"></i>`).join('')}</div></div>`;
